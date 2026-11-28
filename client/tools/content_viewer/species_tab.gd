@@ -10,6 +10,7 @@ const NO_LEVEL := 999
 const ROW_HEIGHT_WITH_FACE := 46
 const FACE_SIZE := 36
 const FLAG_FONT_SIZE := 11
+const DAY_PHASE_ICON := 24
 
 
 func _init(content_viewer: ContentViewer) -> void:
@@ -75,6 +76,7 @@ func _build_detail(id: int, box: VBoxContainer) -> void:
 	_progress(species, ContentViewer.block(side, "Progressão e captura"))
 	_traits(species, ContentViewer.block(side, "Traços"))
 	_biomes(species, ContentViewer.block(side, "Biomas"))
+	_day_phases(species, ContentViewer.block(side, "Partes do dia"))
 	_files(species, ContentViewer.block(box, "Arquivos"))
 
 
@@ -325,6 +327,43 @@ func _biomes(species: CreatureSpecies, box: VBoxContainer) -> void:
 		cell.add_child(viewer.link(str(biome.get("name", "?")), ContentViewer.TAB_BIOMES, row["biome_id"]))
 		grid.add_child(cell)
 		grid.add_child(ContentViewer.text(str(row["rate"]), 0, UiPalette.TEXT_SECONDARY))
+
+
+func _day_phases(species: CreatureSpecies, box: VBoxContainer) -> void:
+	var spawns: Dictionary[int, bool] = {}
+	for row: Dictionary in GameData.get_rows("species_day_phases"):
+		if row["species_id"] == species.id:
+			spawns[int(row["day_phase_id"])] = true
+	if spawns.is_empty():
+		box.add_child(ContentViewer.text("Não nasce em nenhuma parte do dia.", 0, UiPalette.TEXT_SECONDARY))
+	var phases := GameData.get_day_phases()
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override(&"h_separation", 10)
+	grid.add_theme_constant_override(&"v_separation", 2)
+	box.add_child(grid)
+	for index: int in phases.size():
+		var phase := phases[index]
+		var on := spawns.has(phase.id)
+		var end_minute := phases[(index + 1) % phases.size()].start_minute - 1
+		var icon := TextureRect.new()
+		icon.custom_minimum_size = Vector2(DAY_PHASE_ICON, DAY_PHASE_ICON)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var path := DayPhaseBadge.ICON_PATH % phase.slug
+		if ResourceLoader.exists(path):
+			icon.texture = load(path) as Texture2D
+		if not on:
+			icon.modulate.a = 0.35
+		grid.add_child(icon)
+		grid.add_child(ContentViewer.text(phase.name, 0, UiPalette.TEXT if on else UiPalette.TEXT_MUTED))
+		grid.add_child(ContentViewer.text("%s às %s" % [_clock(phase.start_minute), _clock(posmod(end_minute, 1440))], 0, UiPalette.TEXT_SECONDARY if on else UiPalette.TEXT_MUTED))
+		grid.add_child(ContentViewer.text("Nasce" if on else "Não nasce", 0, UiPalette.HP_HIGH if on else UiPalette.TEXT_MUTED))
+
+
+static func _clock(minute: int) -> String:
+	return "%02d:%02d" % [floori(minute / 60.0), minute % 60]
 
 
 func _files(species: CreatureSpecies, box: VBoxContainer) -> void:
