@@ -27,10 +27,16 @@ Em 2026-11-28, o dono começou a mandar os zips do PixelLab dos Ecobeasts que j�
 | Nilu | 2026-11-28 | 48 | 60 | 37 / 37 px | 41 / 41 px |
 | Nilgar | 2026-11-28 | 64 | 76 | 55 / 55 px | 54 / 65 px |
 | Nilgorr | 2026-11-28 | 80 | 104 | 69 / 71 px | 77 / 72 px |
+| Puffcoo | 2026-11-28 | 48 | 60 | 40 / 39 px | 38 / 38 px |
+| Hushling | 2026-11-28 | 48 | 68 | 44 / 45 px | 43 / 48 px |
+| Ingot | 2026-11-28 | 80 | 108 | 66 / 67 px | 74 / 74 px |
+| Crag | 2026-11-28 | 80 (a regra pede 64) | 100 | 58 / 64 px | 66 / 64 px |
+
+O zip do Crag veio no canvas de 80, e a regra pede 64 para o 1,0 m dele, então ele fica quase do tamanho do Ingot (66 px). O dono decidiu usar assim mesmo ("Usar assim mesmo"), e o `check_battle.py` dele falha só no canvas, como exceção aceita.
 
 ## Critérios de aceite
 
-- [x] O `check_battle.py` passa em cada Ecobeast da tabela.
+- [x] O `check_battle.py` passa em cada Ecobeast da tabela, menos no canvas do Crag (a exceção acima).
 - [x] As folhas têm 5 linhas e 8 quadros por linha.
 - [ ] O dono vê cada um na luta (pela luta de teste do F1, para quem não aparece cedo).
 
