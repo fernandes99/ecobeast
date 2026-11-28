@@ -9,7 +9,7 @@ A linha nova do dono ([README](README.md#contexto)). Siga a [budflit-line/01](..
 
 ## Escopo
 
-- A migração `20270226000002_kidzen_rarity`, que trocou a raridade de Comum (1), a do começo, pela que o dono pediu depois, e a `20270226000003_kidzen_balance`, que baixou a captura (de 75, 45 e 25) e a taxa do Kidzen (de 35 e 20) para a raridade nova.
+- A migração `20270226000002_kidzen_rarity`, que trocou a raridade de Comum (1), a do começo, pela que o dono pediu depois, e a `20270226000003_kidzen_balance`, que baixou a captura (de 75, 45 e 25) e a taxa do Kidzen (de 35 e 20) para a raridade nova, e a `20270226000004_kidzen_rarity_scale`, que a pôs na escala da [game-data/09](../game-data/09-rarity-rates.md): a captura do Kidzen 55 e a do Mantrock 35, e a Summitra com 2 na Montanha.
 - A migração `20270226000000_kidzen_line`, com linhas novas em `species`, `species_elements`, `species_stats`, `species_traits`, `species_skills`, `evolutions`, `species_biomes`, `species_biome_zones` e `species_day_phases`.
 - A arte: `client/assets/creatures/kidzen`, `mantrock` e `summitra`, cada uma com `front.png`, `face.png` e `explore/` (`sprites.py`, `idle.png` e `walk.png`), e os quadrados novos no `client/assets/creatures/faces.json`.
 - A Summitra na tabela "Os papéis de hoje" da [creature-roles](../creature-roles/README.md#os-papéis-de-hoje).
@@ -22,8 +22,8 @@ A linha nova do dono ([README](README.md#contexto)). Siga a [budflit-line/01](..
 
   | id | slug | name | Elementos | XP | Captura | Altura (m) | Peso (kg) |
   | --- | --- | --- | --- | --- | --- | --- | --- |
-  | 51 | `kidzen` | Kidzen | Psíquico (10) | 52 | 45 | 0.5 | 8.0 |
-  | 52 | `mantrock` | Mantrock | Psíquico (10) | 138 | 30 | 0.9 | 35.0 |
+  | 51 | `kidzen` | Kidzen | Psíquico (10) | 52 | 55 | 0.5 | 8.0 |
+  | 52 | `mantrock` | Mantrock | Psíquico (10) | 138 | 35 | 0.9 | 35.0 |
   | 53 | `summitra` | Summitra | Psíquico (10), Terra (5) | 220 | 15 | 1.4 | 90.0 |
 
   Descrições do Bestiário:
@@ -63,7 +63,7 @@ A linha nova do dono ([README](README.md#contexto)). Siga a [budflit-line/01](..
   | --- | --- | --- |
   | Kidzen | 25 | 15 |
   | Mantrock | 10 | 5 |
-  | Summitra | 3 | 1 |
+  | Summitra | 2 | 1 |
 
   | Espécie | Rochedo (20) |
   | --- | --- |

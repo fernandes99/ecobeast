@@ -73,7 +73,7 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 | Três formas, Psíquico, Psíquico e Psíquico/Terra | Uma linha Psíquica pura até a final, que ganha o Terra das pedras flutuando |
 | Totais 300, 400 e 520, com o HP e a Defesa altos e a Velocidade média | Um Suporte que aguenta o lado físico, ao contrário da Galafly, que aguenta o especial |
 | Crescimento Médio, XP 52, 138 e 220 | Como o Budflit, a outra linha de Suporte de três formas |
-| Captura 45, 30 e 15, e o Kidzen com 25 na Montanha e 15 na Pedra | Na raridade nova, como o Hopling (Incomum) e o Prismback (Raro); o dono mandou ajustar ("Sim, ajuste") |
+| Captura 55, 35 e 15, o Kidzen com 25 na Montanha e 15 na Pedra e a Summitra com 2 e 1 | A escala por raridade da [game-data/09](../game-data/09-rarity-rates.md), Incomum no Kidzen e no Mantrock e Raro na Summitra; o dono mandou ajustar ("Sim, ajuste") e depois alinhar à escala ("Sim, alinhe") |
 | As evoluções nos níveis 16 e 34 | Um pouco depois do Budflit, para o Suporte da Montanha chegar no meio do jogo |
 | Casca Dura (4) no slot 1 e Brisa Ligeira (6) oculto no slot 3 | Firme no lugar, com o vento do alto da montanha no oculto |
 | Nasce na Montanha e na Pedra (o Kidzen com 25 e 15), o dobro no Rochedo, de Manhã, de Tarde e no Final de tarde | Medita ao sol no alto. Fecha a Montanha e a Pedra, e à Noite ela dorme |
