@@ -127,9 +127,10 @@ As formas finais em 2026-11-22, pelos atributos e pelas Técnicas do banco. Quan
 | Toxbloom | Guardião Muralha ([nectoad-line](../nectoad-line/README.md#papel)) | Controlador Arquiteto (Poça Tóxica, Abraço da Flor) | físico, lento |
 | Galafly | Suporte Inspirador ([budflit-line](../budflit-line/README.md#papel)) | — | rápido |
 | Blizzvolt | Controlador Perturbador (pelos atributos, seria Lutador misto) | — | misto, médio |
+| Summitra | Suporte Protetor ([kidzen-line](../kidzen-line/README.md#papel)) | Controlador Enfraquecedor (Olhar Teimoso) | físico, médio |
 | Bloomarch | Controlador Arquiteto ([bumbit-line](../bumbit-line/README.md#papel); pelos atributos, seria Lutador misto) | Controlador Perturbador (Zumbido) e Enfraquecedor (Nuvem de Pólen) | especial, médio |
 
-Contagem, com o Toxbloom, a Galafly e o Bloomarch: Atacante 11 de 20 (55%), Lutador 3, Guardião 2, Suporte 2, Controlador 2. Nenhuma Muralha mista, nenhum Enfraquecedor ou Atirador como papel principal.
+Contagem, com o Toxbloom, a Galafly, a Summitra e o Bloomarch: Atacante 11 de 21 (52%), Lutador 3, Guardião 2, Suporte 3, Controlador 2. Nenhuma Muralha mista, nenhum Enfraquecedor ou Atirador como papel principal.
 
 ## Decisões
 
