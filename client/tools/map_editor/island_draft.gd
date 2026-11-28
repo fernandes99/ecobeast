@@ -12,6 +12,9 @@ var name := ""
 var start := Vector2i.ZERO
 var tiles: Dictionary[Vector2i, HexTile] = {}
 var tile_areas: Dictionary[Vector2i, int] = {}
+## A área de música de cada hexágono e as áreas de música (area-music/02).
+var tile_sounds: Dictionary[Vector2i, int] = {}
+var sound_areas: Array = []
 var actions: Array = []
 ## As peças soltas (free-props/03), como o servidor manda: `prop_type_id`, `q`, `r`, `dx`,
 ## `dy`, `variant` e `mirrored`.
@@ -86,6 +89,7 @@ static func from_dict(data: Dictionary) -> IslandDraft:
 		if bridge != null:
 			draft.bridges.append(bridge)
 	draft.areas = DictFields.get_array(data, "areas").duplicate(true)
+	draft.sound_areas = DictFields.get_array(data, "sound_areas").duplicate(true)
 	draft.npcs = DictFields.get_array(data, "npcs").duplicate(true)
 	draft.items = DictFields.get_array(data, "items").duplicate(true)
 	return draft
@@ -103,6 +107,8 @@ func to_dict() -> Dictionary:
 			entry["zone"] = tile.zone
 		if tile_areas.has(tile.coord):
 			entry["area"] = tile_areas[tile.coord]
+		if tile_sounds.has(tile.coord):
+			entry["sound"] = tile_sounds[tile.coord]
 		tile_list.append(entry)
 	return {
 		"name": name,
@@ -114,24 +120,27 @@ func to_dict() -> Dictionary:
 		"walls": walls.map(func(wall: MapWall) -> Dictionary: return wall.to_dict()),
 		"bridges": bridges.map(func(bridge: MapBridge) -> Dictionary: return bridge.to_dict()),
 		"areas": areas,
+		"sound_areas": sound_areas,
 		"npcs": npcs,
 		"items": items,
 	}
 
 
-## Um hexágono para o desfazer: `[bioma, altura, variante, área, chão, sem decoração, zona]`,
-## com área 0 e chão vazio quando ele não tem; vazio quando o hexágono não existe.
+## Um hexágono para o desfazer: `[bioma, altura, variante, área, chão, sem decoração, zona,
+## área de música]`, com as áreas 0 e o chão vazio quando ele não tem; vazio quando o
+## hexágono não existe.
 func snapshot(coord: Vector2i) -> Array:
 	var tile: HexTile = tiles.get(coord)
 	if tile == null:
 		return []
-	return [tile.biome, tile.height, tile.variant, tile_areas.get(coord, 0), tile.ground, tile.bare, tile.zone]
+	return [tile.biome, tile.height, tile.variant, tile_areas.get(coord, 0), tile.ground, tile.bare, tile.zone, tile_sounds.get(coord, 0)]
 
 
 func restore(coord: Vector2i, state: Array) -> void:
 	if state.is_empty():
 		tiles.erase(coord)
 		tile_areas.erase(coord)
+		tile_sounds.erase(coord)
 		return
 	var tile: HexTile = tiles.get(coord)
 	if tile == null:
@@ -148,6 +157,10 @@ func restore(coord: Vector2i, state: Array) -> void:
 		tile_areas[coord] = int(state[3])
 	else:
 		tile_areas.erase(coord)
+	if state.size() > 7 and int(state[7]) > 0:
+		tile_sounds[coord] = int(state[7])
+	else:
+		tile_sounds.erase(coord)
 
 
 func add_tile(coord: Vector2i, biome: String, height: int, variant: int) -> bool:
@@ -165,6 +178,7 @@ func add_tile(coord: Vector2i, biome: String, height: int, variant: int) -> bool
 func remove_tile(coord: Vector2i) -> bool:
 	tiles.erase(coord)
 	tile_areas.erase(coord)
+	tile_sounds.erase(coord)
 	var changed := false
 	for index: int in range(actions.size() - 1, -1, -1):
 		var action: Dictionary = actions[index]
@@ -372,6 +386,27 @@ func next_area_key() -> int:
 	return highest + 1
 
 
+func sound_area_by_key(key: int) -> Dictionary:
+	for area: Variant in sound_areas:
+		if int((area as Dictionary).get("key", 0)) == key:
+			return area
+	return {}
+
+
+func next_sound_area_key() -> int:
+	var highest := 0
+	for area: Variant in sound_areas:
+		highest = maxi(highest, int((area as Dictionary).get("key", 0)))
+	return highest + 1
+
+
+func sound_area_tile_counts() -> Dictionary[int, int]:
+	var counts: Dictionary[int, int] = {}
+	for key: int in tile_sounds.values():
+		counts[key] = counts.get(key, 0) + 1
+	return counts
+
+
 func area_tile_counts() -> Dictionary[int, int]:
 	var counts: Dictionary[int, int] = {}
 	for key: int in tile_areas.values():
@@ -522,3 +557,5 @@ func _read_terrain(data: Dictionary) -> void:
 		tiles[tile.coord] = tile
 		if (tile_dict as Dictionary).has("area"):
 			tile_areas[tile.coord] = DictFields.get_int(tile_dict, "area")
+		if (tile_dict as Dictionary).has("sound"):
+			tile_sounds[tile.coord] = DictFields.get_int(tile_dict, "sound")

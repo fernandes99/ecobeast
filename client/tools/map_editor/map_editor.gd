@@ -44,6 +44,7 @@ var _layers_popup: PopupPanel
 var _tools_scroll: ScrollContainer
 var _object_bar: ObjectBar
 var _areas_check: CheckButton
+var _sounds_check: CheckButton
 var _actions_check: CheckButton
 var _blocks_check: CheckButton
 var _contour_check: CheckButton
@@ -408,6 +409,8 @@ func _paint(coord: Vector2i) -> void:
 		return
 	if _tools.paints_marks():
 		_canvas.refresh_marks(changed)
+	elif _tools.tool == EditorTools.Tool.MUSIC:
+		_canvas.refresh_sounds(changed)
 	elif _tools.tool == EditorTools.Tool.OBJECT or _tools.tool == EditorTools.Tool.BLOCKS:
 		_canvas.refresh_props_at(changed)
 	elif _tools.tool == EditorTools.Tool.VEGETATION:
@@ -456,6 +459,7 @@ func _on_pointer_dragged(flat: Vector2) -> void:
 func _on_tools_edited(step: EditorHistory.Step, merge: bool) -> void:
 	_history.record(step, merge)
 	_canvas.refresh_marks()
+	_canvas.refresh_sounds()
 	_canvas.refresh_props()
 	_canvas.refresh_trails()
 	_canvas.selected_wall = _tools.fence_panel.selected
@@ -475,6 +479,14 @@ func _on_area_delete(key: int, area_name: String) -> void:
 		_tools.area_panel.delete_area(key)
 
 
+func _on_sound_area_delete(key: int, area_name: String) -> void:
+	_confirm_dialog.dialog_text = "Apagar a área de música %s? Os hexágonos dela ficam sem área de música." % area_name
+	_confirm_dialog.popup_centered()
+	var confirmed: bool = await _delete_answered
+	if confirmed:
+		_tools.sound_panel.delete_area(key)
+
+
 func _on_brush_changed() -> void:
 	_canvas.editing_prop_block = _tools.object_panel.editing_blocks and _tools.object_panel.selected_prop >= 0
 	_canvas.all_block_points = _tools.tool == EditorTools.Tool.BLOCKS
@@ -482,6 +494,7 @@ func _on_brush_changed() -> void:
 	_place_object_bar()
 	if _canvas.show_zones != (_tools.tool == EditorTools.Tool.ZONE):
 		_canvas.show_zones = _tools.tool == EditorTools.Tool.ZONE
+	_apply_sound_layer()
 	if _tools.tool == EditorTools.Tool.ACTION and not _actions_check.button_pressed:
 		_actions_check.button_pressed = true
 	elif _tools.tool == EditorTools.Tool.AREA and not _areas_check.button_pressed:
@@ -490,8 +503,17 @@ func _on_brush_changed() -> void:
 		_blocks_check.button_pressed = true
 
 
+func _apply_sound_layer() -> void:
+	if _sounds_check == null:
+		return
+	var wanted := _sounds_check.button_pressed or _tools.tool == EditorTools.Tool.MUSIC
+	if _canvas.show_sounds != wanted:
+		_canvas.show_sounds = wanted
+
+
 func _on_layers_toggled(_on: bool) -> void:
 	_canvas.set_layers(_areas_check.button_pressed, _actions_check.button_pressed)
+	_apply_sound_layer()
 	_canvas.set_blocks(_blocks_check.button_pressed)
 
 
@@ -507,6 +529,7 @@ func _on_stroke_ended() -> void:
 func _on_history_applied(coords: Array[Vector2i]) -> void:
 	_canvas.update_tiles(coords)
 	_canvas.refresh_marks()
+	_canvas.refresh_sounds()
 	_canvas.refresh_props()
 	_tools.path_panel.refresh()
 	_canvas.selected_trail = _tools.path_panel.selected
@@ -851,6 +874,8 @@ func _build() -> void:
 	_layers_popup.add_child(layers)
 	_areas_check = _layer_check("Áreas", true)
 	layers.add_child(_areas_check)
+	_sounds_check = _layer_check("Música", false)
+	layers.add_child(_sounds_check)
 	_actions_check = _layer_check("Ações", true)
 	layers.add_child(_actions_check)
 	_blocks_check = _layer_check("Bloqueios", true)
@@ -889,6 +914,7 @@ func _build() -> void:
 		_set_message("Aparência do NPC salva."))
 	_tools.edited.connect(_on_tools_edited)
 	_tools.area_panel.delete_requested.connect(_on_area_delete)
+	_tools.sound_panel.delete_requested.connect(_on_sound_area_delete)
 	_tools.area_panel.focus_changed.connect(_on_area_focus)
 	_tools.action_panel.selection_changed.connect(func(index: int) -> void:
 		_canvas.selected_action = index

@@ -5,9 +5,9 @@ import { CATALOG_TABLES, SEED_DATA_DIR } from './catalog-tables.js';
 describe('CATALOG_TABLES', () => {
   const names = CATALOG_TABLES.map((table) => table.name);
 
-  it('tem as 54 tabelas, sem repetição', () => {
-    expect(names).toHaveLength(54);
-    expect(new Set(names).size).toBe(54);
+  it('tem as 55 tabelas, sem repetição', () => {
+    expect(names).toHaveLength(55);
+    expect(new Set(names).size).toBe(55);
   });
 
   it('casa com os arquivos .json da pasta de dados do seed', () => {
@@ -670,6 +670,50 @@ describe('carga inicial das vozes (dialogue-voices/01)', () => {
             '../../../client/assets/sounds/voices',
             `${slug}.wav`,
           ),
+        ),
+        slug,
+      ).toBe(true);
+    }
+  });
+});
+
+describe('carga inicial das músicas (area-music/01)', () => {
+  const tracks = JSON.parse(
+    readFileSync(join(SEED_DATA_DIR, 'music_tracks.json'), 'utf8'),
+  ) as { id: number; slug: string; name: string }[];
+
+  it('tem as 22 músicas com ids estáveis', () => {
+    expect(tracks.map(({ id, slug, name }) => [id, slug, name])).toEqual([
+      [1, 'explore', 'Explorar'],
+      [2, 'town_1', 'Cidade 1'],
+      [3, 'town_2', 'Cidade 2'],
+      [4, 'calm_1', 'Campo 1'],
+      [5, 'calm_2', 'Campo 2'],
+      [6, 'danger_1', 'Perigo 1'],
+      [7, 'danger_2', 'Perigo 2'],
+      [8, 'breeze', 'Brisa (calma)'],
+      [9, 'still_lake', 'Lago (calma)'],
+      [10, 'market', 'Feira'],
+      [11, 'harbor', 'Porto'],
+      [12, 'forest', 'Bosque'],
+      [13, 'cave', 'Caverna'],
+      [14, 'dunes', 'Dunas'],
+      [15, 'snowfall', 'Neve'],
+      [16, 'festival', 'Festa'],
+      [17, 'night_waltz', 'Valsa da noite'],
+      [18, 'ruins', 'Ruínas'],
+      [19, 'road', 'Estrada'],
+      [20, 'volcano', 'Vulcão'],
+      [21, 'swamp', 'Pântano'],
+      [22, 'tropical', 'Ilha tropical'],
+    ]);
+  });
+
+  it('cada música tem o arquivo no jogo', () => {
+    for (const { slug } of tracks) {
+      expect(
+        existsSync(
+          join(SEED_DATA_DIR, '../../../client/assets/music', `${slug}.ogg`),
         ),
         slug,
       ).toBe(true);

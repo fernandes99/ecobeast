@@ -199,6 +199,10 @@ const TABLES := {
 		"key": ["id"],
 		"columns": {"id": ID, "slug": SLUG, "name": TEXT, "kind": {"type": "string", "values": GROUND_KINDS}, "hardness": {"type": "int", "min": 1, "max": 3}},
 	},
+	"music_tracks": {
+		"key": ["id"],
+		"columns": {"id": ID, "slug": SLUG, "name": TEXT},
+	},
 	"voices": {
 		"key": ["id"],
 		"columns": {

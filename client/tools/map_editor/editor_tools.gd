@@ -7,10 +7,10 @@ signal npcs_redrawn
 signal brush_changed
 signal edited(step: EditorHistory.Step, merge: bool)
 
-enum Tool { BIOME, HEIGHT, GROUND, ADD, REMOVE, START, OBJECT, ACTION, AREA, STAMP, ERASER, PATH, VEGETATION, NPC, FENCE, BLOCKS, BRIDGE, SCENES, ZONE, QUESTS, ITEMS }
+enum Tool { BIOME, HEIGHT, GROUND, ADD, REMOVE, START, OBJECT, ACTION, AREA, STAMP, ERASER, PATH, VEGETATION, NPC, FENCE, BLOCKS, BRIDGE, SCENES, ZONE, QUESTS, ITEMS, MUSIC }
 
-const TOOL_NAMES: Array[String] = ["Bioma", "Altura", "Chão", "Pôr hexágono", "Tirar hexágono", "Chegada", "Peças", "Ação", "Área", "Carimbo", "Borracha", "Caminho", "Vegetação", "NPC", "Cerca", "Bloqueios", "Ponte", "Cenas", "Zona", "Missões", "Itens"]
-const TOOL_ICONS: Array[String] = ["biome", "height", "ground", "hex_add", "hex_remove", "flag", "object", "action", "area", "stamp", "eraser", "path", "vegetation", "npc", "fence", "blocks", "bridge", "scene", "zone", "quest", "item"]
+const TOOL_NAMES: Array[String] = ["Bioma", "Altura", "Chão", "Pôr hexágono", "Tirar hexágono", "Chegada", "Peças", "Ação", "Área", "Carimbo", "Borracha", "Caminho", "Vegetação", "NPC", "Cerca", "Bloqueios", "Ponte", "Cenas", "Zona", "Missões", "Itens", "Música"]
+const TOOL_ICONS: Array[String] = ["biome", "height", "ground", "hex_add", "hex_remove", "flag", "object", "action", "area", "stamp", "eraser", "path", "vegetation", "npc", "fence", "blocks", "bridge", "scene", "zone", "quest", "item", "music"]
 const TOOL_HINTS: Array[String] = [
 	"Troca o bioma dos hexágonos que já existem. A altura só muda se você escolher uma abaixo.",
 	"Troca só a altura dos hexágonos que já existem.",
@@ -33,16 +33,18 @@ const TOOL_HINTS: Array[String] = [
 	"Pinta a zona escolhida, só nos hexágonos do bioma dela. Botão direito volta para a Comum.",
 	"As missões dos NPCs desta ilha, salvas na hora, fora do rascunho. No \"Vá até\", \"Escolher no mapa\" põe ou tira hexágonos do lugar.",
 	"Põe o item da lista no chão do hexágono, ou escolhe o que está nele. Botão direito tira.",
+	"Pinta a área de música escolhida. Botão direito tira os hexágonos de qualquer área de música.",
 ]
 ## Os grupos da coluna (map-editor/06): as ferramentas parecidas viram abas do grupo.
 const GROUPS: Array[Dictionary] = [
 	{"name": "Terreno", "icon": "biome", "tools": [Tool.BIOME, Tool.HEIGHT, Tool.ZONE, Tool.ADD, Tool.REMOVE]},
 	{"name": "Chão", "icon": "ground", "tools": [Tool.GROUND, Tool.PATH]},
 	{"name": "Peças", "icon": "object", "tools": [Tool.OBJECT, Tool.VEGETATION, Tool.BLOCKS, Tool.STAMP, Tool.ERASER, Tool.FENCE, Tool.BRIDGE]},
-	{"name": "Jogo", "icon": "flag", "tools": [Tool.START, Tool.ACTION, Tool.AREA, Tool.NPC, Tool.QUESTS, Tool.ITEMS, Tool.SCENES]},
+	{"name": "Jogo", "icon": "flag", "tools": [Tool.START, Tool.ACTION, Tool.AREA, Tool.MUSIC, Tool.NPC, Tool.QUESTS, Tool.ITEMS, Tool.SCENES]},
 ]
 const TAB_ICON_WIDTH := 18
 const NO_AREA_MESSAGE := "Crie ou escolha uma área no painel antes de pintar."
+const NO_SOUND_MESSAGE := "Crie ou escolha uma área de música no painel antes de pintar."
 const NO_ZONE_MESSAGE := "Escolha uma zona no painel antes de pintar."
 const BIOMES: Array[String] = ["temperate", "boreal", "stone", "hill", "mountain", "desert", "snow", "glacier", "volcano", "beach", "wshallow", "wdeep", "lshallow", "ldeep"]
 const BIOME_SWATCH_HEIGHT := 1
@@ -129,6 +131,8 @@ var object_panel: ObjectPanel
 var _object_section: Control
 var _object_done := false
 var area_panel: AreaPanel
+var sound_panel: SoundAreaPanel
+var _sound_section: Control
 var zone_panel: ZonePanel
 var _zone_section: Control
 var stamp_panel: StampPanel
@@ -305,6 +309,11 @@ func _init() -> void:
 	area_panel = AreaPanel.new()
 	area_panel.edited.connect(func(step: EditorHistory.Step, merge: bool) -> void: edited.emit(step, merge))
 	areas_box.add_child(area_panel)
+	var sounds_box := _section("Área de música")
+	_sound_section = sounds_box.get_parent()
+	sound_panel = SoundAreaPanel.new()
+	sound_panel.edited.connect(func(step: EditorHistory.Step, merge: bool) -> void: edited.emit(step, merge))
+	sounds_box.add_child(sound_panel)
 
 	var stamps_box := _section("Carimbo")
 	_stamp_section = stamps_box.get_parent()
@@ -468,6 +477,7 @@ func set_draft(draft: IslandDraft) -> void:
 	action_panel.set_draft(draft)
 	object_panel.set_draft(draft)
 	area_panel.set_draft(draft)
+	sound_panel.set_draft(draft)
 	stamp_panel.set_draft(draft)
 	path_panel.set_draft(draft)
 	fence_panel.set_draft(draft)
@@ -491,6 +501,7 @@ func refresh_panels() -> void:
 	object_panel.refresh()
 	blocks_panel.refresh()
 	area_panel.refresh()
+	sound_panel.refresh()
 	npc_panel.refresh()
 	item_panel.refresh()
 
@@ -548,7 +559,7 @@ func paint(draft: IslandDraft, center: Vector2i) -> Array[Vector2i]:
 		return changed
 	if tool == Tool.VEGETATION:
 		return _paint_vegetation(draft, center)
-	if _secondary and tool != Tool.AREA and tool != Tool.ERASER and tool != Tool.ZONE:
+	if _secondary and tool != Tool.AREA and tool != Tool.MUSIC and tool != Tool.ERASER and tool != Tool.ZONE:
 		return changed
 	if tool == Tool.START:
 		if draft.tiles.has(center) and draft.start != center and editable(draft, center):
@@ -589,6 +600,8 @@ func end_stroke(draft: IslandDraft) -> EditorHistory.Step:
 		action_panel.refresh()
 	elif tool == Tool.AREA:
 		area_panel.refresh()
+	elif tool == Tool.MUSIC:
+		sound_panel.refresh()
 	if step.actions_before != null and step.actions_before != draft.actions:
 		step.actions_after = draft.actions.duplicate(true)
 	else:
@@ -729,6 +742,21 @@ func _change(draft: IslandDraft, coord: Vector2i) -> bool:
 			if draft.tile_areas.get(coord, 0) == key:
 				return false
 			draft.tile_areas[coord] = key
+			return true
+		Tool.MUSIC:
+			if tile == null:
+				return false
+			if _secondary:
+				return draft.tile_sounds.erase(coord)
+			var sound := sound_panel.selected_key
+			if sound == 0:
+				if not _full_warned:
+					_full_warned = true
+					message.emit(NO_SOUND_MESSAGE)
+				return false
+			if draft.tile_sounds.get(coord, 0) == sound:
+				return false
+			draft.tile_sounds[coord] = sound
 			return true
 	return false
 
@@ -1351,6 +1379,7 @@ func _refresh() -> void:
 	_object_section.visible = tool == Tool.OBJECT
 	_action_section.visible = tool == Tool.ACTION
 	_area_section.visible = tool == Tool.AREA
+	_sound_section.visible = tool == Tool.MUSIC
 	_zone_section.visible = tool == Tool.ZONE
 	_stamp_section.visible = tool == Tool.STAMP
 	_path_section.visible = tool == Tool.PATH

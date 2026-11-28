@@ -1,0 +1,112 @@
+[
+	{
+		"id": 1,
+		"slug": "explore",
+		"name": "Explorar"
+	},
+	{
+		"id": 2,
+		"slug": "town_1",
+		"name": "Cidade 1"
+	},
+	{
+		"id": 3,
+		"slug": "town_2",
+		"name": "Cidade 2"
+	},
+	{
+		"id": 4,
+		"slug": "calm_1",
+		"name": "Campo 1"
+	},
+	{
+		"id": 5,
+		"slug": "calm_2",
+		"name": "Campo 2"
+	},
+	{
+		"id": 6,
+		"slug": "danger_1",
+		"name": "Perigo 1"
+	},
+	{
+		"id": 7,
+		"slug": "danger_2",
+		"name": "Perigo 2"
+	},
+	{
+		"id": 8,
+		"slug": "breeze",
+		"name": "Brisa (calma)"
+	},
+	{
+		"id": 9,
+		"slug": "still_lake",
+		"name": "Lago (calma)"
+	},
+	{
+		"id": 10,
+		"slug": "market",
+		"name": "Feira"
+	},
+	{
+		"id": 11,
+		"slug": "harbor",
+		"name": "Porto"
+	},
+	{
+		"id": 12,
+		"slug": "forest",
+		"name": "Bosque"
+	},
+	{
+		"id": 13,
+		"slug": "cave",
+		"name": "Caverna"
+	},
+	{
+		"id": 14,
+		"slug": "dunes",
+		"name": "Dunas"
+	},
+	{
+		"id": 15,
+		"slug": "snowfall",
+		"name": "Neve"
+	},
+	{
+		"id": 16,
+		"slug": "festival",
+		"name": "Festa"
+	},
+	{
+		"id": 17,
+		"slug": "night_waltz",
+		"name": "Valsa da noite"
+	},
+	{
+		"id": 18,
+		"slug": "ruins",
+		"name": "Ruínas"
+	},
+	{
+		"id": 19,
+		"slug": "road",
+		"name": "Estrada"
+	},
+	{
+		"id": 20,
+		"slug": "volcano",
+		"name": "Vulcão"
+	},
+	{
+		"id": 21,
+		"slug": "swamp",
+		"name": "Pântano"
+	},
+	{
+		"id": 22,
+		"slug": "tropical",
+		"name": "Ilha tropical"
+	}
+]

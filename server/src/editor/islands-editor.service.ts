@@ -65,7 +65,7 @@ export function toDraft(dto: IslandDraftDto): IslandDraft {
     name: dto.name,
     start: { q: dto.start.q, r: dto.start.r },
     tiles: dto.tiles.map(
-      ({ q, r, biome, height, variant, ground, area, bare, zone }) => ({
+      ({ q, r, biome, height, variant, ground, area, bare, zone, sound }) => ({
         q,
         r,
         biome,
@@ -77,6 +77,7 @@ export function toDraft(dto: IslandDraftDto): IslandDraft {
         ...(zone === undefined || zone === null || zone === biome
           ? {}
           : { zone }),
+        ...(sound === undefined || sound === null ? {} : { sound }),
       }),
     ),
     actions: dto.actions.map(({ action_type_id, tiles }) => ({
@@ -142,18 +143,33 @@ export function toDraft(dto: IslandDraftDto): IslandDraft {
         hidden,
       }),
     ),
-    areas: dto.areas.map(({ key, name, color_hex, spawn_count, species }) => ({
-      key,
-      name,
-      colorHex: color_hex,
-      spawnCount: spawn_count,
-      species: species.map((entry) => ({
-        speciesId: entry.species_id,
-        weight: entry.weight,
-        minLevel: entry.min_level,
-        maxLevel: entry.max_level,
-      })),
-    })),
+    areas: dto.areas.map(
+      ({ key, name, color_hex, spawn_count, species, tracks }) => ({
+        key,
+        name,
+        colorHex: color_hex,
+        spawnCount: spawn_count,
+        species: species.map((entry) => ({
+          speciesId: entry.species_id,
+          weight: entry.weight,
+          minLevel: entry.min_level,
+          maxLevel: entry.max_level,
+        })),
+        ...(tracks?.length ? { tracks } : {}),
+      }),
+    ),
+    ...(dto.sound_areas?.length
+      ? {
+          soundAreas: dto.sound_areas.map(
+            ({ key, name, color_hex, tracks }) => ({
+              key,
+              name,
+              colorHex: color_hex,
+              tracks,
+            }),
+          ),
+        }
+      : {}),
   };
 }
 
@@ -182,20 +198,34 @@ function toDto(draft: IslandDraft): IslandDraftDto {
         hidden,
       }),
     ),
-    areas: draft.areas.map(({ key, name, colorHex, spawnCount, species }) => ({
-      key,
-      name,
-      color_hex: colorHex,
-      spawn_count: spawnCount,
-      species: species.map((entry) => ({
-        species_id: entry.speciesId,
-        weight: entry.weight,
-        min_level: entry.minLevel,
-        max_level: entry.maxLevel,
-      })),
-    })),
+    areas: draft.areas.map(
+      ({ key, name, colorHex, spawnCount, species, tracks }) => ({
+        key,
+        name,
+        color_hex: colorHex,
+        spawn_count: spawnCount,
+        species: species.map((entry) => ({
+          species_id: entry.speciesId,
+          weight: entry.weight,
+          min_level: entry.minLevel,
+          max_level: entry.maxLevel,
+        })),
+        tracks: tracks ?? [],
+      }),
+    ),
+    sound_areas: (draft.soundAreas ?? []).map(
+      ({ key, name, colorHex, tracks }) => ({
+        key,
+        name,
+        color_hex: colorHex,
+        tracks,
+      }),
+    ),
   };
 }
+
+const trackRows = (tracks: number[]) =>
+  tracks.map((musicTrackId, position) => ({ musicTrackId, position }));
 
 @Injectable()
 export class IslandsEditorService {
@@ -360,6 +390,7 @@ export class IslandsEditorService {
       interiors,
       zones,
       items,
+      tracks,
     ] = await Promise.all([
       this.prisma.actionType.findMany({ select: { id: true } }),
       this.prisma.groundType.findMany({ select: { slug: true } }),
@@ -374,6 +405,7 @@ export class IslandsEditorService {
         select: { slug: true, biome: { select: { slug: true } } },
       }),
       this.prisma.item.findMany({ select: { id: true } }),
+      this.prisma.musicTrack.findMany({ select: { id: true } }),
     ]);
     return {
       actionTypeIds: new Set(actions.map(({ id }) => id)),
@@ -387,6 +419,7 @@ export class IslandsEditorService {
       bridgeSlugs: new Set(bridges.map(({ slug }) => slug)),
       propBlocks: blocks,
       zoneBiomes: new Map(zones.map(({ slug, biome }) => [slug, biome.slug])),
+      musicTrackIds: new Set(tracks.map(({ id }) => id)),
     };
   }
 
@@ -426,9 +459,24 @@ export class IslandsEditorService {
           colorHex: area.colorHex,
           spawnCount: area.spawnCount,
           species: { createMany: { data: area.species } },
+          tracks: { createMany: { data: trackRows(area.tracks ?? []) } },
         },
       });
       areaIds.set(area.key, created.id);
+    }
+    const soundAreaIds = new Map<number, number>();
+    for (const area of [...(draft.soundAreas ?? [])].sort(
+      (a, b) => a.key - b.key,
+    )) {
+      const created = await tx.islandSoundArea.create({
+        data: {
+          islandMapId: map.id,
+          name: area.name,
+          colorHex: area.colorHex,
+          tracks: { createMany: { data: trackRows(area.tracks) } },
+        },
+      });
+      soundAreaIds.set(area.key, created.id);
     }
 
     const biomeIds = new Map(
@@ -447,7 +495,7 @@ export class IslandsEditorService {
       ),
     );
     const tiles = draft.tiles.map(
-      ({ q, r, biome, height, variant, ground, area, bare, zone }) => ({
+      ({ q, r, biome, height, variant, ground, area, bare, zone, sound }) => ({
         islandMapId: map.id,
         q,
         r,
@@ -458,6 +506,7 @@ export class IslandsEditorService {
         areaId: area === undefined ? null : areaIds.get(area)!,
         bare: bare === true,
         biomeZoneId: zone === undefined ? null : zoneIds.get(zone)!,
+        soundAreaId: sound === undefined ? null : soundAreaIds.get(sound)!,
       }),
     );
     for (let first = 0; first < tiles.length; first += TILE_CHUNK) {

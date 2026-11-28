@@ -213,6 +213,15 @@ func get_row(table_name: String, id: int) -> Dictionary:
 	return by_id[id]
 
 
+## As músicas das áreas, na ordem dos ids (area-music/01).
+func music_tracks() -> Array[Dictionary]:
+	return _rows("music_tracks")
+
+
+func music_track(id: int) -> Dictionary:
+	return _rows_by_id.get("music_tracks", {}).get(id, {})
+
+
 ## A linha da voz, ou vazia (dialogue-voices/01).
 func get_voice(id: int) -> Dictionary:
 	return _rows_by_id.get("voices", {}).get(id, {})

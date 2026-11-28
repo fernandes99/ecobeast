@@ -12,6 +12,7 @@ import {
   MAX_NPC_TILES,
   MAX_NPCS,
   MAX_PROPS,
+  MAX_SOUND_AREAS,
   MAX_TRAILS,
   MAX_WALLS,
   publishError,
@@ -43,6 +44,7 @@ const known: KnownIds = {
     ['temperate_woods', 'temperate'],
     ['hill_scree', 'hill'],
   ]),
+  musicTrackIds: new Set([1, 2, 3, 4]),
 };
 
 function island(): IslandDraft {
@@ -1232,5 +1234,118 @@ describe('a fala das peças (prop-dialogue/01)', () => {
     expect(draftHash(draft)).not.toBe(plain);
     draft.props[0]!.dialogue = '';
     expect(draftHash(draft)).toBe(plain);
+  });
+});
+
+describe('as músicas das áreas (area-music/01)', () => {
+  function withMusic(): IslandDraft {
+    const draft = island();
+    draft.areas[0]!.tracks = [4];
+    draft.soundAreas = [
+      { key: 3, name: 'Vila', colorHex: '#C08040', tracks: [2, 3] },
+    ];
+    draft.tiles[0]!.sound = 3;
+    draft.tiles[1]!.sound = 3;
+    return draft;
+  }
+
+  it('aceita listas nas áreas e as áreas de música', () => {
+    expect(draftError(withMusic(), known)).toBeNull();
+  });
+
+  it('recusa música que não existe', () => {
+    const draft = withMusic();
+    draft.soundAreas![0]!.tracks = [2, 99];
+    expect(draftError(draft, known)).toBe(
+      'A área de música 3 tem uma música que não existe (99).',
+    );
+    const area = withMusic();
+    area.areas[0]!.tracks = [99];
+    expect(draftError(area, known)).toBe(
+      'A área 1 tem uma música que não existe (99).',
+    );
+  });
+
+  it('recusa música repetida na lista', () => {
+    const draft = withMusic();
+    draft.areas[0]!.tracks = [4, 4];
+    expect(draftError(draft, known)).toBe('A área 1 repete a música 4.');
+  });
+
+  it('recusa mais de 20 músicas numa lista', () => {
+    const draft = withMusic();
+    const many = new Set(Array.from({ length: 21 }, (_, i) => i + 1));
+    draft.soundAreas![0]!.tracks = [...many];
+    expect(draftError(draft, { ...known, musicTrackIds: many })).toBe(
+      'A área de música 3 passa de 20 músicas.',
+    );
+  });
+
+  it('recusa área de música sem nenhuma música', () => {
+    const draft = withMusic();
+    draft.soundAreas![0]!.tracks = [];
+    expect(draftError(draft, known)).toBe(
+      'A área de música "Vila" não tem nenhuma música.',
+    );
+  });
+
+  it('recusa nome e cor fora da regra', () => {
+    const name = withMusic();
+    name.soundAreas![0]!.name = '';
+    expect(draftError(name, known)).toBe(
+      'O nome da área de música 3 precisa ter de 1 a 40 caracteres.',
+    );
+    const color = withMusic();
+    color.soundAreas![0]!.colorHex = 'red';
+    expect(draftError(color, known)).toBe(
+      'A cor da área de música 3 precisa ser #RRGGBB.',
+    );
+  });
+
+  it('recusa mais áreas de música que o limite e keys repetidas', () => {
+    const draft = withMusic();
+    draft.soundAreas = Array.from({ length: MAX_SOUND_AREAS + 1 }, (_, i) => ({
+      key: i + 1,
+      name: `Área ${i + 1}`,
+      colorHex: '#112233',
+      tracks: [1],
+    }));
+    expect(draftError(draft, known)).toBe(
+      'A ilha pode ter no máximo 100 áreas de música.',
+    );
+    const twice = withMusic();
+    twice.soundAreas!.push({ ...twice.soundAreas![0]! });
+    expect(draftError(twice, known)).toBe('Duas áreas de música têm a key 3.');
+  });
+
+  it('recusa hexágono apontando para área de música que não existe', () => {
+    const draft = withMusic();
+    draft.tiles[2]!.sound = 8;
+    expect(draftError(draft, known)).toBe(
+      'O hexágono (0, 1) aponta para a área de música 8, que não existe.',
+    );
+  });
+
+  it('sem música, o hash é o de antes', () => {
+    const plain = island();
+    expect(canonicalDraft(plain)).not.toMatch(/sound|tracks/);
+    const empty = island();
+    empty.areas[0]!.tracks = [];
+    empty.soundAreas = [];
+    expect(draftHash(empty)).toBe(draftHash(plain));
+  });
+
+  it('a música entra no hash, com as áreas de música numeradas de novo', () => {
+    const draft = withMusic();
+    expect(draftHash(draft)).not.toBe(draftHash(island()));
+    const canonical = canonicalDraft(draft);
+    expect(canonical).toContain('"sound":1');
+    expect(canonical).toContain(
+      '"soundAreas":[{"key":1,"name":"Vila","colorHex":"#C08040","tracks":[2,3]}]',
+    );
+    expect(canonical).toContain('"tracks":[4]');
+    const order = withMusic();
+    order.soundAreas![0]!.tracks = [3, 2];
+    expect(draftHash(order)).not.toBe(draftHash(draft));
   });
 });

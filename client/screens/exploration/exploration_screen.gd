@@ -30,6 +30,7 @@ const LIVE_QUEST_TYPES: Array[StringName] = [&"stay_minutes", &"explore_percent"
 const CREATOR_CENTER := 0.24
 ## Na casa, o campo e a vila em volta do início já vêm descobertos (liora-intro/04). A revisar.
 const HOME_KNOWN_RADIUS := 30
+const EXPLORE_MUSIC_FADE_IN := 1.0
 const NOTHING_HERE_TEXT := "Nada por aqui."
 const NO_PATH_TEXT := "Não dá para chegar lá."
 const ARENA_LOCKED_TEXT := "Essa Arena ainda está trancada."
@@ -39,7 +40,6 @@ const TOUCH_REACH := 8.0
 const HIT_ALPHA := 0.5
 const ALMOST_LEVEL_UP_TEXT := "A equipe está a 1 XP do próximo nível."
 const SPAWNED_TEXT := "%s apareceu aqui. Toque em Procurar."
-const EXPLORE_MUSIC_FADE_IN := 1.0
 ## Pixels da arte por segundo ao subir ou descer de altura.
 const RISE_SPEED := 160.0
 ## O plano é o da linha um pouco abaixo dos pés, para a linha da frente não cobri-los.
@@ -253,6 +253,17 @@ func _open_menu() -> void:
 		Router.push(&"hub")
 
 
+## A lista de música do hexágono do Domador, ou a de Explorar (area-music/03); o mapa
+## sorteado toca a de Explorar, entrando aos poucos só na volta da luta.
+func _update_music(fade_in: float = 0.0) -> void:
+	if _map == null:
+		return
+	if _map.island_id == 0:
+		Music.play_explore(fade_in)
+	else:
+		Music.play_list(_map.music_of(_player_coord))
+
+
 func _exit_tree() -> void:
 	if _story_test:
 		Story.end_test()
@@ -304,7 +315,7 @@ func _begin() -> void:
 	_map_view.show()
 	_marker.show()
 	_message.hide_now()
-	Music.play_explore()
+	_update_music()
 	_encounter_button.disabled = false
 	_bag_button.disabled = false
 	if OS.is_debug_build():
@@ -477,6 +488,7 @@ func _walk(route: PackedVector2Array) -> void:
 		if coord != _player_coord and _map.has(coord):
 			origin = _player_coord
 			_player_coord = coord
+			_update_music()
 			Session.count_hex(_map.tile_at(coord).biome)
 			_map_view.set_current(coord)
 			_discover()
@@ -622,7 +634,7 @@ func _on_visibility_changed() -> void:
 		Session.send_island_discoveries()
 		Session.send_counters_ping()
 	if visible and _map != null:
-		Music.play_explore(EXPLORE_MUSIC_FADE_IN)
+		_update_music(EXPLORE_MUSIC_FADE_IN)
 		var fought := Session.take_fought_spawn()
 		_map.creatures.erase(fought)
 		_debug_spawn_ids.erase(fought)
@@ -703,6 +715,7 @@ func _teleport(coord: Vector2i) -> void:
 	_npc_target = null
 	_prop_target = -1
 	_player_coord = coord
+	_update_music()
 	_player_point = HexMapView.flat_center(coord)
 	_shown_rise = _map.rise_at(_player_point)
 	_marker.play_idle()

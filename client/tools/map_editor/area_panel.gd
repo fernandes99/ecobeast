@@ -35,6 +35,7 @@ var _species_box: VBoxContainer
 var _search: LineEdit
 var _results: ItemList
 var _result_ids: Array[int] = []
+var _tracks: TrackPicker
 
 
 func _init() -> void:
@@ -121,6 +122,11 @@ func _init() -> void:
 	_results.item_clicked.connect(func(index: int, _at: Vector2, _button: int) -> void: _add_result(index))
 	_selected_box.add_child(_results)
 
+	_selected_box.add_child(HSeparator.new())
+	_tracks = TrackPicker.new()
+	_tracks.changed.connect(_on_tracks_changed)
+	_selected_box.add_child(_tracks)
+
 	var delete := Button.new()
 	delete.text = "Apagar área"
 	delete.theme_type_variation = &"DangerButton"
@@ -194,6 +200,7 @@ func refresh() -> void:
 	_count_label.text = "%d hexágonos  ·  %d espécies%s" % [counts.get(selected_key, 0), species.size(), "  ·  falta pôr espécies" if species.is_empty() else ""]
 	_count_label.add_theme_color_override(&"font_color", UiPalette.WARNING if species.is_empty() else UiPalette.TEXT_SECONDARY)
 	_rebuild_species(species)
+	_tracks.set_tracks(area.get("tracks", []))
 
 
 func delete_area(key: int) -> void:
@@ -313,6 +320,16 @@ func _remove_species(species_id: int) -> void:
 			species.remove_at(index)
 	step.areas_after = _draft.areas.duplicate(true)
 	refresh()
+	edited.emit(step, false)
+
+
+func _on_tracks_changed(tracks: Array[int]) -> void:
+	var area := _selected_area()
+	if area.is_empty():
+		return
+	var step := _step("Músicas da área %d" % selected_key)
+	area["tracks"] = tracks.duplicate()
+	step.areas_after = _draft.areas.duplicate(true)
 	edited.emit(step, false)
 
 

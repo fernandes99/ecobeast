@@ -26,13 +26,15 @@ class Step:
 	var items_before: Variant = null
 	var items_after: Variant = null
 	var areas_after: Variant = null
+	var sound_areas_before: Variant = null
+	var sound_areas_after: Variant = null
 	var start_before: Variant = null
 	var start_after: Variant = null
 	var name_before: Variant = null
 	var name_after: Variant = null
 
 	func is_empty() -> bool:
-		return after.is_empty() and actions_after == null and props_after == null and trails_after == null and walls_after == null and bridges_after == null and areas_after == null and npcs_after == null and items_after == null and start_after == null and name_after == null
+		return after.is_empty() and actions_after == null and props_after == null and trails_after == null and walls_after == null and bridges_after == null and areas_after == null and sound_areas_after == null and npcs_after == null and items_after == null and start_after == null and name_after == null
 
 
 var _undo_redo := UndoRedo.new()
@@ -114,6 +116,9 @@ func _apply(step: Step, forward: bool) -> void:
 	var areas: Variant = step.areas_after if forward else step.areas_before
 	if areas != null:
 		_draft.areas = (areas as Array).duplicate(true)
+	var sound_areas: Variant = step.sound_areas_after if forward else step.sound_areas_before
+	if sound_areas != null:
+		_draft.sound_areas = (sound_areas as Array).duplicate(true)
 	var npcs: Variant = step.npcs_after if forward else step.npcs_before
 	if npcs != null:
 		_draft.npcs = (npcs as Array).duplicate(true)

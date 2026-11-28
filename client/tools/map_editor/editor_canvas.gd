@@ -85,6 +85,12 @@ var show_zones := false:
 	set(value):
 		show_zones = value
 		refresh_zones()
+var _sound_layer: HexTintLayer
+## A cor das áreas de música por cima, pela camada ou pela ferramenta Música (area-music/02).
+var show_sounds := false:
+	set(value):
+		show_sounds = value
+		refresh_sounds()
 var _area_stripes: HexTintLayer
 var _action_layer: HexTintLayer
 var _dim_layer: HexTintLayer
@@ -165,6 +171,8 @@ func _init() -> void:
 	add_child(_area_stripes)
 	_zone_layer = HexTintLayer.new(false, IslandDraft.MAX_TILES)
 	add_child(_zone_layer)
+	_sound_layer = HexTintLayer.new(true, IslandDraft.MAX_TILES)
+	add_child(_sound_layer)
 	_action_layer = HexTintLayer.new(false, IslandDraft.MAX_TILES)
 	add_child(_action_layer)
 	_blocks_layer = BlocksLayer.new()
@@ -202,6 +210,7 @@ func show_draft(draft: IslandDraft, fit: bool = true) -> void:
 	refresh_npcs()
 	refresh_marks()
 	refresh_zones()
+	refresh_sounds()
 	if fit and draft != null:
 		fit_whole_island()
 	_apply_view()
@@ -485,6 +494,28 @@ func refresh_zones(coords: Array[Vector2i] = []) -> void:
 			_zone_layer.set_hex(coord, Color(ZonePanel.color_of(tile.zone), AREA_ALPHA), tile.height)
 
 
+func refresh_sounds(coords: Array[Vector2i] = []) -> void:
+	if _sound_layer == null:
+		return
+	_sound_layer.visible = show_sounds
+	if not show_sounds or _draft == null:
+		_sound_layer.clear_all()
+		return
+	var colors: Dictionary[int, Color] = {}
+	for area: Variant in _draft.sound_areas:
+		colors[int((area as Dictionary).get("key", 0))] = Color.from_string(str(area.get("color_hex", "")), UiPalette.TEXT_MUTED)
+	var targets: Array[Vector2i] = coords
+	if targets.is_empty():
+		_sound_layer.clear_all()
+		targets.assign(_draft.tile_sounds.keys())
+	for coord: Vector2i in targets:
+		var tile: HexTile = _draft.tiles.get(coord)
+		var key: int = _draft.tile_sounds.get(coord, 0)
+		_sound_layer.clear_hex(coord)
+		if tile != null and colors.has(key):
+			_sound_layer.set_hex(coord, Color(colors[key], AREA_ALPHA), tile.height)
+
+
 ## Escurece todo hexágono fora da área `key`; 0 tira o foco.
 func set_area_focus(key: int) -> void:
 	if key == _focus_key:
@@ -542,6 +573,7 @@ func _process(_delta: float) -> void:
 	_overview.update_tiles(coords, _map)
 	refresh_marks(coords)
 	refresh_zones(coords)
+	refresh_sounds(coords)
 	# A altura do hexágono move os bloqueios desenhados nele.
 	_blocks_layer.queue_redraw()
 
@@ -661,13 +693,14 @@ func _apply_view() -> void:
 	if not overview:
 		_map_view.fixed_scale = _zoom
 		_map_view.position = _origin.round()
-	for layer: HexTintLayer in [_area_layer, _area_stripes, _action_layer, _dim_layer, _zone_layer]:
+	for layer: HexTintLayer in [_area_layer, _area_stripes, _action_layer, _dim_layer, _zone_layer, _sound_layer]:
 		layer.position = _overview.position if overview else _map_view.position
 		layer.scale = Vector2.ONE * _zoom
 		layer.set_raised(not overview)
 	_area_layer.visible = _show_areas
 	_area_stripes.visible = _show_areas
 	_zone_layer.visible = show_zones
+	_sound_layer.visible = show_sounds
 	_action_layer.visible = _show_actions
 	_blocks_layer.queue_redraw()
 	_overlay.queue_redraw()

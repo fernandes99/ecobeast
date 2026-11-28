@@ -89,6 +89,7 @@ describe('Ilhas do jogador (e2e)', () => {
     at(0, 1).area = 2;
     at(1, 0).ground = 'dirt_trail';
     at(-1, 1).bare = true;
+    (at(0, 0) as { sound?: number }).sound = 1;
     return {
       name,
       start: { q: 0, r: 0 },
@@ -161,7 +162,11 @@ describe('Ilhas do jogador (e2e)', () => {
           species: [
             { species_id: NILU, weight: 10, min_level: 7, max_level: 7 },
           ],
+          tracks: [6],
         },
+      ],
+      sound_areas: [
+        { key: 1, name: 'Vila', color_hex: '#C08040', tracks: [2, 3] },
       ],
     };
   }
@@ -391,6 +396,29 @@ describe('Ilhas do jogador (e2e)', () => {
           expect(spawn.level).toBe(7);
         }
       }
+    });
+
+    it('manda a lista de música de cada hexágono (area-music/01)', async () => {
+      const user = await newUser();
+      const { body } = await user.explore({ island_id: published }).expect(201);
+      const map = (
+        body as {
+          map: {
+            music: { id: number; tracks: string[] }[];
+            tiles: { q: number; r: number; music?: number }[];
+          };
+        }
+      ).map;
+      const at = (q: number, r: number) =>
+        map.tiles.find((tile) => tile.q === q && tile.r === r)!.music;
+      const town = map.music.find(({ tracks }) => tracks[0] === 'town_1')!;
+      const danger = map.music.find(({ tracks }) => tracks[0] === 'danger_1')!;
+      expect(town.tracks).toEqual(['town_1', 'town_2']);
+      expect(danger.tracks).toEqual(['danger_1']);
+      expect(at(0, 0)).toBe(town.id);
+      expect(at(-1, 0)).toBe(danger.id);
+      expect(at(0, 1)).toBe(danger.id);
+      expect(at(1, 0)).toBeUndefined();
     });
 
     it('Procurar enfrenta um Ecobeast da área no hexágono do Domador', async () => {

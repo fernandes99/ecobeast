@@ -102,6 +102,15 @@ export class DraftTileDto extends EditorHexDto {
   @IsOptional()
   @IsString(text('zone'))
   zone?: string | null;
+
+  @ApiPropertyOptional({
+    description:
+      'A `key` da área de música do hexágono (area-music/01). Sem ela, o hexágono não tem área de música.',
+    example: 1,
+  })
+  @IsOptional()
+  @IsInt(integer('sound'))
+  sound?: number;
 }
 
 export class DraftActionDto {
@@ -428,6 +437,44 @@ export class DraftAreaDto {
   @ValidateNested({ each: true })
   @Type(() => DraftAreaSpeciesDto)
   species: DraftAreaSpeciesDto[];
+
+  @ApiPropertyOptional({
+    type: [Number],
+    description:
+      'Os ids de `music_tracks` que tocam na área, em ordem, até 20 (area-music/01). Sem o campo, a área não tem música. Ao ler, sempre vem.',
+    example: [6, 7],
+  })
+  @IsOptional()
+  @IsArray(list('tracks'))
+  @IsInt({ each: true, ...integer('tracks') })
+  tracks?: number[];
+}
+
+export class DraftSoundAreaDto {
+  @ApiProperty({
+    description:
+      'Um número do próprio rascunho, para os hexágonos apontarem para a área de música. Ao ler, vêm numeradas de novo.',
+    example: 1,
+  })
+  @IsInt(integer('key'))
+  key: number;
+
+  @ApiProperty({ description: 'De 1 a 40 caracteres.', example: 'Vila' })
+  @IsString(text('name'))
+  name: string;
+
+  @ApiProperty({ description: 'A cor da área no editor.', example: '#C08040' })
+  @IsString(text('color_hex'))
+  color_hex: string;
+
+  @ApiProperty({
+    type: [Number],
+    description: 'Os ids de `music_tracks`, em ordem, de 1 a 20.',
+    example: [2, 3],
+  })
+  @IsArray(list('tracks'))
+  @IsInt({ each: true, ...integer('tracks') })
+  tracks: number[];
 }
 
 export class IslandDraftDto {
@@ -526,6 +573,17 @@ export class IslandDraftDto {
   @ValidateNested({ each: true })
   @Type(() => DraftAreaDto)
   areas: DraftAreaDto[];
+
+  @ApiPropertyOptional({
+    type: [DraftSoundAreaDto],
+    description:
+      'As áreas de música, até 100 (area-music/01). Sem o campo, a ilha fica sem elas. Ao ler, sempre vem.',
+  })
+  @IsOptional()
+  @IsArray(list('sound_areas'))
+  @ValidateNested({ each: true })
+  @Type(() => DraftSoundAreaDto)
+  sound_areas?: DraftSoundAreaDto[];
 }
 
 export class IslandDraftResponseDto extends IslandDraftDto {

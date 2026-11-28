@@ -41,6 +41,7 @@ func _run(tables: Dictionary) -> Array[String]:
 	_check_npcs()
 	_check_npc_appearance_parts()
 	_check_voices()
+	_check_music()
 	_check_biome_zones()
 	_check_tamer_levels()
 	return _errors
@@ -537,6 +538,12 @@ func _check_voices() -> void:
 	for slug: String in VOICES_REQUIRED:
 		if not _rows["voices"].any(func(row: Dictionary) -> bool: return row["slug"] == slug):
 			_table_error("voices", "falta a voz '%s'" % slug)
+
+
+## O hexágono sem lista toca a música de Explorar (area-music/01).
+func _check_music() -> void:
+	if not _rows["music_tracks"].any(func(row: Dictionary) -> bool: return row["slug"] == "explore"):
+		_table_error("music_tracks", "falta a música 'explore'")
 
 
 ## A Comum de cada bioma é a zona com o slug dele (biome-zones/01).

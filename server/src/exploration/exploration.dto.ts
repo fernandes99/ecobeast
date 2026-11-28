@@ -73,6 +73,26 @@ export class MapTileDto extends HexCoordDto {
     example: true,
   })
   bare?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Só nas ilhas: o `id` da lista de `music` que toca no hexágono (area-music/01). Sem ele, toca a música de Explorar.',
+    example: 1,
+  })
+  music?: number;
+}
+
+export class MapMusicDto {
+  @ApiProperty({ description: 'De 1 em diante, só neste mapa.', example: 1 })
+  id: number;
+
+  @ApiProperty({
+    type: [String],
+    description:
+      'Os slugs de `music_tracks`, em ordem; o jogo sorteia uma por vez.',
+    example: ['town_1', 'town_2'],
+  })
+  tracks: string[];
 }
 
 export class MapCreatureDto extends HexCoordDto {
@@ -315,6 +335,13 @@ export class ExplorationMapDto {
 
   @ApiProperty({ type: [MapTileDto] })
   tiles: MapTileDto[];
+
+  @ApiPropertyOptional({
+    type: [MapMusicDto],
+    description:
+      'Só nas ilhas: as listas de música usadas pelos hexágonos (area-music/01).',
+  })
+  music?: MapMusicDto[];
 
   @ApiProperty({
     type: [MapCreatureDto],

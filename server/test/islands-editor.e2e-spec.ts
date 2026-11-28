@@ -22,6 +22,7 @@ interface Tile {
   area?: number;
   bare?: boolean;
   zone?: string;
+  sound?: number;
 }
 
 interface DraftProp {
@@ -58,11 +59,18 @@ interface Draft {
   walls?: { type: string; points: number[] }[];
   bridges?: { type: string; points: number[]; width?: number }[];
   npcs?: DraftNpc[];
+  sound_areas?: {
+    key: number;
+    name: string;
+    color_hex: string;
+    tracks: number[];
+  }[];
   areas: {
     key: number;
     name: string;
     color_hex: string;
     spawn_count: number;
+    tracks?: number[];
     species: {
       species_id: number;
       weight: number;
@@ -512,6 +520,72 @@ describe('Editor de ilhas (e2e)', () => {
         .expect(400);
       expect(response.body.message).toBe(
         'bare precisa ser verdadeiro ou falso.',
+      );
+    });
+  });
+
+  describe('as músicas das áreas (area-music/01)', () => {
+    function withMusic(): Draft {
+      const body = draft();
+      body.areas[0]!.tracks = [4];
+      body.sound_areas = [
+        { key: 2, name: 'Vila', color_hex: '#C08040', tracks: [2, 3] },
+      ];
+      body.tiles[0]!.sound = 2;
+      body.tiles[1]!.sound = 2;
+      return body;
+    }
+
+    it('salva, lê de volta e publica as listas e as áreas de música', async () => {
+      const body = withMusic();
+      const id = await create(body);
+      const read = (await call('get', `/islands/${id}`).expect(200))
+        .body as Draft;
+      expect(read.areas[0]!.tracks).toEqual([4]);
+      expect(read.sound_areas).toEqual([
+        { key: 1, name: 'Vila', color_hex: '#C08040', tracks: [2, 3] },
+      ]);
+      const sounds = read.tiles.filter((tile) => tile.sound === 1);
+      expect(sounds).toHaveLength(2);
+      expect(read.tiles.filter((tile) => 'sound' in tile)).toHaveLength(2);
+
+      const published = await call('post', `/islands/${id}/publish`).expect(
+        200,
+      );
+      expect(published.body.status).toBe('published');
+      const area = await prisma.islandSoundArea.findFirstOrThrow({
+        where: { islandMap: { islandId: id, kind: 'published' } },
+        include: { tracks: { orderBy: { position: 'asc' } }, tiles: true },
+      });
+      expect(area.tracks.map(({ musicTrackId }) => musicTrackId)).toEqual([
+        2, 3,
+      ]);
+      expect(area.tiles).toHaveLength(2);
+    });
+
+    it('lê uma ilha sem música com as listas vazias', async () => {
+      const id = await create();
+      const read = (await call('get', `/islands/${id}`).expect(200))
+        .body as Draft;
+      expect(read.sound_areas).toEqual([]);
+      expect(read.areas[0]!.tracks).toEqual([]);
+    });
+
+    it('recusa uma música que não existe (400)', async () => {
+      const body = withMusic();
+      body.sound_areas![0]!.tracks = [2, 999];
+      const response = await call('post', '/islands').send(body).expect(400);
+      expect(response.body.message).toBe(
+        'A área de música 2 tem uma música que não existe (999).',
+      );
+    });
+
+    it('recusa uma área de música sem música (400)', async () => {
+      const body = withMusic();
+      body.sound_areas![0]!.tracks = [];
+      const response = await call('post', '/islands').send(body).expect(400);
+      expect(response.body.message).toBe(
+        'A área de música "Vila" não tem nenhuma música.',
       );
     });
   });

@@ -93,6 +93,7 @@ export class IslandsService {
       npcs,
       areas,
       items,
+      soundAreas,
     ] = await Promise.all([
       client.islandMap.findUniqueOrThrow({ where: { id: islandMapId } }),
       client.islandTile.findMany({
@@ -137,14 +138,25 @@ export class IslandsService {
       client.islandArea.findMany({
         where: { islandMapId },
         orderBy: { id: 'asc' },
-        include: { species: { orderBy: { speciesId: 'asc' } } },
+        include: {
+          species: { orderBy: { speciesId: 'asc' } },
+          tracks: { orderBy: { position: 'asc' } },
+        },
       }),
       client.islandGroundItem.findMany({
         where: { islandMapId },
         orderBy: { key: 'asc' },
       }),
+      client.islandSoundArea.findMany({
+        where: { islandMapId },
+        orderBy: { id: 'asc' },
+        include: { tracks: { orderBy: { position: 'asc' } } },
+      }),
     ]);
     const keys = new Map(areas.map((area, index) => [area.id, index + 1]));
+    const soundKeys = new Map(
+      soundAreas.map((area, index) => [area.id, index + 1]),
+    );
     return {
       name: map.name,
       start: { q: map.startQ, r: map.startR },
@@ -159,6 +171,7 @@ export class IslandsService {
           areaId,
           bare,
           biomeZone,
+          soundAreaId,
         }) => ({
           q,
           r,
@@ -169,6 +182,9 @@ export class IslandsService {
           ...(areaId === null ? {} : { area: keys.get(areaId)! }),
           ...(bare ? { bare } : {}),
           ...(biomeZone === null ? {} : { zone: biomeZone.slug }),
+          ...(soundAreaId === null
+            ? {}
+            : { sound: soundKeys.get(soundAreaId)! }),
         }),
       ),
       actions: actions.map(({ actionTypeId, tiles: occupied }) => ({
@@ -241,18 +257,33 @@ export class IslandsService {
         once,
         hidden,
       })),
-      areas: areas.map(({ id, name, colorHex, spawnCount, species }) => ({
-        key: keys.get(id)!,
-        name,
-        colorHex,
-        spawnCount,
-        species: species.map(({ speciesId, weight, minLevel, maxLevel }) => ({
-          speciesId,
-          weight,
-          minLevel,
-          maxLevel,
-        })),
-      })),
+      areas: areas.map(
+        ({ id, name, colorHex, spawnCount, species, tracks }) => ({
+          key: keys.get(id)!,
+          name,
+          colorHex,
+          spawnCount,
+          species: species.map(({ speciesId, weight, minLevel, maxLevel }) => ({
+            speciesId,
+            weight,
+            minLevel,
+            maxLevel,
+          })),
+          ...(tracks.length
+            ? { tracks: tracks.map(({ musicTrackId }) => musicTrackId) }
+            : {}),
+        }),
+      ),
+      ...(soundAreas.length
+        ? {
+            soundAreas: soundAreas.map(({ id, name, colorHex, tracks }) => ({
+              key: soundKeys.get(id)!,
+              name,
+              colorHex,
+              tracks: tracks.map(({ musicTrackId }) => musicTrackId),
+            })),
+          }
+        : {}),
     };
   }
 }

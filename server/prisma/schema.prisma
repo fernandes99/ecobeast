@@ -319,6 +319,21 @@ model Voice {
   @@schema("ecobeasts")
 }
 
+/// O catálogo das músicas de fundo das áreas (.specs/area-music).
+model MusicTrack {
+  id   Int    @id @default(autoincrement())
+  /// O arquivo assets/music/<slug>.ogg do jogo. CHECK ^[a-z0-9_]+$ (migration area_music)
+  slug String @unique
+  /// O que o editor mostra. CHECK 1–40 caracteres (migration area_music)
+  name String
+
+  areaTracks      IslandAreaTrack[]
+  soundAreaTracks IslandSoundAreaTrack[]
+
+  @@map("music_tracks")
+  @@schema("ecobeasts")
+}
+
 model Npc {
   id              Int     @id @default(autoincrement())
   /// CHECK ^[a-z0-9_]+$ (migration island_npcs)
@@ -1322,6 +1337,7 @@ model IslandMap {
   actions     IslandAction[]
   actionTiles IslandActionTile[]
   areas       IslandArea[]
+  soundAreas  IslandSoundArea[]
   props       IslandProp[]
   trails      IslandTrail[]
   walls       IslandWall[]
@@ -1350,18 +1366,22 @@ model IslandTile {
   bare         Boolean @default(false)
   /// A zona do hexágono; nulo é a Comum do bioma (biome-zones/03).
   biomeZoneId  Int?    @map("biome_zone_id")
+  /// A área de música do hexágono (area-music/01).
+  soundAreaId  Int?    @map("sound_area_id")
 
-  islandMap  IslandMap   @relation(fields: [islandMapId], references: [id], onDelete: Cascade)
-  biomeZone  BiomeZone?  @relation(fields: [biomeZoneId], references: [id], onDelete: SetNull)
-  biome      Biome       @relation(fields: [biomeId], references: [id], onDelete: Restrict)
-  area       IslandArea? @relation(fields: [areaId], references: [id], onDelete: SetNull)
-  groundType GroundType? @relation(fields: [groundTypeId], references: [id], onDelete: Restrict)
+  islandMap  IslandMap        @relation(fields: [islandMapId], references: [id], onDelete: Cascade)
+  biomeZone  BiomeZone?       @relation(fields: [biomeZoneId], references: [id], onDelete: SetNull)
+  biome      Biome            @relation(fields: [biomeId], references: [id], onDelete: Restrict)
+  area       IslandArea?      @relation(fields: [areaId], references: [id], onDelete: SetNull)
+  groundType GroundType?      @relation(fields: [groundTypeId], references: [id], onDelete: Restrict)
+  soundArea  IslandSoundArea? @relation(fields: [soundAreaId], references: [id], onDelete: SetNull)
 
   @@id([islandMapId, q, r])
   @@index([biomeId])
   @@index([areaId])
   @@index([groundTypeId])
   @@index([biomeZoneId])
+  @@index([soundAreaId])
   @@map("island_tiles")
   @@schema("ecobeasts")
 }
@@ -1464,6 +1484,7 @@ model IslandArea {
 
   islandMap IslandMap           @relation(fields: [islandMapId], references: [id], onDelete: Cascade)
   species   IslandAreaSpecies[]
+  tracks    IslandAreaTrack[]
   tiles     IslandTile[]
 
   @@index([islandMapId])
@@ -1487,6 +1508,55 @@ model IslandAreaSpecies {
   @@id([areaId, speciesId])
   @@index([speciesId])
   @@map("island_area_species")
+  @@schema("ecobeasts")
+}
+
+/// Uma música da lista de uma área de Ecobeasts (area-music/01).
+model IslandAreaTrack {
+  areaId       Int @map("area_id")
+  musicTrackId Int @map("music_track_id")
+  /// A ordem na lista, de 0 em diante.
+  position     Int
+
+  area       IslandArea @relation(fields: [areaId], references: [id], onDelete: Cascade)
+  musicTrack MusicTrack @relation(fields: [musicTrackId], references: [id], onDelete: Restrict)
+
+  @@id([areaId, musicTrackId])
+  @@index([musicTrackId])
+  @@map("island_area_tracks")
+  @@schema("ecobeasts")
+}
+
+/// Uma área de música: os hexágonos que tocam a mesma lista (area-music/01).
+model IslandSoundArea {
+  id          Int    @id @default(autoincrement())
+  islandMapId Int    @map("island_map_id")
+  /// CHECK 1–40 caracteres (migration area_music)
+  name        String
+  /// Só para o editor. CHECK ^#[0-9A-Fa-f]{6}$ (migration area_music)
+  colorHex    String @map("color_hex")
+
+  islandMap IslandMap              @relation(fields: [islandMapId], references: [id], onDelete: Cascade)
+  tracks    IslandSoundAreaTrack[]
+  tiles     IslandTile[]
+
+  @@index([islandMapId])
+  @@map("island_sound_areas")
+  @@schema("ecobeasts")
+}
+
+model IslandSoundAreaTrack {
+  soundAreaId  Int @map("sound_area_id")
+  musicTrackId Int @map("music_track_id")
+  /// A ordem na lista, de 0 em diante.
+  position     Int
+
+  soundArea  IslandSoundArea @relation(fields: [soundAreaId], references: [id], onDelete: Cascade)
+  musicTrack MusicTrack      @relation(fields: [musicTrackId], references: [id], onDelete: Restrict)
+
+  @@id([soundAreaId, musicTrackId])
+  @@index([musicTrackId])
+  @@map("island_sound_area_tracks")
   @@schema("ecobeasts")
 }
 

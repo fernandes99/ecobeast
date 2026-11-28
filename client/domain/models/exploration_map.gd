@@ -37,6 +37,9 @@ var walls: Array[MapWall] = []:
 var npcs: Array[MapNpc] = []
 ## As pontes (bridges/01).
 var bridges: Array[MapBridge] = []
+## As listas de música da ilha, pelo id (area-music/03), e a lista de cada hexágono.
+var music_lists: Dictionary[int, PackedStringArray] = {}
+var tile_music: Dictionary[Vector2i, int] = {}
 ## As linhas de bloqueio das peças no chão plano (free-objects/01), postas pela tela
 ## com `set_prop_lines`; o índice das paredes as leva junto.
 var _prop_lines: Array[PackedVector2Array] = []
@@ -72,6 +75,11 @@ func has(coord: Vector2i) -> bool:
 
 func tile_at(coord: Vector2i) -> HexTile:
 	return tiles.get(coord)
+
+
+## A lista de música do hexágono; vazia toca a música de Explorar (area-music/03).
+func music_of(coord: Vector2i) -> PackedStringArray:
+	return music_lists.get(tile_music.get(coord, 0), PackedStringArray())
 
 
 ## Se dá para passar a pé de um hexágono ao outro sem subir nem descer um paredão.
@@ -454,6 +462,11 @@ static func from_dict(d: Dictionary) -> ExplorationMap:
 		var tile: HexTile = HexTile.from_dict(tile_dict) if tile_dict is Dictionary else null
 		if tile != null:
 			map.tiles[tile.coord] = tile
+			if (tile_dict as Dictionary).has("music"):
+				map.tile_music[tile.coord] = DictFields.get_int(tile_dict, "music")
+	for list_dict: Variant in DictFields.get_array(d, "music"):
+		if list_dict is Dictionary:
+			map.music_lists[DictFields.get_int(list_dict, "id")] = PackedStringArray(DictFields.get_array(list_dict, "tracks"))
 	for creature_dict: Variant in DictFields.get_array(d, "creatures"):
 		var creature: MapCreature = MapCreature.from_dict(creature_dict) if creature_dict is Dictionary else null
 		if creature != null:

@@ -57,6 +57,7 @@ export const CATALOG_TABLES: readonly CatalogTable[] = [
   table('palettes', 'palette'),
   table('appearance_parts', 'appearancePart'),
   table('voices', 'voice'),
+  table('music_tracks', 'musicTrack'),
   table('npcs', 'npc'),
   table('npc_appearance_parts', 'npcAppearancePart', [
     'npc_id',

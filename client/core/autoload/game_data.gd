@@ -145,6 +145,14 @@ func get_npc(id: int) -> Dictionary:
 	return catalog.get_row("npcs", id)
 
 
+func music_tracks() -> Array[Dictionary]:
+	return catalog.music_tracks()
+
+
+func music_track(id: int) -> Dictionary:
+	return catalog.music_track(id)
+
+
 ## A linha da voz (`slug`, `chars_per_second`, `letters_per_blip`, `pitch_variation`), ou vazia.
 func get_voice(id: int) -> Dictionary:
 	return catalog.get_voice(id)

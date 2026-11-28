@@ -23,6 +23,7 @@ import {
   rollAreaSpawns,
   spawnAreas,
 } from '../domain/islands/area-spawns.js';
+import { musicOfTiles } from '../domain/islands/area-music.js';
 import { minuteOfDay } from '../domain/world-clock/world-clock.js';
 import { type HexCoord, hexKey } from '../domain/exploration/hex.js';
 import { rockHexes } from '../domain/exploration/map-rocks.js';
@@ -232,6 +233,7 @@ export class ExplorationService {
       lockedInteriorIds,
       questPlaces,
       groundItems,
+      musicTracks,
     ] = await Promise.all([
       this.islands.readTypeBlocks(),
       speciesBornAt(this.prisma, minute),
@@ -240,7 +242,12 @@ export class ExplorationService {
       this.islandTamers.lockedInteriorIds(userId, island.id),
       this.quests.places(userId, island.id),
       this.groundItems.available(userId, island.id, draft.items ?? []),
+      this.prisma.musicTrack.findMany({ select: { id: true, slug: true } }),
     ]);
+    const music = musicOfTiles(
+      draft,
+      new Map(musicTracks.map(({ id, slug }) => [id, slug])),
+    );
     const spawns = rollAreaSpawns(
       areasBornIn(spawnAreas(draft, typeBlocks), born),
       secureRandom,
@@ -263,17 +270,22 @@ export class ExplorationService {
         start: draft.start,
         // A área de cada hexágono fica no servidor.
         tiles: draft.tiles.map(
-          ({ q, r, biome, height, variant, ground, bare, zone }) => ({
-            q,
-            r,
-            biome,
-            height,
-            variant,
-            ...(ground === undefined ? {} : { ground }),
-            ...(bare === true ? { bare } : {}),
-            ...(zone === undefined ? {} : { zone }),
-          }),
+          ({ q, r, biome, height, variant, ground, bare, zone }) => {
+            const list = music.byTile.get(hexKey({ q, r }));
+            return {
+              q,
+              r,
+              biome,
+              height,
+              variant,
+              ...(ground === undefined ? {} : { ground }),
+              ...(bare === true ? { bare } : {}),
+              ...(zone === undefined ? {} : { zone }),
+              ...(list === undefined ? {} : { music: list }),
+            };
+          },
         ),
+        music: music.lists,
         creatures: spawns.map(toMapCreatureDto),
         tamers: [],
         island: { id: island.id, name: island.name },

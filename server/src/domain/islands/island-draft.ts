@@ -46,6 +46,8 @@ export const MAX_DIALOGUE_LENGTH = 2_000;
 export const MAX_GROUND_ITEMS = 500;
 export const MAX_GROUND_ITEM_QUANTITY = 99;
 export const MAX_GROUND_ITEM_KEY = 2_147_483_647;
+export const MAX_AREA_TRACKS = 20;
+export const MAX_SOUND_AREAS = 100;
 
 export interface DraftTile extends HexCoord {
   biome: Biome;
@@ -57,6 +59,8 @@ export interface DraftTile extends HexCoord {
   bare?: boolean;
   /** O slug da zona, só fora da Comum (biome-zones/03). */
   zone?: string;
+  /** A `key` da área de música (area-music/01). */
+  sound?: number;
 }
 
 export interface DraftAction {
@@ -149,6 +153,15 @@ export interface DraftArea {
   colorHex: string;
   spawnCount: number;
   species: DraftAreaSpecies[];
+  /** Os ids de `music_tracks`, em ordem (area-music/01). */
+  tracks?: number[];
+}
+
+export interface DraftSoundArea {
+  key: number;
+  name: string;
+  colorHex: string;
+  tracks: number[];
 }
 
 export interface IslandDraft {
@@ -163,6 +176,7 @@ export interface IslandDraft {
   npcs?: DraftNpc[];
   items?: DraftItem[];
   areas: DraftArea[];
+  soundAreas?: DraftSoundArea[];
 }
 
 export interface KnownIds {
@@ -180,6 +194,7 @@ export interface KnownIds {
   propBlocks: TypeBlocks;
   /** O bioma de cada zona, pelo slug. */
   zoneBiomes: ReadonlyMap<string, string>;
+  musicTrackIds: ReadonlySet<number>;
 }
 
 const at = ({ q, r }: HexCoord): string => `(${q}, ${r})`;
@@ -648,6 +663,64 @@ export function draftError(draft: IslandDraft, known: KnownIds): string | null {
     const error = areaError(area, known);
     if (error) return error;
   }
+  return soundAreasError(draft, known);
+}
+
+function tracksError(
+  owner: string,
+  tracks: number[],
+  known: KnownIds,
+): string | null {
+  if (tracks.length > MAX_AREA_TRACKS) {
+    return `${owner} passa de ${MAX_AREA_TRACKS} músicas.`;
+  }
+  const seen = new Set<number>();
+  for (const id of tracks) {
+    if (!known.musicTrackIds.has(id)) {
+      return `${owner} tem uma música que não existe (${id}).`;
+    }
+    if (seen.has(id)) return `${owner} repete a música ${id}.`;
+    seen.add(id);
+  }
+  return null;
+}
+
+function soundAreasError(draft: IslandDraft, known: KnownIds): string | null {
+  const soundAreas = draft.soundAreas ?? [];
+  if (soundAreas.length > MAX_SOUND_AREAS) {
+    return `A ilha pode ter no máximo ${MAX_SOUND_AREAS} áreas de música.`;
+  }
+  const keys = new Set<number>();
+  for (const { key } of soundAreas) {
+    if (keys.has(key)) return `Duas áreas de música têm a key ${key}.`;
+    keys.add(key);
+  }
+  for (const tile of draft.tiles) {
+    if (tile.sound !== undefined && !keys.has(tile.sound)) {
+      return `O hexágono ${at(tile)} aponta para a área de música ${tile.sound}, que não existe.`;
+    }
+  }
+  for (const area of soundAreas) {
+    if (!validName(area.name)) {
+      return `O nome da área de música ${area.key} precisa ter de 1 a 40 caracteres.`;
+    }
+    if (!COLOR_HEX.test(area.colorHex)) {
+      return `A cor da área de música ${area.key} precisa ser #RRGGBB.`;
+    }
+    if (area.tracks.length === 0) {
+      return `A área de música "${area.name}" não tem nenhuma música.`;
+    }
+    const error = tracksError(
+      `A área de música ${area.key}`,
+      area.tracks,
+      known,
+    );
+    if (error) return error;
+  }
+  for (const area of draft.areas) {
+    const error = tracksError(`A área ${area.key}`, area.tracks ?? [], known);
+    if (error) return error;
+  }
   return null;
 }
 
@@ -696,23 +769,43 @@ const byRowThenColumn = (a: HexCoord, b: HexCoord): number =>
 export function canonicalDraft(draft: IslandDraft): string {
   const areas = [...draft.areas].sort((a, b) => a.key - b.key);
   const renumber = new Map(areas.map((area, index) => [area.key, index + 1]));
+  const soundAreas = [...(draft.soundAreas ?? [])].sort(
+    (a, b) => a.key - b.key,
+  );
+  const soundKeys = new Map(
+    soundAreas.map((area, index) => [area.key, index + 1]),
+  );
   return JSON.stringify({
     name: draft.name,
     start: { q: draft.start.q, r: draft.start.r },
     tiles: [...draft.tiles]
       .sort(byRowThenColumn)
-      .map(({ q, r, biome, height, variant, ground, area, bare, zone }) => ({
-        q,
-        r,
-        biome,
-        height,
-        variant,
-        ground: ground ?? null,
-        area: area === undefined ? null : renumber.get(area),
-        // Só quando verdadeira: uma ilha sem marcas tem o hash de antes.
-        ...(bare === true ? { bare: true } : {}),
-        ...(zone === undefined ? {} : { zone }),
-      })),
+      .map(
+        ({
+          q,
+          r,
+          biome,
+          height,
+          variant,
+          ground,
+          area,
+          bare,
+          zone,
+          sound,
+        }) => ({
+          q,
+          r,
+          biome,
+          height,
+          variant,
+          ground: ground ?? null,
+          area: area === undefined ? null : renumber.get(area),
+          // Só quando verdadeira: uma ilha sem marcas tem o hash de antes.
+          ...(bare === true ? { bare: true } : {}),
+          ...(zone === undefined ? {} : { zone }),
+          ...(sound === undefined ? {} : { sound: soundKeys.get(sound) }),
+        }),
+      ),
     actions: draft.actions.map(({ actionTypeId, tiles }) => ({
       actionTypeId,
       tiles: [...tiles].sort(byRowThenColumn).map(({ q, r }) => ({ q, r })),
@@ -803,20 +896,34 @@ export function canonicalDraft(draft: IslandDraft): string {
             })),
         }
       : {}),
-    areas: areas.map(({ key, name, colorHex, spawnCount, species }) => ({
-      key: renumber.get(key),
-      name,
-      colorHex,
-      spawnCount,
-      species: [...species]
-        .sort((a, b) => a.speciesId - b.speciesId)
-        .map(({ speciesId, weight, minLevel, maxLevel }) => ({
-          speciesId,
-          weight,
-          minLevel,
-          maxLevel,
-        })),
-    })),
+    areas: areas.map(
+      ({ key, name, colorHex, spawnCount, species, tracks }) => ({
+        key: renumber.get(key),
+        name,
+        colorHex,
+        spawnCount,
+        species: [...species]
+          .sort((a, b) => a.speciesId - b.speciesId)
+          .map(({ speciesId, weight, minLevel, maxLevel }) => ({
+            speciesId,
+            weight,
+            minLevel,
+            maxLevel,
+          })),
+        // Só com músicas: uma ilha sem música tem o hash de antes.
+        ...(tracks?.length ? { tracks: [...tracks] } : {}),
+      }),
+    ),
+    ...(soundAreas.length
+      ? {
+          soundAreas: soundAreas.map(({ key, name, colorHex, tracks }) => ({
+            key: soundKeys.get(key),
+            name,
+            colorHex,
+            tracks: [...tracks],
+          })),
+        }
+      : {}),
   });
 }
 
