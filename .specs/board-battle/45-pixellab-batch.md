@@ -1,0 +1,45 @@
+# 45. As folhas da luta que chegam do PixelLab
+
+- **Status:** em andamento (o dono manda os zips aos poucos)
+- **Depende de:** [07](07-battle-sprites.md), [17](17-idle-facing.md), [41](41-battle-sprite-size.md), [42](42-ruvo-line-pixellab.md)
+
+## Contexto
+
+Em 2026-11-28, o dono começou a mandar os zips do PixelLab dos Ecobeasts que já têm as animações da luta: "Vou te mandando os zips dos ecobeasts que já animações para batalha, vai colocando elas no projeto". Os primeiros foram os da linha da Nilu (Nilu, Nilgar e Nilgorr), na exportação em pastas (`Idle/animations/<Idle|Walking>/<direção>/`, `Idle/rotations/` e `metadata.json`), com o idle e o walk nas 8 direções.
+
+## Escopo
+
+- Cada zip em `art-source/<slug>/pixellab.zip`, como veio, e as folhas `idle.png` e `walk.png` em `client/assets/creatures/<slug>/battle/`, pelo `battle_sheets.py`, com os `.import` do Godot.
+- A tabela abaixo, com uma linha por Ecobeast que chegar.
+
+## Fora do escopo
+
+- Mudar o jogo: o `BattleSheets` acha as folhas pelo slug, e quem as ganha deixa de usar o `front.png` reduzido na luta.
+- Gerar no PixelLab, que gasta os créditos do dono.
+
+## Requisitos
+
+- **RF-01:** Antes de gerar as folhas, o zip passa no `check_battle.py <slug> <zip>`, com o canvas da regra da [41](41-battle-sprite-size.md). Um zip fora da regra não entra: Claude avisa o dono.
+- **RF-02:** As folhas saem com as 5 vistas do idle e do walk quando o zip tem as 8 direções. Uma animação com outro nome, ou uma vista sem animação, se resolve pelo `art-source/<slug>/battle.json`, como na [43](43-custom-pixellab.md).
+
+| Ecobeast | Chegou em | Canvas | Célula | Altura do idle / walk | Largura do idle / walk |
+| --- | --- | --- | --- | --- | --- |
+| Nilu | 2026-11-28 | 48 | 60 | 37 / 37 px | 41 / 41 px |
+| Nilgar | 2026-11-28 | 64 | 76 | 55 / 55 px | 54 / 65 px |
+| Nilgorr | 2026-11-28 | 80 | 104 | 69 / 71 px | 77 / 72 px |
+
+## Critérios de aceite
+
+- [x] O `check_battle.py` passa em cada Ecobeast da tabela.
+- [x] As folhas têm 5 linhas e 8 quadros por linha.
+- [ ] O dono vê cada um na luta (pela luta de teste do F1, para quem não aparece cedo).
+
+## Verificação
+
+```bash
+cd server && npm run start:dev
+python -I .claude/skills/creature-sprites/scripts/check_battle.py <slug> art-source/<slug>/pixellab.zip
+python -I .claude/skills/creature-sprites/scripts/battle_sheets.py <slug>
+python -I .claude/skills/creature-sprites/scripts/check_battle.py <slug>
+godot --headless --path client --import
+```

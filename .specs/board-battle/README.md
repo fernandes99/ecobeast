@@ -99,6 +99,7 @@ A luta nova substitui a de hoje em Explorar zona. A luta atual deixa de ser usad
 | 42 | [42-ruvo-line-pixellab](42-ruvo-line-pixellab.md) | A linha do Ruvo inteira do PixelLab: o idle e o walk do Ruvo, do Ruvak e do Ruvaroth nas 5 vistas, no modelo `dog`, com o boneco do Ruvak só como exemplo | concluída (falta o dono ver no jogo) |
 | 43 | [43-custom-pixellab](43-custom-pixellab.md) | A linha do Seedlet do PixelLab (Seedlet, Grovequill e Arbornix), no modelo Custom, com o `battle.json` escolhendo as animações descritas em texto e o walk do Arbornix igual ao voo do idle, e a largura máxima na luta subindo para 96 px | concluída (falta o dono ver no jogo) |
 | 44 | [44-galecrest-flying](44-galecrest-flying.md) | O Galecrest voando, do PixelLab: o lado da animação `flying`, as outras vistas pairando e o walk igual ao idle | concluída (falta o dono ver no jogo) |
+| 45 | [45-pixellab-batch](45-pixellab-batch.md) | As folhas da luta que chegam do PixelLab, uma linha por Ecobeast: a Nilu, o Nilgar e o Nilgorr primeiro | em andamento (o dono manda os zips aos poucos) |
 
 O desenho compartilhado está no [architecture.md](architecture.md).
 
