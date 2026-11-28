@@ -18,7 +18,7 @@ O dono escolheu o conceito e os nomes, e trouxe as três imagens. Aprovou a prop
 
 ## Fora do escopo
 
-- As folhas `idle.png` e `walk.png`: saem da skill `creature-sprites`, numa entrega própria. Sem elas, a espécie aparece no mapa com o marcador padrão.
+- As folhas `idle.png` e `walk.png`: saem da skill `creature-sprites`, numa entrega própria. Sem elas, a espécie aparece no mapa com o marcador padrão. Em 2026-11-28, elas foram feitas pela skill, nas alturas da regra (Clod 10, Crag 19 e Ingot 28 pixels): o Clod com o contorno do `spritekit`, o Crag com as pedras nas costas e as patas de pedra rachada com lava, e o Ingot com as placas de metal em faixas e as patas em broca.
 - `server/prisma/seed-data/`: é só a foto da carga inicial. Um banco recriado do zero não terá esta linha.
 
 ## Requisitos
