@@ -31,6 +31,10 @@ Em 2026-11-28, o dono começou a mandar os zips do PixelLab dos Ecobeasts que j�
 | Hushling | 2026-11-28 | 48 | 68 | 44 / 45 px | 43 / 48 px |
 | Ingot | 2026-11-28 | 80 | 108 | 66 / 67 px | 74 / 74 px |
 | Crag | 2026-11-28 | 80 (a regra pede 64) | 100 | 58 / 64 px | 66 / 64 px |
+| Clod | 2026-11-28 | 48 | 64 | 40 / 41 px | 43 / 42 px |
+| Tidebud | 2026-11-28 | 48 | 56 | 41 / 41 px | 27 / 27 px |
+
+O idle do Tidebud é o walk dele, a pedido do dono ("a mesma animação de walk vai ser para o idle dele"): o `art-source/tidebud/battle.json` aponta as 5 vistas do idle para a animação `walk`, de 9 quadros. Ele flutua, então parado e andando têm o mesmo balanço.
 
 O zip do Crag veio no canvas de 80, e a regra pede 64 para o 1,0 m dele, então ele fica quase do tamanho do Ingot (66 px). O dono decidiu usar assim mesmo ("Usar assim mesmo"), e o `check_battle.py` dele falha só no canvas, como exceção aceita.
 
