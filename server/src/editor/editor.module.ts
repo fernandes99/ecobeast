@@ -17,6 +17,8 @@ import { PropTypesEditorController } from './prop-types-editor.controller.js';
 import { PropTypesEditorService } from './prop-types-editor.service.js';
 import { SkillsEditorController } from './skills-editor.controller.js';
 import { SkillsEditorService } from './skills-editor.service.js';
+import { TamersEditorController } from './tamers-editor.controller.js';
+import { TamersEditorService } from './tamers-editor.service.js';
 
 @Module({
   imports: [AuthModule, BundleModule, InteriorsModule, IslandsModule],
@@ -28,6 +30,7 @@ import { SkillsEditorService } from './skills-editor.service.js';
     PropTypesEditorController,
     QuestsEditorController,
     SkillsEditorController,
+    TamersEditorController,
   ],
   providers: [
     InteriorsEditorService,
@@ -36,6 +39,7 @@ import { SkillsEditorService } from './skills-editor.service.js';
     PropTypesEditorService,
     QuestsEditorService,
     SkillsEditorService,
+    TamersEditorService,
     EditorGuard,
   ],
 })

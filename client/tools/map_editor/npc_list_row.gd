@@ -19,6 +19,7 @@ var name_text := ""
 var description := ""
 var _placed_chip: Label
 var _quests_chip: Label
+var _tamer_chip: Label
 
 
 func _init(id: int, button_group: ButtonGroup) -> void:
@@ -59,6 +60,10 @@ func _init(id: int, button_group: ButtonGroup) -> void:
 	top.add_child(_placed_chip)
 	_quests_chip = _chip(UiPalette.PRIMARY)
 	top.add_child(_quests_chip)
+	_tamer_chip = _chip(UiPalette.DANGER)
+	_tamer_chip.text = "Domador"
+	_tamer_chip.visible = false
+	top.add_child(_tamer_chip)
 	var about := _label(description, UiPalette.TEXT_SECONDARY)
 	about.add_theme_font_size_override(&"font_size", DESCRIPTION_FONT_SIZE)
 	texts.add_child(about)
@@ -81,6 +86,15 @@ func set_counts(placed: int, quests: int) -> void:
 	elif placed > 0:
 		lines.append("Já está nesta ilha. Clicar escolhe o primeiro dele no mapa.")
 	button.tooltip_text = "\n".join(lines)
+
+
+## Domador fixo da ilha aberta (npc-fixed-teams/01).
+func set_tamer(on: bool) -> void:
+	_tamer_chip.visible = on
+
+
+func is_tamer() -> bool:
+	return _tamer_chip.visible
 
 
 func matches(query: String) -> bool:

@@ -8,6 +8,7 @@ const PROP_TYPES_PATH := "/v1/editor/prop-types"
 const NPCS_PATH := "/v1/editor/npcs"
 const INTERIORS_PATH := "/v1/editor/interiors"
 const QUESTS_PATH := "/v1/editor/quests"
+const TAMERS_PATH := "/v1/editor/tamers"
 const TIMEOUT_SECONDS := 60.0
 const NOT_FOUND := 404
 const FORBIDDEN := 403
@@ -127,6 +128,23 @@ static func move_quest(id: int, up: bool) -> ApiResponse:
 ## Nulo pede todas as missões que contam.
 static func set_required_quests(island_id: int, required: Variant) -> ApiResponse:
 	return await _call(HTTPClient.METHOD_PUT, "%s/%d/required-quests" % [ISLANDS_PATH, island_id], {"required_quests": required})
+
+
+## Os Domadores fixos (npc-fixed-teams/01), gravados na hora, fora do rascunho.
+static func island_tamers(island_id: int) -> ApiResponse:
+	return await _call(HTTPClient.METHOD_GET, "%s/%d/tamers" % [ISLANDS_PATH, island_id])
+
+
+static func read_tamer(npc_id: int) -> ApiResponse:
+	return await _call(HTTPClient.METHOD_GET, "%s/%d" % [TAMERS_PATH, npc_id])
+
+
+static func save_tamer(npc_id: int, body: Dictionary) -> ApiResponse:
+	return await _call(HTTPClient.METHOD_PUT, "%s/%d" % [TAMERS_PATH, npc_id], body)
+
+
+static func delete_tamer(npc_id: int) -> ApiResponse:
+	return await _call(HTTPClient.METHOD_DELETE, "%s/%d" % [TAMERS_PATH, npc_id])
 
 
 static func _call(method: HTTPClient.Method, path: String, body: Variant = null) -> ApiResponse:

@@ -17,6 +17,8 @@ const DIALOGUE_STEP := "Diálogo do NPC"
 const APPEARANCE_SCREEN := "res://screens/appearance/appearance_screen.tscn"
 const APPEARANCE_WINDOW_SIZE := Vector2i(540, 960)
 const LISTEN_FALLBACK := "Olá! Tudo bem por aqui?"
+const TAMER_TIP := "Faz deste NPC um Domador da ilha, com o formato e a equipe. Grava na hora, fora do desfazer."
+const TAMER_SAVE_FIRST := "Salve a ilha antes de pôr um Domador."
 
 var npc_id := 0
 var selected := -1
@@ -44,6 +46,8 @@ var _dialogue: TextEdit
 var _action_option: OptionButton
 var _appearance_button: Button
 var _voice_option: OptionButton
+var _tamer_button: Button
+var _tamers: Dictionary[int, bool] = {}
 var _preview: TamerGreetingPanel
 var _group := ButtonGroup.new()
 var _catalog: NpcCatalogForm
@@ -98,6 +102,11 @@ func _init() -> void:
 	_appearance_button.pressed.connect(_open_appearance)
 	_selected_box.add_child(_appearance_button)
 	_build_voice_row()
+	_tamer_button = Button.new()
+	_tamer_button.text = "Domador"
+	_tamer_button.focus_mode = Control.FOCUS_NONE
+	_tamer_button.pressed.connect(_open_tamer)
+	_selected_box.add_child(_tamer_button)
 
 	var action_row := HBoxContainer.new()
 	_selected_box.add_child(action_row)
@@ -226,6 +235,22 @@ func set_draft(draft: IslandDraft) -> void:
 	_draft = draft
 	select(-1)
 	_load_quests()
+	_load_tamers()
+
+
+func _load_tamers() -> void:
+	_tamers.clear()
+	var island_id := _draft.id if _draft != null else 0
+	if island_id > 0:
+		var response := await EditorApi.island_tamers(island_id)
+		if _draft == null or _draft.id != island_id:
+			return
+		if response.ok and response.data is Dictionary:
+			for row: Dictionary in response.data.get("tamers", []):
+				_tamers[int(row.get("npc_id", 0))] = true
+		elif not response.ok:
+			message.emit(response.error, true)
+	_refresh_list()
 
 
 func _load_quests() -> void:
@@ -258,6 +283,8 @@ func refresh() -> void:
 	var row := GameData.get_npc(int(npc.get("npc_id", 0)))
 	_appearance_button.visible = TamerAppearance.for_npc(int(npc.get("npc_id", 0))) != null
 	_voice_option.select(maxi(0, _voice_option.get_item_index(int(row.get("voice_id", 0)))))
+	_tamer_button.disabled = _draft.id <= 0
+	_tamer_button.tooltip_text = TAMER_TIP if _draft.id > 0 else TAMER_SAVE_FIRST
 	var coord := _draft.npc_coord(selected)
 	var walk := _draft.npc_tiles(selected).size() + 1
 	_selected_label.text = "%s  ·  (%d, %d)  ·  passeio de %d hexágonos" % [row.get("name", "?"), coord.x, coord.y, walk]
@@ -286,6 +313,7 @@ func _refresh_list() -> void:
 		var row := _rows[id]
 		row.button.set_pressed_no_signal(id == npc_id)
 		row.set_counts(placed.get(id, 0), _quests.quests_of(id).size() if loaded else -1)
+		row.set_tamer(_tamers.has(id))
 		row.button.visible = row.matches(query)
 		if placed.has(id):
 			here.append(id)
@@ -539,6 +567,28 @@ func _open_appearance() -> void:
 			refresh()
 			looks_changed.emit())
 	window.close_requested.connect(window.queue_free)
+	add_child(window)
+	window.popup_centered()
+
+
+func _open_tamer() -> void:
+	var id := _selected_npc_id()
+	var island_id := _draft.id if _draft != null else 0
+	if id <= 0 or island_id <= 0:
+		return
+	_tamer_button.disabled = true
+	var response := await EditorApi.read_tamer(id)
+	if _draft == null or _draft.id != island_id or _selected_npc_id() != id:
+		return
+	_tamer_button.disabled = false
+	if not response.ok:
+		message.emit(response.error, true)
+		return
+	var window := TamerWindow.new()
+	window.setup(id, island_id, response.data.get("tamer") if response.data is Dictionary else null)
+	window.saved.connect(func(text: String) -> void:
+		message.emit(text, false)
+		_load_tamers())
 	add_child(window)
 	window.popup_centered()
 

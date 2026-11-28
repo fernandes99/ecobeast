@@ -22,6 +22,8 @@ const CATALOG_WRITERS = [
   'test/quests-editor.e2e-spec.ts',
   // Cria e apaga um NPC, uma ilha de teste com itens no chão e a missão dela.
   'test/ground-items.e2e-spec.ts',
+  // Cria e apaga NPCs, ilhas, uma sala e uma Arena, e põe Domadores pelo editor.
+  'test/tamers-editor.e2e-spec.ts',
 ];
 
 export default defineConfig({

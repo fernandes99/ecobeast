@@ -314,7 +314,7 @@ Entram com as iniciativas do [roadmap](../roadmap.md); não têm arquivo no MVP.
 
 - `weathers`.
 - `zones` não vai existir como seleção de zonas: a [wild-battle](../wild-battle/) trocou isso pelo mapa hexagonal, e `biomes` e `species_biomes` substituem `zone_encounters`. As colunas `evolutions.zone_id` e `creature_instances.caught_zone_id` seguem nulas até uma iniciativa decidir o que guardam.
-- `npc_tamers` e `npc_tamer_creatures` (a equipe fixa, `npc-fixed-teams` no roadmap), `arenas` (`id`, `slug`, `name`, `element_id`, `npc_tamer_id`, `badge_name`, `sort_order`).
+- A equipe fixa e as Arenas já existem com outros nomes: `tamers` e `tamer_creatures` (a [auralis/04](../auralis/04-island-tamers.md), montados pelo F2 na [npc-fixed-teams](../npc-fixed-teams/)) e `arenas` (a [auralis/05](../auralis/05-arenas.md)).
 
 ### Estado do jogador (no servidor)
 
