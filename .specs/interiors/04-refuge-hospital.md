@@ -45,6 +45,8 @@ O pacote tem, em `Tilesets/`, a folha `Interior/Sprites/FDR_Interior.png` (pared
 
 - **RF-06:** `interior_objects.action_type_id`: int, nulo, FK `action_types` com `on delete restrict`. As rotas da sala o devolvem em cada objeto, e o `PUT` do editor o grava; um tipo que não existe dá 400 "O objeto tem uma ação que não existe.".
 - **RF-07:** No jogo, o `InteriorObject` ganha o `action_type_id` (0 sem ação). No F2, com a ferramenta Objeto e um objeto escolhido, a linha "Ação" mostra a ação dele (Nenhuma ou os tipos do catálogo) e a troca, com o desfazer.
+- **RF-07a:** Na paleta do F2, a folha `refuge` é a aba "Refúgio", e um clique (sem arrastar) num móvel de mais de um tile dela escolhe a peça inteira (`InteriorPalette.PIECES`).
+- **RF-07b:** Mover um objeto no F2 leva junto os bloqueios que estavam dentro dele no começo do arrasto (a linha de baixo ou o móvel inteiro, como as macas), e apagá-lo os tira, menos onde outro objeto ou uma parede sólida ainda bloqueia. Antes, só a linha de baixo ia junto, e mover uma maca deixava bloqueios para trás.
 
 ### A máquina de cura
 

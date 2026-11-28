@@ -80,15 +80,28 @@ func object_at(cell: Vector2i) -> int:
 	return best
 
 
-## Move o objeto, preso dentro da sala, com os bloqueios da linha de baixo dele.
-func move_object(index: int, cell: Vector2i) -> bool:
+## Os bloqueios dentro do objeto, relativos ao canto dele: a linha de baixo, ou o móvel
+## inteiro, como as macas do Refúgio (interiors/04).
+func object_block_offsets(index: int) -> Array[Vector2i]:
+	var item := interior.objects[index]
+	var offsets: Array[Vector2i] = []
+	for cell: Vector2i in interior.blocks:
+		if item.rect().has_point(cell):
+			offsets.append(cell - item.cell)
+	return offsets
+
+
+## Move o objeto, preso dentro da sala, com os bloqueios `offsets` (os do começo do
+## arrasto), para não levar junto os das paredes por onde ele passa.
+func move_object(index: int, cell: Vector2i, offsets: Array[Vector2i]) -> bool:
 	var item := interior.objects[index]
 	var target := Vector2i(clampi(cell.x, 0, interior.width - item.size.x), clampi(cell.y, 0, interior.height - item.size.y))
 	if target == item.cell:
 		return false
-	_unblock_foot(index)
+	_unblock_offsets(index, offsets)
 	item.cell = target
-	_block_foot(item)
+	for offset: Vector2i in offsets:
+		set_block(target + offset, true)
 	return true
 
 
@@ -97,7 +110,7 @@ func set_object_action(index: int, type_id: int) -> void:
 
 
 func remove_object(index: int) -> void:
-	_unblock_foot(index)
+	_unblock_offsets(index, object_block_offsets(index))
 	interior.objects.remove_at(index)
 
 
@@ -113,13 +126,15 @@ func _block_foot(item: InteriorObject) -> void:
 		set_block(cell, true)
 
 
-## Desmarca a linha de baixo do objeto, menos onde outro objeto ou uma parede sólida
-## ainda bloqueia.
-func _unblock_foot(index: int) -> void:
-	for cell: Vector2i in _foot_cells(interior.objects[index]):
+## Desmarca esses bloqueios do objeto, menos onde outro objeto ou uma parede sólida ainda
+## bloqueia.
+func _unblock_offsets(index: int, offsets: Array[Vector2i]) -> void:
+	var item := interior.objects[index]
+	for offset: Vector2i in offsets:
+		var cell := item.cell + offset
 		var kept := false
 		for other: int in interior.objects.size():
-			if other != index and _foot_cells(interior.objects[other]).has(cell):
+			if other != index and interior.objects[other].rect().has_point(cell):
 				kept = true
 		var wall := interior.tile_at("wall", cell)
 		if wall != null and InteriorTiles.is_solid(wall.sheet, wall.atlas):

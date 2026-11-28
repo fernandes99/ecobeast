@@ -38,6 +38,7 @@ var _stroke_secondary := false
 var _selected_object := -1
 var _selected_npc := -1
 var _drag_offset := Vector2i.ZERO
+var _drag_blocks: Array[Vector2i] = []
 var _last_id := 0
 
 var _rooms_button: Button
@@ -320,7 +321,7 @@ func _on_stroke_moved(cell: Vector2i) -> void:
 	if not layer.is_empty():
 		_paint_at(layer, cell)
 	elif _tool == &"object" and not _stroke_secondary and _selected_object >= 0:
-		if _draft.move_object(_selected_object, cell - _drag_offset):
+		if _draft.move_object(_selected_object, cell - _drag_offset, _drag_blocks):
 			_canvas.refresh_objects()
 			_refresh_selection()
 	elif _tool == &"block":
@@ -365,6 +366,7 @@ func _start_object(cell: Vector2i) -> void:
 		_canvas.refresh_objects()
 	_selected_object = index
 	_drag_offset = cell - _draft.interior.objects[index].cell
+	_drag_blocks = _draft.object_block_offsets(index)
 	_refresh_selection()
 
 
