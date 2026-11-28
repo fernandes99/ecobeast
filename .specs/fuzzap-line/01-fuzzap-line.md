@@ -66,7 +66,7 @@ A linha nova do dono ([README](README.md#contexto)). Siga a [snelt-line/01](../s
 
 **Arte**
 
-- **RF-08:** Os `front.png` são de 512×512, recortados pelo `crop_line.py`, que tira o fundo branco pela cor dos cantos, com o Blizzvolt espelhado depois, para olhar para a direita. Os raios, os cristais e os flocos soltos em volta ficam com cada forma, como as gotas de veneno do Sandlurk. Depois, o `make_faces.py` grava o `face.png` pelo quadrado do `faces.json`; o calculado pegava o raio e a orelha, então os dois foram postos à mão: `[128, 196, 204]` e `[272, 112, 186]`.
+- **RF-08:** Os `front.png` são de 512×512, recortados pelo `crop_line.py`, que tira o fundo branco pela cor dos cantos, com o Blizzvolt espelhado depois, para olhar para a direita. Os raios, os cristais e os flocos soltos em volta ficam com cada forma, como as gotas de veneno do Sandlurk. Depois, o `make_faces.py` grava o `face.png` pelo quadrado do `faces.json`; o calculado pegava o raio e a orelha, então os dois foram postos à mão: `[128, 196, 204]` e `[272, 112, 186]`. Em 2026-11-28, o `front.png` do Fuzzap foi recortado de novo (`crop_line.py ... fuzzap -`, sem refazer o do Blizzvolt, que é espelhado): o primeiro recorte tinha levado o cristal, o floco e a faísca soltos do Blizzvolt, e o Fuzzap ficava pequeno e encostado à esquerda; o quadrado do rosto passou a `[172, 134, 282]`, no mesmo enquadramento de antes.
 
   ```bash
   python -I .claude/skills/creature-sprites/scripts/crop_line.py art-source/fuzzap/line.webp fuzzap blizzvolt
