@@ -64,3 +64,4 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 | --- | --- | --- | --- |
 | 1 | [01-fuzzap-line](01-fuzzap-line.md) | As duas espécies, os `front.png`, os `face.png` e as folhas do mapa | concluída |
 | 2 | [02-volt-skills](02-volt-skills.md) | Quatro Técnicas novas nos learnsets | concluída |
+| 3 | [03-fuzzap-rarity](03-fuzzap-rarity.md) | O Fuzzap e o Blizzvolt viram Raros | concluída (falta o dono conferir no F1) |

@@ -61,3 +61,4 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 | --- | --- | --- | --- |
 | 1 | [01-glimshell-line](01-glimshell-line.md) | As três espécies, os `front.png` e as folhas do mapa | concluída (falta o dono conferir no jogo) |
 | 2 | [02-light-skills](02-light-skills.md) | Quatro Técnicas de Luz nos learnsets | concluída (falta o dono conferir no jogo) |
+| 3 | [03-glimshell-rarity](03-glimshell-rarity.md) | O Glimshell, o Lumoshell e o Prismback viram Raros | concluída (falta o dono conferir no F1) |

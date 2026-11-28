@@ -25,7 +25,7 @@ O dono escolheu o conceito e os nomes, e trouxe as três imagens. Aprovou a prop
 
 **Espécies**
 
-- **RF-01:** Três espécies novas, todas com `growth_rate_id` = Médio, `rarity_id` = Incomum, `capture_rate` = 45 e `gender_ratio` = 0.5. Crag evolui do Clod, e Ingot do Crag.
+- **RF-01:** Três espécies novas, todas com `growth_rate_id` = Médio, `rarity_id` = Incomum (depois, a [08](08-clod-rarity.md) fez o Clod Comum e o Ingot Raro), `capture_rate` = 45 e `gender_ratio` = 0.5. Crag evolui do Clod, e Ingot do Crag.
 
 | id  | name  | Elementos     | XP  | Altura (m) | Peso (kg) | Descrição (Bestiário)                                                                                    |
 | --- | ----- | ------------- | --- | ---------- | --------- | -------------------------------------------------------------------------------------------------------- |

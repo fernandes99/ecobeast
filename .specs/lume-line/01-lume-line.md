@@ -16,7 +16,7 @@ A linha nova do dono ([README](README.md#contexto)). Os números são _a revisar
 
 **Espécies**
 
-- **RF-01:** Três espécies novas, todas com crescimento Médio (2), raridade Incomum (2), captura 45 e `gender_ratio` 0.5. O Owlume evolui do Lume, e o Noclume do Owlume.
+- **RF-01:** Três espécies novas, todas com crescimento Médio (2), raridade Incomum (2) (depois, a [03](03-noclume-rarity.md) fez o Noclume Raro), captura 45 e `gender_ratio` 0.5. O Owlume evolui do Lume, e o Noclume do Owlume.
 
   | id | slug | name | Elementos | XP | Altura (m) | Peso (kg) |
   | --- | --- | --- | --- | --- | --- | --- |

@@ -16,7 +16,7 @@ A linha nova do dono ([README](README.md#contexto)). Siga a [snelt-line/01](../s
 
 **Espécies**
 
-- **RF-01:** Duas espécies novas, com crescimento Rápido (1), raridade Comum (1) e `gender_ratio` 0.5. O Blizzvolt evolui do Fuzzap.
+- **RF-01:** Duas espécies novas, com crescimento Rápido (1), raridade Comum (1) (depois, a [03](03-fuzzap-rarity.md) fez as duas Raras) e `gender_ratio` 0.5. O Blizzvolt evolui do Fuzzap.
 
   | id | slug | name | Elementos | XP | Captura | Altura (m) | Peso (kg) |
   | --- | --- | --- | --- | --- | --- | --- | --- |

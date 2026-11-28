@@ -63,7 +63,7 @@ A evolução segue o caminho 1 do [ponto aberto](README.md#ponto-aberto-a-evolu�
   | Snekit | 35 | 30 | 40 |
   | Venomaw | — | 6 | 10 |
 
-- **RF-07:** Em `species_day_phases`, as duas só têm a Tarde (2) e o Final de tarde (3).
+- **RF-07:** Em `species_day_phases`, as duas só têm a Tarde (2) e o Final de tarde (3). Depois, a [03](03-snekit-morning.md) deu a Manhã ao Snekit.
 
 **Arte**
 

@@ -16,7 +16,7 @@ A linha nova do dono ([README](README.md#contexto)). Siga a [hopling-line/01](..
 
 **Espécies**
 
-- **RF-01:** Três espécies novas, com crescimento Lento (3), raridade Incomum (2) e `gender_ratio` 0.5. O Lumoshell evolui do Glimshell, e o Prismback do Lumoshell.
+- **RF-01:** Três espécies novas, com crescimento Lento (3), raridade Incomum (2) (depois, a [03](03-glimshell-rarity.md) fez as três Raras) e `gender_ratio` 0.5. O Lumoshell evolui do Glimshell, e o Prismback do Lumoshell.
 
   | id | slug | name | Elementos | XP | Captura | Altura (m) | Peso (kg) |
   | --- | --- | --- | --- | --- | --- | --- | --- |

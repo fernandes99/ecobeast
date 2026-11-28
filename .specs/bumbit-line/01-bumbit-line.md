@@ -17,7 +17,7 @@ A linha nova do dono ([README](README.md#contexto)). Siga a [budflit-line/01](..
 
 **Espécies**
 
-- **RF-01:** Três espécies novas, com crescimento Médio (2), raridade Comum (1) e `gender_ratio` 0.5. O Buzzwork evolui do Bumbit, e o Bloomarch do Buzzwork.
+- **RF-01:** Três espécies novas, com crescimento Médio (2), raridade Comum (1) e `gender_ratio` 0.5. O Buzzwork evolui do Bumbit, e o Bloomarch do Buzzwork. Depois, a [03](03-bloomarch-rarity.md) fez o Bloomarch Incomum.
 
   | id | slug | name | Elementos | XP | Captura | Altura (m) | Peso (kg) |
   | --- | --- | --- | --- | --- | --- | --- | --- |

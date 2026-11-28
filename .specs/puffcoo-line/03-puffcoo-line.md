@@ -107,7 +107,7 @@ Ele escolheu os nomes, aprovou a ficha proposta por Claude, mudou a evolução p
   | Puffcoo | 60 | 20 | 40 | — | 15 |
   | Galecrest | 5 | — | 20 | 30 | — |
 
-- **RF-09:** As duas espécies só nascem de dia. Em `species_day_phases`, cada uma tem Manhã (1), Tarde (2) e Final de tarde (3), e não tem Noite (4).
+- **RF-09:** As duas espécies só nascem de dia. Em `species_day_phases`, cada uma tem Manhã (1), Tarde (2) e Final de tarde (3), e não tem Noite (4). Depois, a [04](04-puffcoo-all-day.md) deu a Noite à Puffcoo.
 
 ## Critérios de aceite
 

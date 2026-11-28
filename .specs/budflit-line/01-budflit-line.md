@@ -17,7 +17,7 @@ A linha nova do dono ([README](README.md#contexto)). Siga a [nectoad-line/01](..
 
 **Espécies**
 
-- **RF-01:** Três espécies novas, com crescimento Médio (2), raridade Comum (1) e `gender_ratio` 0.5. A Cheerwing evolui do Budflit, e a Galafly da Cheerwing.
+- **RF-01:** Três espécies novas, com crescimento Médio (2), raridade Comum (1) e `gender_ratio` 0.5. A Cheerwing evolui do Budflit, e a Galafly da Cheerwing. Depois, a [03](03-galafly-rarity.md) fez a Galafly Incomum.
 
   | id | slug | name | Elementos | XP | Captura | Altura (m) | Peso (kg) |
   | --- | --- | --- | --- | --- | --- | --- | --- |

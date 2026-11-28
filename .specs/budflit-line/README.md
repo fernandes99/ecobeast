@@ -81,3 +81,4 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 | --- | --- | --- | --- |
 | 1 | [01-budflit-line](01-budflit-line.md) | As três espécies, os `front.png`, os `face.png` e as folhas do mapa | concluída (falta o dono conferir no jogo) |
 | 2 | [02-cheer-skills](02-cheer-skills.md) | Três Técnicas novas nos learnsets | concluída (falta o dono conferir no jogo) |
+| 3 | [03-galafly-rarity](03-galafly-rarity.md) | A Galafly vira Incomum | concluída (falta o dono conferir no F1) |

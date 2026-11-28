@@ -81,3 +81,4 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 | --- | --- | --- | --- |
 | 1 | [01-bumbit-line](01-bumbit-line.md) | As três espécies, os `front.png`, os `face.png` e as folhas do mapa | concluída (falta o dono conferir no jogo) |
 | 2 | [02-hive-skills](02-hive-skills.md) | A marca Melado e quatro Técnicas novas nos learnsets | concluída (falta o dono conferir no jogo) |
+| 3 | [03-bloomarch-rarity](03-bloomarch-rarity.md) | O Bloomarch vira Incomum | concluída (falta o dono conferir no F1) |
