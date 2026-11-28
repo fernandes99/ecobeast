@@ -1,7 +1,8 @@
 class_name HubClouds
 extends Control
 ## As nuvens que passam pela Home do Hub (hub-start/05): cada uma anda para a direita na
-## sua velocidade e volta pela esquerda ao sair.
+## sua velocidade, de uma beira da tela à outra, e volta pela esquerda ao sair. Elas não são
+## cortadas pela área: quem corta é a página Home, e a altura fica dentro dela.
 
 const SHEET := preload("res://assets/ui/hub/clouds.png")
 const CELL := Vector2(64, 28)
@@ -21,7 +22,6 @@ var _speeds: Array[float] = []
 
 
 func _ready() -> void:
-	clip_contents = true
 	mouse_filter = MOUSE_FILTER_IGNORE
 	var random := RandomNumberGenerator.new()
 	random.seed = hash(name)
@@ -46,19 +46,26 @@ func _ready() -> void:
 
 
 func _place() -> void:
+	var lowest := maxf(size.y - CELL.y * PIXEL, 0.0)
 	for cloud: Sprite2D in _clouds:
-		var width := CELL.x * PIXEL
 		cloud.position = Vector2(
-			roundf(float(cloud.get_meta(&"x")) * (size.x + width) - width),
-			roundf(float(cloud.get_meta(&"y")) * size.y))
+			_x_of(float(cloud.get_meta(&"x"))),
+			roundf(minf(float(cloud.get_meta(&"y")) * size.y, lowest)))
 
 
 func _process(delta: float) -> void:
-	var width := CELL.x * PIXEL
+	var span := get_viewport_rect().size.x + CELL.x * PIXEL
 	for index: int in _clouds.size():
 		var cloud := _clouds[index]
-		var x := float(cloud.get_meta(&"x")) + _speeds[index] * delta / (size.x + width)
+		var x := float(cloud.get_meta(&"x")) + _speeds[index] * delta / span
 		if x > 1.0:
 			x -= 1.0
 		cloud.set_meta(&"x", x)
-		cloud.position.x = roundf(x * (size.x + width) - width)
+		cloud.position.x = _x_of(x)
+
+
+## A posição na área de quem está na fração `x` do caminho, da beira esquerda da tela
+## (a nuvem toda fora) até a direita.
+func _x_of(x: float) -> float:
+	var width := CELL.x * PIXEL
+	return roundf(x * (get_viewport_rect().size.x + width) - width - global_position.x)

@@ -29,7 +29,7 @@ Em 2026-11-21, depois da fase 4, o dono pediu: "eu vou poder se mexer dentro des
 
 **Em volta**
 
-- **RF-07:** Nuvens em pixel art passam devagar pelo céu, atrás da ilha, em velocidades diferentes, e algumas na frente, embaixo do palco, cobrindo a ponta dos paredões. À noite, elas ficam escuras e azuladas. A arte sai do `assets/ui/hub/make_clouds.py`.
+- **RF-07:** Nuvens em pixel art passam devagar pelo céu, atrás da ilha, em velocidades diferentes, e algumas na frente, embaixo do palco, cobrindo a ponta dos paredões. Todas atravessam a tela de uma beira à outra, sem corte na margem do palco, e as da frente ficam inteiras dentro da altura dele (o `HubClouds` não corta; quem corta é a página Home). À noite, elas ficam escuras e azuladas. A arte sai do `assets/ui/hub/make_clouds.py`.
 - **RF-08:** Uma vinheta escurece de leve as bordas da Home, por baixo da interface.
 
 ## Fora do escopo
