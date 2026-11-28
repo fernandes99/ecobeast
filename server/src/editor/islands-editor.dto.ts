@@ -380,6 +380,17 @@ export class DraftGroundItemDto extends EditorHexDto {
   })
   @IsBoolean({ message: 'hidden precisa ser verdadeiro ou falso.' })
   hidden: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Id em `quests`, uma missão desta ilha: o item só aparece com ela aceita e não entregue. `null` ou sem o campo, sempre aparece.',
+    example: 12,
+    nullable: true,
+    type: Number,
+  })
+  @IsOptional()
+  @IsInt(integer('quest_id'))
+  quest_id?: number | null;
 }
 
 export class DraftAreaSpeciesDto {

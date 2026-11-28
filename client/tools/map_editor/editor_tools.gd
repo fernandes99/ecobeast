@@ -363,6 +363,7 @@ func _init() -> void:
 	item_panel = GroundItemPanel.new()
 	item_panel.edited.connect(func(step: EditorHistory.Step, merge: bool) -> void: edited.emit(step, merge))
 	items_box.add_child(item_panel)
+	item_panel.set_quests(quest_panel)
 	npc_panel.quests_requested.connect(_open_quest)
 
 	var scenes_box := _section("Cenas")

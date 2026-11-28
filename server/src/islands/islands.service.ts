@@ -248,15 +248,18 @@ export class IslandsService {
         dialogue: npc.dialogue,
         actionTypeId: npc.actionTypeId,
       })),
-      items: items.map(({ key, itemId, q, r, quantity, once, hidden }) => ({
-        key,
-        itemId,
-        q,
-        r,
-        quantity,
-        once,
-        hidden,
-      })),
+      items: items.map(
+        ({ key, itemId, q, r, quantity, once, hidden, questId }) => ({
+          key,
+          itemId,
+          q,
+          r,
+          quantity,
+          once,
+          hidden,
+          questId,
+        }),
+      ),
       areas: areas.map(
         ({ id, name, colorHex, spawnCount, species, tracks }) => ({
           key: keys.get(id)!,

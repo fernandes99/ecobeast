@@ -138,6 +138,8 @@ export interface DraftItem extends HexCoord {
   /** Só uma vez por jogador; com false, volta a cada entrada na ilha. */
   once: boolean;
   hidden: boolean;
+  /** Só aparece com esta missão da ilha aceita e não entregue; sem ela, sempre (auralis/12). */
+  questId?: number | null;
 }
 
 export interface DraftAreaSpecies {
@@ -195,6 +197,8 @@ export interface KnownIds {
   /** O bioma de cada zona, pelo slug. */
   zoneBiomes: ReadonlyMap<string, string>;
   musicTrackIds: ReadonlySet<number>;
+  /** As missões desta ilha, que um item no chão pode pedir; sem elas, nenhuma. */
+  questIds?: ReadonlySet<number>;
 }
 
 const at = ({ q, r }: HexCoord): string => `(${q}, ${r})`;
@@ -560,6 +564,12 @@ function itemsError(
     ) {
       return `O item no chão ${number} precisa ter a quantidade de 1 a ${MAX_GROUND_ITEM_QUANTITY}.`;
     }
+    if (
+      item.questId != null &&
+      !(known.questIds ?? new Set<number>()).has(item.questId)
+    ) {
+      return `O item no chão ${number} pede uma missão que não é desta ilha.`;
+    }
   }
   return null;
 }
@@ -885,7 +895,7 @@ export function canonicalDraft(draft: IslandDraft): string {
       ? {
           items: [...draft.items]
             .sort((a, b) => a.key - b.key)
-            .map(({ key, itemId, q, r, quantity, once, hidden }) => ({
+            .map(({ key, itemId, q, r, quantity, once, hidden, questId }) => ({
               key,
               itemId,
               q,
@@ -893,6 +903,8 @@ export function canonicalDraft(draft: IslandDraft): string {
               quantity,
               once,
               hidden,
+              // Só com missão: o item de antes tem o hash de antes.
+              ...(questId != null ? { questId } : {}),
             })),
         }
       : {}),

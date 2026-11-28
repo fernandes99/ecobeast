@@ -856,12 +856,17 @@ func _add_ground_items() -> void:
 	_check_ground_item(_player_coord)
 
 
-## Pisar no hexágono de um item o pega; o escondido só brilha de perto.
+## Pisar no hexágono de um item o pega; o escondido só brilha de perto, e o de uma
+## missão só existe com ela aceita e não entregue (auralis/12).
 func _check_ground_item(coord: Vector2i) -> void:
+	var quests := {}
+	for quest: ActiveQuest in Session.quests:
+		quests[quest.id] = true
 	for key: int in _ground_items:
 		var sprite := _ground_items[key]
+		sprite.active = sprite.item.quest_id <= 0 or quests.has(sprite.item.quest_id)
 		sprite.show_near(coord)
-		if sprite.item.coord != coord or _picking_items.has(key):
+		if not sprite.active or sprite.item.coord != coord or _picking_items.has(key):
 			continue
 		_pick_ground_item(key)
 
@@ -1585,6 +1590,8 @@ func _current_island() -> int:
 func _refresh_quests() -> void:
 	_quest_tracker.set_quests(Session.quests, _current_island())
 	_quest_tracker.visible = _map != null and _quest_tracker.has_quests() and not _story_busy()
+	if _map != null and not _ground_items.is_empty():
+		_check_ground_item(_player_coord)
 
 
 func _open_quest_list() -> void:

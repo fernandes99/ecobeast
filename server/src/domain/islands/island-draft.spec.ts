@@ -1065,6 +1065,44 @@ describe('os itens no chão (auralis/09)', () => {
   });
 });
 
+describe('o item no chão de uma missão (auralis/12)', () => {
+  const item = (questId?: number | null): DraftItem => ({
+    key: 2,
+    itemId: 1,
+    q: 1,
+    r: 0,
+    quantity: 1,
+    once: true,
+    hidden: false,
+    ...(questId === undefined ? {} : { questId }),
+  });
+  const withItem = (entry: DraftItem): IslandDraft => ({
+    ...island(),
+    items: [entry],
+  });
+  const withQuests = { ...known, questIds: new Set([7]) };
+
+  it('aceita uma missão desta ilha, e sem missão o item sempre aparece', () => {
+    expect(draftError(withItem(item(7)), withQuests)).toBeNull();
+    expect(draftError(withItem(item(null)), known)).toBeNull();
+  });
+
+  it('recusa uma missão que não é desta ilha', () => {
+    expect(draftError(withItem(item(8)), withQuests)).toBe(
+      'O item no chão 1 pede uma missão que não é desta ilha.',
+    );
+    expect(draftError(withItem(item(7)), known)).toBe(
+      'O item no chão 1 pede uma missão que não é desta ilha.',
+    );
+  });
+
+  it('o item sem missão tem o hash de antes, e a missão muda o hash', () => {
+    const plain = draftHash(withItem(item()));
+    expect(draftHash(withItem(item(null)))).toBe(plain);
+    expect(draftHash(withItem(item(7)))).not.toBe(plain);
+  });
+});
+
 describe('as linhas de bloqueio das peças (free-objects/01)', () => {
   const square = { closed: true, points: [-10, -10, 10, -10, 10, 10, -10, 10] };
   const atStart = () => ({

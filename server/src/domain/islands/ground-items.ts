@@ -14,5 +14,13 @@ export function availableGroundItems(
   );
 }
 
+/** O item que pede uma missão só existe com ela aceita e não entregue (auralis/12). */
+export function questAllows(
+  questId: number | null | undefined,
+  activeQuestIds: ReadonlySet<number>,
+): boolean {
+  return questId == null || activeQuestIds.has(questId);
+}
+
 export const foundLine = (quantity: number, itemName: string): string =>
   `Você encontrou ${quantity} ${itemName}!`;

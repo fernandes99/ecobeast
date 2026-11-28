@@ -8,7 +8,8 @@ import { createTestApp } from './support/app.js';
 import { createTestPrisma } from './support/db.js';
 import { createTestTokens, TestTokens } from './support/tokens.js';
 
-// Os itens no chão das ilhas e a missão "Encontre X item" (auralis/09). As
+// Os itens no chão das ilhas, a missão "Encontre X item" (auralis/09) e o item
+// que só aparece durante uma missão (auralis/12). As
 // ilhas de teste ficam no fim da ordem do Arquipélago, longe das dos outros e2e.
 
 const RUVO = 1;
@@ -16,6 +17,7 @@ const BASE_ORDER = 940_000;
 const ONCE_KEY = 11;
 const BACK_KEY = 12;
 const HIDDEN_KEY = 13;
+const QUEST_KEY = 14;
 
 interface GroundItem {
   key: number;
@@ -24,6 +26,7 @@ interface GroundItem {
   r: number;
   quantity: number;
   hidden: boolean;
+  quest_id: number | null;
 }
 
 function hexTiles() {
@@ -224,6 +227,47 @@ describe('Os itens no chão (e2e)', () => {
         amount: 4,
       },
     });
+    // O item da missão: só uma missão desta ilha, e ele só existe com ela aceita.
+    const questItem = {
+      key: QUEST_KEY,
+      item_id: potion.id,
+      q: 0,
+      r: 2,
+      quantity: 1,
+      once: true,
+      hidden: false,
+    };
+    const strange = await editorCall()
+      .put(`/v1/editor/islands/${islandId}/draft`)
+      .set('Authorization', `Bearer ${owner}`)
+      .send({
+        ...body,
+        items: [...items, { ...questItem, quest_id: 2_000_000_000 }],
+      })
+      .expect(400);
+    expect((strange.body as { message: string }).message).toBe(
+      'O item no chão 4 pede uma missão que não é desta ilha.',
+    );
+    await editorCall()
+      .put(`/v1/editor/islands/${islandId}/draft`)
+      .set('Authorization', `Bearer ${owner}`)
+      .send({
+        ...body,
+        items: [...items, { ...questItem, quest_id: quest.id }],
+      })
+      .expect(200);
+    const withQuest = await editorCall()
+      .get(`/v1/editor/islands/${islandId}`)
+      .set('Authorization', `Bearer ${owner}`)
+      .expect(200);
+    expect((withQuest.body as { items: unknown[] }).items).toEqual([
+      ...items,
+      { ...questItem, quest_id: quest.id },
+    ]);
+    await editorCall()
+      .post(`/v1/editor/islands/${islandId}/publish`)
+      .set('Authorization', `Bearer ${owner}`)
+      .expect(200);
 
     const me = await player();
     await me.unlock(islandId);
@@ -235,14 +279,20 @@ describe('Os itens no chão (e2e)', () => {
 
     const entered = await me.explore(islandId);
     expect(entered.ground_items).toEqual(
-      items.map(({ key, item_id, q, r, quantity, hidden }) => ({
-        key,
-        item_id,
-        q,
-        r,
-        quantity,
-        hidden,
-      })),
+      [...items, { ...questItem, quest_id: quest.id }].map(
+        ({ key, item_id, q, r, quantity, hidden, ...rest }) => ({
+          key,
+          item_id,
+          q,
+          r,
+          quantity,
+          hidden,
+          quest_id: 'quest_id' in rest ? rest.quest_id : null,
+        }),
+      ),
+    );
+    expect((await me.pick(QUEST_KEY).expect(409)).body.message).toBe(
+      'Esse item só aparece durante uma missão.',
     );
 
     // Antes de aceitar, a compra não conta; depois, a Loja e o chão contam.
@@ -282,7 +332,12 @@ describe('Os itens no chão (e2e)', () => {
     expect(again.ground_items.map(({ key }) => key)).toEqual([
       BACK_KEY,
       HIDDEN_KEY,
+      QUEST_KEY,
     ]);
     await me.pick(2_000_000_000).expect(404);
+    // Com a missão aceita, o item da missão passa da conferência dela (fica longe).
+    expect((await me.pick(QUEST_KEY)).body.message).not.toBe(
+      'Esse item só aparece durante uma missão.',
+    );
   }, 90_000);
 });

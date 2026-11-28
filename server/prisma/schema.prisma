@@ -1980,16 +1980,17 @@ model Quest {
   /// A cena da história no lugar da conversa de início (auralis/10). CHECK ^[a-z0-9_]{1,64}$ (migration quest_dialogues)
   offerScene      String? @map("offer_scene")
 
-  island     Island              @relation(fields: [islandId], references: [id], onDelete: Cascade)
-  npc        Npc                 @relation("QuestGiver", fields: [npcId], references: [id], onDelete: Restrict)
-  questType  QuestType           @relation(fields: [questTypeId], references: [id], onDelete: Restrict)
-  species    Species?            @relation(fields: [speciesId], references: [id], onDelete: Restrict)
-  targetNpc  Npc?                @relation("QuestTarget", fields: [targetNpcId], references: [id], onDelete: Restrict)
-  item       Item?               @relation("QuestRewardItem", fields: [itemId], references: [id], onDelete: Restrict)
-  targetItem Item?               @relation("QuestTargetItem", fields: [targetItemId], references: [id], onDelete: Restrict)
-  tiles      QuestTile[]
-  players    PlayerQuest[]
-  dialogue   QuestDialogueStep[]
+  island      Island              @relation(fields: [islandId], references: [id], onDelete: Cascade)
+  npc         Npc                 @relation("QuestGiver", fields: [npcId], references: [id], onDelete: Restrict)
+  questType   QuestType           @relation(fields: [questTypeId], references: [id], onDelete: Restrict)
+  species     Species?            @relation(fields: [speciesId], references: [id], onDelete: Restrict)
+  targetNpc   Npc?                @relation("QuestTarget", fields: [targetNpcId], references: [id], onDelete: Restrict)
+  item        Item?               @relation("QuestRewardItem", fields: [itemId], references: [id], onDelete: Restrict)
+  targetItem  Item?               @relation("QuestTargetItem", fields: [targetItemId], references: [id], onDelete: Restrict)
+  tiles       QuestTile[]
+  players     PlayerQuest[]
+  dialogue    QuestDialogueStep[]
+  groundItems IslandGroundItem[]
 
   @@unique([islandId, npcId, position])
   @@index([npcId])
@@ -2096,13 +2097,17 @@ model IslandGroundItem {
   once        Boolean
   /// Escondido: só um brilho fraco de perto.
   hidden      Boolean
+  /// Só aparece com esta missão aceita e não entregue; nulo, sempre (auralis/12).
+  questId     Int?    @map("quest_id")
 
   islandMap IslandMap @relation(fields: [islandMapId], references: [id], onDelete: Cascade)
   item      Item      @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  quest     Quest?    @relation(fields: [questId], references: [id], onDelete: SetNull)
 
   @@unique([islandMapId, key])
   @@unique([islandMapId, q, r])
   @@index([itemId])
+  @@index([questId])
   @@map("island_ground_items")
   @@schema("ecobeasts")
 }

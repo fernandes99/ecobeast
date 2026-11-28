@@ -6,6 +6,7 @@ import {
 import {
   availableGroundItems,
   foundLine,
+  questAllows,
 } from '../domain/islands/ground-items.js';
 import type { DraftItem } from '../domain/islands/island-draft.js';
 import { ExplorationStore } from '../exploration/exploration.store.js';
@@ -17,6 +18,7 @@ export const NO_EXPLORATION = 'Essa exploração acabou. Saia e entre de novo.';
 export const NOT_ON_ISLAND = 'Itens no chão só numa ilha.';
 export const ITEM_GONE = 'Esse item não está mais aqui.';
 export const TOO_FAR = 'Você não chegou até o item.';
+export const NEEDS_QUEST = 'Esse item só aparece durante uma missão.';
 
 const PUBLISHED = 'published';
 const UNIQUE_VIOLATION = 'P2002';
@@ -67,12 +69,22 @@ export class GroundItemsService {
         r: true,
         quantity: true,
         once: true,
+        questId: true,
         item: { select: { name: true } },
       },
     });
     const pickedNow = exploration.pickedItemKeys ?? new Set<number>();
     if (!item || (!item.once && pickedNow.has(key))) {
       throw new NotFoundException(ITEM_GONE);
+    }
+    if (item.questId !== null) {
+      const active = await this.prisma.playerQuest.findFirst({
+        where: { playerId: userId, questId: item.questId, claimedAt: null },
+        select: { questId: true },
+      });
+      if (!questAllows(item.questId, new Set(active ? [active.questId] : []))) {
+        throw new ConflictException(NEEDS_QUEST);
+      }
     }
     const confirmed = this.explorations.confirmPosition(userId, {
       q: item.q,

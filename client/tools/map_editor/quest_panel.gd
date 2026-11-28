@@ -302,6 +302,10 @@ func is_loaded() -> bool:
 	return _draft != null and _draft.id > 0 and _draft.id == _island_id and not _busy_loading
 
 
+func all_quests() -> Array[Dictionary]:
+	return _quests
+
+
 func quests_of(npc_id: int) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for quest: Dictionary in _quests:
@@ -724,6 +728,10 @@ static func _id_or_null(present: bool, value: int) -> Variant:
 	if present:
 		return value
 	return null
+
+
+static func npc_name(id: int) -> String:
+	return _npc_name(id)
 
 
 static func _npc_name(id: int) -> String:

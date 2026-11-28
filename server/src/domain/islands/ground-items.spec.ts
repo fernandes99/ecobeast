@@ -1,4 +1,8 @@
-import { availableGroundItems, foundLine } from './ground-items.js';
+import {
+  availableGroundItems,
+  foundLine,
+  questAllows,
+} from './ground-items.js';
 import type { DraftItem } from './island-draft.js';
 
 const item = (key: number, once: boolean): DraftItem => ({
@@ -32,5 +36,17 @@ describe('os itens no chão que o Domador pode pegar (auralis/09)', () => {
 
   it('a fala diz a quantidade e o nome', () => {
     expect(foundLine(2, 'Tônico Leve')).toBe('Você encontrou 2 Tônico Leve!');
+  });
+});
+
+describe('o item de uma missão (auralis/12)', () => {
+  it('sem missão, o item sempre existe', () => {
+    expect(questAllows(null, new Set())).toBe(true);
+    expect(questAllows(undefined, new Set())).toBe(true);
+  });
+
+  it('com missão, só com ela aceita e não entregue', () => {
+    expect(questAllows(7, new Set([7]))).toBe(true);
+    expect(questAllows(7, new Set([8]))).toBe(false);
   });
 });

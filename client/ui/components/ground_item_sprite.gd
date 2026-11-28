@@ -21,6 +21,8 @@ const HIDDEN_ALPHA := 0.55
 const HIDDEN_RADIUS := 2
 
 var item: MapGroundItem
+## Falso enquanto a missão que o item pede não está aceita: ele não brilha (auralis/12).
+var active := true
 var _time := randf() * TWINKLE_SECONDS
 
 
@@ -41,8 +43,7 @@ func place_on(view: HexMapView) -> void:
 
 ## O escondido só aparece a até `HIDDEN_RADIUS` hexágonos do Domador.
 func show_near(player: Vector2i) -> void:
-	if item.hidden:
-		visible = ExplorationMap.distance(player, item.coord) <= HIDDEN_RADIUS
+	visible = active and (not item.hidden or ExplorationMap.distance(player, item.coord) <= HIDDEN_RADIUS)
 
 
 func _process(delta: float) -> void:

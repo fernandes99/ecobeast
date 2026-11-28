@@ -167,6 +167,7 @@ A fase 8 também está adiada. No mesmo dia, o dono pediu: "vamos pular a fase 8
 | 9 | [09-ground-items](09-ground-items.md) | O item no chão da ilha para pegar e as missões "Encontre X item" | concluída (falta o dono conferir no F2 e no jogo) |
 | 10 | [10-quest-dialogues](10-quest-dialogues.md) | As conversas de início (ou uma cena), durante e fim de cada missão, com escolhas que podem recusar, escritas na ferramenta Missões do F2 | concluída (falta o dono conferir no F2 e no jogo) |
 | 11 | [11-quest-items](11-quest-items.md) | Os 10 itens de missão, sem efeito e fora da Loja, com os ícones da folha de 16×16 do dono | concluída (falta o dono conferir no F2 e no jogo) |
+| 12 | [12-quest-ground-items](12-quest-ground-items.md) | O item no chão que só aparece com uma missão da ilha aceita e não entregue, escolhida no painel Itens do F2 | concluída (falta o dono conferir no F2 e no jogo) |
 
 As specs das fases são escritas quando cada uma for planejada.
 

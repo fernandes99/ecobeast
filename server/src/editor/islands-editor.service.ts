@@ -133,7 +133,7 @@ export function toDraft(dto: IslandDraftDto): IslandDraft {
       actionTypeId: npc.action_type_id ?? null,
     })),
     items: (dto.items ?? []).map(
-      ({ key, item_id, q, r, quantity, once, hidden }) => ({
+      ({ key, item_id, q, r, quantity, once, hidden, quest_id }) => ({
         key,
         itemId: item_id,
         q,
@@ -141,6 +141,7 @@ export function toDraft(dto: IslandDraftDto): IslandDraft {
         quantity,
         once,
         hidden,
+        questId: quest_id ?? null,
       }),
     ),
     areas: dto.areas.map(
@@ -188,7 +189,7 @@ function toDto(draft: IslandDraft): IslandDraftDto {
     bridges: (draft.bridges ?? []).map(toBridgeDto),
     npcs: (draft.npcs ?? []).map(toNpcDto),
     items: (draft.items ?? []).map(
-      ({ key, itemId, q, r, quantity, once, hidden }) => ({
+      ({ key, itemId, q, r, quantity, once, hidden, questId }) => ({
         key,
         item_id: itemId,
         q,
@@ -196,6 +197,7 @@ function toDto(draft: IslandDraft): IslandDraftDto {
         quantity,
         once,
         hidden,
+        ...(questId != null ? { quest_id: questId } : {}),
       }),
     ),
     areas: draft.areas.map(
@@ -310,7 +312,7 @@ export class IslandsEditorService {
     dto: IslandDraftDto,
   ): Promise<IslandSavedResponseDto> {
     await this.island(id);
-    const draft = await this.checked(dto);
+    const draft = await this.checked(dto, id);
     const saved = await this.prisma.$transaction(
       (tx) => this.writeVersion(tx, id, DRAFT, draft),
       TRANSACTION,
@@ -328,7 +330,7 @@ export class IslandsEditorService {
   async publish(id: number): Promise<IslandPublishedResponseDto> {
     const island = await this.island(id);
     const draft = await this.islands.readVersion(this.prisma, island.draftId);
-    const error = publishError(draft, await this.knownIds());
+    const error = publishError(draft, await this.knownIds(id));
     if (error) throw new ConflictException(error);
     const publishedAt = await this.prisma.$transaction(async (tx) => {
       await this.writeVersion(tx, id, PUBLISHED, draft);
@@ -377,7 +379,8 @@ export class IslandsEditorService {
     };
   }
 
-  private async knownIds(): Promise<KnownIds> {
+  /** Os ids do catálogo e, numa ilha que já existe, as missões dela. */
+  private async knownIds(islandId?: number): Promise<KnownIds> {
     const [
       actions,
       grounds,
@@ -391,6 +394,7 @@ export class IslandsEditorService {
       zones,
       items,
       tracks,
+      quests,
     ] = await Promise.all([
       this.prisma.actionType.findMany({ select: { id: true } }),
       this.prisma.groundType.findMany({ select: { slug: true } }),
@@ -406,6 +410,12 @@ export class IslandsEditorService {
       }),
       this.prisma.item.findMany({ select: { id: true } }),
       this.prisma.musicTrack.findMany({ select: { id: true } }),
+      islandId === undefined
+        ? Promise.resolve([])
+        : this.prisma.quest.findMany({
+            where: { islandId },
+            select: { id: true },
+          }),
     ]);
     return {
       actionTypeIds: new Set(actions.map(({ id }) => id)),
@@ -420,12 +430,16 @@ export class IslandsEditorService {
       propBlocks: blocks,
       zoneBiomes: new Map(zones.map(({ slug, biome }) => [slug, biome.slug])),
       musicTrackIds: new Set(tracks.map(({ id }) => id)),
+      questIds: new Set(quests.map(({ id }) => id)),
     };
   }
 
-  private async checked(dto: IslandDraftDto): Promise<IslandDraft> {
+  private async checked(
+    dto: IslandDraftDto,
+    islandId?: number,
+  ): Promise<IslandDraft> {
     const draft = toDraft(dto);
-    const error = draftError(draft, await this.knownIds());
+    const error = draftError(draft, await this.knownIds(islandId));
     if (error) throw new BadRequestException(error);
     return draft;
   }
@@ -697,16 +711,19 @@ export class IslandsEditorService {
     const items = draft.items ?? [];
     if (items.length > 0) {
       await tx.islandGroundItem.createMany({
-        data: items.map(({ key, itemId, q, r, quantity, once, hidden }) => ({
-          islandMapId: map.id,
-          key,
-          itemId,
-          q,
-          r,
-          quantity,
-          once,
-          hidden,
-        })),
+        data: items.map(
+          ({ key, itemId, q, r, quantity, once, hidden, questId }) => ({
+            islandMapId: map.id,
+            key,
+            itemId,
+            q,
+            r,
+            quantity,
+            once,
+            hidden,
+            questId: questId ?? null,
+          }),
+        ),
       });
     }
     return map;

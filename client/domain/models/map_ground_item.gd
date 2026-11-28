@@ -9,6 +9,8 @@ var item_id := 0
 var coord := Vector2i.ZERO
 var quantity := 1
 var hidden := false
+## A missão que o item pede, aceita e não entregue; 0, nenhuma: sempre aparece (auralis/12).
+var quest_id := 0
 
 
 static func from_dict(d: Dictionary) -> MapGroundItem:
@@ -18,6 +20,7 @@ static func from_dict(d: Dictionary) -> MapGroundItem:
 	item.coord = Vector2i(DictFields.get_int(d, "q"), DictFields.get_int(d, "r"))
 	item.quantity = DictFields.get_int(d, "quantity", 1)
 	item.hidden = DictFields.get_bool(d, "hidden")
+	item.quest_id = DictFields.get_int(d, "quest_id")
 	return item
 
 

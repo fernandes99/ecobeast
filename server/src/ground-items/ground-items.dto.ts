@@ -28,6 +28,15 @@ export class GroundItemDto {
     example: false,
   })
   hidden: boolean;
+
+  @ApiProperty({
+    description:
+      'Id em `quests`: o item só aparece com essa missão aceita e não entregue (a lista de `GET /v1/me/quests`). `null`, sempre.',
+    example: null,
+    nullable: true,
+    type: Number,
+  })
+  quest_id: number | null;
 }
 
 export function toGroundItemDto({
@@ -37,8 +46,17 @@ export function toGroundItemDto({
   r,
   quantity,
   hidden,
+  questId,
 }: DraftItem): GroundItemDto {
-  return { key, item_id: itemId, q, r, quantity, hidden };
+  return {
+    key,
+    item_id: itemId,
+    q,
+    r,
+    quantity,
+    hidden,
+    quest_id: questId ?? null,
+  };
 }
 
 export class PickGroundItemBodyDto {
