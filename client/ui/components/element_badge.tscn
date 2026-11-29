@@ -16,8 +16,8 @@ alignment = 1
 [node name="Icon" type="TextureRect" parent="Row"]
 unique_name_in_owner = true
 visible = false
-texture_filter = 4
-custom_minimum_size = Vector2(24, 24)
+texture_filter = 2
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2

@@ -10,11 +10,13 @@ const HOLD_SECONDS := 0.4
 const STYLE_STATES: Array[StringName] = [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]
 const DISABLED_BORDER_ALPHA := 0.4
 const SELECTED_BORDER_WIDTH := 6
+const ELEMENT_ICON_INSET := 6.0
 
 var _slot: SkillSlot = null
 var _selected := false
 var _held := false
 var _hold_timer := Timer.new()
+var _element_icon := ElementIcon.new()
 
 @onready var _details: VBoxContainer = %Details
 @onready var _icon: TextureRect = %Icon
@@ -30,6 +32,9 @@ func _ready() -> void:
 	veil_style.bg_color = UiPalette.OVERLAY
 	veil_style.set_corner_radius_all(BattleTheme.BUTTON_RADIUS)
 	_veil.add_theme_stylebox_override(&"panel", veil_style)
+	_element_icon.position = Vector2(ELEMENT_ICON_INSET, ELEMENT_ICON_INSET)
+	add_child(_element_icon)
+	move_child(_element_icon, _veil.get_index())
 	_hold_timer.one_shot = true
 	_hold_timer.wait_time = HOLD_SECONDS
 	_hold_timer.timeout.connect(_on_hold)
@@ -67,11 +72,13 @@ func _refresh() -> void:
 	_details.visible = skill != null
 	_empty_label.visible = skill == null
 	_veil.visible = skill != null and not is_usable()
+	_element_icon.visible = skill != null
 	if skill == null:
 		_paint_border(UiPalette.BORDER)
 		return
 	var icon_path := ContentFiles.SKILL_ICON_PATH % skill.slug
 	_icon.texture = load(icon_path) as Texture2D if ResourceLoader.exists(icon_path) else null
+	_element_icon.set_element(skill.element_id)
 	_pp_label.text = "%d/%d" % [_slot.current_pp, skill.max_pp]
 	_countdown_label.text = str(_slot.cooldown_left) if _slot.cooldown_left > 0 else ""
 	_paint_border(GameData.get_element(skill.element_id).color)

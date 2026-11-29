@@ -100,7 +100,6 @@ theme_override_constants/separation = 10
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
-show_icon = true
 
 [node name="Description" type="Label" parent="Column/Body/Info"]
 unique_name_in_owner = true

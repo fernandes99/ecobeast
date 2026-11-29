@@ -137,6 +137,7 @@ O Ecobeast é um jogo mobile (Android/iOS, retrato): o cliente em **Godot 4.7 co
 | [area-music](area-music/) | A música de cada área das ilhas: listas nas áreas de Ecobeasts e nas áreas de música do F2, sorteadas em Explorar com troca suave, e 6 músicas novas |
 | [npc-fixed-teams](npc-fixed-teams/) | Os Domadores fixos das ilhas montados pelo F2: o NPC vira Domador, com o formato e a equipe, pelo botão Domador da ferramenta NPC |
 | [kidzen-line](kidzen-line/) | A cabra montesa meditadora, Kidzen, Mantrock e Summitra (Psíquico, com o Terra na final), a primeira linha que começa em Psíquico e o primeiro Suporte Protetor, da Montanha |
+| [element-icons](element-icons/) | Os ícones dos 15 Elementos em pixel art de 40×40, da arte do dono, e onde usá-los |
 
 As próximas iniciativas estão no [roadmap.md](roadmap.md).
 

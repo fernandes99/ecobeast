@@ -103,7 +103,7 @@ func _show_filters() -> void:
 	_filter_row.add_child(_make_filter(ALL_TEXT, StorageFilter.ALL_ELEMENTS))
 	for element: Element in GameData.get_elements():
 		if present.has(element.id):
-			_filter_row.add_child(_make_filter(element.name, element.id))
+			_filter_row.add_child(_make_element_filter(element))
 	_paint_filters()
 
 
@@ -121,6 +121,18 @@ func _make_filter(text: String, element_id: int) -> Button:
 	button.add_theme_font_size_override(&"font_size", FILTER_FONT_SIZE)
 	button.pressed.connect(_choose_filter.bind(element_id))
 	_filter_buttons[element_id] = button
+	return button
+
+
+func _make_element_filter(element: Element) -> Button:
+	var button := _make_filter("", element.id)
+	button.icon = ElementIcon.texture_of(element.id)
+	if button.icon == null:
+		button.text = element.name
+	button.tooltip_text = element.name
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.texture_filter = TEXTURE_FILTER_NEAREST
+	button.custom_minimum_size.x = FILTER_HEIGHT
 	return button
 
 

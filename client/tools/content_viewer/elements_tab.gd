@@ -10,6 +10,8 @@ const STRONG_FILL := Color("#2E7D32")
 const WEAK_FILL := Color("#8E2A2A")
 const IMMUNE_FILL := Color("#3B4656")
 const LIGHT_LUMINANCE := 0.6
+const LIST_ICON_SIZE := 20
+const DETAIL_ICON_SIZE := 80
 
 var _efficacy: Array[Dictionary] = []
 
@@ -25,7 +27,10 @@ func _init(content_viewer: ContentViewer) -> void:
 	for element: Element in GameData.get_elements():
 		var count := _species_with(element.id).size()
 		var row := ListDetail.Row.new(element.id, element.name + (" · raro" if element.is_rare else ""))
-		row.dot = element.color
+		if ElementIcon.texture_of(element.id) != null:
+			row.lead = _icon(element.id, LIST_ICON_SIZE)
+		else:
+			row.dot = element.color
 		row.tail = str(count)
 		row.tail_color = UiPalette.TEXT_SECONDARY if count > 0 else UiPalette.DANGER
 		rows.append(row)
@@ -41,6 +46,7 @@ func _build_detail(id: int, box: VBoxContainer) -> void:
 	if element == null:
 		return
 	var header := ContentViewer.flow(12)
+	header.add_child(_icon(id, DETAIL_ICON_SIZE))
 	header.add_child(_color_chip(element, element.name, ContentViewer.TITLE_SIZE))
 	header.add_child(ContentViewer.text("#%s%s" % [element.color.to_html(false).to_upper(), " · raro" if element.is_rare else ""], 0, UiPalette.TEXT_SECONDARY))
 	box.add_child(header)
@@ -134,7 +140,8 @@ func _build_table(box: VBoxContainer) -> void:
 	grid.add_theme_constant_override(&"v_separation", 2)
 	grid.add_child(Control.new())
 	for defender: Element in elements:
-		grid.add_child(_header_button(defender, defender.name.left(HEADER_CHARS), CELL_SIZE.x))
+		var defender_label := "" if ElementIcon.texture_of(defender.id) != null else defender.name.left(HEADER_CHARS)
+		grid.add_child(_header_button(defender, defender_label, CELL_SIZE.x))
 	for attacker: Element in elements:
 		grid.add_child(_header_button(attacker, attacker.name, 0.0))
 		for defender: Element in elements:
@@ -149,6 +156,12 @@ func _header_button(element: Element, label: String, width: float) -> Button:
 	button.tooltip_text = element.name
 	button.custom_minimum_size = Vector2(width, CELL_SIZE.y)
 	button.add_theme_font_size_override(&"font_size", ContentViewer.SMALL_SIZE)
+	button.icon = ElementIcon.texture_of(element.id)
+	button.expand_icon = true
+	button.add_theme_constant_override(&"icon_max_width", LIST_ICON_SIZE)
+	button.texture_filter = ElementIcon.filter_for(LIST_ICON_SIZE)
+	if label.is_empty():
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var style := StyleBoxFlat.new()
 	style.bg_color = element.color
 	style.set_corner_radius_all(4)
@@ -188,6 +201,14 @@ func _cell(multiplier: float) -> PanelContainer:
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cell.add_child(text)
 	return cell
+
+
+func _icon(element_id: int, icon_size: int) -> ElementIcon:
+	var icon := ElementIcon.new()
+	icon.icon_size = icon_size
+	icon.set_element(element_id)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return icon
 
 
 func _color_chip(element: Element, label: String, font_size: int) -> PanelContainer:

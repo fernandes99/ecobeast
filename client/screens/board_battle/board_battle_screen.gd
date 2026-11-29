@@ -429,7 +429,7 @@ func _style_controls() -> void:
 	for button: Button in [_emergency_button, _exit_button, %SkillsBackButton]:
 		button.theme_type_variation = BattleTheme.BUTTON
 	_log_box.theme_type_variation = BattleTheme.LOG
-	%ChatIcon.texture = BattleTheme.icon("chat")
+	_set_log_icon(-1)
 	_more_icon.texture = BattleTheme.icon("more")
 
 
@@ -442,6 +442,8 @@ func _on_log_input(event: InputEvent) -> void:
 func _show_message(text: String) -> void:
 	if _typing != null:
 		_typing.kill()
+	if not text.is_empty():
+		_set_log_icon(-1)
 	_message.visible_characters = -1
 	_message.text = text if not text.is_empty() else _last_line
 	_more_icon.visible = false
@@ -738,6 +740,7 @@ func _say(type: String, side: String, key: String, event: Dictionary) -> void:
 	# Os golpes seguidos só vão ao histórico; o log escreve o "Acertou N vezes!".
 	if type in HISTORY_ONLY or (type == "damage" and _multi_hit()):
 		return
+	_set_log_icon(_efficacy_element(type, event))
 	await _type_line(line)
 	await get_tree().create_timer(EVENT_DELAY).timeout
 
@@ -819,6 +822,20 @@ func _play_hit_sound(kind: String) -> void:
 	if ResourceLoader.exists(path):
 		_hit_sound.stream = load(path) as AudioStream
 		_hit_sound.play()
+
+
+## Na frase de "Muito eficaz!" ou "Pouco eficaz.", o balão vira o ícone do Elemento da Técnica (element-icons/02).
+func _efficacy_element(type: String, event: Dictionary) -> int:
+	var multiplier: float = event.get("multiplier", 1.0)
+	if type != "damage" or _attack_skill_id < 0 or is_equal_approx(multiplier, 1.0):
+		return -1
+	return GameData.get_skill(_attack_skill_id).element_id
+
+
+func _set_log_icon(element_id: int) -> void:
+	var element_texture: Texture2D = ElementIcon.texture_of(element_id) if element_id >= 0 else null
+	%ChatIcon.texture = element_texture if element_texture != null else BattleTheme.icon("chat")
+	%ChatIcon.texture_filter = ElementIcon.filter_for(ElementIcon.ART_SIZE) if element_texture != null else TEXTURE_FILTER_PARENT_NODE
 
 
 ## Escreve a frase no log letra por letra; termina com ela inteira (board-battle/09).
