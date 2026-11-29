@@ -5,10 +5,11 @@ import { BattleModule } from '../battle/battle.module.js';
 import { IslandsModule } from '../islands/islands.module.js';
 import { BoardBattleController } from './board-battle.controller.js';
 import { BoardBattleService } from './board-battle.service.js';
+import { LeagueController } from './league.controller.js';
 
 @Module({
   imports: [AuthModule, CodexModule, BattleModule, IslandsModule],
-  controllers: [BoardBattleController],
+  controllers: [BoardBattleController, LeagueController],
   providers: [BoardBattleService],
 })
 export class BoardBattleModule {}

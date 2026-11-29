@@ -253,6 +253,8 @@ export class PlayerService {
         ),
       ]),
       ...this.counters.increments(userId, [counterTotal('heals', 1)]),
+      // Curar no meio da Liga encerra a tentativa (arenas-league/04).
+      this.prisma.playerLeagueRun.deleteMany({ where: { playerId: userId } }),
     ]);
     return (await this.get(userId))!;
   }

@@ -69,6 +69,8 @@ function player(creatures: CreatureRow[] = []): PlayerRow {
     inventory: [],
     appearanceParts: [{ appearancePartId: 1, paletteId: null }],
     storyMarks: [],
+    leagueRun: null,
+    _count: { arenas: 0 },
   };
 }
 
@@ -82,6 +84,8 @@ describe('toPlayerDto', () => {
       level_xp: 0,
       next_level_xp: null,
       coins: 1000,
+      badges: 0,
+      league_run: null,
       created_at: '2026-10-30T12:00:00.000Z',
       party: [],
       inventory: [],
@@ -128,6 +132,29 @@ describe('toPlayerDto', () => {
       storyMarks: [{ mark: 'avo_chega' }, { mark: 'sabe_da_mira' }],
     };
     expect(toPlayerDto(row).story_marks).toEqual(['avo_chega', 'sabe_da_mira']);
+  });
+
+  it('devolve a luta da vez da tentativa na Liga, e nulo sem ela', () => {
+    expect(toPlayerDto(player()).league_run).toBeNull();
+    expect(
+      toPlayerDto({
+        ...player(),
+        leagueRun: { nextPosition: 4, fighting: false },
+      }).league_run,
+    ).toBe(4);
+  });
+
+  it('a tentativa com uma luta largada no meio já acabou', () => {
+    expect(
+      toPlayerDto({
+        ...player(),
+        leagueRun: { nextPosition: 4, fighting: true },
+      }).league_run,
+    ).toBeNull();
+  });
+
+  it('devolve o número de insígnias', () => {
+    expect(toPlayerDto({ ...player(), _count: { arenas: 7 } }).badges).toBe(7);
   });
 
   it('converte a Mochila para o contrato do cliente', () => {

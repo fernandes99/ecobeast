@@ -30,6 +30,12 @@ import {
   applyBoardVez,
   startBoardBattle,
 } from '../domain/board/board-engine.js';
+import {
+  type ArenaMark,
+  arenaMarkCells,
+} from '../domain/arenas/arena-marks.js';
+import { LEAGUE_SIZE } from '../domain/arenas/league.js';
+import { levelCapBlockers } from '../domain/arenas/level-cap.js';
 import { rollBoard } from '../domain/board/board.js';
 import { borrowedTeam } from '../domain/board/skill-test.js';
 import type { BoardInput, BoardState } from '../domain/board/types.js';
@@ -59,6 +65,8 @@ const NOT_FINISHED: BattleFinish = {
   tamerProgress: null,
   islandUnlocked: null,
   arenaWon: null,
+  milestones: [],
+  league: null,
 };
 
 function toResponse(
@@ -72,6 +80,8 @@ function toResponse(
     tamerProgress,
     islandUnlocked,
     arenaWon,
+    milestones,
+    league,
   }: BattleFinish = NOT_FINISHED,
 ): BoardBattleResponseDto {
   return {
@@ -89,8 +99,24 @@ function toResponse(
       name: arenaWon.name,
       next_interior_id: arenaWon.nextInteriorId,
     },
+    league: league && {
+      next_position: league.nextPosition,
+      champion: league.champion,
+    },
+    milestones: milestones.map((milestone) => ({
+      badges: milestone.badges,
+      coins: milestone.coins,
+      item_id: milestone.itemId,
+      item_quantity: milestone.itemQuantity,
+    })),
   };
 }
+
+export const LEAGUE_LOCKED = 'A Liga ainda está trancada.';
+export const LEAGUE_NOT_READY = 'Monte a Liga no painel antes.';
+
+export const overLevelCap = (name: string, cap: number) =>
+  `${name} passa do nível máximo desta Arena (${cap}).`;
 
 interface BeginOptions {
   godMode?: boolean;
@@ -99,6 +125,7 @@ interface BeginOptions {
   tamer?: BattleTamer | null;
   sandbox?: boolean;
   idleEnemies?: boolean;
+  arenaMarks?: ArenaMark[];
 }
 
 export interface SkillTest {
@@ -224,6 +251,7 @@ export class BoardBattleService {
         ? null
         : await this.islandTamers.find(userId, islandId, npcId);
     if (!tamer) throw new ConflictException(NO_ISLAND_TAMER);
+    await this.checkLevelCap(team, tamer.arena?.levelCap ?? null);
     const enemies = await this.tamerTeam(tamer.team);
     return this.begin(userId, team, enemies, {
       godMode: this.godMode(god),
@@ -233,8 +261,119 @@ export class BoardBattleService {
         nameId: 0,
         source: 'island',
         name: tamer.name,
-        islandTamer: { id: tamer.id, islandId: tamer.islandId },
+        islandTamer: {
+          id: tamer.id,
+          islandId: tamer.islandId,
+          levelCap: tamer.arena?.levelCap ?? null,
+        },
       },
+      arenaMarks: tamer.arena?.marks ?? [],
+    });
+  }
+
+  /** A luta do membro da vez da Liga, criando a tentativa (arenas-league/04). */
+  async startLeague(
+    userId: string,
+    god = false,
+  ): Promise<BoardBattleResponseDto> {
+    const team = await this.records.loadTeam(userId);
+    const league = await this.prisma.league.findFirst({
+      orderBy: { id: 'asc' },
+      select: {
+        id: true,
+        requiredBadges: true,
+        members: {
+          orderBy: { position: 'asc' },
+          select: {
+            position: true,
+            tamer: {
+              select: {
+                id: true,
+                islandId: true,
+                size: true,
+                npc: { select: { name: true } },
+                creatures: {
+                  orderBy: { position: 'asc' },
+                  select: { speciesId: true, level: true },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+    if (
+      !league ||
+      league.members.length < LEAGUE_SIZE ||
+      league.members.some(({ tamer }) => tamer.creatures.length === 0)
+    ) {
+      throw new ConflictException(LEAGUE_NOT_READY);
+    }
+    const badges = await this.prisma.playerArena.count({
+      where: { playerId: userId },
+    });
+    if (badges < league.requiredBadges) {
+      throw new ConflictException(LEAGUE_LOCKED);
+    }
+    const run = await this.claimLeagueRun(userId, league.id);
+    const member =
+      league.members.find(({ position }) => position === run.nextPosition) ??
+      league.members[0]!;
+    try {
+      const enemies = await this.tamerTeam(member.tamer.creatures);
+      return await this.begin(userId, team, enemies, {
+        godMode: this.godMode(god),
+        slots: member.tamer.size,
+        opponent: 'tamer',
+        tamer: {
+          nameId: 0,
+          source: 'league',
+          name: member.tamer.npc.name,
+          islandTamer: {
+            id: member.tamer.id,
+            islandId: member.tamer.islandId,
+            league: { leagueId: league.id, position: member.position },
+          },
+        },
+      });
+    } catch (error) {
+      await this.prisma.playerLeagueRun.updateMany({
+        where: { playerId: userId },
+        data: { fighting: false },
+      });
+      throw error;
+    }
+  }
+
+  /**
+   * Marca a luta da vez como começada. Uma tentativa já marcada é de uma luta que não
+   * terminou (o app fechou ou a luta expirou): conta como derrota, e a Liga recomeça do 1.
+   */
+  private async claimLeagueRun(
+    userId: string,
+    leagueId: number,
+  ): Promise<{ nextPosition: number }> {
+    const [claimed] = await this.prisma.playerLeagueRun.updateManyAndReturn({
+      where: { playerId: userId, fighting: false },
+      data: { fighting: true },
+      select: { nextPosition: true },
+    });
+    if (claimed) return claimed;
+    await this.prisma.playerLeagueRun.deleteMany({
+      where: { playerId: userId },
+    });
+    return this.prisma.playerLeagueRun.create({
+      data: { playerId: userId, leagueId, fighting: true },
+      select: { nextPosition: true },
+    });
+  }
+
+  async abandonLeague(userId: string): Promise<void> {
+    if (this.store.get(userId)?.tamer?.source === 'league') {
+      this.store.delete(userId);
+    }
+    await this.prisma.playerLeagueRun.deleteMany({
+      where: { playerId: userId },
     });
   }
 
@@ -320,6 +459,24 @@ export class BoardBattleService {
     return requested && this.config.get('ENABLE_TEST_BATTLE', { infer: true });
   }
 
+  private async checkLevelCap(team: Team, cap: number | null): Promise<void> {
+    const [blocker] = levelCapBlockers(
+      team.creatures.map((creature) => ({
+        id: creature.creatureUid ?? '',
+        speciesId: creature.speciesId,
+        level: creature.level,
+        fainted: creature.currentHp === 0,
+      })),
+      cap,
+    );
+    if (!blocker) return;
+    const species = await this.prisma.species.findUnique({
+      where: { id: blocker.speciesId },
+      select: { name: true },
+    });
+    throw new ConflictException(overLevelCap(species?.name ?? '?', cap!));
+  }
+
   private tamerTeam(team: TamerCreature[]): Promise<Enemy[]> {
     return this.records.createEnemies(
       team.map(({ speciesId, level }) => ({ speciesId, level })),
@@ -340,7 +497,9 @@ export class BoardBattleService {
     );
     if (
       state.result === 'defeat' &&
-      (tamer?.source === 'map' || tamer?.source === 'island')
+      (tamer?.source === 'map' ||
+        tamer?.source === 'island' ||
+        tamer?.source === 'league')
     ) {
       this.records.endExploration(userId);
     }
@@ -358,12 +517,20 @@ export class BoardBattleService {
       tamer = null,
       sandbox = false,
       idleEnemies = false,
+      arenaMarks = [],
     }: BeginOptions = {},
   ): Promise<BoardBattleResponseDto> {
+    if (!sandbox && tamer?.source !== 'league') {
+      await this.prisma.playerLeagueRun.deleteMany({
+        where: { playerId: userId },
+      });
+    }
     const catalog = await loadBattleCatalog(this.prisma);
+    const board = rollBoard(slots, secureRandom);
     const standing = team.creatures.filter(
       (creature) => creature.currentHp > 0,
     ).length;
+    const sides = { player: Math.min(slots, standing), enemy: slots };
     const { state, events } = startBoardBattle(
       team.creatures,
       enemies.map(({ combatant }) => combatant),
@@ -373,13 +540,14 @@ export class BoardBattleService {
       {
         godMode,
         coins: team.coins,
-        slots: { player: Math.min(slots, standing), enemy: slots },
+        slots: sides,
         partyFree: sandbox ? 0 : PARTY_SIZE - team.creatures.length,
         opponent,
-        board: rollBoard(slots, secureRandom),
+        board,
         freeSkills: sandbox,
         idleEnemies,
         noRewards: sandbox,
+        marks: arenaMarkCells(board, arenaMarks, secureRandom, sides),
       },
     );
     const wilds = enemies.map(({ creature, statIds }) => ({

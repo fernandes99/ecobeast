@@ -198,6 +198,8 @@ func _open_details() -> void:
 
 
 func _store() -> void:
+	if not await LeagueGuard.confirm(self):
+		return
 	_set_busy(true)
 	_actions_panel.set_busy(true)
 	var result: Result = await Session.send_to_storage(_selected.uid)

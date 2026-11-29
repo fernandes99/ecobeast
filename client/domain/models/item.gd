@@ -12,6 +12,8 @@ var sort_order: int
 var capture_bonus: float = 0.0
 var heal_amount: int = 0
 var cures_status: bool = false
+## 0: a Loja vende sempre; senão, só com tantas insígnias (arenas-league/03).
+var required_badges: int = 0
 
 
 func can_be_used() -> bool:
@@ -35,6 +37,8 @@ static func from_row(row: Dictionary) -> Item:
 	item.item_category_id = row["item_category_id"]
 	if row["price"] != null:
 		item.price = row["price"]
+	if row.get("required_badges") != null:
+		item.required_badges = row["required_badges"]
 	item.sort_order = row["sort_order"]
 	if row["capture_bonus"] != null:
 		item.capture_bonus = row["capture_bonus"]

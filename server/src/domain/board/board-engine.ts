@@ -85,6 +85,7 @@ import type {
   BoardInput,
   BoardState,
   BoardVez,
+  GroundMark,
 } from './types.js';
 
 export const NOT_YOUR_VEZ = 'Não é a vez desse Ecobeast.';
@@ -117,6 +118,8 @@ export interface BoardOptions {
   freeSkills?: boolean;
   idleEnemies?: boolean;
   noRewards?: boolean;
+  /** As marcas que já começam no chão, as da regra da casa da Arena. */
+  marks?: GroundMark[];
 }
 
 export function startBoardBattle(
@@ -136,6 +139,7 @@ export function startBoardBattle(
     freeSkills = false,
     idleEnemies = false,
     noRewards = false,
+    marks = [],
   }: BoardOptions = {},
 ): BoardOutcome {
   const playerSide = newSide(player, slots.player);
@@ -157,7 +161,7 @@ export function startBoardBattle(
     partyFree,
     board,
     cells: { player: [], enemy: [] },
-    marks: [],
+    marks: structuredClone(marks),
     round: 0,
     queue: [],
     entryCells: [],

@@ -25,7 +25,7 @@ Hoje:
 | A primeira vitória contra o Mestre dá o emblema (`player_arenas`) e paga o `arena` (500), no lugar do `island_tamer_win` | A regra da [tamer-level](../tamer-level/README.md) |
 | O Mestre não entra na conta dos Domadores que contam: ele conta pela Arena | Sem contar duas vezes a mesma vitória |
 | A ilha completa quando tem pelo menos uma condição (um Domador que conta ou uma Arena) e cumpre as duas | O README: "Uma ilha só abre a próxima quando tem pelo menos uma condição e cumpre todas" |
-| O emblema aparece no fim da luta: "Emblema conquistado: <Arena>!" | O fim da luta já mostra a ilha nova; a tela de emblemas fica para depois |
+| O emblema aparece no fim da luta: "Emblema conquistado: <Arena>!" (a [arenas-league/01](../arenas-league/01-badges.md) o trocou por "Insígnia conquistada", com o Estojo no Perfil) | O fim da luta já mostra a ilha nova; a tela de emblemas fica para depois |
 
 ## Escopo
 

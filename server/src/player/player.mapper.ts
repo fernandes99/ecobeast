@@ -40,6 +40,8 @@ export const PLAYER_INCLUDE = {
     select: { appearancePartId: true, paletteId: true },
   },
   storyMarks: { orderBy: { mark: 'asc' }, select: { mark: true } },
+  leagueRun: { select: { nextPosition: true, fighting: true } },
+  _count: { select: { arenas: true } },
 } satisfies Prisma.PlayerInclude;
 
 export type PlayerRow = Prisma.PlayerGetPayload<{
@@ -90,6 +92,11 @@ export function toPlayerDto(
     level_xp: bounds.levelXp,
     next_level_xp: bounds.nextLevelXp,
     coins: row.coins,
+    badges: row._count.arenas,
+    league_run:
+      row.leagueRun && !row.leagueRun.fighting
+        ? row.leagueRun.nextPosition
+        : null,
     created_at: row.createdAt.toISOString(),
     party: row.creatures.map(toCreatureDto),
     inventory: row.inventory.map(({ itemId, quantity }) => ({

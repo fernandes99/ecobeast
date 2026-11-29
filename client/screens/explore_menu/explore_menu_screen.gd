@@ -6,6 +6,7 @@ const CARD_HEIGHT := 104.0
 const OPTIONS: Array[Dictionary] = [
 	{"id": &"random", "title": "Explorar randomicamente", "subtitle": "Um mapa novo a cada vez."},
 	{"id": &"archipelago", "title": "Arquipélago Auralis", "subtitle": "Abra as ilhas uma a uma."},
+	{"id": &"league", "title": "Liga", "subtitle": "Junte 12 insígnias e enfrente os Guardiões e o Campeão."},
 ]
 
 @onready var _list: VBoxContainer = %DestinationList
@@ -47,3 +48,5 @@ func _go(id: StringName) -> void:
 			Router.go_to(&"exploration")
 		&"archipelago":
 			Router.push(&"archipelago")
+		&"league":
+			Router.push(&"league")

@@ -78,6 +78,7 @@ describe('Os Domadores pelo editor (e2e)', () => {
     return id;
   }
 
+  const leagues: number[] = [];
   const body = (islandId: number, size = 1, levels = [5]) => ({
     island_id: islandId,
     size,
@@ -99,6 +100,7 @@ describe('Os Domadores pelo editor (e2e)', () => {
   });
 
   afterAll(async () => {
+    await prisma.league.deleteMany({ where: { id: { in: leagues } } });
     await prisma.island.deleteMany({ where: { id: { in: islands } } });
     await prisma.interior.deleteMany({ where: { id: { in: rooms } } });
     await prisma.tamer.deleteMany({ where: { npcId: { in: npcs } } });
@@ -129,6 +131,7 @@ describe('Os Domadores pelo editor (e2e)', () => {
       size: 2,
       counts_for_unlock: true,
       arena_name: null,
+      league_name: null,
       winners: 0,
       creatures: [
         { species_id: RUVO, level: 5 },
@@ -191,7 +194,7 @@ describe('Os Domadores pelo editor (e2e)', () => {
     expect(refused.body.message).toBe('Esse NPC já é Domador de Ilha A do F2.');
   });
 
-  it('deixa o Mestre de Arena só para ler', async () => {
+  it('edita o Mestre de Arena e o da Liga, mas não deixa tirá-los', async () => {
     const boss = await npc();
     const home = await island('Arena do F2');
     const room = await call('post', '/editor/interiors')
@@ -214,15 +217,44 @@ describe('Os Domadores pelo editor (e2e)', () => {
     const read = (await call('get', `/editor/tamers/${boss}`).expect(200))
       .body as { tamer: TamerBody };
     expect(read.tamer.arena_name).toBe('Fogo');
-    const message =
-      'Esse Domador é o Mestre da Arena Fogo: edite pelo painel do Supabase.';
-    expect(
-      (await call('put', `/editor/tamers/${boss}`).send(body(home)).expect(409))
-        .body.message,
-    ).toBe(message);
+    const edited = (
+      await call('put', `/editor/tamers/${boss}`)
+        .send(body(home, 2, [20, 22]))
+        .expect(200)
+    ).body as TamerBody;
+    expect(edited).toMatchObject({ id: tamer.id, size: 2 });
+    expect(edited.creatures.map(({ level }) => level)).toEqual([20, 22]);
     expect(
       (await call('delete', `/editor/tamers/${boss}`).expect(409)).body.message,
-    ).toBe(message);
+    ).toBe('Caio é Mestre da Arena Fogo: tire pela janela Arena / Liga.');
+
+    const member = await npc();
+    const memberTamer = (
+      await call('put', `/editor/tamers/${member}`).send(body(home)).expect(200)
+    ).body as TamerBody;
+    const leagueRoom = await call('post', '/editor/interiors')
+      .send({ name: 'Liga e2e', width: 8, height: 6 })
+      .expect(201);
+    rooms.push((leagueRoom.body as { id: number }).id);
+    const league = await prisma.league.create({
+      data: {
+        name: 'Liga do F2',
+        interiorId: (leagueRoom.body as { id: number }).id,
+        members: { create: [{ position: 1, tamerId: memberTamer.id }] },
+      },
+    });
+    leagues.push(league.id);
+    const memberRead = (
+      await call('get', `/editor/tamers/${member}`).expect(200)
+    ).body as { tamer: TamerBody & { league_name: string | null } };
+    expect(memberRead.tamer.league_name).toBe('Liga do F2');
+    expect(
+      (await call('delete', `/editor/tamers/${member}`).expect(409)).body
+        .message,
+    ).toBe('Caio é da Liga Liga do F2: tire pela janela Arena / Liga.');
+    expect(
+      await prisma.leagueMember.count({ where: { leagueId: league.id } }),
+    ).toBe(1);
   });
 
   it('recusa a equipe inválida, a ilha que não existe e o NPC que não existe', async () => {

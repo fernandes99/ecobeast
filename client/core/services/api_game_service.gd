@@ -31,6 +31,10 @@ const NOT_EDITOR_TELEPORT := "Debug: o teleporte é só para quem está em MAP_E
 const ROUTE_NOT_FOUND := "Rota não encontrada."
 const CODEX_PATH := "/v1/me/codex"
 const COUNTERS_PATH := "/v1/me/counters"
+const BADGES_PATH := "/v1/me/badges"
+const GATE_PATH := "/v1/me/interiors/%d/gate"
+const LEAGUE_FIGHT_PATH := "/v1/me/league/fight"
+const LEAGUE_ABANDON_PATH := "/v1/me/league/abandon"
 const COUNTERS_PING_PATH := "/v1/me/counters/ping"
 const ISLANDS_PATH := "/v1/me/islands"
 const DISCOVERIES_PATH := "/v1/me/islands/%d/discoveries"
@@ -294,6 +298,18 @@ func start_board_island_tamer(npc_id: int, god: bool = false) -> Result:
 	return _board_result(await Api.request(HTTPClient.METHOD_POST, BOARD_ISLAND_TAMER_PATH, body, true))
 
 
+func start_league_battle(god: bool) -> Result:
+	var body := {}
+	if god:
+		body["god"] = true
+	return _board_result(await Api.request(HTTPClient.METHOD_POST, LEAGUE_FIGHT_PATH, body, true))
+
+
+func abandon_league() -> Result:
+	var response: ApiResponse = await Api.request(HTTPClient.METHOD_POST, LEAGUE_ABANDON_PATH, null, true)
+	return Result.success(null) if response.ok else Result.failure(response.error)
+
+
 func start_board_challenge() -> Result:
 	return _board_result(await Api.request(HTTPClient.METHOD_POST, BOARD_CHALLENGE_PATH, null, true))
 
@@ -357,6 +373,24 @@ func load_codex() -> Result:
 	if not response.data is Dictionary:
 		return Result.failure(ApiResponse.SERVER_ERROR)
 	return Result.success(Codex.from_dict(response.data))
+
+
+func load_gate(interior_id: int) -> Result:
+	var response: ApiResponse = await Api.request(HTTPClient.METHOD_GET, GATE_PATH % interior_id, null, true)
+	if not response.ok:
+		return Result.failure(response.error)
+	if not response.data is Dictionary:
+		return Result.failure(ApiResponse.SERVER_ERROR)
+	return Result.success(response.data)
+
+
+func load_badges() -> Result:
+	var response: ApiResponse = await Api.request(HTTPClient.METHOD_GET, BADGES_PATH, null, true)
+	if not response.ok:
+		return Result.failure(response.error)
+	if not response.data is Dictionary:
+		return Result.failure(ApiResponse.SERVER_ERROR)
+	return Result.success(ArenaBadges.from_dict(response.data))
 
 
 func load_counters() -> Result:

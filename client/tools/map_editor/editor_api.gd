@@ -147,5 +147,14 @@ static func delete_tamer(npc_id: int) -> ApiResponse:
 	return await _call(HTTPClient.METHOD_DELETE, "%s/%d" % [TAMERS_PATH, npc_id])
 
 
+## A Arena ou a Liga de uma sala na ilha (arena-editor/01), gravada na hora.
+static func venue(island_id: int, interior_id: int) -> ApiResponse:
+	return await _call(HTTPClient.METHOD_GET, "%s/%d/venues/%d" % [ISLANDS_PATH, island_id, interior_id])
+
+
+static func save_venue(island_id: int, interior_id: int, body: Dictionary) -> ApiResponse:
+	return await _call(HTTPClient.METHOD_PUT, "%s/%d/venues/%d" % [ISLANDS_PATH, island_id, interior_id], body)
+
+
 static func _call(method: HTTPClient.Method, path: String, body: Variant = null) -> ApiResponse:
 	return await Api.request(method, path, body, true, TIMEOUT_SECONDS)

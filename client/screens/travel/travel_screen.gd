@@ -79,6 +79,8 @@ func _go(id: StringName) -> void:
 		&"zone":
 			Router.go_to(&"exploration")
 		&"challenge":
+			if not await LeagueGuard.confirm(self):
+				return
 			var center := get_viewport().get_visible_rect().size / 2.0
 			if await BattleIntro.cover(center, &"tamer"):
 				Router.go_to(&"board_battle", {"challenge": true})

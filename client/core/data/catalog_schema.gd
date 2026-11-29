@@ -486,6 +486,7 @@ const TABLES := {
 			"capture_bonus": {"type": "float", "nullable": true, "min": 0.01},
 			"heal_amount": {"type": "int", "nullable": true, "min": 1},
 			"cures_status": {"type": "bool"},
+			"required_badges": {"type": "int", "nullable": true, "min": 1},
 		},
 	},
 	"tamer_levels": {

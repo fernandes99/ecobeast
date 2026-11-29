@@ -9,6 +9,7 @@ signal edited(step: EditorHistory.Step)
 signal selection_changed(index: int)
 signal blocks_editing_changed(on: bool)
 ## "Salvar como do tipo" (free-objects/02): as linhas da peça escolhida viram as do tipo.
+signal message(text: String, error: bool)
 signal type_block_save_requested(prop_type_id: int, variant: int, lines: Array[Dictionary])
 
 const PREVIEW_SIZE := Vector2(0.0, 120.0)
@@ -58,6 +59,7 @@ var _type_block_button: Button
 var _action_select: OptionButton
 var _action_ids: Array[int] = []
 var _interior_select: OptionButton
+var _venue_button: Button
 var _interior_ids: Array[int] = []
 var _dialogue_box: TextEdit
 var _dialogue_timer: Timer
@@ -154,6 +156,11 @@ func _init() -> void:
 	_interior_select.tooltip_text = "Tocar na peça abre esta sala, no lugar da tela da ação (modo Interiores)."
 	_interior_select.item_selected.connect(_on_interior_selected)
 	interior_row.add_child(_interior_select)
+	_venue_button = Button.new()
+	_venue_button.text = "Arena / Liga"
+	_venue_button.focus_mode = Control.FOCUS_NONE
+	_venue_button.pressed.connect(_open_venue)
+	interior_row.add_child(_venue_button)
 	set_interiors([])
 	var dialogue_title := Label.new()
 	dialogue_title.text = "Fala (opcional) · cada parágrafo é uma fala"
@@ -400,6 +407,9 @@ func refresh() -> void:
 	if chosen:
 		_action_select.select(maxi(0, _action_ids.find(int(_draft.props[selected_prop].get("action_type_id", 0)))))
 		_interior_select.select(maxi(0, _interior_ids.find(int(_draft.props[selected_prop].get("interior_id", 0)))))
+		var hint := venue_button_hint()
+		_venue_button.disabled = not hint.is_empty()
+		_venue_button.tooltip_text = hint if not hint.is_empty() else "Marca o prédio como Arena, Liga ou nada (arena-editor)."
 		var text := str(_draft.props[selected_prop].get("dialogue", ""))
 		if _dialogue_box.text != text:
 			_syncing_dialogue = true
@@ -711,6 +721,35 @@ func set_interiors(rows: Array) -> void:
 			_interior_ids.append(int((row as Dictionary).get("id", 0)))
 	if _draft != null:
 		refresh()
+
+
+## Por que o botão Arena / Liga está desligado, ou vazio se está ligado.
+func venue_button_hint() -> String:
+	if _draft == null or selected_prop < 0 or selected_prop >= _draft.props.size():
+		return "Escolha uma sala"
+	if int(_draft.props[selected_prop].get("interior_id", 0)) <= 0:
+		return "Escolha uma sala"
+	if _draft.id <= 0:
+		return "Salve a ilha antes"
+	return ""
+
+
+func _open_venue() -> void:
+	if not venue_button_hint().is_empty():
+		return
+	var island := _draft.id
+	var interior := int(_draft.props[selected_prop].get("interior_id", 0))
+	_venue_button.disabled = true
+	var response := await EditorApi.venue(island, interior)
+	_venue_button.disabled = false
+	if not response.ok or not response.data is Dictionary:
+		message.emit(response.error, true)
+		return
+	var window := VenueWindow.new()
+	window.setup(island, interior, response.data)
+	window.saved.connect(func(text: String) -> void: message.emit(text, false))
+	add_child(window)
+	window.popup_centered()
 
 
 func _on_interior_selected(item: int) -> void:

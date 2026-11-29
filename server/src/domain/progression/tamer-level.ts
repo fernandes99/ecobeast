@@ -16,6 +16,8 @@ export interface TamerBattleInput {
   /** O Domador da ilha (auralis/04): a primeira vitória, a do Mestre de Arena (05) ou uma revanche, no lugar do `tamer_win`. */
   islandTamer?: 'first' | 'rematch' | 'arena';
   islandUnlocked?: boolean;
+  /** A primeira vitória contra o Campeão da Liga (arenas-league/04). */
+  leagueChampion?: boolean;
 }
 
 export interface TamerLevelUp {
@@ -38,6 +40,7 @@ export function tamerXpFromBattle(
       xp += source('island_tamer_rematch');
     } else if (input.opponentIsTamer) xp += source('tamer_win');
     if (input.islandUnlocked) xp += source('island_unlocked');
+    if (input.leagueChampion) xp += source('league_champion');
   }
   return xp;
 }

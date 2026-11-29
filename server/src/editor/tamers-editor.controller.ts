@@ -98,8 +98,7 @@ export class TamersEditorController {
       'que o formato; uma espécie que não existe; um nível fora de 1 a 100.',
   })
   @ApiConflictResponse({
-    description:
-      '"Esse NPC já é Domador de <ilha>."; "Esse Domador é o Mestre da Arena <nome>: edite pelo painel do Supabase."',
+    description: '"Esse NPC já é Domador de <ilha>."',
   })
   save(
     @Param('npcId', npcId) id: number,
@@ -118,7 +117,7 @@ export class TamersEditorController {
   @ApiNotFoundResponse({ description: `"${NPC_NOT_FOUND}"; "${NOT_A_TAMER}"` })
   @ApiConflictResponse({
     description:
-      '"Esse Domador é o Mestre da Arena <nome>: edite pelo painel do Supabase."',
+      '"<NPC> é Mestre da Arena <nome>: tire pela janela Arena / Liga."; "<NPC> é da Liga <nome>: tire pela janela Arena / Liga."',
   })
   remove(@Param('npcId', npcId) id: number): Promise<TamerDeleteDto> {
     return this.tamers.remove(id);

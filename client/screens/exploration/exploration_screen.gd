@@ -155,6 +155,7 @@ var _ready_quests: Array[ActiveQuest] = []
 @onready var _top_row: HBoxContainer = %TopRow
 @onready var _minimap_space: Control = %MinimapSpace
 @onready var _island_map: IslandMapPanel = %IslandMap
+var _gate := ArenaGatePanel.new()
 
 
 func setup(params: Dictionary) -> void:
@@ -191,6 +192,7 @@ func _ready() -> void:
 	resized.connect(_fit_view.call_deferred)
 	_minimap.tapped.connect(_open_island_map)
 	_island_map.hex_tapped.connect(_teleport)
+	add_child(_gate)
 	visibility_changed.connect(_on_visibility_changed)
 	WorldClock.sync()
 	_begin()
@@ -218,6 +220,9 @@ func _show_debug_time() -> void:
 
 
 func handle_back() -> bool:
+	if _gate.visible:
+		_gate.close_panel()
+		return true
 	if _island_map.visible:
 		_island_map.close_panel()
 		return true
@@ -831,13 +836,28 @@ func _open_prop(index: int) -> void:
 func _finish_prop(index: int) -> void:
 	var prop := _map.props[index]
 	if prop.interior_id > 0:
-		if _map.locked_interior_ids.has(prop.interior_id) and not Session.opened_arena_rooms.has(prop.interior_id):
-			_show_message(ARENA_LOCKED_TEXT, &"SecondaryLabel")
-			return
-		_debug_panel.hide()
-		Router.push(&"interior", {"interior_id": prop.interior_id, "tamer_npc_ids": _map.tamer_npc_ids})
+		_open_room(prop.interior_id)
 		return
 	_run_action_type(prop.action_type_id)
+
+
+## A sala de uma Arena passa pela placa da porta antes (arenas-league/02).
+func _open_room(interior_id: int) -> void:
+	var result: Result = await Session.load_gate(interior_id)
+	if not is_inside_tree() or _map == null:
+		return
+	var gate: Dictionary = result.data if result.ok and result.data is Dictionary else {}
+	if gate.get("kind") != null:
+		if gate.get("kind") == "arena" and Session.opened_arena_rooms.has(interior_id):
+			gate["locked"] = false
+		_gate.show_gate(gate)
+		if not await _gate.entered_or_closed():
+			return
+	elif _map.locked_interior_ids.has(interior_id) and not Session.opened_arena_rooms.has(interior_id):
+		_show_message(ARENA_LOCKED_TEXT, &"SecondaryLabel")
+		return
+	_debug_panel.hide()
+	Router.push(&"interior", {"interior_id": interior_id, "tamer_npc_ids": _map.tamer_npc_ids, "gate": gate})
 
 
 func _challenge(tamer: MapTamer) -> void:
@@ -1229,6 +1249,8 @@ func _open_board_test(slots: int) -> void:
 
 
 func _open_battle(params: Dictionary, opponent: StringName) -> void:
+	if not params.get("league", false) and not await LeagueGuard.confirm(self):
+		return
 	if not await BattleIntro.cover(_marker.get_global_transform_with_canvas().origin, opponent):
 		return
 	Router.push(&"board_battle", _battle_params(params))
@@ -1580,7 +1602,7 @@ func _fit_quest_tracker() -> void:
 
 ## O mapa grande ou a lista de missões abertos travam o mapa.
 func _overlay_open() -> bool:
-	return _island_map.visible or _quest_list.visible
+	return _island_map.visible or _quest_list.visible or _gate.visible
 
 
 func _current_island() -> int:

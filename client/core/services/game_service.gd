@@ -128,6 +128,21 @@ extends RefCounted
 @abstract func load_counters() -> Result
 
 
+## O Estojo de Insígnias (arenas-league/01).
+@abstract func load_badges() -> Result
+
+
+## A placa da porta de uma sala: Arena, Liga ou nada (arenas-league/02).
+@abstract func load_gate(interior_id: int) -> Result
+
+
+## A luta da vez da Liga e o Desistir (arenas-league/04).
+@abstract func start_league_battle(god: bool) -> Result
+
+
+@abstract func abandon_league() -> Result
+
+
 ## O sinal de cada minuto, com os hexágonos andados por bioma (player-stats/02).
 @abstract func send_counters_ping(hexes: Dictionary[String, int]) -> Result
 

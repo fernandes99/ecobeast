@@ -14,6 +14,23 @@ import { createTestTokens, TestTokens } from './support/tokens.js';
 const RUVO = 1;
 const ARENA_LOCKED = 'Essa Arena ainda está trancada.';
 const BASE_ORDER = 920_000;
+const FEATHERS = 2;
+const PROP_SPOTS = [
+  [1, 0],
+  [2, 0],
+  [-1, 0],
+  [-2, 0],
+] as const;
+
+interface GateBody {
+  kind: string | null;
+  name?: string;
+  level_cap?: number | null;
+  marks?: { ground_effect_id: number; count: number }[];
+  locked?: boolean;
+  rating?: { slug: string; name: string; color: string };
+  blockers?: { creature_id: string; level: number }[];
+}
 
 interface BoardBody {
   battle: {
@@ -24,8 +41,20 @@ interface BoardBody {
     player: { cells: ({ q: number; r: number } | null)[] };
     enemy: { cells: ({ q: number; r: number } | null)[] };
   };
-  tamer_progress: { xp_gained: number } | null;
+  tamer_progress: {
+    xp_gained: number;
+    levels: {
+      reward_item_id: number | null;
+      reward_item_quantity: number | null;
+    }[];
+  } | null;
   island_unlocked: { id: number; name: string } | null;
+  milestones: {
+    badges: number;
+    coins: number;
+    item_id: number | null;
+    item_quantity: number | null;
+  }[];
   arena_won: {
     id: number;
     name: string;
@@ -135,8 +164,8 @@ describe('As Arenas (e2e)', () => {
         areas: [],
         props: roomIds.map((interior_id, index) => ({
           prop_type_id: house,
-          q: index + 1,
-          r: 0,
+          q: PROP_SPOTS[index]![0],
+          r: PROP_SPOTS[index]![1],
           dx: 0,
           dy: 0,
           variant: 1,
@@ -201,6 +230,15 @@ describe('As Arenas (e2e)', () => {
         .set(auth)
         .send({ npc_id: npcId });
     return {
+      id,
+      auth,
+      gate: async (interiorId: number) =>
+        (
+          await http()
+            .get(`/v1/me/interiors/${interiorId}/gate`)
+            .set(auth)
+            .expect(200)
+        ).body as GateBody,
       unlock: (islandId: number) =>
         http()
           .put(`/v1/me/archipelago/${islandId}/unlock`)
@@ -215,6 +253,8 @@ describe('As Arenas (e2e)', () => {
             .expect(201)
         ).body as ExploreBody,
       fight,
+      finishFight: async (first: never) =>
+        (await playOut(act, first)) as BoardBody,
       win: async (npcId: number) =>
         (await playOut(
           act,
@@ -331,4 +371,162 @@ describe('As Arenas (e2e)', () => {
     expect((body as ExploreBody).locked_interior_ids).toEqual([]);
     expect((body as ExploreBody).tamer_npc_ids).toEqual([]);
   });
+
+  it('a regra da casa: a placa, o nível máximo, as marcas e o XP parado no máximo', async () => {
+    const [boss, trainee] = [await npc(), await npc()];
+    const arenaRoom = await room([boss, trainee]);
+    const plainRoom = await room([]);
+    const home = await island('Arenas C', BASE_ORDER + 3, [
+      arenaRoom,
+      plainRoom,
+    ]);
+    const bossTamer = await tamer(boss, home);
+    await tamer(trainee, home);
+    await prisma.arena.create({
+      data: {
+        islandId: home,
+        position: 1,
+        name: 'Arena da Pena',
+        interiorId: arenaRoom,
+        bossTamerId: bossTamer,
+        levelCap: 50,
+        marks: { create: [{ groundEffectId: FEATHERS, count: 3 }] },
+      },
+    });
+    const me = await player();
+    await me.unlock(home);
+    await me.explore(home);
+
+    expect((await me.gate(plainRoom)).kind).toBeNull();
+    const barred = await me.gate(arenaRoom);
+    expect(barred).toMatchObject({
+      kind: 'arena',
+      name: 'Arena da Pena',
+      level_cap: 50,
+      marks: [{ ground_effect_id: FEATHERS, count: 3 }],
+      locked: false,
+    });
+    expect(barred.blockers).toHaveLength(1);
+    expect(barred.rating?.slug).toBe('easy');
+    expect((await me.fight(boss).expect(409)).body.message).toBe(
+      'Ruvo passa do nível máximo desta Arena (50).',
+    );
+
+    const [mine] = await prisma.creatureInstance.findMany({
+      where: { playerId: me.id },
+    });
+    await prisma.creatureInstance.update({
+      where: { uid: mine!.uid },
+      data: { level: 50 },
+    });
+    expect((await me.gate(arenaRoom)).blockers).toEqual([]);
+    const opened = (await me.fight(trainee).expect(201)).body as {
+      battle: { marks: unknown[] };
+    };
+    expect(opened.battle.marks).toHaveLength(3);
+    const before = await prisma.creatureInstance.findUniqueOrThrow({
+      where: { uid: mine!.uid },
+    });
+    await me.finishFight(opened as never);
+    const after = await prisma.creatureInstance.findUniqueOrThrow({
+      where: { uid: mine!.uid },
+    });
+    expect(after.level).toBe(50);
+    expect(after.currentXp).toBe(before.currentXp);
+  }, 180_000);
+
+  it('a 3ª insígnia paga o marco de 3, a revanche não paga, e a Loja pede insígnias', async () => {
+    const bosses = [await npc(), await npc(), await npc()];
+    const rooms3 = [
+      await room([bosses[0]!]),
+      await room([bosses[1]!]),
+      await room([bosses[2]!]),
+    ];
+    const home = await island('Arenas D', BASE_ORDER + 4, rooms3);
+    const arenaIds: number[] = [];
+    for (const [index, boss] of bosses.entries()) {
+      const bossTamer = await tamer(boss, home);
+      const arena = await prisma.arena.create({
+        data: {
+          islandId: home,
+          position: index + 1,
+          name: `Arena ${index + 1}`,
+          interiorId: rooms3[index]!,
+          bossTamerId: bossTamer,
+        },
+      });
+      arenaIds.push(arena.id);
+    }
+    const me = await player();
+    await me.unlock(home);
+    for (const arenaId of arenaIds.slice(0, 2)) {
+      await prisma.playerArena.create({ data: { playerId: me.id, arenaId } });
+    }
+    const third = await prisma.badgeMilestone.findUniqueOrThrow({
+      where: { badges: 3 },
+    });
+    const itemBefore = third.itemId
+      ? ((
+          await prisma.inventoryItem.findUnique({
+            where: {
+              playerId_itemId: { playerId: me.id, itemId: third.itemId },
+            },
+          })
+        )?.quantity ?? 0)
+      : 0;
+
+    await me.explore(home);
+    const won = await me.win(bosses[2]!);
+    expect(won.milestones).toEqual([
+      {
+        badges: 3,
+        coins: third.coins,
+        item_id: third.itemId,
+        item_quantity: third.itemQuantity,
+      },
+    ]);
+    if (third.itemId) {
+      const after = await prisma.inventoryItem.findUniqueOrThrow({
+        where: { playerId_itemId: { playerId: me.id, itemId: third.itemId } },
+      });
+      // O nível do Domador subido na mesma luta pode pagar o mesmo item (as Esferas).
+      const fromLevels = (won.tamer_progress?.levels ?? [])
+        .filter(({ reward_item_id }) => reward_item_id === third.itemId)
+        .reduce(
+          (sum, { reward_item_quantity }) => sum + (reward_item_quantity ?? 0),
+          0,
+        );
+      expect(after.quantity).toBe(
+        itemBefore + third.itemQuantity! + fromLevels,
+      );
+    }
+    expect(
+      await prisma.playerBadgeMilestone.count({ where: { playerId: me.id } }),
+    ).toBe(1);
+
+    await me.explore(home);
+    expect((await me.win(bosses[2]!)).milestones).toEqual([]);
+
+    const item = await prisma.item.findFirstOrThrow({
+      where: { price: { not: null } },
+      orderBy: { id: 'asc' },
+    });
+    await prisma.item.update({
+      where: { id: item.id },
+      data: { requiredBadges: 99 },
+    });
+    try {
+      const refused = await request(app.getHttpServer())
+        .post('/v1/me/shop/buy')
+        .set(me.auth)
+        .send({ item_id: item.id })
+        .expect(409);
+      expect(refused.body.message).toBe('Esse item pede 99 insígnias.');
+    } finally {
+      await prisma.item.update({
+        where: { id: item.id },
+        data: { requiredBadges: item.requiredBadges },
+      });
+    }
+  }, 180_000);
 });

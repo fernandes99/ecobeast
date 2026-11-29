@@ -58,6 +58,19 @@ describe('começo da luta no tabuleiro', () => {
     expect(state.queue[0]).toMatchObject({ side: 'player', position: 0 });
   });
 
+  it('começa com as marcas pedidas no chão (arenas-league/02)', () => {
+    const marks = [{ cell: at(3, 3), groundEffectId: 1, remaining: 99 }];
+    const { state } = startBoardBattle(
+      [fighter(30)],
+      [wild(5)],
+      catalog,
+      always(0.5),
+      [],
+      { marks },
+    );
+    expect(state.marks).toEqual(marks);
+  });
+
   it('com o selvagem mais rápido, ele ataca antes da vez do jogador', () => {
     // A 3 hexágonos, a Chama Espiral dele já alcança: ele nem precisa andar.
     const { state, events } = startBoardBattle(

@@ -9,13 +9,18 @@ const SMALL_FONT := 20
 const PARTNER_FACE := 72
 const LOADING_TEXT := "…"
 const NONE_TEXT := "—"
-const TABS: Array[String] = ["Luta", "Captura", "Mapa", "Ecobeasts", "Geral"]
+const TABS: Array[String] = ["Luta", "Captura", "Mapa", "Ecobeasts", "Geral", "Insígnias"]
+const BADGES_PAGE := 5
+const CHAMPION_TEXT := "Campeão da Liga"
 
 var _codex: Codex = null
 var _counters: PlayerCounters = null
 var _highlights: Array[Label] = []
 var _tabs := DebugTabs.new()
 var _pages: Array[VBoxContainer] = []
+var _badge_case := BadgeCaseView.new()
+var _champion := false
+var _since_text := ""
 
 @onready var _preview_area: Control = %PreviewArea
 @onready var _preview: TamerSprite = %Preview
@@ -42,7 +47,9 @@ func _ready() -> void:
 	_refresh_player()
 	_place_preview()
 	_fill_pages()
+	_pages[BADGES_PAGE].add_child(_badge_case)
 	_load()
+	_load_badges()
 
 
 func _add_highlight(title: String) -> Label:
@@ -122,16 +129,37 @@ func _load() -> void:
 			return
 	_counters = results[0].data as PlayerCounters
 	_codex = results[1].data as Codex
-	_since_label.text = "Domador desde %s" % _date_text(_counters.created_at)
+	_since_text = "Domador desde %s" % _date_text(_counters.created_at)
+	_update_since()
 	_highlights[0].text = _number(_wins())
 	_highlights[1].text = _number(_value("captures"))
 	_highlights[2].text = _short_time(_value("play_seconds"))
 	_fill_pages()
 
 
+func _update_since() -> void:
+	var parts: Array[String] = []
+	if _champion:
+		parts.append(CHAMPION_TEXT)
+	if not _since_text.is_empty():
+		parts.append(_since_text)
+	_since_label.text = "  ·  ".join(parts)
+
+
+func _load_badges() -> void:
+	var result: Result = await Session.load_badges()
+	if not is_inside_tree():
+		return
+	if result.ok:
+		var case := result.data as ArenaBadges
+		_badge_case.set_case(case)
+		_champion = bool(case.league.get("champion", false))
+		_update_since()
+
+
 func _fill_pages() -> void:
-	for rows: VBoxContainer in _pages:
-		for child: Node in rows.get_children():
+	for index in BADGES_PAGE:
+		for child: Node in _pages[index].get_children():
 			child.queue_free()
 	_fill_battle(_pages[0])
 	_fill_capture(_pages[1])

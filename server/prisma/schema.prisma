@@ -569,6 +569,7 @@ model GroundEffect {
   statusCondition StatusCondition?   @relation(fields: [statusConditionId], references: [id], onDelete: Restrict)
   skills          Skill[]
   stats           GroundEffectStat[]
+  arenaMarks      ArenaMark[]
 
   @@index([statusConditionId])
   @@map("ground_effects")
@@ -958,11 +959,14 @@ model Item {
   curesStatus    Boolean @default(false) @map("cures_status")
 
   itemCategory ItemCategory       @relation(fields: [itemCategoryId], references: [id], onDelete: Restrict)
+  /// A Loja só vende com tantas insígnias; nulo vende sempre. CHECK > 0 (migration badge_milestones)
+  requiredBadges Int? @map("required_badges")
   inventory    InventoryItem[]
   tamerLevels  TamerLevel[]
   quests       Quest[]            @relation("QuestRewardItem")
   targetQuests Quest[]            @relation("QuestTargetItem")
   groundItems  IslandGroundItem[]
+  milestones   BadgeMilestone[]
 
   @@index([itemCategoryId])
   @@map("items")
@@ -1048,6 +1052,9 @@ model Player {
   counters        PlayerCounter[]
   islands         PlayerIsland[]
   tamerWins       PlayerTamerWin[]
+  badgeMilestones PlayerBadgeMilestone[]
+  leagueRun       PlayerLeagueRun?
+  leagueWins      PlayerLeagueWin[]
   arenas          PlayerArena[]
   quests          PlayerQuest[]
   groundItems     PlayerGroundItem[]
@@ -1753,6 +1760,7 @@ model Interior {
   npcs    InteriorNpc[]
   arenas  Arena[]
   props   IslandProp[]
+  leagues League[]
 
   @@map("interiors")
   @@schema("ecobeasts")
@@ -1860,6 +1868,7 @@ model Tamer {
   creatures TamerCreature[]
   wins      PlayerTamerWin[]
   bossOf    Arena?
+  leagueOf  LeagueMember?
 
   @@index([islandId])
   @@map("tamers")
@@ -1911,15 +1920,154 @@ model Arena {
   name        String
   interiorId  Int    @map("interior_id")
   bossTamerId Int    @unique @map("boss_tamer_id")
+  /// O símbolo, assets/ui/badges/<slug>.png. CHECK ^[a-z0-9_]{1,40}$ (migration arena_badges)
+  badgeSlug   String @default("arena") @map("badge_slug")
+  /// CHECK #RRGGBB (migration arena_badges)
+  badgeColor  String @default("#7A6FF0") @map("badge_color")
+  /// O nível máximo da regra da casa; nulo é sem. CHECK 1–100 (migration arena_rules)
+  levelCap    Int?   @map("level_cap")
 
   island    Island        @relation(fields: [islandId], references: [id], onDelete: Cascade)
   interior  Interior      @relation(fields: [interiorId], references: [id], onDelete: Restrict)
   bossTamer Tamer         @relation(fields: [bossTamerId], references: [id], onDelete: Cascade)
   players   PlayerArena[]
+  marks     ArenaMark[]
 
   @@unique([islandId, position])
   @@index([interiorId])
   @@map("arenas")
+  @@schema("ecobeasts")
+}
+
+/// As marcas da regra da casa, espalhadas no tabuleiro a cada luta da Arena (arenas-league/02).
+model ArenaMark {
+  arenaId        Int @map("arena_id")
+  groundEffectId Int @map("ground_effect_id")
+  /// CHECK 1–12 (migration arena_rules)
+  count          Int
+
+  arena        Arena        @relation(fields: [arenaId], references: [id], onDelete: Cascade)
+  groundEffect GroundEffect @relation(fields: [groundEffectId], references: [id], onDelete: Restrict)
+
+  @@id([arenaId, groundEffectId])
+  @@index([groundEffectId])
+  @@map("arena_marks")
+  @@schema("ecobeasts")
+}
+
+/// As faixas da avaliação da Arena com a equipe do jogador (arenas-league/02).
+model DifficultyBand {
+  id       Int    @id @default(autoincrement())
+  slug     String @unique
+  name     String
+  /// CHECK ≥ 0 (migration arena_rules)
+  minRatio Float  @map("min_ratio")
+  /// CHECK #RRGGBB (migration arena_rules)
+  color    String
+
+  @@map("difficulty_bands")
+  @@schema("ecobeasts")
+}
+
+/// As recompensas por número de insígnias, pagas uma vez cada (arenas-league/03).
+model BadgeMilestone {
+  id           Int  @id @default(autoincrement())
+  /// CHECK > 0 (migration badge_milestones)
+  badges       Int  @unique
+  /// CHECK ≥ 0 (migration badge_milestones)
+  coins        Int  @default(0)
+  itemId       Int? @map("item_id")
+  /// Junto com o item, maior que 0. CHECK (migration badge_milestones)
+  itemQuantity Int? @map("item_quantity")
+
+  item    Item?                  @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  players PlayerBadgeMilestone[]
+
+  @@index([itemId])
+  @@map("badge_milestones")
+  @@schema("ecobeasts")
+}
+
+model PlayerBadgeMilestone {
+  playerId    String   @map("player_id") @db.Uuid
+  milestoneId Int      @map("milestone_id")
+  grantedAt   DateTime @default(now()) @map("granted_at") @db.Timestamptz(3)
+
+  player    Player         @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  milestone BadgeMilestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+
+  @@id([playerId, milestoneId])
+  @@index([milestoneId])
+  @@map("player_badge_milestones")
+  @@schema("ecobeasts")
+}
+
+/// A Liga (arenas-league/04): a sala dos 4 Guardiões e do Campeão.
+model League {
+  id             Int    @id @default(autoincrement())
+  /// CHECK 1–40 caracteres (migration league)
+  name           String
+  interiorId     Int    @unique @map("interior_id")
+  /// CHECK > 0 (migration league)
+  requiredBadges Int    @default(12) @map("required_badges")
+
+  interior Interior          @relation(fields: [interiorId], references: [id], onDelete: Restrict)
+  members  LeagueMember[]
+  runs     PlayerLeagueRun[]
+  wins     PlayerLeagueWin[]
+
+  @@map("leagues")
+  @@schema("ecobeasts")
+}
+
+/// Os Guardiões (1 a 4) e o Campeão (5), Domadores de `tamers`.
+model LeagueMember {
+  leagueId Int @map("league_id")
+  /// CHECK 1–5 (migration league)
+  position Int
+  tamerId  Int @unique @map("tamer_id")
+
+  league League @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+  tamer  Tamer  @relation(fields: [tamerId], references: [id], onDelete: Cascade)
+
+  @@id([leagueId, position])
+  @@map("league_members")
+  @@schema("ecobeasts")
+}
+
+/// A tentativa da Liga em andamento, uma por Domador.
+model PlayerLeagueRun {
+  playerId     String   @id @map("player_id") @db.Uuid
+  leagueId     Int      @map("league_id")
+  /// CHECK 1–5 (migration league)
+  nextPosition Int      @default(1) @map("next_position")
+  /// A luta da vez começou e ainda não terminou; abandoná-la conta como derrota
+  fighting     Boolean  @default(false)
+  startedAt    DateTime @default(now()) @map("started_at") @db.Timestamptz(3)
+
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  league League @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+
+  @@index([leagueId])
+  @@map("player_league_runs")
+  @@schema("ecobeasts")
+}
+
+/// O Hall da Fama: cada vitória contra o Campeão, com a equipe.
+model PlayerLeagueWin {
+  id       Int      @id @default(autoincrement())
+  playerId String   @map("player_id") @db.Uuid
+  leagueId Int      @map("league_id")
+  wonAt    DateTime @default(now()) @map("won_at") @db.Timestamptz(3)
+  /// [{species_id, level}] na ordem da equipe.
+  team     Json
+
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  league League @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+
+  @@index([playerId])
+  @@index([leagueId])
+  @@map("player_league_wins")
   @@schema("ecobeasts")
 }
 

@@ -37,6 +37,10 @@ var _conversation: QuestConversation = null
 var _conversing := false
 ## O NPC cujas falas de missão estão na caixa, ou esperando o servidor (auralis/06).
 
+## A sala da Liga (arenas-league/04): os membros por posição e a placa da tentativa.
+var _league_members: Dictionary[int, int] = {}
+var _league_plate: Label = null
+
 @onready var _background: ColorRect = %Background
 @onready var _room_area: Control = %RoomArea
 @onready var _name_plate: PanelContainer = %NamePlate
@@ -53,6 +57,13 @@ func setup(params: Dictionary) -> void:
 	if params.get("interior") is Interior:
 		_interior = params["interior"]
 	_interior_id = int(params.get("interior_id", 0))
+	var gate: Variant = params.get("gate", {})
+	if gate is Dictionary and gate.get("kind") == "league":
+		for member: Variant in gate.get("members", []):
+			if member is Dictionary:
+				_league_members[int(member.get("npc_id", 0))] = int(member.get("position", 0))
+		var run: Variant = gate.get("run")
+		Session.league_run = int(run.get("next_position", 0)) if run is Dictionary else 0
 	var tamers: Variant = params.get("tamer_npc_ids", [])
 	if tamers is Array:
 		for id: Variant in tamers:
@@ -73,6 +84,9 @@ func _ready() -> void:
 	column.add_child(_choices)
 	column.move_child(_choices, _greeting.get_index())
 	_conversation = QuestConversation.new(_greeting, _choices)
+	if not _league_members.is_empty():
+		_build_league_bar()
+		visibility_changed.connect(_refresh_league_plate)
 	if _interior != null:
 		_show(_interior)
 		return
@@ -85,6 +99,40 @@ func _ready() -> void:
 		_status_back.show()
 		return
 	_show(result.data)
+
+
+## A posição de quem luta agora: a da tentativa, ou o primeiro Guardião.
+func league_turn() -> int:
+	return maxi(1, Session.league_run)
+
+
+func league_plate_text() -> String:
+	return "Luta %d de 5" % league_turn()
+
+
+func _build_league_bar() -> void:
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override(&"separation", 10)
+	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	bar.position += Vector2(-24, 24)
+	bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	add_child(bar)
+	var plate := PanelContainer.new()
+	plate.add_theme_stylebox_override(&"panel", ExplorePlates.panel_style())
+	bar.add_child(plate)
+	_league_plate = Label.new()
+	_league_plate.theme_type_variation = &"BoldLabel"
+	plate.add_child(_league_plate)
+	var bag := Button.new()
+	bag.text = "Mochila"
+	bag.pressed.connect(Router.push.bind(&"bag"))
+	bar.add_child(bag)
+	_refresh_league_plate()
+
+
+func _refresh_league_plate() -> void:
+	if _league_plate != null:
+		_league_plate.text = league_plate_text()
 
 
 ## Com a conversa aberta, o voltar não sai da sala.
@@ -231,8 +279,14 @@ func _talk(sprite: NpcSprite) -> void:
 
 ## O Domador da ilha luta no lugar da ação; perder volta ao Hub (auralis/05).
 func _finish_talk(npc: MapNpc) -> void:
+	if _league_members.has(npc.npc_id):
+		if _league_members[npc.npc_id] == league_turn() and await BattleIntro.cover(_tamer.get_global_transform_with_canvas().origin, &"tamer"):
+			Router.push(&"board_battle", {"league": true})
+		return
 	if not npc.tamer:
 		_run_action(npc.action_type_id)
+		return
+	if not await LeagueGuard.confirm(self):
 		return
 	if await BattleIntro.cover(_tamer.get_global_transform_with_canvas().origin, &"tamer"):
 		Router.push(&"board_battle", {"island_tamer": npc.npc_id})
@@ -302,6 +356,8 @@ func _use_object(index: int) -> void:
 func _heal_machine(index: int) -> void:
 	if Session.player == null or not Session.player.has_starter():
 		_show_message(ActionScreens.NO_TEAM_HEAL_TEXT)
+		return
+	if not await LeagueGuard.confirm(self):
 		return
 	_conversing = true
 	var sprite := _view.object_nodes[index]

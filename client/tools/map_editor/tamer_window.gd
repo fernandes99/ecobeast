@@ -15,6 +15,8 @@ const SIZES: Array[int] = [1, 2, 3]
 var npc_id := 0
 var island_id := 0
 var read_only := false
+## O Mestre de uma Arena e os 5 da Liga se editam, mas só saem pela janela Arena / Liga.
+var locked_on := false
 
 var _tamer: Variant = null
 var _enabled: CheckBox
@@ -42,13 +44,19 @@ func setup(npc: int, island: int, tamer: Variant) -> void:
 	exclusive = true
 	_build()
 	var arena: Variant = tamer.get("arena_name") if tamer is Dictionary else null
-	if arena != null:
-		read_only = true
-		_note.text = "Mestre da Arena %s: edite pelo painel do Supabase." % arena
-	elif tamer is Dictionary and int(tamer.get("island_id", 0)) != island:
+	var league: Variant = tamer.get("league_name") if tamer is Dictionary else null
+	if tamer is Dictionary and int(tamer.get("island_id", 0)) != island:
 		read_only = true
 		_note.text = "Domador de %s: abra aquela ilha para editar." % tamer.get("island_name", "?")
-	_note.visible = read_only
+	elif arena != null:
+		locked_on = true
+		_note.text = "Mestre da Arena %s" % arena
+	elif league != null:
+		locked_on = true
+		_note.text = "Da Liga %s" % league
+	if locked_on:
+		_enabled.tooltip_text = "tire pela janela Arena / Liga"
+	_note.visible = read_only or locked_on
 	_save.visible = not read_only
 	if read_only:
 		_cancel.text = "Fechar"
@@ -246,7 +254,7 @@ func _build() -> void:
 func _sync() -> void:
 	var editable := not read_only and not _busy
 	var on := _enabled.button_pressed
-	_enabled.disabled = not editable
+	_enabled.disabled = not editable or locked_on
 	for button in _size_buttons:
 		button.disabled = not (editable and on)
 	_counts.disabled = not (editable and on)

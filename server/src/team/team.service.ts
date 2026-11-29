@@ -100,6 +100,7 @@ export class TeamService {
       if (partySlot === null) throw new ConflictException(TEAM_FULL);
 
       this.battles.delete(userId);
+      await tx.playerLeagueRun.deleteMany({ where: { playerId: userId } });
       if (leaving) {
         await tx.creatureInstance.update({
           where: { uid: leaving.uid },
@@ -122,6 +123,7 @@ export class TeamService {
       if (team.length === 1) throw new BadRequestException(LAST_CREATURE);
 
       this.battles.delete(userId);
+      await tx.playerLeagueRun.deleteMany({ where: { playerId: userId } });
       await tx.creatureInstance.update({ where: { uid }, data: TO_STORAGE });
     });
   }

@@ -60,6 +60,14 @@ export class TamerDto {
   })
   arena_name: string | null;
 
+  @ApiProperty({
+    description: 'O nome da Liga de que ele é um dos 5, ou nulo.',
+    type: String,
+    nullable: true,
+    example: null,
+  })
+  league_name: string | null;
+
   @ApiProperty({ description: 'Quantos jogadores já o venceram.', example: 0 })
   winners: number;
 

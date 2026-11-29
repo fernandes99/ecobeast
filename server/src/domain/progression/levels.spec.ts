@@ -63,6 +63,33 @@ describe('progressCreature', () => {
     spd: 2 * level,
   });
 
+  it('com nível máximo, para nele com o XP no começo do nível (arenas-league/02)', () => {
+    const progress = progressCreature(
+      { level: 11, currentXp: 1708, currentHp: 10 },
+      5000,
+      MEDIUM,
+      statsAt,
+      12,
+    );
+    expect(progress).toMatchObject({
+      levelAfter: 12,
+      currentXp: 1728,
+      levelXp: 1728,
+      currentHp: 13,
+    });
+  });
+
+  it('já no nível máximo, o XP não cresce', () => {
+    const progress = progressCreature(
+      { level: 12, currentXp: 1800, currentHp: 10 },
+      300,
+      MEDIUM,
+      statsAt,
+      12,
+    );
+    expect(progress).toMatchObject({ levelAfter: 12, currentXp: 1800 });
+  });
+
   it('sobe o nível, recalcula os stats e sobe o HP o mesmo tanto que o máximo', () => {
     expect(
       progressCreature(

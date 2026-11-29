@@ -185,6 +185,33 @@ func load_codex() -> Result:
 	return await _service.load_codex()
 
 
+## O próximo membro da tentativa da Liga, ou 0 sem tentativa (arenas-league/04).
+var league_run := 0
+
+
+func start_league_battle() -> Result:
+	@warning_ignore("redundant_await")
+	return await _service.start_league_battle(debug_god)
+
+
+func abandon_league() -> Result:
+	@warning_ignore("redundant_await")
+	var result: Result = await _service.abandon_league()
+	if result.ok:
+		league_run = 0
+	return result
+
+
+func load_gate(interior_id: int) -> Result:
+	@warning_ignore("redundant_await")
+	return await _service.load_gate(interior_id)
+
+
+func load_badges() -> Result:
+	@warning_ignore("redundant_await")
+	return await _service.load_badges()
+
+
 func load_counters() -> Result:
 	@warning_ignore("redundant_await")
 	return await _service.load_counters()
@@ -506,6 +533,7 @@ func _storage_has(uid: String) -> bool:
 
 func _set_player(value: Player) -> void:
 	player = value
+	league_run = value.league_run if value != null else 0
 	if value == null:
 		storage = []
 		_ping_timer.stop()

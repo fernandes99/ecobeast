@@ -9,7 +9,9 @@ import { CountersService } from '../counters/counters.service.js';
 import { tamerXpFromBattle } from '../domain/progression/tamer-level.js';
 import type { TamerProgressDto } from '../tamer-level/tamer-level.dto.js';
 import { TamerLevelService } from '../tamer-level/tamer-level.service.js';
+import { leagueRunMatches, leagueStep } from '../domain/arenas/league.js';
 import {
+  type GrantedMilestone,
   IslandTamersService,
   type UnlockedIsland,
   type WonArena,
@@ -100,6 +102,15 @@ export interface BattleFinish {
   islandUnlocked: UnlockedIsland | null;
   /** A Arena cujo Mestre a vitória venceu pela primeira vez (auralis/05). */
   arenaWon: WonArena | null;
+  /** Os marcos de insígnias pagos nesta vitória (arenas-league/03). */
+  milestones: GrantedMilestone[];
+  /** A tentativa da Liga depois desta luta (arenas-league/04). */
+  league: LeagueResult | null;
+}
+
+export interface LeagueResult {
+  nextPosition: number | null;
+  champion: boolean;
 }
 
 type IslandTamerRef = NonNullable<BattleTamer['islandTamer']>;
@@ -274,13 +285,19 @@ export class BattleRecordsService {
     wilds: WildCreature[],
     islandTamer: IslandTamerRef | null = null,
   ): Promise<BattleFinish> {
-    const { progressed, leveled } = await this.progressTeam(userId, state);
+    const { progressed, leveled } = await this.progressTeam(
+      userId,
+      state,
+      islandTamer?.levelCap ?? null,
+    );
     const {
       capturedTo,
       registeredSpeciesIds,
       tamerProgress,
       islandUnlocked,
       arenaWon,
+      milestones,
+      league,
     } = await this.saveTeam(userId, state, wilds, progressed, islandTamer);
     if (state.result === 'victory') {
       const plans = new Map(
@@ -295,6 +312,8 @@ export class BattleRecordsService {
       tamerProgress,
       islandUnlocked,
       arenaWon,
+      milestones,
+      league,
     };
   }
 
@@ -306,6 +325,7 @@ export class BattleRecordsService {
   private async progressTeam(
     userId: string,
     state: BattleState,
+    levelCap: number | null,
   ): Promise<{ progressed: ProgressedCreature[]; leveled: LeveledCreature[] }> {
     const none = { progressed: [], leveled: [] };
     if (state.result !== 'victory') return none;
@@ -336,6 +356,7 @@ export class BattleRecordsService {
         creature.xpEarned,
         row.species.growthRate.xpMultiplier,
         (level) => creatureStats({ ...row, level }),
+        levelCap,
       );
       if (progress.levelAfter > progress.levelBefore) {
         leveled.push({
@@ -373,6 +394,8 @@ export class BattleRecordsService {
     tamerProgress: TamerProgressDto | null;
     islandUnlocked: UnlockedIsland | null;
     arenaWon: WonArena | null;
+    milestones: GrantedMilestone[];
+    league: LeagueResult | null;
   }> {
     const progressByUid = new Map(
       progressed.map(({ uid, progress }) => [uid, progress]),
@@ -412,7 +435,21 @@ export class BattleRecordsService {
       !state.noRewards
         ? await this.islandTamers.victory(userId, islandTamer)
         : null;
-    const tamer = await this.tamerAward(userId, state, caughtSpecies, island);
+    const league = islandTamer?.league
+      ? await this.leagueOutcome(
+          userId,
+          state,
+          islandTamer.league,
+          progressByUid,
+        )
+      : null;
+    const tamer = await this.tamerAward(
+      userId,
+      state,
+      caughtSpecies,
+      island,
+      league?.firstChampion ?? false,
+    );
 
     const results = await this.prisma.$transaction([
       ...state.player.team.flatMap((creature) => {
@@ -488,6 +525,7 @@ export class BattleRecordsService {
       ...questWrites,
       ...tamer.writes,
       ...(island?.writes ?? []),
+      ...(league?.writes ?? []),
       // O Bestiário fica por último: o resultado dele é o `results.at(-1)`.
       ...(codexWrite ? [codexWrite] : []),
     ]);
@@ -502,6 +540,8 @@ export class BattleRecordsService {
       tamerProgress: tamer.progress,
       islandUnlocked: island?.unlocked ?? null,
       arenaWon: island?.arena ?? null,
+      milestones: island?.milestones ?? [],
+      league: league?.result ?? null,
     };
   }
 
@@ -511,6 +551,7 @@ export class BattleRecordsService {
     state: BattleState,
     caughtSpecies: number[],
     island: { kind: 'first' | 'rematch' | 'arena'; unlocked: unknown } | null,
+    leagueChampion: boolean,
   ) {
     if (state.godMode || state.noRewards) return { writes: [], progress: null };
     const known = await this.prisma.codexEntry.findMany({
@@ -532,10 +573,74 @@ export class BattleRecordsService {
         newSpeciesCount: fresh.size,
         islandTamer: island?.kind,
         islandUnlocked: island?.unlocked != null,
+        leagueChampion,
       },
       sources,
     );
     return this.tamerLevel.award(userId, gained, levels);
+  }
+
+  /**
+   * A tentativa da Liga (arenas-league/04): a vitória passa ao próximo membro ou, contra
+   * o Campeão, entra no Hall da Fama; a derrota apaga a tentativa. Vale no modo deus,
+   * que só serve para testar.
+   */
+  private async leagueOutcome(
+    userId: string,
+    state: BattleState,
+    league: { leagueId: number; position: number },
+    progressByUid: Map<string, { levelAfter: number }>,
+  ): Promise<{
+    writes: Prisma.PrismaPromise<unknown>[];
+    result: LeagueResult | null;
+    firstChampion: boolean;
+  }> {
+    const run = await this.prisma.playerLeagueRun.findUnique({
+      where: { playerId: userId },
+      select: { nextPosition: true, fighting: true },
+    });
+    if (!leagueRunMatches(run, league.position)) {
+      return { writes: [], result: null, firstChampion: false };
+    }
+    const step = leagueStep(
+      league.position,
+      state.result === 'victory' ? 'victory' : 'defeat',
+    );
+    const result = { nextPosition: step.nextPosition, champion: step.champion };
+    if (step.nextPosition !== null) {
+      return {
+        writes: [
+          this.prisma.playerLeagueRun.updateMany({
+            where: { playerId: userId, leagueId: league.leagueId },
+            data: { nextPosition: step.nextPosition, fighting: false },
+          }),
+        ],
+        result,
+        firstChampion: false,
+      };
+    }
+    const end = this.prisma.playerLeagueRun.deleteMany({
+      where: { playerId: userId },
+    });
+    if (!step.champion) return { writes: [end], result, firstChampion: false };
+    const before = await this.prisma.playerLeagueWin.count({
+      where: { playerId: userId, leagueId: league.leagueId },
+    });
+    const team = state.player.team.map((creature) => ({
+      species_id: creature.speciesId,
+      level:
+        progressByUid.get(creature.creatureUid!)?.levelAfter ?? creature.level,
+    }));
+    return {
+      writes: [
+        end,
+        this.prisma.playerLeagueWin.create({
+          data: { playerId: userId, leagueId: league.leagueId, team },
+        }),
+      ],
+      result,
+      firstChampion: before === 0,
+    };
   }
 
   /** O progresso das missões (auralis/06); o modo deus e a luta de teste não contam. */

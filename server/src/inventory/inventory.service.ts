@@ -19,6 +19,10 @@ import { INVALID_ITEM } from './inventory.dto.js';
 export const NO_PLAYER = 'Crie seu Domador primeiro.';
 export const NOT_ENOUGH_COINS = 'Moedas insuficientes.';
 export const NOT_FOR_SALE = 'Esse item não está à venda.';
+export const needsBadges = (count: number) =>
+  count === 1
+    ? 'Esse item pede 1 insígnia.'
+    : `Esse item pede ${count} insígnias.`;
 const MAX_ITEM_ID = 2_147_483_647;
 
 @Injectable()
@@ -32,8 +36,15 @@ export class InventoryService {
 
   async buy(userId: string, itemId: number): Promise<PlayerDto> {
     await this.requireTeam(userId);
-    const { price } = await this.findItem(itemId);
+    const { price, requiredBadges } = await this.findItem(itemId);
     if (price === null) throw new ConflictException(NOT_FOR_SALE);
+    if (
+      requiredBadges !== null &&
+      (await this.prisma.playerArena.count({ where: { playerId: userId } })) <
+        requiredBadges
+    ) {
+      throw new ConflictException(needsBadges(requiredBadges));
+    }
 
     await this.prisma.$transaction(async (tx) => {
       const { count } = await tx.player.updateMany({

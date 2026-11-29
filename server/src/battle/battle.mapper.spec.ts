@@ -106,6 +106,8 @@ describe('toCombatant', () => {
       inventory: [],
       appearanceParts: [],
       storyMarks: [],
+      leagueRun: null,
+      _count: { arenas: 0 },
     });
     expect(toCombatant(row).stats).toEqual(party[0]!.stats);
   });

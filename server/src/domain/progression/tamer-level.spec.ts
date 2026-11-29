@@ -13,6 +13,7 @@ const SOURCES = new Map([
   ['island_tamer_rematch', 15],
   ['island_unlocked', 1000],
   ['arena', 500],
+  ['league_champion', 3000],
 ]);
 
 function row(level: number, xpTotal: number, rewardCoins = 0): TamerLevelRow {
@@ -42,6 +43,20 @@ describe('tamerXpFromBattle', () => {
 
   it('dá a porcentagem do XP bruto na vitória, arredondada para baixo', () => {
     expect(tamerXpFromBattle(base, SOURCES)).toBe(8);
+  });
+
+  it('a primeira vitória como Campeão da Liga soma o league_champion (arenas-league/04)', () => {
+    expect(
+      tamerXpFromBattle(
+        {
+          ...base,
+          opponentIsTamer: true,
+          islandTamer: 'first',
+          leagueChampion: true,
+        },
+        SOURCES,
+      ),
+    ).toBe(8 + 150 + 3000);
   });
 
   it('não dá a parte da luta sem vitória', () => {

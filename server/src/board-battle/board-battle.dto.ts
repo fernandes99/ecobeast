@@ -339,10 +339,10 @@ export class BattleTamerDto {
     description:
       'De onde o Domador veio: `map`, do hexágono do jogador; `challenge`, ' +
       'do Desafiar do Hub; ou `island`, um Domador fixo da ilha (auralis/04).',
-    enum: ['map', 'challenge', 'island'],
+    enum: ['map', 'challenge', 'island', 'league'],
     example: 'map',
   })
-  source: 'map' | 'challenge' | 'island';
+  source: 'map' | 'challenge' | 'island' | 'league';
 
   @ApiProperty({
     type: String,
@@ -379,6 +379,49 @@ export class ArenaWonDto {
     example: 42,
   })
   next_interior_id: number | null;
+}
+
+export class MilestoneDto {
+  @ApiProperty({
+    description: 'Com quantas insígnias o marco vem.',
+    example: 3,
+  })
+  badges: number;
+
+  @ApiProperty({ example: 500 })
+  coins: number;
+
+  @ApiProperty({ type: Number, nullable: true, example: 2 })
+  item_id: number | null;
+
+  @ApiProperty({ type: Number, nullable: true, example: 3 })
+  item_quantity: number | null;
+}
+
+export class LeagueResultDto {
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description:
+      'O próximo membro da Liga (1 a 5); nulo quando a tentativa acabou.',
+    example: 2,
+  })
+  next_position: number | null;
+
+  @ApiProperty({ description: 'A vitória contra o Campeão.' })
+  champion: boolean;
+}
+
+export class StartLeagueBodyDto {
+  @ApiPropertyOptional({
+    description:
+      'Depuração: todo golpe do jogador que acerta derruba o inimigo. Só vale com ' +
+      '`ENABLE_TEST_BATTLE` ligada; sem ela, é ignorado.',
+    example: false,
+  })
+  @IsOptional()
+  @IsBoolean({ message: '`god` deve ser verdadeiro ou falso.' })
+  god?: boolean;
 }
 
 export class StartIslandTamerBodyDto {
@@ -517,4 +560,18 @@ export class BoardBattleResponseDto {
     nullable: true,
   })
   arena_won: ArenaWonDto | null;
+
+  @ApiProperty({
+    description:
+      'Os marcos de insígnias pagos nesta vitória (arenas-league/03).',
+    type: () => [MilestoneDto],
+  })
+  milestones: MilestoneDto[];
+
+  @ApiProperty({
+    description: 'A tentativa da Liga depois desta luta (arenas-league/04).',
+    type: () => LeagueResultDto,
+    nullable: true,
+  })
+  league: LeagueResultDto | null;
 }

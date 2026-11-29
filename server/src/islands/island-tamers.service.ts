@@ -1,5 +1,8 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { arenaOpen } from '../domain/islands/archipelago.js';
+import type { ArenaMark } from '../domain/arenas/arena-marks.js';
+import { milestonesReached } from '../domain/arenas/milestones.js';
+import { itemQuestWrite } from '../quests/item-quests.js';
 import type { TamerCreature } from '../domain/tamers/tamers.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -12,6 +15,7 @@ export type { UnlockedIsland } from './island-completion.service.js';
 
 export const NO_ISLAND_TAMER = 'Nenhum Domador aqui.';
 export const ARENA_LOCKED = 'Essa Arena ainda está trancada.';
+export const LEAGUE_VIA_GATE = 'Desafie a Liga pela placa.';
 
 export interface IslandTamer {
   id: number;
@@ -19,6 +23,8 @@ export interface IslandTamer {
   name: string;
   size: number;
   team: TamerCreature[];
+  /** A Arena de cuja sala o NPC é (arenas-league/02), com a regra da casa. */
+  arena: { id: number; levelCap: number | null; marks: ArenaMark[] } | null;
 }
 
 export interface WonArena {
@@ -29,10 +35,19 @@ export interface WonArena {
 }
 
 /** O que a vitória contra um Domador da ilha grava, para a transação do fim da luta. */
+export interface GrantedMilestone {
+  badges: number;
+  coins: number;
+  itemId: number | null;
+  itemQuantity: number | null;
+}
+
 export interface IslandTamerVictory {
   kind: 'first' | 'rematch' | 'arena';
   unlocked: UnlockedIsland | null;
   arena: WonArena | null;
+  /** Os marcos de insígnias que esta vitória alcança (arenas-league/03). */
+  milestones: GrantedMilestone[];
   writes: Prisma.PrismaPromise<unknown>[];
 }
 
@@ -42,6 +57,8 @@ interface ArenaRow {
   name: string;
   interiorId: number;
   bossTamerId: number;
+  levelCap: number | null;
+  marks: { groundEffectId: number; count: number }[];
 }
 
 /** Os Domadores fixos das ilhas do Arquipélago (auralis/04) e as Arenas (05). */
@@ -68,6 +85,7 @@ export class IslandTamersService {
         islandId: true,
         size: true,
         npc: { select: { name: true } },
+        leagueOf: { select: { leagueId: true } },
         creatures: {
           orderBy: { position: 'asc' },
           select: { speciesId: true, level: true },
@@ -77,9 +95,11 @@ export class IslandTamersService {
     if (!tamer || tamer.islandId !== islandId || tamer.creatures.length === 0) {
       return null;
     }
+    if (tamer.leagueOf) throw new ConflictException(LEAGUE_VIA_GATE);
     const placed = await this.completion.placedNpcs(islandId);
     if (!this.completion.isPlaced(placed, npcId)) return null;
     const rooms = placed.inside.get(npcId) ?? new Set<number>();
+    let home: ArenaRow | undefined;
     if (rooms.size > 0) {
       const [arenas, won] = await Promise.all([
         this.arenas(islandId),
@@ -90,6 +110,7 @@ export class IslandTamersService {
           rooms.has(arena.interiorId) && !arenaOpen(arenas, won, arena.id),
       );
       if (locked) throw new ConflictException(ARENA_LOCKED);
+      home = arenas.find((arena) => rooms.has(arena.interiorId));
     }
     return {
       id: tamer.id,
@@ -97,6 +118,9 @@ export class IslandTamersService {
       name: tamer.npc.name,
       size: tamer.size,
       team: tamer.creatures,
+      arena: home
+        ? { id: home.id, levelCap: home.levelCap, marks: home.marks }
+        : null,
     };
   }
 
@@ -148,7 +172,13 @@ export class IslandTamersService {
       }),
     ];
     if (before) {
-      return { kind: 'rematch', unlocked: null, arena: null, writes };
+      return {
+        kind: 'rematch',
+        unlocked: null,
+        arena: null,
+        milestones: [],
+        writes,
+      };
     }
     const bossOf = arenas.find(({ bossTamerId }) => bossTamerId === tamer.id);
     if (bossOf) {
@@ -162,6 +192,10 @@ export class IslandTamersService {
         }),
       );
     }
+    const milestones = bossOf ? await this.milestonesFor(userId) : [];
+    writes.push(
+      ...milestones.flatMap((milestone) => this.grant(userId, milestone)),
+    );
     const unlocked = await this.completion.unlockedBy(userId, tamer.islandId, {
       tamerId: tamer.id,
       arenaId: bossOf?.id,
@@ -177,8 +211,66 @@ export class IslandTamersService {
       kind: bossOf ? 'arena' : 'first',
       unlocked,
       arena: bossOf ? wonArena(arenas, bossOf) : null,
+      milestones: milestones.map(({ badges, coins, itemId, itemQuantity }) => ({
+        badges,
+        coins,
+        itemId,
+        itemQuantity,
+      })),
       writes,
     };
+  }
+
+  /** Os marcos ainda não pagos que a próxima insígnia alcança. */
+  private async milestonesFor(userId: string) {
+    const [count, all, granted] = await Promise.all([
+      this.prisma.playerArena.count({ where: { playerId: userId } }),
+      this.prisma.badgeMilestone.findMany(),
+      this.prisma.playerBadgeMilestone.findMany({
+        where: { playerId: userId },
+        select: { milestoneId: true },
+      }),
+    ]);
+    const paid = new Set(granted.map(({ milestoneId }) => milestoneId));
+    return milestonesReached(0, count + 1, all).filter(
+      ({ id }) => !paid.has(id),
+    );
+  }
+
+  private grant(
+    userId: string,
+    milestone: {
+      id: number;
+      coins: number;
+      itemId: number | null;
+      itemQuantity: number | null;
+    },
+  ): Prisma.PrismaPromise<unknown>[] {
+    const writes: Prisma.PrismaPromise<unknown>[] = [
+      this.prisma.playerBadgeMilestone.create({
+        data: { playerId: userId, milestoneId: milestone.id },
+      }),
+    ];
+    if (milestone.coins > 0) {
+      writes.push(
+        this.prisma.player.update({
+          where: { id: userId },
+          data: { coins: { increment: milestone.coins } },
+        }),
+      );
+    }
+    if (milestone.itemId !== null && milestone.itemQuantity !== null) {
+      const { itemId, itemQuantity: quantity } = milestone;
+      writes.push(
+        this.prisma.inventoryItem.upsert({
+          where: { playerId_itemId: { playerId: userId, itemId } },
+          create: { playerId: userId, itemId, quantity },
+          update: { quantity: { increment: quantity } },
+        }),
+        itemQuestWrite(this.prisma, userId, itemId, quantity),
+      );
+    }
+    return writes;
   }
 
   private arenas(islandId: number): Promise<ArenaRow[]> {
@@ -191,6 +283,8 @@ export class IslandTamersService {
         name: true,
         interiorId: true,
         bossTamerId: true,
+        levelCap: true,
+        marks: { select: { groundEffectId: true, count: true } },
       },
     });
   }

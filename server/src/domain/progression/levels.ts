@@ -54,13 +54,21 @@ export function progressCreature(
   amount: number,
   xpMultiplier: number,
   statsAt: (level: number) => StatBlock,
+  maxLevel: number | null = null,
 ): CreatureProgress {
-  const { level, currentXp } = gainXp(
+  let { level, currentXp } = gainXp(
     xpMultiplier,
     creature.level,
     creature.currentXp,
     amount,
   );
+  if (maxLevel !== null && level >= maxLevel) {
+    level = Math.max(maxLevel, creature.level);
+    currentXp =
+      creature.level >= maxLevel
+        ? creature.currentXp
+        : totalXpForLevel(xpMultiplier, maxLevel);
+  }
   const statsBefore = statsAt(creature.level);
   const statsAfter = level === creature.level ? statsBefore : statsAt(level);
   const hpGain = statsAfter.hp - statsBefore.hp;

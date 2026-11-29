@@ -24,7 +24,13 @@ const CATALOG_WRITERS = [
   'test/ground-items.e2e-spec.ts',
   // Cria e apaga NPCs, ilhas, uma sala e uma Arena, e põe Domadores pelo editor.
   'test/tamers-editor.e2e-spec.ts',
+  // Cria e apaga NPCs, ilhas, salas, Domadores e Arenas de teste.
+  'test/arena-badges.e2e-spec.ts',
+  // Cria e apaga NPCs, ilhas, salas, Domadores, Arenas e uma Liga de teste.
+  'test/league.e2e-spec.ts',
 ];
+
+const LEAGUE_WRITERS = ['test/venues-editor.e2e-spec.ts'];
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
@@ -50,7 +56,7 @@ export default defineConfig({
         test: {
           name: 'e2e',
           include: ['test/**/*.e2e-spec.ts'],
-          exclude: CATALOG_WRITERS,
+          exclude: [...CATALOG_WRITERS, ...LEAGUE_WRITERS],
           sequence: { groupOrder: 0 },
         },
       },
@@ -60,6 +66,15 @@ export default defineConfig({
           name: 'e2e-catalog-writers',
           include: CATALOG_WRITERS,
           sequence: { groupOrder: 1 },
+        },
+      },
+      {
+        extends: true,
+        test: {
+          // Cria a Liga pela rota, que recusa uma segunda: roda sozinho, depois do league.e2e.
+          name: 'e2e-league-writer',
+          include: LEAGUE_WRITERS,
+          sequence: { groupOrder: 2 },
         },
       },
     ],

@@ -35,6 +35,8 @@ func handle_back() -> bool:
 
 
 func _heal() -> void:
+	if not await LeagueGuard.confirm(self):
+		return
 	_healing = true
 	_message.hide()
 	_heal_button.text = HEALING_TEXT

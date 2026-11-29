@@ -281,6 +281,21 @@ export class PlayerDto {
   coins: number;
 
   @ApiProperty({
+    description: 'Quantas insígnias de Arena o Domador tem.',
+    example: 3,
+  })
+  badges: number;
+
+  @ApiProperty({
+    description:
+      'A luta da vez da tentativa na Liga (1 a 5), ou nulo sem tentativa.',
+    example: 3,
+    nullable: true,
+    type: Number,
+  })
+  league_run: number | null;
+
+  @ApiProperty({
     description: 'ISO 8601 em UTC.',
     example: '2026-10-30T12:00:00.000Z',
   })

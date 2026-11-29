@@ -12,10 +12,16 @@ export interface WildCreature {
 export interface BattleTamer {
   /** 0 no Domador da ilha, que tem o `name`. */
   nameId: number;
-  source: 'map' | 'challenge' | 'island';
+  source: 'map' | 'challenge' | 'island' | 'league';
   name?: string;
   /** O Domador da ilha (auralis/04), em `tamers`. */
-  islandTamer?: { id: number; islandId: number };
+  islandTamer?: {
+    id: number;
+    islandId: number;
+    levelCap?: number | null;
+    /** A luta da Liga (arenas-league/04): a Liga e a posição do membro. */
+    league?: { leagueId: number; position: number };
+  };
 }
 
 /** O catálogo fica junto: uma edição no painel não muda uma luta em andamento. */

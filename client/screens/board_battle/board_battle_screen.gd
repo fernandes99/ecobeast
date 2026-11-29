@@ -8,7 +8,7 @@ const SEARCHING_TEXT := "Procurando um Ecobeast..."
 const GONE_TEXT := "Essa luta não existe mais."
 const TAMER_XP_TEXT := "+%d XP de Domador"
 const ISLAND_UNLOCKED_TEXT := "Ilha nova aberta: %s!"
-const ARENA_WON_TEXT := "Emblema conquistado: %s!"
+const ARENA_WON_TEXT := "Insígnia conquistada: %s!"
 const PICK_ENTRY_TEXT := "Toque no hexágono verde onde ele entra."
 const CANNOT_ENTER_TEXT := "Esse Ecobeast não pode entrar."
 const PICK_SPHERE_TEXT := "Toque no Ecobeast selvagem."
@@ -74,6 +74,7 @@ var _retry_button: Button = null
 var _against_tamer: bool = false
 ## O NPC do Domador da ilha (auralis/04); 0 nas outras lutas.
 var _island_tamer_npc: int = 0
+var _league := false
 var _challenge: bool = false
 var _tamer_name := ""
 var _biome := BoardView.DEFAULT_BIOME
@@ -183,6 +184,7 @@ var _opening_tween: Tween
 func setup(params: Dictionary) -> void:
 	_against_tamer = params.has("tamer_coord")
 	_island_tamer_npc = params.get("island_tamer", 0)
+	_league = bool(params.get("league", false))
 	_challenge = params.get("challenge", false)
 	_coord = params.get("tamer_coord", params.get("coord", Vector2i.ZERO))
 	_test_slots = params.get("test_slots", 0)
@@ -356,6 +358,8 @@ func _begin() -> void:
 		result = await Session.start_board_skill_test(_skill_test)
 	elif _test_slots > 0:
 		result = await Session.start_board_test_battle(_test_enemies(), _test_slots)
+	elif _league:
+		result = await Session.start_league_battle()
 	elif _island_tamer_npc > 0:
 		result = await Session.start_board_island_tamer(_island_tamer_npc)
 	elif _against_tamer:
@@ -630,10 +634,26 @@ func _show_turn(turn: BoardTurn) -> void:
 				text += "
 " + ARENA_WON_TEXT % turn.arena_won_name
 				Session.open_arena_room(turn.arena_next_interior_id)
+			if turn.league_result:
+				text += "
+" + league_text(turn)
+				Session.league_run = 0 if turn.league_champion else turn.league_next_position
+			for milestone: Dictionary in turn.milestones:
+				text += "
+" + BadgeCaseView.milestone_text(milestone)
 			if not turn.island_unlocked_name.is_empty():
 				text += "
 " + ISLAND_UNLOCKED_TEXT % turn.island_unlocked_name
 			_show_exit(text, true)
+
+
+## A tentativa da Liga no fim da luta (arenas-league/04).
+static func league_text(turn: BoardTurn) -> String:
+	if turn.league_champion:
+		return "Você é Campeão da Liga!"
+	if turn.league_next_position > 1:
+		return "Guardião %d de 4 vencido" % (turn.league_next_position - 1)
+	return "A sua tentativa na Liga acabou."
 
 
 func _play_event(event: Dictionary) -> void:
@@ -1657,7 +1677,7 @@ func _result_text() -> String:
 
 
 func _exits_to_hub() -> bool:
-	return _view != null and _view.phase == "ended" and _view.result == "defeat" and _view.tamer_source in ["map", "island"]
+	return _view != null and _view.phase == "ended" and _view.result == "defeat" and _view.tamer_source in ["map", "island", "league"]
 
 
 func _set_busy(busy: bool) -> void:

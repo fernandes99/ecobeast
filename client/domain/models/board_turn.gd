@@ -15,6 +15,12 @@ var island_unlocked_name: String = ""
 ## A Arena cujo Mestre foi vencido pela primeira vez (auralis/05): o nome e a sala da seguinte (0 sem).
 var arena_won_name: String = ""
 var arena_next_interior_id: int = 0
+## Os marcos de insígnias pagos nesta vitória (arenas-league/03).
+var milestones: Array[Dictionary] = []
+## A tentativa da Liga depois desta luta (arenas-league/04).
+var league_result := false
+var league_next_position := 0
+var league_champion := false
 
 
 static func from_dict(d: Dictionary) -> BoardTurn:
@@ -41,4 +47,13 @@ static func from_dict(d: Dictionary) -> BoardTurn:
 	var arena := DictFields.get_dict(d, "arena_won")
 	turn.arena_won_name = DictFields.get_string(arena, "name")
 	turn.arena_next_interior_id = DictFields.get_int(arena, "next_interior_id")
+	var league: Variant = d.get("league")
+	if league is Dictionary:
+		turn.league_result = true
+		turn.league_champion = bool(league.get("champion", false))
+		var next: Variant = league.get("next_position")
+		turn.league_next_position = int(next) if next != null else 0
+	for row: Variant in d.get("milestones", []):
+		if row is Dictionary:
+			turn.milestones.append(row)
 	return turn

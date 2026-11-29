@@ -24,8 +24,10 @@ export const NOT_A_TAMER = 'Esse NPC não é Domador.';
 export const TAMER_ISLAND_MISSING = 'Essa ilha não existe.';
 export const otherIsland = (name: string) =>
   `Esse NPC já é Domador de ${name}.`;
-export const arenaBoss = (name: string) =>
-  `Esse Domador é o Mestre da Arena ${name}: edite pelo painel do Supabase.`;
+export const arenaBoss = (npc: string, arena: string) =>
+  `${npc} é Mestre da Arena ${arena}: tire pela janela Arena / Liga.`;
+export const leagueMember = (npc: string, league: string) =>
+  `${npc} é da Liga ${league}: tire pela janela Arena / Liga.`;
 export const defeatQuests = (count: number) =>
   count === 1
     ? 'Uma missão pede para derrotar este Domador: mude-a antes de tirá-lo.'
@@ -40,6 +42,7 @@ const TAMER_SELECT = {
   countsForUnlock: true,
   island: { select: { maps: { select: { kind: true, name: true } } } },
   bossOf: { select: { name: true } },
+  leagueOf: { select: { league: { select: { name: true } } } },
   creatures: {
     select: { speciesId: true, level: true },
     orderBy: { position: 'asc' },
@@ -107,10 +110,8 @@ export class TamersEditorService {
     await this.prisma.$transaction(async (tx) => {
       const before = await tx.tamer.findUnique({
         where: { npcId },
-        select: { islandId: true, bossOf: { select: { name: true } } },
+        select: { islandId: true },
       });
-      if (before?.bossOf)
-        throw new ConflictException(arenaBoss(before.bossOf.name));
       if (before && before.islandId !== body.island_id) {
         throw new ConflictException(otherIsland(current?.island_name ?? '?'));
       }
@@ -136,24 +137,28 @@ export class TamersEditorService {
     await this.npcFound(npcId);
     const current = await this.tamerOf(npcId);
     if (!current) throw new NotFoundException(NOT_A_TAMER);
+    const { name } = await this.prisma.npc.findUniqueOrThrow({
+      where: { id: npcId },
+      select: { name: true },
+    });
     if (current.arena_name !== null) {
-      throw new ConflictException(arenaBoss(current.arena_name));
+      throw new ConflictException(arenaBoss(name, current.arena_name));
+    }
+    if (current.league_name !== null) {
+      throw new ConflictException(leagueMember(name, current.league_name));
     }
     const quests = await this.prisma.quest.count({
       where: { targetNpcId: npcId, questTypeId: QUEST_TYPES.defeat_tamer },
     });
     if (quests > 0) throw new ConflictException(defeatQuests(quests));
     const { count } = await this.prisma.tamer.deleteMany({
-      where: { id: current.id, bossOf: { is: null } },
+      where: { id: current.id, bossOf: { is: null }, leagueOf: { is: null } },
     });
-    if (count === 0) throw new ConflictException(arenaBoss('?'));
+    if (count === 0) throw new ConflictException(arenaBoss(name, '?'));
     return { npc_id: npcId };
   }
 
   private checkEditable(current: TamerDto, islandId: number): void {
-    if (current.arena_name !== null) {
-      throw new ConflictException(arenaBoss(current.arena_name));
-    }
     if (current.island_id !== islandId) {
       throw new ConflictException(otherIsland(current.island_name));
     }
@@ -173,6 +178,7 @@ export class TamersEditorService {
       size: tamer.size,
       counts_for_unlock: tamer.countsForUnlock,
       arena_name: tamer.bossOf?.name ?? null,
+      league_name: tamer.leagueOf?.league.name ?? null,
       winners: tamer._count.wins,
       creatures: tamer.creatures.map(({ speciesId, level }) => ({
         species_id: speciesId,
@@ -193,7 +199,7 @@ export class TamersEditorService {
   }
 }
 
-function islandName(maps: { kind: string; name: string }[]): string {
+export function islandName(maps: { kind: string; name: string }[]): string {
   return (
     (
       maps.find(({ kind }) => kind === 'draft') ??

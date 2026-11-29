@@ -196,6 +196,8 @@ func _move() -> void:
 		_actions_panel.close()
 		_swap_panel.open(_selected_name(), Session.player.party)
 		return
+	if not await LeagueGuard.confirm(self):
+		return
 	_busy = true
 	_actions_panel.set_busy(true)
 	var result: Result = await Session.bring_to_team(_selected.uid)
@@ -209,6 +211,8 @@ func _move() -> void:
 
 
 func _swap_with(replace_uid: String) -> void:
+	if not await LeagueGuard.confirm(self):
+		return
 	_busy = true
 	_swap_panel.set_busy(true)
 	var result: Result = await Session.bring_to_team(_selected.uid, replace_uid)

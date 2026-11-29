@@ -28,7 +28,7 @@ Só que tudo isso se edita pelo painel do Supabase. Nem o jogo nem o F2 leem ess
 
 ## Fora do escopo
 
-- Os Domadores das salas (modo Interiores) e a escolha do Mestre de cada Arena.
+- Os Domadores das salas (modo Interiores) e a escolha do Mestre de cada Arena: vieram depois, pela [arena-editor](../arena-editor/).
 - Escolher as Técnicas, o Temperamento, o Traço ou um apelido de cada Ecobeast da equipe.
 - Desfazer pelo Ctrl+Z.
 - Domadores com equipe fixa no mapa aleatório.

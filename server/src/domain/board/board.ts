@@ -87,7 +87,7 @@ export function rollBoard(slots: number, random: Random): Board {
   return biteBoard(makeBoard(rollBoardSize(slots, random)), random);
 }
 
-function protectedKeys(board: Board): Set<string> {
+export function protectedKeys(board: Board): Set<string> {
   const keys = new Set<string>();
   for (const count of [1, 2, 3]) {
     for (const side of ['player', 'enemy'] as const) {
