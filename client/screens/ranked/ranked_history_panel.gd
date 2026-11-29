@@ -1,80 +1,183 @@
 class_name RankedHistoryPanel
 extends Control
 
-## O histórico competitivo (competitive/03, RF-08 e RF-09): ataques e defesas, da luta mais
-## nova para a mais velha.
+## O histórico competitivo (competitive/03 e 05): o resumo, as abas Todas, Ataques e Defesas,
+## e cada luta com a faixa da vitória ou da derrota, da mais nova para a mais velha.
 
 signal closed
 
-const FACE := 44
+const FACE := 48
+const FACE_OVERLAP := -14
+const STRIPE := 10
+const ICON_BOX := 56
+const TABS: Array[String] = ["Todas", "Ataques", "Defesas"]
+const EMPTY_TEXTS: Array[String] = ["Nenhuma batalha ainda.", "Nenhum ataque ainda.", "Nenhuma defesa ainda."]
+
+var _records: Array[RankedMatchRecord] = []
+var _tab := 0
+var _tab_buttons: Array[Button] = []
+var _summary := HBoxContainer.new()
+var _summary_note := RankedUi.outlined("", 20, UiPalette.TEXT_SECONDARY)
+var _list := VBoxContainer.new()
 
 
 func open() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var card := RankedUi.overlay(self)
+	RankedUi.backdrop(self)
+	var safe := SafeArea.new()
+	safe.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(safe)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override(&"separation", 14)
-	column.custom_minimum_size = Vector2(600, 0)
-	card.add_child(column)
-	column.add_child(RankedUi.outlined("Histórico", 36))
+	column.add_theme_constant_override(&"separation", 16)
+	safe.add_child(column)
+	column.add_child(RankedUi.header("Histórico", _close))
+	_summary.add_theme_constant_override(&"separation", 12)
+	column.add_child(_summary)
+	column.add_child(_summary_note)
+	column.add_child(_tabs())
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 760)
+	scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(scroll)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = SIZE_EXPAND_FILL
-	list.add_theme_constant_override(&"separation", 10)
-	scroll.add_child(list)
-	var message := RankedUi.outlined("Carregando...", 24, UiPalette.TEXT_SECONDARY)
-	list.add_child(message)
-	var close := RankedUi.game_button("Fechar", UiPalette.SURFACE_RAISED, 76, 28)
-	close.pressed.connect(_close)
-	column.add_child(close)
+	_list.size_flags_horizontal = SIZE_EXPAND_FILL
+	_list.add_theme_constant_override(&"separation", 12)
+	scroll.add_child(_list)
+	_message("Carregando...")
 	var result: Result = await Session.load_ranked_history()
 	if not is_inside_tree():
 		return
 	if not result.ok:
-		message.text = result.error
+		_message(result.error)
 		return
-	var records: Array[RankedMatchRecord] = result.data
-	if records.is_empty():
-		message.text = "Nenhuma batalha ainda."
-		return
-	message.queue_free()
+	_records = result.data
+	_fill_summary()
+	_show_tab(_tab)
+
+
+## O que o servidor mandou, somado (RF-15).
+func _fill_summary() -> void:
+	var wins := 0
+	var glory := 0
+	for record: RankedMatchRecord in _records:
+		wins += 1 if record.won else 0
+		glory += record.glory_delta
+	_summary.add_child(_summary_box(str(wins), "VITÓRIAS", UiPalette.TEXT))
+	_summary.add_child(_summary_box(str(_records.size() - wins), "DERROTAS", UiPalette.TEXT))
+	_summary.add_child(_summary_box(delta_text(glory), "GLÓRIA", delta_color(glory)))
+	_summary_note.text = "Nas últimas %d luta%s." % [_records.size(), "" if _records.size() == 1 else "s"]
+
+
+func _summary_box(value: String, caption: String, color: Color) -> PanelContainer:
+	var box := PanelContainer.new()
+	box.size_flags_horizontal = SIZE_EXPAND_FILL
+	box.add_theme_stylebox_override(&"panel", RankedUi.flat(UiPalette.RANKED_ROW, 18, 12))
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", -4)
+	box.add_child(column)
+	column.add_child(RankedUi.outlined(value, 38, color))
+	column.add_child(RankedUi.outlined(caption, 18, UiPalette.TEXT_SECONDARY))
+	return box
+
+
+func _tabs() -> PanelContainer:
+	var bar := PanelContainer.new()
+	bar.add_theme_stylebox_override(&"panel", RankedUi.flat(UiPalette.RANKED_ICON_BOX, 18, 6))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 6)
+	bar.add_child(row)
+	for index: int in TABS.size():
+		var button := Button.new()
+		button.text = TABS[index]
+		button.size_flags_horizontal = SIZE_EXPAND_FILL
+		button.custom_minimum_size.y = 60
+		button.add_theme_font_size_override(&"font_size", 24)
+		button.pressed.connect(_show_tab.bind(index))
+		row.add_child(button)
+		_tab_buttons.append(button)
+	return bar
+
+
+## As abas filtram no jogo, sem chamar o servidor (RF-16).
+func _show_tab(index: int) -> void:
+	_tab = index
+	for i: int in _tab_buttons.size():
+		var on := i == index
+		var style := RankedUi.flat(UiPalette.RANKED_DEFENDER if on else Color.TRANSPARENT, 14, 0)
+		for state: StringName in [&"normal", &"hover", &"pressed", &"focus"]:
+			_tab_buttons[i].add_theme_stylebox_override(state, style)
+		var color := UiPalette.TEXT if on else UiPalette.TEXT_SECONDARY
+		_tab_buttons[i].add_theme_color_override(&"font_color", color)
+		_tab_buttons[i].add_theme_color_override(&"font_hover_color", color)
+	_clear()
 	var now := int(Time.get_unix_time_from_system())
-	for record: RankedMatchRecord in records:
-		list.add_child(_row(record, now))
+	var shown := 0
+	for record: RankedMatchRecord in _records:
+		if index == 1 and not record.is_attack or index == 2 and record.is_attack:
+			continue
+		_list.add_child(_row(record, now))
+		shown += 1
+	if shown == 0:
+		_message(EMPTY_TEXTS[index])
 
 
+func _clear() -> void:
+	for child: Node in _list.get_children():
+		child.queue_free()
+
+
+func _message(text: String) -> void:
+	_clear()
+	_list.add_child(RankedUi.outlined(text, 26, UiPalette.TEXT_SECONDARY))
+
+
+## A faixa, o ícone, o nome com o lado e a hora, os rostos e o delta (RF-17).
 func _row(record: RankedMatchRecord, now: int) -> Control:
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = UiPalette.BACKGROUND_DEEP
-	style.set_corner_radius_all(12)
-	style.set_content_margin_all(12)
+	var style := RankedUi.flat(UiPalette.RANKED_ROW, 18, 0)
+	style.content_margin_right = 16
 	panel.add_theme_stylebox_override(&"panel", style)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 12)
+	row.add_theme_constant_override(&"separation", 14)
 	panel.add_child(row)
+	var stripe := Panel.new()
+	var stripe_style := RankedUi.flat(UiPalette.HP_HIGH if record.won else UiPalette.DANGER, 0, 0)
+	stripe_style.corner_radius_top_left = 18
+	stripe_style.corner_radius_bottom_left = 18
+	stripe.add_theme_stylebox_override(&"panel", stripe_style)
+	stripe.custom_minimum_size = Vector2(STRIPE, 0)
+	row.add_child(stripe)
+	var box := PanelContainer.new()
+	box.add_theme_stylebox_override(&"panel", RankedUi.flat(UiPalette.RANKED_ICON_BOX, 14, 10))
+	box.size_flags_vertical = SIZE_SHRINK_CENTER
+	box.add_child(RankedUi.icon("challenge" if record.is_attack else "shield", ICON_BOX - 20))
+	row.add_child(box)
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = SIZE_EXPAND_FILL
-	info.add_theme_constant_override(&"separation", 2)
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.add_theme_constant_override(&"separation", -2)
 	row.add_child(info)
-	var side := "Ataque" if record.is_attack else "Defesa"
-	var head := RankedUi.outlined("%s · %s" % [side, record.opponent_name], 24)
+	var head := RankedUi.outlined(record.opponent_name, 28)
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	head.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	head.custom_minimum_size.x = 120
 	info.add_child(head)
+	var parts: Array[String] = ["Ataque" if record.is_attack else "Defesa"]
 	if record.is_shadow:
-		var shadow := RankedUi.outlined("Domador sombra", 18, UiPalette.TEXT_SECONDARY)
-		shadow.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		info.add_child(shadow)
-	var result := RankedUi.outlined("%s · %s" % ["Vitória" if record.won else "Derrota", ago_text(now - record.finished_at)], 18, UiPalette.TEXT_SECONDARY)
-	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	info.add_child(result)
-	row.add_child(RankedUi.team_row(record.opponent_team, FACE, 14))
-	var delta := RankedUi.outlined(delta_text(record.glory_delta), 28, delta_color(record.glory_delta))
-	delta.custom_minimum_size = Vector2(76, 0)
+		parts.append("Domador sombra")
+	parts.append(ago_text(now - record.finished_at))
+	var detail := RankedUi.outlined(" · ".join(parts), 18, UiPalette.TEXT_SECONDARY)
+	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	info.add_child(detail)
+	var faces := HBoxContainer.new()
+	faces.add_theme_constant_override(&"separation", FACE_OVERLAP)
+	faces.size_flags_vertical = SIZE_SHRINK_CENTER
+	for entry: Dictionary in record.opponent_team:
+		faces.add_child(RankedUi.face(int(entry["species_id"]), FACE))
+	row.add_child(faces)
+	var delta := RankedUi.outlined(delta_text(record.glory_delta), 30, delta_color(record.glory_delta))
+	delta.custom_minimum_size = Vector2(80, 88)
 	delta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	delta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(delta)
 	return panel
 

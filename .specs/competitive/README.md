@@ -120,3 +120,4 @@ Escolhas de Claude (_a revisar_):
 | 2 | [02-ranked-battle](02-ranked-battle.md) | A busca, o Domador sombra, a luta competitiva, o fim que grava a Glória e o histórico, o Desistir e a luta largada | concluída (falta o dono conferir no jogo) |
 | 3 | [03-battle-screen](03-battle-screen.md) | O botão Batalha na Home e a tela de Batalha, com o pedestal, a troca do time e o histórico | concluída (falta o dono conferir no jogo) |
 | 4 | [04-ranked-flow](04-ranked-flow.md) | O cartão do adversário, a luta competitiva no tabuleiro, o Desistir e o resultado com a Glória | concluída (falta o dono conferir no jogo) |
+| 5 | [05-ranked-look](05-ranked-look.md) | O visual novo: o bloco da Glória, o time sobre o degradê da cor do Elemento, o adversário encontrado com as faixas e a medalha VS, e o histórico com o resumo e as abas | concluída (falta o dono conferir no jogo) |

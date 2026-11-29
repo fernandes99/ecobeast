@@ -52,6 +52,19 @@ export class RankedProfileDto {
     example: 2,
   })
   unseen_defenses: number;
+
+  @ApiProperty({
+    description:
+      'As lutas competitivas vencidas: os ataques vencidos e as defesas em que o atacante perdeu.',
+    example: 42,
+  })
+  wins: number;
+
+  @ApiProperty({
+    description: 'As defesas vencidas: o atacante perdeu para o time de batalha.',
+    example: 18,
+  })
+  defenses_held: number;
 }
 
 export class RankedProfileResponseDto {

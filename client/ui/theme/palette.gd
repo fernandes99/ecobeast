@@ -76,6 +76,21 @@ const ACTION_COLORS: Dictionary[StringName, Array] = {
 	&"quests": [Color("#3F6FC6"), Color("#16305A")],
 }
 
+## O competitivo (competitive/05): o bloco da Glória, as faixas dos lados e a medalha VS.
+const RANKED_GLORY_FROM := Color("#3A2A10")
+const RANKED_GLORY_TO := Color("#A8741C")
+const RANKED_GLORY_BORDER := Color("#F0C24A")
+const RANKED_GLORY_TEXT := Color("#FFE08A")
+const RANKED_GLORY_LABEL := Color("#F3DFB0")
+const RANKED_ATTACKER := Color("#C2453F")
+const RANKED_DEFENDER := Color("#2F6FC0")
+const RANKED_MEDAL := Color("#E8A93A")
+const RANKED_MEDAL_LIGHT := Color("#FFE48A")
+const RANKED_MEDAL_EDGE := Color("#7A4A00")
+const RANKED_VS_GLOW := Color("#3A2A10")
+const RANKED_ROW := Color("#FFFFFF12")
+const RANKED_ICON_BOX := Color("#0000004D")
+
 ## A faixa do topo da Home (hub-start/09).
 const HUB_TOP_BAR := Color("#0A1A2BE6")
 

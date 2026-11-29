@@ -337,7 +337,7 @@ export class RankedService {
     const profile = await this.prisma.rankedProfile.findUniqueOrThrow({
       where: { playerId: userId },
     });
-    const [slots, unseen] = await Promise.all([
+    const [slots, unseen, attacksWon, defensesHeld] = await Promise.all([
       this.prisma.rankedTeamSlot.findMany({
         where: { playerId: userId },
         orderBy: { slot: 'asc' },
@@ -354,6 +354,12 @@ export class RankedService {
           finishedAt: { gt: profile.defensesSeenAt },
         },
       }),
+      this.prisma.rankedMatch.count({
+        where: { attackerId: userId, state: 'done', attackerWon: true },
+      }),
+      this.prisma.rankedMatch.count({
+        where: { defenderId: userId, state: 'done', attackerWon: false },
+      }),
     ]);
     return {
       glory: profile.glory,
@@ -369,6 +375,8 @@ export class RankedService {
           : Math.round((profile.teamLevelSum / RANKED_TEAM_SIZE) * 10) / 10,
       team_complete: profile.teamLevelSum !== null,
       unseen_defenses: unseen,
+      wins: attacksWon + defensesHeld,
+      defenses_held: defensesHeld,
     };
   }
 

@@ -21,6 +21,8 @@ interface Profile {
   team_complete: boolean;
   team_level_average: number | null;
   unseen_defenses: number;
+  wins: number;
+  defenses_held: number;
 }
 
 interface MatchBody {
@@ -271,6 +273,11 @@ describe('O competitivo (e2e)', () => {
       glory_delta: -Math.floor(stake / 2),
     });
     expect((await bia.get()).unseen_defenses).toBe(0);
+
+    // Ana venceu Bia; Caio segurou a defesa contra o Desistir de Ana.
+    expect(await ana.get()).toMatchObject({ wins: 1, defenses_held: 0 });
+    expect(await caio.get()).toMatchObject({ wins: 1, defenses_held: 1 });
+    expect(await bia.get()).toMatchObject({ wins: 0, defenses_held: 0 });
 
     // Sem ninguém com o time completo, o Domador sombra, nos níveis de Ana.
     await prisma.rankedTeamSlot.deleteMany({

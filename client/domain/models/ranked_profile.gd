@@ -10,6 +10,8 @@ var team: Array[Dictionary] = []
 var team_level_average := -1.0
 var team_complete := false
 var unseen_defenses := 0
+var wins := 0
+var defenses_held := 0
 
 
 static func from_dict(data: Dictionary) -> RankedProfile:
@@ -26,6 +28,8 @@ static func from_dict(data: Dictionary) -> RankedProfile:
 	profile.team_level_average = float(average) if average != null else -1.0
 	profile.team_complete = DictFields.get_bool(data, "team_complete")
 	profile.unseen_defenses = DictFields.get_int(data, "unseen_defenses")
+	profile.wins = DictFields.get_int(data, "wins")
+	profile.defenses_held = DictFields.get_int(data, "defenses_held")
 	return profile
 
 

@@ -1,26 +1,25 @@
 extends Control
 
-## A tela de Batalha (competitive/03 e 04): a Glória, o time de batalha num pedestal, a
-## troca do time, o Buscar batalha com o cartão do adversário e o histórico.
+## A tela de Batalha (competitive/03, 04 e 05): o bloco da Glória, o time de batalha sobre o
+## degradê da cor do Elemento, a troca do time, o Buscar batalha com o adversário encontrado e
+## o histórico.
 
-const ICON_PATH := "res://ui/icons/%s.svg"
 const LOADING_TEXT := "Carregando..."
 const SEARCHING_TEXT := "Procurando..."
 const SEARCH_TEXT := "Buscar batalha"
 const NOTICE_SECONDS := 3.0
-const FACE := 120
-const BACK_SIZE := 72
-const BACK_RADIUS := 36
+const SLOT_ART := 196
+const NO_VALUE := "–"
 
 var _profile: RankedProfile = null
 var _overlay: Control = null
 var _searching := false
 
-var _sky := TextureRect.new()
-var _glory := RankedUi.outlined("", 32, UiPalette.WARNING)
-var _pedestal := PanelContainer.new()
-var _team_box := VBoxContainer.new()
-var _average := RankedUi.outlined("", 24)
+var _glory: Label
+var _wins: Label
+var _defenses: Label
+var _team_box := HBoxContainer.new()
+var _average := RankedUi.outlined("", 24, UiPalette.TEXT_SECONDARY)
 var _change := Button.new()
 var _search: Button
 var _history: Button
@@ -32,15 +31,13 @@ var _notice_tween: Tween = null
 
 func _ready() -> void:
 	_build()
-	_paint_sky()
-	WorldClock.phase_changed.connect(_paint_sky.unbind(1))
 	visibility_changed.connect(func() -> void:
 		if is_visible_in_tree():
 			_load())
 	_load()
 
 
-## O voltar fecha o painel aberto antes; com o cartão do adversário, não faz nada.
+## O voltar fecha a tela aberta por cima antes; com o adversário encontrado, não faz nada.
 func handle_back() -> bool:
 	if _overlay is RankedMatchCard:
 		return true
@@ -52,10 +49,7 @@ func handle_back() -> bool:
 
 
 func _build() -> void:
-	_sky.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_sky.stretch_mode = TextureRect.STRETCH_SCALE
-	_sky.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	add_child(_sky)
+	RankedUi.backdrop(self)
 	var safe := SafeArea.new()
 	safe.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(safe)
@@ -63,73 +57,57 @@ func _build() -> void:
 	column.add_theme_constant_override(&"separation", 18)
 	safe.add_child(column)
 
-	var top := HBoxContainer.new()
-	column.add_child(top)
-	var back := Button.new()
-	back.icon = load(ICON_PATH % "back") as Texture2D
-	back.custom_minimum_size = Vector2(BACK_SIZE, BACK_SIZE)
-	back.expand_icon = true
-	GameButtonStyle.apply(back, UiPalette.SURFACE_RAISED, BACK_RADIUS, RankedUi.OUTLINE)
-	back.pressed.connect(Router.back)
-	top.add_child(back)
-	var gap := Control.new()
-	gap.size_flags_horizontal = SIZE_EXPAND_FILL
-	top.add_child(gap)
-	_glory.size_flags_vertical = SIZE_SHRINK_CENTER
-	top.add_child(_glory)
+	column.add_child(RankedUi.header("Batalha", Router.back))
+	var block := RankedUi.glory_block()
+	_glory = block["glory"]
+	_wins = block["wins"]
+	_defenses = block["defenses"]
+	column.add_child(block["panel"])
 
-	column.add_child(RankedUi.outlined("Batalha", 56))
-	column.add_child(_spacer())
-
-	var pedestal_style := StyleBoxFlat.new()
-	pedestal_style.bg_color = Color("#8A6A3A")
-	pedestal_style.border_color = Color("#5A4020")
-	pedestal_style.set_border_width_all(6)
-	pedestal_style.set_corner_radius_all(140)
-	pedestal_style.content_margin_left = 40
-	pedestal_style.content_margin_right = 40
-	pedestal_style.content_margin_top = 36
-	pedestal_style.content_margin_bottom = 30
-	_pedestal.add_theme_stylebox_override(&"panel", pedestal_style)
-	_pedestal.size_flags_horizontal = SIZE_SHRINK_CENTER
-	column.add_child(_pedestal)
-	_team_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	_pedestal.add_child(_team_box)
-	column.add_child(_average)
-
-	_change.text = "Trocar o time de batalha"
-	_change.icon = load(ICON_PATH % "pencil") as Texture2D
+	var section := HBoxContainer.new()
+	column.add_child(section)
+	var title := RankedUi.outlined("TIME DE BATALHA", 24, UiPalette.TEXT_SECONDARY)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	title.size_flags_horizontal = SIZE_EXPAND_FILL
+	section.add_child(title)
+	_change.text = "Trocar"
+	_change.icon = load(RankedUi.ICON_PATH % "pencil") as Texture2D
 	_change.flat = true
-	_change.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_change.add_theme_font_size_override(&"font_size", 26)
-	_change.add_theme_constant_override(&"icon_max_width", 28)
-	_change.add_theme_constant_override(&"outline_size", RankedUi.OUTLINE)
-	_change.add_theme_color_override(&"font_outline_color", UiPalette.TEXT_OUTLINE)
+	_change.add_theme_constant_override(&"icon_max_width", 26)
+	_change.add_theme_color_override(&"font_color", UiPalette.ACCENT)
+	_change.add_theme_color_override(&"icon_normal_color", UiPalette.ACCENT)
 	_change.pressed.connect(_open_picker)
-	column.add_child(_change)
+	section.add_child(_change)
+
+	_team_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_team_box.add_theme_constant_override(&"separation", 0)
+	_team_box.custom_minimum_size.y = SLOT_ART + 90
+	column.add_child(_team_box)
+	column.add_child(_average)
 	column.add_child(_spacer())
 
 	column.add_child(_notice)
-	_search = RankedUi.game_button(SEARCH_TEXT, UiPalette.ACTION_COLORS[&"challenge"][0], 116, 44)
-	_search.icon = load(ICON_PATH % "challenge") as Texture2D
+	_search = RankedUi.game_button(SEARCH_TEXT, UiPalette.RANKED_ATTACKER, 116, 44)
+	_search.icon = load(RankedUi.ICON_PATH % "challenge") as Texture2D
 	_search.add_theme_constant_override(&"icon_max_width", 56)
 	_search.pressed.connect(_on_search)
 	column.add_child(_search)
-	_history = RankedUi.game_button("Histórico", UiPalette.SURFACE_RAISED, 80, 30)
-	_history.icon = load(ICON_PATH % "book") as Texture2D
+	_history = RankedUi.game_button("Histórico", UiPalette.SURFACE_RAISED, 84, 30)
+	_history.icon = load(RankedUi.ICON_PATH % "book") as Texture2D
 	_history.add_theme_constant_override(&"icon_max_width", 36)
-	_history.custom_minimum_size.x = 320
-	_history.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_history.pressed.connect(_open_history)
 	column.add_child(_history)
-	var badge_style := StyleBoxFlat.new()
-	badge_style.bg_color = UiPalette.DANGER
-	badge_style.set_corner_radius_all(18)
-	badge_style.content_margin_left = 10
-	badge_style.content_margin_right = 10
+	var badge_style := RankedUi.flat(UiPalette.DANGER, 18, 0)
+	badge_style.content_margin_left = 12
+	badge_style.content_margin_right = 12
 	_badge.add_theme_stylebox_override(&"panel", badge_style)
 	_badge.add_child(_badge_label)
-	_badge.position = Vector2(300, -10)
+	_badge.anchor_left = 1.0
+	_badge.anchor_right = 1.0
+	_badge.offset_left = -24
+	_badge.offset_top = -14
+	_badge.grow_horizontal = GROW_DIRECTION_BEGIN
 	_badge.hide()
 	_history.add_child(_badge)
 	_notice.hide()
@@ -139,19 +117,6 @@ func _spacer() -> Control:
 	var spacer := Control.new()
 	spacer.size_flags_vertical = SIZE_EXPAND_FILL
 	return spacer
-
-
-func _paint_sky() -> void:
-	var phase := WorldClock.phase()
-	var colors: Array = UiPalette.HUB_SKY.get(phase.slug if phase != null else "", UiPalette.HUB_SKY["afternoon"])
-	var gradient := Gradient.new()
-	gradient.set_color(0, colors[0])
-	gradient.set_color(1, colors[1])
-	var texture := GradientTexture2D.new()
-	texture.gradient = gradient
-	texture.fill_from = Vector2(0.5, 0.0)
-	texture.fill_to = Vector2(0.5, 1.0)
-	_sky.texture = texture
 
 
 func _load() -> void:
@@ -168,10 +133,17 @@ func _load() -> void:
 
 func _fill(profile: RankedProfile) -> void:
 	_profile = profile
-	_glory.text = "%s Glória" % NumberFormat.thousands(profile.glory)
+	_glory.text = NumberFormat.thousands(profile.glory)
+	_wins.text = NumberFormat.thousands(profile.wins)
+	_defenses.text = NumberFormat.thousands(profile.defenses_held)
 	_clear_team()
-	_team_box.add_child(RankedUi.team_row(profile.team, FACE, 28))
-	_average.text = "Média Nv. %s" % average_text(profile.team_level_average) if profile.team_complete else "Escolha 3 Ecobeasts."
+	for index: int in profile.team.size():
+		var entry := profile.team[index]
+		var slot := RankedSlot.make(int(entry["species_id"]), int(entry["level"]), index + 1, true, SLOT_ART)
+		slot.make_tappable()
+		slot.pressed.connect(_open_picker)
+		_team_box.add_child(slot)
+	_average.text = "Média Nv. %s · 3×3" % average_text(profile.team_level_average) if profile.team_complete else "Escolha 3 Ecobeasts."
 	_change.disabled = false
 	_search.disabled = _searching or not profile.team_complete
 	_history.disabled = false
@@ -188,9 +160,13 @@ static func average_text(average: float) -> String:
 
 func _show_message(text: String) -> void:
 	_clear_team()
+	if _profile == null:
+		_glory.text = NO_VALUE
+		_wins.text = NO_VALUE
+		_defenses.text = NO_VALUE
 	var label := RankedUi.outlined(text, 26)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size = Vector2(3 * FACE + 40, FACE)
+	label.custom_minimum_size = Vector2(560, 0)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_team_box.add_child(label)
 	_average.text = ""
@@ -252,7 +228,7 @@ func _on_search() -> void:
 	_overlay = card
 	add_child(card)
 	card.finished.connect(_start_battle.bind(card))
-	card.open(result.data as RankedOpponent)
+	card.open(result.data as RankedOpponent, _profile)
 
 
 func _start_battle(card: RankedMatchCard) -> void:
