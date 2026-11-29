@@ -13,7 +13,9 @@ const TOP_RATIO := 0.48
 const READY_TEXT := "Pronto"
 const SAVING_TEXT := "Salvando..."
 const BUTTON_HEIGHT := 88.0
+const TITLE_FONT := 30
 
+var _title := Label.new()
 var _editor := TamerEditor.new()
 var _message := Label.new()
 var _ready_button := Button.new()
@@ -30,6 +32,11 @@ func _init() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", 8)
 	add_child(column)
+	_title.theme_type_variation = &"TitleLabel"
+	_title.add_theme_font_size_override(&"font_size", TITLE_FONT)
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.visible = false
+	column.add_child(_title)
 	_editor.size_flags_vertical = SIZE_EXPAND_FILL
 	_editor.changed.connect(func(appearance: TamerAppearance) -> void: appearance_changed.emit(appearance))
 	_editor.name_changed.connect(_update_button)
@@ -50,6 +57,12 @@ func _ready() -> void:
 	var appearance := player.appearance if player != null else TamerAppearance.standard()
 	_editor.open(appearance, player != null and not player.has_name())
 	_update_button()
+
+
+## O título no alto do painel; vazio, fica escondido (hub-start/07).
+func set_title(text: String) -> void:
+	_title.text = text
+	_title.visible = not text.is_empty()
 
 
 func _update_button() -> void:

@@ -90,3 +90,6 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 | 3 | [03-tab-bar](03-tab-bar.md) | A barra de abas no estilo do Clash Royale, com a Home no meio, e a Home como o palco no campo | concluída |
 | 4 | [04-game-look](04-game-look.md) | A Home com cara de jogo: o céu da parte do dia, a ilhota de hexágonos do mapa com o Domador e o Ecobeast, os contornos, o selo do nível e o Explorar de jogo | concluída |
 | 5 | [05-island-walk](05-island-walk.md) | A ilha maior atrás da Home inteira, o andar por toque com o Ecobeast seguindo, a câmera no Domador, as nuvens em pixel art e a vinheta | concluída |
+| 6 | [06-starter-island](06-starter-island.md) | A chegada na ilha do Hub: a criação do Domador por cima dela, os 3 iniciais em hexágonos, o painel com a descrição, o som de sucesso e a fala | concluída |
+| 7 | [07-opening](07-opening.md) | A abertura: a câmera de longe entre as nuvens se aproximando do Domador com as falas que apresentam o jogo, a criação no zoom 6 e a música de abertura | concluída |
+| 8 | [08-starter-focus](08-starter-focus.md) | O foco nos iniciais: a ilha escurecida com círculos de luz nos iniciais e no Domador, o anel no chão e a seta do Sunnyside balançando em cima de cada inicial | concluída |

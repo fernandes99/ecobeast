@@ -42,6 +42,7 @@ const EXPLORE_RADIUS := 24
 const BOUNCE_SCALE := 1.04
 const BOUNCE_SECONDS := 0.18
 const BOUNCE_EVERY := 3.0
+const ARRIVAL_FADE_SECONDS := 0.4
 
 var _featured_uid := ""
 var _current := HOME
@@ -53,6 +54,8 @@ var _tamer := TamerSprite.new()
 var _creature: Node = null
 var _party_levels: Array[Label] = []
 var _bubbles: Array[PartyBubble] = []
+## A chegada (06-starter-island.md), enquanto falta ao Domador o nome ou o inicial.
+var _arrival: HubArrival = null
 
 @onready var _pages_host: Control = %Pages
 @onready var _home_page: Control = %HomePage
@@ -83,6 +86,8 @@ var _bubbles: Array[PartyBubble] = []
 @onready var _tab_bar: Control = %TabBar
 @onready var _tab_background: Panel = %TabBackground
 @onready var _tabs: HBoxContainer = %Tabs
+@onready var _top_bar: Control = $Pages/HomePage/SafeArea/Padding/Column/TopBar
+@onready var _badge_row: Control = $Pages/HomePage/SafeArea/Padding/Column/BadgeRow
 
 
 func _ready() -> void:
@@ -110,10 +115,15 @@ func _ready() -> void:
 	_paint_sky()
 	Session.player_changed.connect(_refresh)
 	_refresh()
+	var player := Session.player
+	if player != null and not (player.has_name() and player.has_starter()):
+		_begin_arrival()
 
 
 ## Numa aba, a tela dela fecha o que tem aberto; sem nada, o Voltar leva à Home.
 func handle_back() -> bool:
+	if _arrival != null:
+		return _arrival.handle_back()
 	if _current == HOME:
 		return false
 	var page := _pages[_current]
@@ -147,7 +157,7 @@ func _place_tab_bar() -> void:
 	_tab_bar.offset_top = -(BAR_HEIGHT + bottom)
 	_tabs.offset_top = -(RAISED_HEIGHT + bottom)
 	_tabs.offset_bottom = -bottom
-	_pages_host.offset_bottom = -(BAR_HEIGHT + bottom)
+	_pages_host.offset_bottom = 0.0 if _arrival != null else float(-(BAR_HEIGHT + bottom))
 
 
 func _make_tab(tab: Dictionary) -> Button:
@@ -282,7 +292,7 @@ func _build_stage() -> void:
 	_island.set_tamer(_tamer)
 	_island.moved.connect(_place_plate)
 	_stage.gui_input.connect(_island.handle_touch)
-	_stage.item_rect_changed.connect(_focus_island)
+	_stage.item_rect_changed.connect(_focus_island.bind(true))
 	_creature_tap.pressed.connect(_open_featured)
 
 
@@ -309,51 +319,33 @@ func _show_creature(creature: CreatureInstance) -> void:
 	if creature == null:
 		_island.set_creature(null)
 		return
-	var species := GameData.get_species(creature.species_id)
-	if CreatureSprite.has_sheets(species.slug):
-		_island.set_creature(CreatureSprite.new(species.slug))
-		return
-	var front := CreaturePortrait.SPRITE_PATH % species.slug
-	if ResourceLoader.exists(front):
-		_island.set_creature(HubIsland.fallback_creature(load(front) as Texture2D))
-	else:
-		_island.set_creature(null)
+	_island.set_creature(HubIsland.creature_for(GameData.get_species(creature.species_id)))
 
 
-## A câmera da ilha põe o Domador no meio do palco.
-func _focus_island() -> void:
-	var stage := _stage.get_global_rect()
-	_island.set_focus(_island.get_global_transform_with_canvas().affine_inverse() * stage.get_center())
+## A câmera da ilha põe o Domador no meio do palco (na criação, da parte livre do painel).
+func _focus_island(smooth := false) -> void:
+	var area := _arrival.focus_area() if _arrival != null else Rect2()
+	if area.size == Vector2.ZERO:
+		area = _stage.get_global_rect()
+	_island.set_focus(_island.get_global_transform_with_canvas().affine_inverse() * area.get_center(), smooth)
 
 
 ## A etiqueta e a área de toque acompanham o Ecobeast na ilha.
 func _place_plate() -> void:
 	var node := _island.creature_node()
-	_plate.visible = node != null
-	_creature_tap.visible = node != null
+	_plate.visible = node != null and _arrival == null
+	_creature_tap.visible = _plate.visible
 	if node == null:
 		return
 	var art_scale := _island.pixel_scale()
 	var feet := _stage.get_global_transform_with_canvas().affine_inverse() * (_island.get_global_transform_with_canvas() * _island.to_local_point(node.position))
-	var height := HubIsland.FALLBACK_HEIGHT
-	if node is CreatureSprite:
-		height = _visible_height(node as CreatureSprite)
-	var top := feet.y - height * art_scale
+	var top := feet.y - HubIsland.body_height(node) * art_scale
 	var half_width := SheetSprite.CELL_SIZE.x * art_scale / 2.0
 	_plate.size = _plate.get_combined_minimum_size()
 	_plate.position = Vector2(feet.x - _plate.size.x / 2.0, top - PLATE_GAP - _plate.size.y).round()
 	_plate.position.x = clampf(_plate.position.x, 0.0, _stage.size.x - _plate.size.x)
 	_creature_tap.position = Vector2(feet.x - half_width, top)
 	_creature_tap.size = Vector2(half_width * 2.0, feet.y - top)
-
-
-## A altura dos pixels do Ecobeast no quadro parado, do pé até o topo.
-static func _visible_height(sprite: CreatureSprite) -> float:
-	var texture := sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
-	if texture == null:
-		return SheetSprite.CELL_SIZE.y
-	var used := texture.get_image().get_used_rect()
-	return SheetSprite.CELL_SIZE.y - used.position.y
 
 
 func _build_explore() -> void:
@@ -477,6 +469,41 @@ func _open_featured() -> void:
 	var index := _featured_index()
 	if index >= 0:
 		Router.push(&"creature_details", {"uid": Session.player.party[index].uid})
+
+
+# --- A chegada ---
+
+
+func _hub_ui() -> Array[Control]:
+	return [_top_bar, _badge_row, _party_row, _explore_button, _tab_bar]
+
+
+func _begin_arrival() -> void:
+	for control: Control in _hub_ui():
+		control.hide()
+	_arrival = HubArrival.new()
+	add_child(_arrival)
+	_arrival.focus_changed.connect(_focus_island.bind(true))
+	_scene_shade.hide()
+	_arrival.finished.connect(_end_arrival)
+	_place_tab_bar()
+	_place_plate()
+	_arrival.begin(_island, _tamer)
+
+
+## A interface do Hub aparece aos poucos.
+func _end_arrival() -> void:
+	_arrival.queue_free()
+	_arrival = null
+	_scene_shade.show()
+	var tween := create_tween().set_parallel()
+	for control: Control in _hub_ui():
+		control.modulate.a = 0.0
+		control.show()
+		tween.tween_property(control, "modulate:a", 1.0, ARRIVAL_FADE_SECONDS)
+	_place_tab_bar()
+	_place_plate()
+	_start_bounce()
 
 
 func _explore() -> void:

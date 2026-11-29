@@ -14,7 +14,8 @@ calm_2.ogg (Campo) e danger_1.ogg e danger_2.ogg (Perigo), e as 15 de
 area-music/05 (breeze e still_lake, as bem calmas, market, harbor, forest, cave,
 dunes, snowfall, festival, night_waltz, ruins, road, volcano, swamp e tropical),
 que tocam inteiras, sem loop, e terminam numa cadência para a próxima da lista
-entrar.
+entrar, e a opening.ogg, a música calma da abertura do Hub (hub-start/07), em
+loop e tocada baixinha.
 Só usa a biblioteca padrão do Python e o ffmpeg (com libvorbis) no PATH. Rodar
 de novo dá os mesmos arquivos.
 
@@ -899,6 +900,35 @@ def tropical() -> Song:
     )
 
 
+def opening() -> Song:
+    """Abertura: calma e com cara de começo de viagem, em ré maior, 72 batidas por minuto."""
+    a = [
+        (["D"], notes("F#5:4 A5:4 D6:8")),
+        (["Bm"], notes("C#6:4 B5:4 F#5:8")),
+        (["G"], notes("G5:4 B5:4 D6:4 B5:4")),
+        (["A"], notes("A5:12 R:4")),
+        (["D"], notes("F#5:4 A5:4 D6:4 E6:4")),
+        (["F#m"], notes("C#6:8 A5:8")),
+        (["G"], notes("B5:4 A5:4 G5:4 F#5:4")),
+        (["A"], notes("E5:16")),
+    ]
+    b = [
+        (["Bm"], notes("D6:8 C#6:4 B5:4")),
+        (["G"], notes("B5:8 G5:8")),
+        (["D"], notes("A5:4 F#5:4 A5:4 D6:4")),
+        (["A"], notes("C#6:12 R:4")),
+        (["G"], notes("B5:4 D6:4 G6:8")),
+        (["A"], notes("F#6:4 E6:4 C#6:8")),
+        (["D"], notes("D6:16")),
+        (["D"], notes("R:16")),
+    ]
+    return Song(
+        "opening", 72, a + b, loop=True, drums="none", peak=0.5,
+        melody_wave="triangle", arp_style="updown", arp_step=2, bass_style="drone", echo=(0.42, 0.3),
+        volumes={"melody": 0.5, "harmony": 0.06, "bass": 0.24},
+    )
+
+
 # --- Síntese -------------------------------------------------------------------
 
 class Track:
@@ -1167,7 +1197,7 @@ def main() -> None:
     songs = (wild_battle(), tamer_battle(), victory(), explore(),
              town_1(), town_2(), calm_1(), calm_2(), danger_1(), danger_2(),
              breeze(), still_lake(), market(), harbor(), forest(), cave(), dunes(), snowfall(),
-             festival(), night_waltz(), ruins(), road(), volcano(), swamp(), tropical())
+             festival(), night_waltz(), ruins(), road(), volcano(), swamp(), tropical(), opening())
     # Com nomes na linha de comando, só essas: python compose.py breeze cave
     wanted = set(sys.argv[1:])
     for song in songs:

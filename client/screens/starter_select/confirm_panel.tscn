@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://screens/starter_select/confirm_panel.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://ui/components/creature_portrait.tscn" id="2_portrait"]
-[ext_resource type="PackedScene" path="res://ui/components/element_badge.tscn" id="3_badge"]
 
 [node name="ConfirmPanel" type="Control"]
 layout_mode = 3
@@ -53,10 +52,18 @@ theme_override_font_sizes/font_size = 32
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Badge" parent="Center/Panel/Content" instance=ExtResource("3_badge")]
+[node name="Elements" type="HBoxContainer" parent="Center/Panel/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 4
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Description" type="Label" parent="Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="Warning" type="Label" parent="Center/Panel/Content"]
 layout_mode = 2

@@ -10,6 +10,10 @@ const EXPLORE := preload("res://assets/music/explore.ogg")
 const SILENT_DB := -60.0
 const CROSSFADE := 1.5
 const TRACK_PATH := "res://assets/music/%s.ogg"
+const OPENING := preload("res://assets/music/opening.ogg")
+## A música de abertura toca baixinha (hub-start/07).
+const OPENING_DB := -10.0
+const OPENING_FADE_IN := 2.0
 
 var _player := AudioStreamPlayer.new()
 var _spare := AudioStreamPlayer.new()
@@ -20,6 +24,7 @@ var _list: PackedStringArray = []
 var _current_slug := ""
 var _spare_slug := ""
 var _tracks: Dictionary[String, AudioStream] = {}
+var _opening: AudioStreamOggVorbis = null
 
 
 func _ready() -> void:
@@ -56,6 +61,19 @@ func play_explore(fade_in: float = 0.0) -> void:
 		_player.volume_db = SILENT_DB
 		_fade = create_tween()
 		_fade.tween_property(_player, "volume_db", 0.0, fade_in)
+
+
+## A música da abertura do Hub, em loop e baixinha, entrando aos poucos.
+func play_opening() -> void:
+	if _opening == null:
+		_opening = OPENING.duplicate() as AudioStreamOggVorbis
+		_opening.loop = true
+	if _is_playing(_opening):
+		return
+	_start(_opening)
+	_player.volume_db = SILENT_DB
+	_fade = create_tween()
+	_fade.tween_property(_player, "volume_db", OPENING_DB, OPENING_FADE_IN)
 
 
 ## Toca uma música sorteada da lista e, quando ela acaba, outra (area-music/03).

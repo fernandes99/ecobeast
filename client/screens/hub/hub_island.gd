@@ -6,6 +6,8 @@ extends Control
 
 ## Os atores andaram ou a câmera mexeu: quem segue um ator na tela se reposiciona.
 signal moved
+## O Domador chegou ao lado de um inicial da chegada (hub-start/06) e se virou para ele.
+signal starter_reached(species_id: int)
 
 const ZOOM := 3
 const MAP_SEED := 4242
@@ -25,6 +27,61 @@ const TOP_ROOM := 28.0
 const CAMERA_SHARPNESS := 6.0
 const TAP_SLOP := 24.0
 const FALLBACK_HEIGHT := 28.0
+## Os hexágonos dos iniciais da chegada, lado a lado na linha de trás: separados, não cabem
+## na largura do celular.
+const STARTER_HEXES: Array[Vector2i] = [Vector2i(0, -2), Vector2i(1, -2), Vector2i(2, -2)]
+## A área do corpo de um inicial que aceita o toque, em pixels da arte, a partir do pé.
+const STARTER_TAP := Rect2(-14.0, -30.0, 28.0, 32.0)
+const VANISH_SECONDS := 0.45
+const VANISH_RISE := 8.0
+const VANISH_GLOW := Color(2.2, 2.2, 2.2, 0.0)
+
+## O foco nos iniciais da chegada (hub-start/08): a ilha escurecida, menos os círculos de luz
+## dos iniciais e do Domador, o anel no chão e a seta balançando em cima de cada inicial.
+const ARROW_TEXTURE := preload("res://assets/ui/hub/starter_arrow.png")
+## Quantos pixels da arte a seta fica acima da cabeça, e quanto balança.
+const MARK_GAP := 3.0
+const MARK_BOB := 2.0
+const MARK_BOB_SECONDS := 0.5
+const SPOT_SHADER := preload("res://screens/hub/starter_spot.gdshader")
+## O raio do círculo de luz de um inicial e o do Domador, em pixels da arte.
+const SPOT_RADIUS := 44.0
+const TAMER_SPOT_RADIUS := 60.0
+## O centro do círculo fica acima do pé, no meio do corpo.
+const SPOT_LIFT := 10.0
+const SPOT_FADE_SECONDS := 0.4
+const HALO_PULSE_SECONDS := 0.7
+const HALO_PULSE_LOW := 0.55
+
+
+## O anel de luz no chão de um inicial, com alguns brilhos em volta.
+class StarterHalo extends Node2D:
+	const RADIUS := Vector2(13.0, 6.0)
+	const RING := 0.62
+	const SPARKS: Array[Vector2] = [Vector2(-9, -10), Vector2(8, -16), Vector2(-4, -22), Vector2(11, -6), Vector2(2, -27)]
+	const FILL_ALPHA := 0.35
+	const RING_ALPHA := 0.85
+
+	func _draw() -> void:
+		var fill := UiPalette.HUB_STARTER_HALO
+		fill.a = FILL_ALPHA
+		var ring := UiPalette.HUB_STARTER_HALO
+		ring.a = RING_ALPHA
+		for y: int in range(-int(RADIUS.y), int(RADIUS.y) + 1):
+			for x: int in range(-int(RADIUS.x), int(RADIUS.x) + 1):
+				var e := pow(x / RADIUS.x, 2.0) + pow(y / RADIUS.y, 2.0)
+				if e <= 1.0:
+					draw_rect(Rect2(x, y, 1, 1), ring if e > RING else fill)
+		for spark: Vector2 in SPARKS:
+			draw_rect(Rect2(spark, Vector2.ONE), UiPalette.HUB_STARTER_SPARK)
+
+
+## O mapa da ilha, com os hexágonos dos iniciais bloqueados para o Domador.
+class HubMap extends ExplorationMap:
+	var occupied: Dictionary[Vector2i, bool] = {}
+
+	func is_blocked_hex(coord: Vector2i) -> bool:
+		return occupied.has(coord) or super.is_blocked_hex(coord)
 
 
 ## Quem anda pela ilha: o nó, o hexágono em que está ou para onde vai e os próximos.
@@ -43,9 +100,14 @@ class Walker:
 
 
 var _view := HexMapView.new()
-var _map := ExplorationMap.new()
+var _map := HubMap.new()
 var _tamer := Walker.new()
 var _creature := Walker.new()
+var _starters: Dictionary[int, Walker] = {}
+## O inicial para onde o Domador está indo; -1 sem nenhum.
+var _pending_starter := -1
+var _zoom_tween: Tween = null
+var _spot := ColorRect.new()
 var _camera := Vector2.INF
 var _press := Vector2.INF
 ## Onde o Domador fica na tela, no espaço desta ilha; sem valor, o meio dela.
@@ -61,6 +123,7 @@ func _ready() -> void:
 	_view.build_all_rows()
 	_tamer.coord = TAMER_START
 	_creature.coord = CREATURE_START
+	_build_spot()
 	resized.connect(_follow_camera.bind(0.0, true))
 	_follow_camera.call_deferred(0.0, true)
 
@@ -77,7 +140,8 @@ func _build_map() -> void:
 			var tile := HexTile.new()
 			tile.coord = coord
 			tile.variant = 1
-			var start := coord == TAMER_START or coord == CREATURE_START
+			var start := coord == TAMER_START or coord == CREATURE_START or STARTER_HEXES.has(coord)
+			var before_starter := STARTER_HEXES.has(coord + Vector2i(0, -1)) or STARTER_HEXES.has(coord + Vector2i(1, -1))
 			if POND.has(coord):
 				tile.biome = POND_BIOME
 				tile.height = 0
@@ -85,7 +149,7 @@ func _build_map() -> void:
 				tile.biome = PINE_BIOME if r <= -2 and posmod(q, 2) == 1 else LAND_BIOME
 				var bump := 0 if start else int(posmod(q * 7 + r * 13, 4) == 0)
 				tile.height = mini(ROW_HEIGHTS[row] + bump, 4)
-			tile.bare = start
+			tile.bare = start or before_starter
 			_map.tiles[coord] = tile
 
 
@@ -105,6 +169,27 @@ func set_creature(node: Node2D) -> void:
 
 func creature_node() -> Node2D:
 	return _creature.node
+
+
+## O Ecobeast da espécie na ilha: as folhas do mapa ou, sem elas, o `front.png` pequeno.
+static func creature_for(species: CreatureSpecies) -> Node2D:
+	if CreatureSprite.has_sheets(species.slug):
+		return CreatureSprite.new(species.slug)
+	var front := CreaturePortrait.SPRITE_PATH % species.slug
+	if ResourceLoader.exists(front):
+		return fallback_creature(load(front) as Texture2D)
+	return null
+
+
+## A altura do Ecobeast em pixels da arte, do pé até o topo do quadro parado.
+static func body_height(node: Node2D) -> float:
+	if node is CreatureSprite:
+		var sprite := node as CreatureSprite
+		var texture := sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
+		if texture == null:
+			return SheetSprite.CELL_SIZE.y
+		return SheetSprite.CELL_SIZE.y - texture.get_image().get_used_rect().position.y
+	return FALLBACK_HEIGHT
 
 
 ## Sem as folhas do mapa, o `front.png` pequeno faz o papel do Ecobeast, sem animação.
@@ -192,15 +277,45 @@ func handle_touch(event: InputEvent) -> void:
 		_press = point
 	elif _press.is_finite() and point.distance_to(_press) <= TAP_SLOP:
 		_press = Vector2.INF
-		walk_to(_view.coord_at((point - _view.position) / _view.scale))
+		var art := (point - _view.position) / _view.scale
+		var starter := _starter_at(art)
+		if starter >= 0:
+			approach_starter(starter)
+		else:
+			_pending_starter = -1
+			walk_to(_view.coord_at(art))
 
 
-## O ponto da tela, no espaço desta ilha, onde a câmera põe o Domador.
-func set_focus(point: Vector2) -> void:
+## O ponto da tela, no espaço desta ilha, onde a câmera põe o Domador; com `smooth`, a
+## câmera desliza até ele.
+func set_focus(point: Vector2, smooth := false) -> void:
 	if point.is_equal_approx(_focus):
 		return
 	_focus = point
-	_follow_camera(0.0, true)
+	if not smooth:
+		_follow_camera(0.0, true)
+
+
+## O zoom da câmera, fracionário no meio de uma aproximação (hub-start/07). A câmera fica no
+## mesmo ponto da ilha e desliza depois até o Domador.
+func set_zoom(value: float) -> void:
+	if is_equal_approx(value, roundf(value)):
+		_view.story_zoom = 0.0
+		_view.zoom_level = roundi(value)
+	else:
+		_view.story_zoom = value
+	_follow_camera(0.0, false)
+
+
+func zoom() -> float:
+	return _view.story_zoom if _view.story_zoom > 0.0 else float(_view.zoom_level)
+
+
+func zoom_to(value: float, seconds: float) -> void:
+	if _zoom_tween != null:
+		_zoom_tween.kill()
+	_zoom_tween = create_tween()
+	_zoom_tween.tween_method(set_zoom, zoom(), value, seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 ## O Domador anda até `goal` depois do passo que está dando; sem caminho, nada muda.
@@ -225,6 +340,8 @@ func _process(delta: float) -> void:
 	_follow_camera(delta, false)
 	if was_moving and not (_tamer.moving() or _creature.moving()):
 		_face_each_other()
+	if _pending_starter >= 0 and not _tamer.moving():
+		_reach_starter()
 
 
 ## Anda o ator na direção do próximo hexágono; o Domador, ao deixar um hexágono, o põe na
@@ -256,6 +373,8 @@ func _step(walker: Walker, delta: float, leads: bool) -> void:
 
 ## O Ecobeast vai para o hexágono que o Domador deixou.
 func _follow(left: Vector2i) -> void:
+	if _creature.node == null:
+		return
 	var last: Vector2i = _creature.queue.back() if not _creature.queue.is_empty() else _creature.coord
 	if last == left:
 		return
@@ -264,6 +383,161 @@ func _follow(left: Vector2i) -> void:
 		_creature.queue.append(left)
 	else:
 		_creature.queue = _map.path_to_any(_creature.coord, goals)
+
+
+# --- Os iniciais da chegada ---
+
+
+## Põe os iniciais nos hexágonos de `STARTER_HEXES`, parados, virados para a frente e com o foco.
+func show_starters(species_list: Array[CreatureSpecies]) -> void:
+	for index: int in mini(species_list.size(), STARTER_HEXES.size()):
+		var node := creature_for(species_list[index])
+		if node == null:
+			continue
+		var walker := Walker.new()
+		walker.coord = STARTER_HEXES[index]
+		_starters[species_list[index].id] = walker
+		_map.occupied[walker.coord] = true
+		_put(walker, node)
+		_face(walker, Vector2.DOWN)
+		_rest(walker)
+		_add_halo(node)
+		_add_arrow(node)
+	_spot.visible = not _starters.is_empty()
+	_spot.modulate.a = 1.0
+	_update_spot()
+
+
+## A arte do foco fica no nó do Ecobeast, na escala da arte mesmo com ele encolhido (o
+## `front.png` sem as folhas do mapa).
+func _attach(node: Node2D, child: Node2D, lift: float) -> void:
+	child.scale = Vector2.ONE / node.scale
+	child.position = Vector2(0.0, -lift) / node.scale
+	node.add_child(child)
+
+
+func _add_arrow(node: Node2D) -> void:
+	var sprite := Sprite2D.new()
+	sprite.texture = ARROW_TEXTURE
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_attach(node, sprite, roundf(body_height(node) + MARK_GAP + ARROW_TEXTURE.get_height() / 2.0))
+	var base := sprite.position.y
+	var step := func(value: float) -> void: sprite.position.y = base - roundf(value) / node.scale.y
+	var bob := sprite.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	bob.tween_method(step, 0.0, MARK_BOB, MARK_BOB_SECONDS)
+	bob.tween_method(step, MARK_BOB, 0.0, MARK_BOB_SECONDS)
+
+
+func _add_halo(node: Node2D) -> void:
+	var halo := StarterHalo.new()
+	halo.show_behind_parent = true
+	_attach(node, halo, 0.0)
+	var pulse := halo.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	pulse.tween_property(halo, "modulate:a", HALO_PULSE_LOW, HALO_PULSE_SECONDS)
+	pulse.tween_property(halo, "modulate:a", 1.0, HALO_PULSE_SECONDS)
+
+
+func _build_spot() -> void:
+	_spot.set_anchors_preset(PRESET_FULL_RECT)
+	_spot.mouse_filter = MOUSE_FILTER_IGNORE
+	var spot_material := ShaderMaterial.new()
+	spot_material.shader = SPOT_SHADER
+	spot_material.set_shader_parameter("shade", UiPalette.BACKGROUND_DEEP)
+	_spot.material = spot_material
+	_spot.hide()
+	add_child(_spot)
+	moved.connect(_update_spot)
+	resized.connect(_update_spot)
+
+
+## Os círculos de luz seguem os iniciais e o Domador na tela.
+func _update_spot() -> void:
+	if not _spot.visible:
+		return
+	var art_scale := _view.scale.x
+	var spots := PackedVector3Array()
+	for species_id: int in _starters:
+		var center := to_local_point(_starters[species_id].node.position + Vector2(0.0, -SPOT_LIFT))
+		spots.append(Vector3(center.x, center.y, SPOT_RADIUS * art_scale))
+	if _tamer.node != null:
+		var tamer := to_local_point(_tamer.node.position + Vector2(0.0, -SPOT_LIFT))
+		spots.append(Vector3(tamer.x, tamer.y, TAMER_SPOT_RADIUS * art_scale))
+	var spot_material := _spot.material as ShaderMaterial
+	spot_material.set_shader_parameter("rect_size", _spot.size)
+	spot_material.set_shader_parameter("spots", spots)
+	spot_material.set_shader_parameter("count", spots.size())
+	spot_material.set_shader_parameter("pixel", art_scale)
+
+
+## Anda o Domador até um hexágono vizinho ao do inicial; na chegada, `starter_reached`.
+func approach_starter(species_id: int) -> void:
+	var walker: Walker = _starters.get(species_id)
+	if walker == null:
+		return
+	var goals: Dictionary[Vector2i, bool] = {}
+	for next: Vector2i in _map.neighbors(walker.coord):
+		if not _map.is_blocked_hex(next):
+			goals[next] = true
+	if goals.has(_tamer.coord):
+		_tamer.queue.clear()
+	else:
+		var path := _map.path_to_any(_tamer.coord, goals)
+		if path.is_empty():
+			return
+		_tamer.queue = path
+	_pending_starter = species_id
+
+
+func _reach_starter() -> void:
+	var walker: Walker = _starters.get(_pending_starter)
+	var species_id := _pending_starter
+	_pending_starter = -1
+	if walker == null or ExplorationMap.distance(_tamer.coord, walker.coord) != 1:
+		return
+	_face(_tamer, _view.surface_center(walker.coord) - _view.surface_center(_tamer.coord))
+	_rest(_tamer)
+	starter_reached.emit(species_id)
+
+
+func _starter_at(art: Vector2) -> int:
+	var coord := _view.coord_at(art)
+	for species_id: int in _starters:
+		var walker := _starters[species_id]
+		var body := Rect2(walker.node.position + STARTER_TAP.position, STARTER_TAP.size)
+		if body.has_point(art) or coord == walker.coord:
+			return species_id
+	return -1
+
+
+## O próximo Ecobeast em destaque nasce no hexágono do inicial escolhido.
+func prepare_follower(species_id: int) -> void:
+	var walker: Walker = _starters.get(species_id)
+	if walker == null:
+		return
+	_creature.coord = walker.coord
+	_creature.queue.clear()
+	_creature.progress = 1.0
+
+
+## O escolhido sai (o Ecobeast em destaque já está no lugar dele), e os outros somem num brilho.
+func release_starters(chosen_id: int) -> void:
+	for species_id: int in _starters:
+		var node := _starters[species_id].node
+		if species_id == chosen_id:
+			node.queue_free()
+			continue
+		var tween := node.create_tween()
+		tween.tween_property(node, "modulate", VANISH_GLOW, VANISH_SECONDS)
+		tween.parallel().tween_property(node, "position:y", node.position.y - VANISH_RISE, VANISH_SECONDS)
+		tween.tween_callback(node.queue_free)
+	_starters.clear()
+	_map.occupied.clear()
+	_pending_starter = -1
+	_face_each_other()
+	if _spot.visible:
+		var fade := _spot.create_tween()
+		fade.tween_property(_spot, "modulate:a", 0.0, SPOT_FADE_SECONDS)
+		fade.tween_callback(_spot.hide)
 
 
 # --- A câmera ---

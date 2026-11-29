@@ -37,6 +37,9 @@ const HUB_CLOUD_TINT: Dictionary[String, Color] = {
 }
 ## A vinheta das bordas da Home.
 const HUB_VIGNETTE := Color("#06111F99")
+## O anel de luz no chão de um inicial e os brilhos dele, no foco de luz (hub-start/08).
+const HUB_STARTER_HALO := Color("#FFEE8C")
+const HUB_STARTER_SPARK := Color("#FFF8C0")
 ## O contorno escuro dos textos grandes do Hub.
 const TEXT_OUTLINE := Color("#06111F")
 ## O nome da parte do dia na placa de Explorar (explore-hud/04).
