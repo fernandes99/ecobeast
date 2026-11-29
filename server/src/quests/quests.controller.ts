@@ -64,12 +64,22 @@ export class QuestsController {
       'As missões aceitas e ainda não entregues do Domador, das ilhas ' +
       'publicadas, da mais antiga à mais nova, com o progresso de agora (no ' +
       '"Explore", contado pelo descoberto da ilha) e o texto curto dele, para ' +
-      'o quadro de missões de Explorar (explore-hud/01).',
+      'o quadro de missões de Explorar (explore-hud/01), e os NPCs com uma ' +
+      'missão para oferecer (`offers`), para o "!" em cima deles.',
   })
   @ApiOkResponse({ type: ActiveQuestsResponseDto })
   async list(@CurrentUser() userId: string): Promise<ActiveQuestsResponseDto> {
-    const quests = await this.quests.active(userId);
-    return { quests: quests.map(toActiveQuestDto) };
+    const [quests, offers] = await Promise.all([
+      this.quests.active(userId),
+      this.quests.offers(userId),
+    ]);
+    return {
+      quests: quests.map(toActiveQuestDto),
+      offers: offers.map(({ islandId, npcId }) => ({
+        island_id: islandId,
+        npc_id: npcId,
+      })),
+    };
   }
 
   @Post('talk')

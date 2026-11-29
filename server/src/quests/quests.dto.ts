@@ -278,7 +278,23 @@ export function toActiveQuestDto(quest: ActiveQuest): ActiveQuestDto {
   };
 }
 
+export class QuestOfferMarkDto {
+  @ApiProperty({ example: 3 })
+  island_id: number;
+
+  @ApiProperty({ example: 6 })
+  npc_id: number;
+}
+
 export class ActiveQuestsResponseDto {
   @ApiProperty({ type: () => [ActiveQuestDto] })
   quests: ActiveQuestDto[];
+
+  @ApiProperty({
+    description:
+      'Os NPCs com uma missão para oferecer (a primeira não entregue da fila ' +
+      'dele ainda não aceita), para o "!" em cima deles.',
+    type: () => [QuestOfferMarkDto],
+  })
+  offers: QuestOfferMarkDto[];
 }

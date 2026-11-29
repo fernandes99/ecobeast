@@ -79,6 +79,7 @@ func _ready() -> void:
 	_view.visible = false
 	_room_area.gui_input.connect(_on_room_input)
 	_room_area.resized.connect(_place_camera)
+	Session.quests_changed.connect(_refresh_quest_offers)
 	_status_back.pressed.connect(Router.back)
 	var column := _greeting.get_parent()
 	column.add_child(_choices)
@@ -240,6 +241,12 @@ func _add_npcs(interior: Interior) -> void:
 		sprite.face_toward(Vector2.DOWN)
 		sprite.play_idle()
 		_npc_sprites.append(sprite)
+	_refresh_quest_offers()
+
+
+func _refresh_quest_offers() -> void:
+	for sprite: NpcSprite in _npc_sprites:
+		sprite.show_quest_offer(Session.has_quest_offer(sprite.npc.npc_id))
 
 
 ## Encostado (um quadrado de lado), a conversa abre; senão, o Domador anda até o quadrado

@@ -106,6 +106,12 @@ export interface ActiveQuest {
   done: boolean;
 }
 
+/** Um NPC com uma missão para oferecer, para o "!" em cima dele (quest-markers/01). */
+export interface QuestOfferMark {
+  islandId: number;
+  npcId: number;
+}
+
 const QUEST_SELECT = {
   id: true,
   islandId: true,
@@ -189,6 +195,31 @@ export class QuestsService {
       });
     }
     return quests;
+  }
+
+  /**
+   * Os NPCs das ilhas publicadas cuja primeira missão não entregue ainda não
+   * foi aceita: a próxima conversa com eles oferece uma missão.
+   */
+  async offers(userId: string): Promise<QuestOfferMark[]> {
+    const rows = await this.prisma.quest.findMany({
+      where: { island: { publishedAt: { not: null } } },
+      orderBy: [{ islandId: 'asc' }, { npcId: 'asc' }, { position: 'asc' }],
+      select: {
+        islandId: true,
+        npcId: true,
+        players: { where: { playerId: userId }, select: { claimedAt: true } },
+      },
+    });
+    const seen = new Set<string>();
+    const offers: QuestOfferMark[] = [];
+    for (const { islandId, npcId, players } of rows) {
+      const key = `${islandId}:${npcId}`;
+      if (seen.has(key) || players[0]?.claimedAt) continue;
+      seen.add(key);
+      if (!players[0]) offers.push({ islandId, npcId });
+    }
+    return offers;
   }
 
   /** Os lugares das missões "Vá até" aceitas e não alcançadas da ilha. */

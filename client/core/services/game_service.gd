@@ -110,7 +110,9 @@ extends RefCounted
 @abstract func start_board_island_tamer(npc_id: int, god: bool = false) -> Result
 
 
-## As missões aceitas e não entregues (explore-hud/01); `data` é `Array[ActiveQuest]`.
+## As missões aceitas e não entregues (explore-hud/01) e os NPCs com missão para oferecer
+## (quest-markers/01); `data` é `{quests: Array[ActiveQuest], offers: Dictionary[Vector2i, bool]}`,
+## com `Vector2i(ilha, NPC)`.
 @abstract func load_quests() -> Result
 
 

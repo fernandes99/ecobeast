@@ -142,6 +142,7 @@ O Ecobeast é um jogo mobile (Android/iOS, retrato): o cliente em **Godot 4.7 co
 | [element-icons](element-icons/) | Os ícones dos 15 Elementos em pixel art de 40×40, da arte do dono, e onde usá-los |
 | [explore-intro](explore-intro/) | A apresentação antes do primeiro mapa sorteado: 7 paisagens reais, a câmera na diagonal e a narração do que dá para encontrar |
 | [competitive](competitive/) | O competitivo: o time de batalha de 3, a busca por Glória e nível, a luta 3×3 contra o time de outro jogador (ou o Domador sombra) e o histórico de ataques e defesas |
+| [quest-markers](quest-markers/) | O "!" em cima do NPC com uma missão para oferecer, subindo e descendo devagar |
 
 As próximas iniciativas estão no [roadmap.md](roadmap.md).
 

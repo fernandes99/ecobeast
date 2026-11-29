@@ -31,6 +31,7 @@ var _held := false
 var scripted := false
 var walk_speed := WALK_SPEED
 var _look: TamerSprite = null
+var _quest_marker: QuestMarker = null
 
 
 ## O NPC no mapa, ou null quando ele não tem desenho (sem folhas e sem aparência).
@@ -77,6 +78,38 @@ func _init(map_npc: MapNpc, slug: String) -> void:
 		_look.set_appearance(appearance)
 		add_child(_look)
 		play_idle()
+
+
+## O "!" de missão para oferecer em cima dele (quest-markers/01).
+func show_quest_offer(on: bool) -> void:
+	if not on:
+		if _quest_marker != null:
+			_quest_marker.queue_free()
+			_quest_marker = null
+		return
+	if _quest_marker != null:
+		return
+	_quest_marker = QuestMarker.new()
+	_quest_marker.set_top(_drawn_height(self if _look == null else _look))
+	add_child(_quest_marker)
+
+
+## Do pé ao pixel mais alto do primeiro quadro, com as peças vestidas da pessoa.
+static func _drawn_height(sprite: AnimatedSprite2D) -> float:
+	var top := INF
+	var cell_height := 0.0
+	for node: Node in [sprite] + sprite.get_children():
+		var layer := node as AnimatedSprite2D
+		if layer == null or layer.sprite_frames == null or not layer.sprite_frames.has_animation(layer.animation):
+			continue
+		var texture := layer.sprite_frames.get_frame_texture(layer.animation, 0)
+		if texture == null:
+			continue
+		var used := texture.get_image().get_used_rect()
+		cell_height = texture.get_size().y
+		if used.size.y > 0:
+			top = minf(top, used.position.y)
+	return cell_height - top if top < INF else float(CELL_SIZE.y)
 
 
 func play_idle() -> void:

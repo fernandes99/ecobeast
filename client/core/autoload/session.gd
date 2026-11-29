@@ -27,6 +27,10 @@ var quest_places: Dictionary[Vector2i, String] = {}
 var storage: Array[CreatureInstance] = []
 ## As missões aceitas e não entregues, de todas as ilhas (explore-hud/01).
 var quests: Array[ActiveQuest] = []
+## Os NPCs com uma missão para oferecer, por (ilha, NPC), para o "!" (quest-markers/01).
+var quest_offers: Dictionary[Vector2i, bool] = {}
+## A ilha da exploração aberta; 0 no mapa sorteado.
+var exploring_island_id: int = 0
 var _quests_loaded := false
 
 var _service: GameService = ApiGameService.new()
@@ -256,6 +260,7 @@ func start_exploration(island_id: int = 0) -> Result:
 	var result: Result = await _service.start_exploration(island_id)
 	if result.ok:
 		quest_places = (result.data as ExplorationMap).quest_places
+		exploring_island_id = (result.data as ExplorationMap).island_id
 	return result
 
 
@@ -272,7 +277,8 @@ func load_quests() -> Result:
 	var result: Result = await _service.load_quests()
 	if not result.ok:
 		return result
-	var fresh: Array[ActiveQuest] = result.data
+	var fresh: Array[ActiveQuest] = result.data["quests"]
+	quest_offers = result.data["offers"]
 	var ready: Array[ActiveQuest] = []
 	if _quests_loaded:
 		var waiting := {}
@@ -586,7 +592,13 @@ func _set_player(value: Player) -> void:
 	player_changed.emit()
 
 
+## O NPC da ilha explorada tem uma missão para oferecer.
+func has_quest_offer(npc_id: int) -> bool:
+	return exploring_island_id > 0 and quest_offers.has(Vector2i(exploring_island_id, npc_id))
+
+
 func _forget_quests() -> void:
 	quests = []
+	quest_offers = {}
 	_quests_loaded = false
 	quests_changed.emit()

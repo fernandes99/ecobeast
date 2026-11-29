@@ -1614,6 +1614,8 @@ func _refresh_quests() -> void:
 	_quest_tracker.visible = _map != null and _quest_tracker.has_quests() and not _story_busy()
 	if _map != null and not _ground_items.is_empty():
 		_check_ground_item(_player_coord)
+	for sprite: NpcSprite in _npc_sprites:
+		sprite.show_quest_offer(Session.has_quest_offer(sprite.npc.npc_id))
 
 
 func _open_quest_list() -> void:

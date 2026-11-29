@@ -172,7 +172,14 @@ func load_quests() -> Result:
 		return Result.failure(response.error)
 	if not response.data is Dictionary:
 		return Result.failure(ApiResponse.SERVER_ERROR)
-	return Result.success(ActiveQuest.list_from(DictFields.get_array(response.data, "quests")))
+	var offers: Dictionary[Vector2i, bool] = {}
+	for offer: Variant in DictFields.get_array(response.data, "offers"):
+		if offer is Dictionary:
+			offers[Vector2i(DictFields.get_int(offer, "island_id"), DictFields.get_int(offer, "npc_id"))] = true
+	return Result.success({
+		"quests": ActiveQuest.list_from(DictFields.get_array(response.data, "quests")),
+		"offers": offers,
+	})
 
 
 func talk_quest(npc_id: int) -> Result:

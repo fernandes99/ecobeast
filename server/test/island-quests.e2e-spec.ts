@@ -165,6 +165,7 @@ describe('As missões das ilhas (e2e)', () => {
       list: async () =>
         (await http().get('/v1/me/quests').set(auth).expect(200)).body as {
           quests: Record<string, unknown>[];
+          offers: { island_id: number; npc_id: number }[];
         },
       talk: (npcId: number) =>
         http().post('/v1/me/quests/talk').set(auth).send({ npc_id: npcId }),
@@ -491,11 +492,17 @@ describe('As missões das ilhas (e2e)', () => {
     });
     const me = await player();
     await me.unlock(home);
-    expect((await me.list()).quests).toEqual([]);
+    const before = await me.list();
+    expect(before.quests).toEqual([]);
+    expect(before.offers).toContainEqual({ island_id: home, npc_id: giver });
 
     await me.explore(home);
     await me.said(giver);
     await me.accept(capture.id).expect(200);
+    expect((await me.list()).offers).not.toContainEqual({
+      island_id: home,
+      npc_id: giver,
+    });
     expect((await me.list()).quests).toEqual([
       {
         id: capture.id,
