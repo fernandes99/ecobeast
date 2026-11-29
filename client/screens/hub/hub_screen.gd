@@ -43,9 +43,9 @@ const TOP_BAR_PADDING := 10
 const AVATAR_BORDER := 4
 const AVATAR_RADIUS := 10
 ## O busto do Domador no avatar: o aumento e a folga entre o alto do quadro e a cabeça.
-const AVATAR_SCALE := 4.0
+const AVATAR_SCALE := 3.0
 const AVATAR_HEAD_GAP := 8.0
-const AVATAR_FIGURE_HEIGHT := 25.0
+const AVATAR_FIGURE_HEIGHT := 34.0
 
 const SHORTCUT_SIZE := 76
 const SHORTCUT_ICON := 40

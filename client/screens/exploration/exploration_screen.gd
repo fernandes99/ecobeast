@@ -561,7 +561,7 @@ func _place_player(delta: float) -> void:
 
 ## O terreno das linhas da frente que cobre o Domador fica transparente (terrain-height/03).
 func _reveal_player() -> void:
-	var cell := Vector2(SheetSprite.CELL_SIZE) * _marker.scale
+	var cell := Vector2(_marker.cell_size()) * _marker.scale
 	var margin := HexMapView.REVEAL_MARGIN
 	var feet := _player_art_point()
 	_map_view.set_reveal(Rect2(feet - Vector2(cell.x / 2.0 + margin, cell.y + margin), Vector2(cell.x + margin * 2.0, cell.y + margin)), _feet_row())

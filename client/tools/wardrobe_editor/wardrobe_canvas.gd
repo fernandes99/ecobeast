@@ -117,7 +117,7 @@ func set_guide(value: WardrobeSheet) -> void:
 func pixel_scale() -> int:
 	if zoom > 0:
 		return zoom
-	var fit := floori(minf(size.x, size.y) / WardrobeSheet.CELL.x)
+	var fit := floori(minf(size.x, size.y) / _cell_size().x)
 	return clampi(fit, MIN_SCALE, MAX_SCALE)
 
 
@@ -162,7 +162,7 @@ func deselect() -> void:
 
 func select_all() -> void:
 	commit()
-	selection = Rect2i(Vector2i.ZERO, WardrobeSheet.CELL)
+	selection = Rect2i(Vector2i.ZERO, _cell_size())
 	queue_redraw()
 
 
@@ -245,7 +245,7 @@ func _lift() -> void:
 # --- desenho -------------------------------------------------------------------
 
 func _centered(scale_now: int) -> Vector2:
-	var side := Vector2(WardrobeSheet.CELL * scale_now)
+	var side := Vector2(_cell_size() * scale_now)
 	return ((size - side) / 2.0).floor()
 
 
@@ -263,7 +263,7 @@ func _draw() -> void:
 		return
 	var zoom_now := pixel_scale()
 	var origin := _origin()
-	var cells := WardrobeSheet.CELL
+	var cells := _cell_size()
 	for y: int in cells.y:
 		for x: int in cells.x:
 			var light := ((x >> 2) + (y >> 2)) % 2 == 0
@@ -472,8 +472,12 @@ func _pixel_at(at: Vector2) -> Vector2i:
 
 
 func _clamped(at: Vector2i) -> Vector2i:
-	return at.clamp(Vector2i.ZERO, WardrobeSheet.CELL - Vector2i.ONE)
+	return at.clamp(Vector2i.ZERO, _cell_size() - Vector2i.ONE)
 
 
 func _inside(at: Vector2i) -> bool:
-	return Rect2i(Vector2i.ZERO, WardrobeSheet.CELL).has_point(at)
+	return Rect2i(Vector2i.ZERO, _cell_size()).has_point(at)
+
+
+func _cell_size() -> Vector2i:
+	return sheet.cell if sheet != null else WardrobeSheet.DEFAULT_CELL

@@ -23,6 +23,7 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | Decisão | Motivo |
 | --- | --- |
 | A partir da fase 2, as peças novas só têm a folha de adulto, e a criança não as mostra | Pedido do dono |
+| Na fase 7, as 2 cores novas de cada paleta (o brilho e a sombra funda) são calculadas no jogo, sem colunas novas no banco | Dá para ver a arte nova sem migration; se o dono quiser escolhê-las, viram colunas de `palettes` |
 | Uma peça ou um corpo editado à mão entra no `assets/tamer/hand_drawn.json`, que o `make_wardrobe.gd` lê e deixa de gravar (a fase 4 começou com a lista `HAND_DRAWN` no script; a fase 5 a trocou pelo arquivo, que o F6 escreve) | O script gera todas as peças de uma vez e apagaria a edição |
 | A Saia longa é só do corpo Feminino, como a Saia | Segue a regra da peça que já existe; o dono a libera pelo painel se quiser |
 | Os rostos novos se chamam "Rosto 3" a "Rosto 7", como os de antes | A tela Aparência mostra a miniatura, e os nomes seguem os que já existem |
@@ -38,3 +39,4 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | 4 | [04-pants-run](04-pants-run.md) | A Calça certa na corrida e a lista `HAND_DRAWN` das peças editadas à mão | concluída (falta o dono conferir no jogo) |
 | 5 | [05-wardrobe-editor](05-wardrobe-editor.md) | O editor de roupas no F6, pixel a pixel, com o salvar por peça ([plano](05-wardrobe-editor-plan.md)) | concluída (falta o dono conferir no F6) |
 | 6 | [06-fewer-parts](06-fewer-parts.md) | Saem o cabelo Comprido, a Jaqueta, a Regata, a Saia longa, a Calça capri e a Calça boca de sino | concluída (falta aplicar a migration e o dono conferir) |
+| 7 | [07-pixellab-wardrobe](07-pixellab-wardrobe.md) | O corpo, o Curto e a Camiseta do PixelLab, em quadros de 48 e 6 cinzas-chave, o Rosto 1 com os olhos desenhados à parte e as outras peças de adulto no backup | concluída (falta o dono conferir no jogo e no F6) |

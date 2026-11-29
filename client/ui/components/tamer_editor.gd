@@ -65,10 +65,21 @@ func _init() -> void:
 ## Começa a editar uma cópia da aparência; com `ask_name`, mostra o campo de nome.
 func open(appearance: TamerAppearance, ask_name: bool) -> void:
 	draft = appearance.duplicate_appearance()
+	_drop_unfit_parts()
 	_name_box.visible = ask_name
-	_slots = GameData.get_rows("appearance_slots").duplicate()
+	_tab = BODY_TAB
+	_build_tabs()
+	_wear_required()
+	_update_name_hint()
+	_refresh()
+
+
+## Um lugar sem peça com arte para o corpo não vira aba (tamer-looks/07).
+func _build_tabs() -> void:
+	_slots.assign(GameData.get_rows("appearance_slots").filter(func(slot: Dictionary) -> bool: return not _parts_of(slot["id"]).is_empty()))
 	_slots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["layer"] < b["layer"])
 	for child: Node in _tabs.get_children():
+		_tabs.remove_child(child)
 		child.queue_free()
 	var names: Array[String] = ["Corpo"]
 	for slot: Dictionary in _slots:
@@ -79,9 +90,11 @@ func open(appearance: TamerAppearance, ask_name: bool) -> void:
 		button.custom_minimum_size.y = OPTION_HEIGHT
 		button.pressed.connect(_select_tab.bind(index))
 		_tabs.add_child(button)
-	_tab = BODY_TAB
-	_update_name_hint()
-	_refresh()
+	_tab = mini(_tab, names.size() - 1)
+
+
+func _drop_unfit_parts() -> void:
+	draft.parts.assign(draft.parts.filter(func(part: Dictionary) -> bool: return _fits(GameData.get_row("appearance_parts", part["part_id"]))))
 
 
 func asks_name() -> bool:
@@ -201,13 +214,18 @@ func _swatch_grid(kind: String, selected_id: int, choose: Callable) -> GridConta
 
 func _choose_body(body_id: int) -> void:
 	draft.body_type_id = body_id
-	draft.parts.assign(draft.parts.filter(func(part: Dictionary) -> bool: return _fits(GameData.get_row("appearance_parts", part["part_id"]))))
+	_drop_unfit_parts()
+	_build_tabs()
+	_wear_required()
+	_refresh()
+
+
+func _wear_required() -> void:
 	for slot: Dictionary in _slots:
 		if slot["required"] and _worn(slot["id"]).is_empty():
 			var choices := _parts_of(slot["id"])
 			if not choices.is_empty():
 				_wear(choices[0], false)
-	_refresh()
 
 
 func _choose_skin(palette_id: int) -> void:
@@ -260,12 +278,14 @@ func _parts_of(slot_id: int) -> Array[Dictionary]:
 	return parts
 
 
-## As peças novas só têm a folha de adulto (tamer-looks/02): a criança não as mostra.
+## A peça aparece só com a folha do tamanho do corpo: a criança não mostra as peças só de
+## adulto (tamer-looks/02), e o adulto não mostra as que foram para o backup (tamer-looks/07).
 func _fits(part: Dictionary) -> bool:
-	if not TamerSprite.part_fits(part, draft.body_type_id):
+	if part.is_empty() or not TamerSprite.part_fits(part, draft.body_type_id):
 		return false
 	var body := GameData.get_row("body_types", draft.body_type_id)
-	return not TamerSprite.is_child_body(body) or TamerSprite.frames_for(TamerSprite.CHILD_PART_FOLDER % part["slug"]) != null
+	var folder := TamerSprite.CHILD_PART_FOLDER if TamerSprite.is_child_body(body) else TamerSprite.PART_FOLDER
+	return TamerSprite.frames_for(folder % part["slug"]) != null
 
 
 func _palettes_of(kind: String) -> Array[Dictionary]:

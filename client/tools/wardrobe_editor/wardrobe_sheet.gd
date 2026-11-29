@@ -1,17 +1,19 @@
 class_name WardrobeSheet
 extends RefCounted
 ## Uma folha do Domador aberta no editor de roupas (tamer-looks/05): a imagem, o pincel
-## preso a um quadro de 32×32, o desfazer por pincelada e o salvar por cima do PNG.
+## preso a um quadro (32×32, ou 48×48 nas do PixelLab, tamer-looks/07), o desfazer por pincelada e o salvar por cima do PNG.
 
 signal changed
 
-const CELL := SheetSprite.CELL_SIZE
+const DEFAULT_CELL := SheetSprite.CELL_SIZE
 const ROWS := 5
 const MAX_UNDO := 100
 const OUTLINE := Color8(0x2f, 0x25, 0x22)
-const KEYS: Array[Color] = [Color8(230, 230, 230), Color8(180, 180, 180), Color8(130, 130, 130), Color8(80, 80, 80)]
+const KEYS: Array[Color] = [Color8(250, 250, 250), Color8(230, 230, 230), Color8(180, 180, 180), Color8(130, 130, 130), Color8(80, 80, 80), Color8(40, 40, 40)]
 
 var path: String
+## O quadro da folha: a altura dividida pelas 5 linhas.
+var cell := DEFAULT_CELL
 var image: Image
 var dirty := false
 var _undo: Array[Dictionary] = []
@@ -33,15 +35,17 @@ static func open(sheet_path: String) -> WardrobeSheet:
 	var sheet := WardrobeSheet.new()
 	sheet.path = sheet_path
 	sheet.image = loaded
+	var side := floori(loaded.get_height() / float(ROWS))
+	sheet.cell = Vector2i(side, side)
 	return sheet
 
 
 func columns() -> int:
-	return floori(image.get_width() / float(CELL.x))
+	return floori(image.get_width() / float(cell.x))
 
 
 func cell_rect(column: int, row: int) -> Rect2i:
-	return Rect2i(Vector2i(column, row) * CELL, CELL)
+	return Rect2i(Vector2i(column, row) * cell, cell)
 
 
 func pixel(column: int, row: int, at: Vector2i) -> Color:
@@ -108,7 +112,7 @@ func redo() -> bool:
 	return true
 
 
-## As 4 chaves, o contorno e depois as outras cores opacas da folha, sem repetir.
+## As 6 chaves, o contorno e depois as outras cores opacas da folha, sem repetir.
 func colors() -> Array[Color]:
 	var result: Array[Color] = []
 	var seen := {}
@@ -142,4 +146,4 @@ func _apply(stroke: Dictionary, side: int) -> void:
 
 
 func _inside(at: Vector2i) -> bool:
-	return at.x >= 0 and at.y >= 0 and at.x < CELL.x and at.y < CELL.y
+	return at.x >= 0 and at.y >= 0 and at.x < cell.x and at.y < cell.y

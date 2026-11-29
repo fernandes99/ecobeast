@@ -1,0 +1,68 @@
+# 07. O Domador do PixelLab
+
+- **Status:** concluída (falta o dono conferir no jogo e no F6)
+- **Depende de:** [06](06-fewer-parts.md)
+
+## Contexto
+
+Em 2026-11-29, o dono gerou no PixelLab um boneco base com um cabelo e uma camiseta (o zip `Idle (2).zip`, com o `layers/paperdoll.json` e cada camada alinhada pixel a pixel ao corpo, em quadros de 48×48 e 8 direções) e pediu: "Quero que substitua o corpo que é hoje (mas deixa em backup tudo), e só deixe uma opção de cabelo e camiseta que são as que eu enviei. Quero ver como vai ficar, e também quero poder editar como é hoje." Sobre as cores, pediu a arte convertida para as cinzas-chave, "mas contendo até 6 cinzas-chaves em vez de 4".
+
+Depois, no mesmo dia, o dono mandou o mesmo corpo sem os olhos (`Tiny_top-down_RPG_overworld_character (1).zip`, só as rotações, em quadros de 32×32) e pediu: "Crie o rosto, o pixellab não cria [...] Primeiro só com os olhos (essas 3 faixas)."
+
+## Escopo
+
+- O corpo do PixelLab no lugar do Masculino e do Feminino; o cabelo dele no lugar do Curto (`hair_short`, 3) e a camiseta no lugar da Camiseta (`tshirt`, 10).
+- As folhas do Domador com o quadro de 48×48, o tamanho lido da própria folha, ao lado das de 32 (a criança e os Ecobeasts).
+- 6 cinzas-chave no lugar de 4, com as 2 cores novas de cada paleta calculadas no jogo.
+- As outras peças de adulto saem do jogo para o backup, sem mudar o catálogo.
+
+## Fora do escopo
+
+- A animação: o PixelLab mandou só a pose parada de cada direção.
+- A criança (Menino e Menina) e as peças dela (`child/`), que ficam como estão.
+- O banco: nenhuma migration; as peças escondidas continuam em `appearance_parts`.
+
+## Requisitos
+
+- **RF-01:** Backup: `client/assets/tamer/backup/2026-11-29/` guarda uma cópia das folhas de hoje dos corpos `male` e `female` e de todas as folhas de adulto das peças (`parts/<slug>/*.png`, sem o `child/`), com um `.gdignore` para o Godot não importá-las. Voltar ao de antes é copiar de volta.
+- **RF-02:** `client/assets/tamer/from_pixellab.py <zip> <lugar>=<slug> ...` lê o zip do PixelLab sem extrair e grava, no formato do jogo, o corpo em `bodies/male/` e `bodies/female/` e cada lugar do `paperdoll.json` (`top`, `hair`) na peça escolhida (`parts/<slug>/`). As direções `south`, `south-east`, `east`, `north-east` e `north` viram as 5 linhas (Frente, Diagonal de baixo, Lado, Diagonal de cima e Costas, olhando para a direita). Cada quadro tem 48×48, com o pé do corpo na última linha e todas as camadas descidas do mesmo tanto.
+- **RF-03:** As cores: o pixel com o brilho até 12 vira o contorno `#2f2522`; no corpo, da cintura (a linha 29 do PixelLab) para baixo, o pixel com o brilho até 140 vira a cueca, em 2 tons fixos (`#2e3752` e `#3f4a6b`); o resto de cada camada é agrupado pelo brilho em até 6 tons, cada um uma cinza-chave, do mais claro ao mais escuro: 250, 230, 180, 130, 80 e 40.
+- **RF-04:** A animação provisória: o Parado repete a pose 4 vezes, e o Correndo tem 6 quadros, subindo 1 pixel no 2º, 3º, 5º e 6º.
+- **RF-05:** O `SheetSprite` lê o tamanho do quadro de cada folha (a altura dividida pelas 5 linhas), e o pé fica no meio de baixo do quadro mostrado; o que media o Domador pelo quadro de 32 (a área que o terreno deixa transparente em Explorar, o toque no NPC pessoa e a prévia do F1) passa a usar o quadro dele.
+- **RF-06:** O `palette_swap.gdshader` troca 6 cinzas-chave: a 250 vira o brilho (a cor 1 da paleta, 40% para o branco), as 4 de antes as cores 1 a 4, e a 40 a sombra funda (a cor 4, 45% para o preto). As peças de antes, nas 4 cinzas, ficam iguais.
+- **RF-07:** A tela Aparência e o botão Aparência da ferramenta NPC do F2 só mostram, num corpo de adulto, a peça que tem a folha de adulto; um lugar sem peça nenhuma não aparece, e a peça vestida sem folha sai do rascunho ao abrir. O Domador e os NPCs que vestiam uma peça escondida aparecem sem ela.
+- **RF-08:** O F6 edita as folhas de 48 como as de 32 (o quadro, as miniaturas e a prévia pelo tamanho da folha), lista só as peças que têm a folha de adulto e mostra as 6 cinzas-chave.
+- **RF-10:** O rosto: `from_pixellab.py <zip> --body <zip do corpo sem olhos> ... face=face_1` usa as rotações do outro zip como corpo, postas no meio do quadro de 48 (onde batem pixel a pixel com o corpo do paperdoll), e desenha os olhos no Rosto 1 (`face_1`, 1): uma faixa de 3 pixels na cor do contorno para cada olho, nos lugares dos olhos do PixelLab (`EYES`: 2 na Frente e na Diagonal de baixo, 1 no Lado e nenhum de costas). O rosto não tem paleta, como antes.
+- **RF-11:** No lugar obrigatório (o rosto), a peça vestida sem folha de adulto dá lugar à primeira do lugar que tem, no `TamerSprite`; a Aparência veste o Rosto 1 quando o rascunho fica sem rosto.
+- **RF-09:** O `hand_drawn.json` ganha o Curto e a Camiseta, para o `make_wardrobe.gd` não gravar por cima da arte nova.
+
+## Critérios de aceite
+
+- [ ] O Domador da Home e de Explorar aparece com o corpo, o cabelo e a camiseta do PixelLab, com o pé no chão.
+- [ ] Na Aparência, só aparecem o Curto e a Camiseta, e trocar a cor da pele, do cabelo e da camiseta muda os 6 tons.
+- [ ] O F6 abre o corpo, o Curto e a Camiseta no quadro de 48.
+- [ ] Os Ecobeasts e as crianças continuam iguais.
+
+## Desenho técnico
+
+- `client/assets/tamer/from_pixellab.py`, `client/assets/tamer/backup/2026-11-29/`, `client/assets/tamer/hand_drawn.json` e as folhas em `bodies/` e `parts/`.
+- `client/ui/components/sheet_sprite.gd`, `tamer_sprite.gd`, `tamer_editor.gd`, `npc_sprite.gd` e `palette_swap.gdshader`.
+- `client/screens/exploration/exploration_screen.gd` e `client/tools/content_viewer/file_preview.gd`.
+- `client/tools/wardrobe_editor/` (`wardrobe_sheet.gd`, `wardrobe_canvas.gd`, `wardrobe_frames.gd`, `wardrobe_preview.gd` e `wardrobe_editor.gd`).
+
+## Verificação
+
+O `--check-only` do Godot nos scripts mexidos e uma cena temporária que monta o `TamerSprite` com a aparência padrão; a imagem das folhas novas conferida ao lado das de antes.
+
+## Tarefas
+
+- [x] O backup e o script de conversão.
+- [x] O quadro lido da folha e os 6 tons.
+- [x] A Aparência e o F6.
+- [x] As specs e o `CLAUDE.md`.
+- [x] O corpo sem olhos e o Rosto 1 com os olhos (RF-10 e RF-11).
+
+## Notas
+
+- O busto da Home (`hub_screen.gd`) passou a medir o Domador de 34 pixels, em 3 vezes.
+- Rodar o `make_wardrobe.gd` de novo recria as folhas de adulto das peças que foram para o backup (ele não grava só o que está no `hand_drawn.json`), e elas voltam a aparecer.

@@ -42,7 +42,7 @@ func _get_minimum_size() -> Vector2:
 
 
 func _step() -> int:
-	return WardrobeSheet.CELL.x * THUMB_SCALE + GAP
+	return _cell_size().x * THUMB_SCALE + GAP
 
 
 func _on_sheet_changed() -> void:
@@ -54,7 +54,7 @@ func _draw() -> void:
 	if sheet == null:
 		return
 	var font := get_theme_default_font()
-	var side := Vector2(WardrobeSheet.CELL * THUMB_SCALE)
+	var side := Vector2(_cell_size() * THUMB_SCALE)
 	for row: int in WardrobeSheet.ROWS:
 		var top := row * _step()
 		var color := UiPalette.TEXT if row == cell.y else UiPalette.TEXT_SECONDARY
@@ -76,3 +76,7 @@ func _gui_input(event: InputEvent) -> void:
 	if column >= 0 and column < sheet.columns() and row >= 0 and row < WardrobeSheet.ROWS:
 		cell_chosen.emit(Vector2i(column, row))
 		accept_event()
+
+
+func _cell_size() -> Vector2i:
+	return sheet.cell if sheet != null else WardrobeSheet.DEFAULT_CELL

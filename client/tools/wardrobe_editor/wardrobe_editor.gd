@@ -94,6 +94,8 @@ func entries() -> Array[Dictionary]:
 		for part: Dictionary in GameData.get_rows("appearance_parts"):
 			if part["appearance_slot_id"] != slot["id"]:
 				continue
+			if not ResourceLoader.exists("%s/%s.png" % [PART_FOLDER % part["slug"], TamerSprite.IDLE]):
+				continue
 			var kind: Variant = slot["palette_kind"]
 			result.append({"label": part["name"], "folder": PART_FOLDER % part["slug"], "kind": "part", "slug": part["slug"], "palette_kind": kind if kind != null else "", "group": slot["name"]})
 	return result

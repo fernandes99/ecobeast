@@ -3,7 +3,8 @@ extends Control
 ## O corpo e a peça montados numa linha, animando no ritmo do jogo, com as cores-chave
 ## trocadas pela paleta escolhida (o mesmo shader do TamerSprite).
 
-const PREVIEW_SCALE := 4
+## A caixa da prévia, em pixels da tela: o quadro de 48 em 4 vezes e o de 32 em 6 (tamer-looks/07).
+const PREVIEW_BOX := 192
 
 var _body: WardrobeSheet = null
 var _part: WardrobeSheet = null
@@ -17,7 +18,7 @@ var _part_atlas := AtlasTexture.new()
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(WardrobeSheet.CELL * PREVIEW_SCALE)
+	custom_minimum_size = Vector2(PREVIEW_BOX, PREVIEW_BOX)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	for layer: TextureRect in [_body_layer, _part_layer]:
 		layer.texture_filter = TEXTURE_FILTER_NEAREST
@@ -68,11 +69,16 @@ func _show_column() -> void:
 		return
 	var columns := lead.columns()
 	var column := mini(floori(_time / _seconds * columns), columns - 1)
-	_body_atlas.region = Rect2(Vector2i(column, _row) * WardrobeSheet.CELL, WardrobeSheet.CELL)
+	_body_atlas.region = Rect2(Vector2i(column, _row) * lead.cell, lead.cell)
 	_part_atlas.region = _body_atlas.region
+	var side := Vector2(lead.cell * maxi(1, floori(PREVIEW_BOX / float(lead.cell.x))))
+	if _body_layer.size != side:
+		for layer: TextureRect in [_body_layer, _part_layer]:
+			layer.size = side
+		_place()
 
 
 func _place() -> void:
-	var at := ((size - custom_minimum_size) / 2.0).floor()
+	var at := ((size - _body_layer.size) / 2.0).floor()
 	for layer: TextureRect in [_body_layer, _part_layer]:
 		layer.position = at

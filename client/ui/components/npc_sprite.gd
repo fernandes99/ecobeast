@@ -129,7 +129,7 @@ func hold(on: bool, toward: Vector2 = Vector2.ZERO) -> void:
 
 
 func hits(art_point: Vector2) -> bool:
-	var cell := Vector2(CELL_SIZE) * scale
+	var cell := Vector2(_look.cell_size() if _look != null else cell_size()) * scale
 	return Rect2(position - Vector2(cell.x / 2.0, cell.y), cell).grow(HIT_MARGIN).has_point(art_point)
 
 

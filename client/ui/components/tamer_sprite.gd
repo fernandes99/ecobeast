@@ -10,6 +10,8 @@ const CHILD_PART_FOLDER := "res://assets/tamer/parts/%s/child"
 const IDLE := "idle"
 const RUN := "run"
 const BACK_SUFFIX := "_back"
+const HIGHLIGHT_MIX := 0.4
+const DEEP_MIX := 0.45
 const SHORT_SUFFIX := "_short"
 const HAIR_SLOT := "hair"
 const HEADWEAR_SLOT := "headwear"
@@ -67,6 +69,8 @@ func set_appearance(appearance: TamerAppearance) -> void:
 				continue
 			if hair_cut == "top" and frames_for(folder, SHORT_SUFFIX) != null:
 				front = frames_for(folder, SHORT_SUFFIX)
+		if front == null:
+			front = _required_fallback(row, part_folder)
 		if front == null:
 			continue
 		_add_layer(front, false, part["palette_id"])
@@ -137,14 +141,22 @@ static func palette_material(palette_id: int) -> ShaderMaterial:
 	var row := GameData.get_row("palettes", palette_id)
 	if row.is_empty():
 		return null
-	var colors := PackedColorArray()
-	for shade: int in range(1, 5):
-		colors.append(Color.html(row["color%d_hex" % shade]))
+	var colors := palette_colors(row)
 	var palette := ShaderMaterial.new()
 	palette.shader = PALETTE_SHADER
 	palette.set_shader_parameter("palette", colors)
 	_materials[palette_id] = palette
 	return palette
+
+
+## As 6 cores do shader (tamer-looks/07): o brilho e a sombra funda saem das 4 da paleta.
+static func palette_colors(row: Dictionary) -> PackedColorArray:
+	var colors := PackedColorArray()
+	for shade: int in range(1, 5):
+		colors.append(Color.html(row["color%d_hex" % shade]))
+	colors.insert(0, colors[0].lerp(Color.WHITE, HIGHLIGHT_MIX))
+	colors.append(colors[colors.size() - 1].lerp(Color.BLACK, DEEP_MIX))
+	return colors
 
 
 func _swap_frames(frames: SpriteFrames) -> void:
@@ -171,6 +183,19 @@ func _sync_layers() -> void:
 	for child: Node in get_children():
 		if child is TamerLayer:
 			(child as TamerLayer).sync()
+
+
+## Num lugar obrigatório (o rosto), a peça sem folha, que foi para o backup, dá lugar à
+## primeira do lugar que tem (tamer-looks/07).
+static func _required_fallback(row: Dictionary, part_folder: String) -> SpriteFrames:
+	if not GameData.get_row("appearance_slots", row["appearance_slot_id"]).get("required", false):
+		return null
+	for other: Dictionary in GameData.get_rows("appearance_parts"):
+		if other["appearance_slot_id"] == row["appearance_slot_id"]:
+			var frames := frames_for(part_folder % other["slug"])
+			if frames != null:
+				return frames
+	return null
 
 
 static func _slot_slug(part: Dictionary) -> String:
