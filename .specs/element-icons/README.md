@@ -14,7 +14,7 @@ Antes, só o Fogo, a Água e a Flora tinham `assets/ui/elements/<slug>/icon.png`
 | --- | --- | --- |
 | Tela | 40×40 px, PNG com fundo transparente, o círculo centrado com 38 a 40 px | É a grade de pixels da arte: em 30 px o olho do Psíquico e os brilhos da Luz e do Arcano se perdem, e acima de 40 a fileira pequena (círculos de ~120 px, webp) não tem detalhe a mais, só borrão |
 | Estilo | Pixel art, cada pixel com uma cor só, sem meio-tom de borda | A imagem da IA vem com os pixels borrados pela compressão; a redução por área devolve a grade limpa |
-| Na tela | Em múltiplos inteiros de 40 (40, 80, 120) com o filtro mais próximo; abaixo de 40, só a metade (20 px), com o filtro linear | Escala quebrada deixa pixels de tamanhos diferentes; a metade com o linear é a média exata de 2×2 |
+| Na tela | Em múltiplos inteiros de 40 (40, 80, 120) com o filtro mais próximo; abaixo de 40, a versão pequena de 32×32 do dono, em 32 px ([03](03-small-icons.md)) | Escala quebrada deixa pixels de tamanhos diferentes |
 
 ## Decisões
 
@@ -30,3 +30,4 @@ Antes, só o Fogo, a Água e a Flora tinham `assets/ui/elements/<slug>/icon.png`
 | --- | --- | --- | --- |
 | 1 | [01-icons](01-icons.md) | Os 15 ícones em 40×40 e o `make_icons.py` | concluída (falta o dono conferir) |
 | 2 | [02-use](02-use.md) | Os ícones na pílula de Elemento, nas Técnicas da luta, no filtro do Santuário, no "Muito eficaz!" e no F1 | concluída (falta o dono conferir no jogo) |
+| 3 | [03-small-icons](03-small-icons.md) | A versão pequena de 32×32 do dono, na pílula e no F1 | concluída (falta o dono conferir no jogo) |

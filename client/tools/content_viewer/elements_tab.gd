@@ -4,14 +4,15 @@ extends ListDetail
 const STRONG := 2.0
 const WEAK := 0.5
 const IMMUNE := 0.0
-const CELL_SIZE := Vector2(44, 28)
+const CELL_SIZE := Vector2(44, 36)
 const HEADER_CHARS := 4
 const STRONG_FILL := Color("#2E7D32")
 const WEAK_FILL := Color("#8E2A2A")
 const IMMUNE_FILL := Color("#3B4656")
 const LIGHT_LUMINANCE := 0.6
-const LIST_ICON_SIZE := 20
+const LIST_ICON_SIZE := ElementIcon.SMALL_SIZE
 const DETAIL_ICON_SIZE := 80
+const ROW_HEIGHT_WITH_ICON := 38
 
 var _efficacy: Array[Dictionary] = []
 
@@ -29,6 +30,7 @@ func _init(content_viewer: ContentViewer) -> void:
 		var row := ListDetail.Row.new(element.id, element.name + (" · raro" if element.is_rare else ""))
 		if ElementIcon.texture_of(element.id) != null:
 			row.lead = _icon(element.id, LIST_ICON_SIZE)
+			row.height = ROW_HEIGHT_WITH_ICON
 		else:
 			row.dot = element.color
 		row.tail = str(count)
@@ -156,7 +158,7 @@ func _header_button(element: Element, label: String, width: float) -> Button:
 	button.tooltip_text = element.name
 	button.custom_minimum_size = Vector2(width, CELL_SIZE.y)
 	button.add_theme_font_size_override(&"font_size", ContentViewer.SMALL_SIZE)
-	button.icon = ElementIcon.texture_of(element.id)
+	button.icon = ElementIcon.texture_of(element.id, LIST_ICON_SIZE)
 	button.expand_icon = true
 	button.add_theme_constant_override(&"icon_max_width", LIST_ICON_SIZE)
 	button.texture_filter = ElementIcon.filter_for(LIST_ICON_SIZE)

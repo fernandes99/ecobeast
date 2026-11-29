@@ -1,4 +1,4 @@
-"""Os ícones dos 15 Elementos em pixel art de 40x40 (.specs/element-icons/01-icons.md).
+"""Os ícones dos 15 Elementos em pixel art: 40x40 e a versão pequena de 32x32 (.specs/element-icons/).
 
 python make_icons.py
 
@@ -6,6 +6,9 @@ Lê as imagens do dono em source/: row_16.webp, com os 15 lado a lado (o Inseto 
 large_4.webp, com a Luz, o Instinto, o Arcano e o Inseto maiores, que valem no lugar dos da fileira.
 Cada círculo é reduzido pela própria altura até 40 px, com cada pixel novo pegando a cor que mais
 cobre a área dele (o reduce do from_sheet.py), e vai centrado numa tela de 40x40 em <slug>/icon.png.
+
+A versão pequena vem pronta em small_15.png, 15 quadros de 32x32 na ordem dos ids; cada quadro vira
+<slug>/icon_small.png com o alfa só em 0 ou 255 (corte em 128), que a imagem trazia com meio-tom.
 """
 
 import sys
@@ -19,6 +22,7 @@ sys.path.insert(0, str(HERE.parents[1] / "items"))
 import from_sheet  # noqa: E402
 
 SIZE = 40
+SMALL = 32
 ROW = ["fire", "water", "flora", "volt", "earth", "wind", "ice", "metal", "toxin", "mind", "shadow"]
 LARGE = ["light", "instinct", "arcane", "insect"]
 
@@ -42,6 +46,13 @@ def main() -> None:
         (HERE / slug).mkdir(exist_ok=True)
         canvas.save(HERE / slug / "icon.png", optimize=True)
         print(slug, icon.size)
+    small = np.asarray(Image.open(HERE / "source" / "small_15.png").convert("RGBA")).copy()
+    assert small.shape[:2] == (SMALL, SMALL * len(ROW + LARGE)), small.shape
+    small[:, :, 3] = np.where(small[:, :, 3] >= 128, 255, 0)
+    for index, slug in enumerate(ROW + LARGE):
+        tile = Image.fromarray(small[:, index * SMALL:(index + 1) * SMALL])
+        tile.save(HERE / slug / "icon_small.png", optimize=True)
+        print(slug, "small", tile.getbbox())
 
 
 if __name__ == "__main__":
