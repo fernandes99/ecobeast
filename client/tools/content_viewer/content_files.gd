@@ -185,7 +185,10 @@ static func _tamer_sheets(prefix: String, folder: String, suffix: String) -> Arr
 	for sheet_name: String in [TamerSprite.IDLE, TamerSprite.RUN]:
 		var label := sheet_name if prefix.is_empty() else "%s · %s" % [prefix, sheet_name]
 		var entry := Entry.new(label, "%s/%s%s.png" % [folder, sheet_name, suffix], Kind.EXPLORE_SHEET, "", sheet_name)
-		entry.cycle = TamerSprite.IDLE_SECONDS if sheet_name == TamerSprite.IDLE else TamerSprite.RUN_SECONDS
+		entry.cycle = TamerSprite.IDLE_SECONDS
+		if sheet_name == TamerSprite.RUN:
+			var texture: Texture2D = load(entry.path) if ResourceLoader.exists(entry.path) else null
+			entry.cycle = TamerSprite.run_seconds(texture) if texture != null else TamerSprite.RUN_SECONDS
 		files.append(entry)
 	return files
 

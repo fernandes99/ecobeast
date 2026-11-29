@@ -1,12 +1,21 @@
 """O Domador a partir do zip de paperdoll do PixelLab (.specs/tamer-looks/07-pixellab-wardrobe.md).
 
-python from_pixellab.py <zip> [--body <zip>] <lugar>=<slug> [<lugar>=<slug> ...]
+python from_pixellab.py <zip> [--body <zip>] [--run <zip>] [--run-part <lugar>=<zip>[#<item>] ...] <lugar>=<slug> ...
 
 Lê o zip sem extrair: o corpo (layers/poses/base) vai para bodies/male e bodies/female, e cada lugar
 do layers/paperdoll.json (top, hair) para parts/<slug>. Grava idle.png (4 quadros) e run.png
 (6 quadros), em quadros de 48x48 e nas 5 linhas do jogo, com as cores trocadas pelas cinzas-chave.
 Com --body, o corpo vem das rotações de outro zip (Idle/rotations), posto no meio do quadro de 48.
 O lugar face não vem do PixelLab: são os olhos desenhados aqui (EYES), na cor do contorno.
+Com --run, o Correndo vem da animação Running do zip (Idle/animations/Running/<direção>/frame_*.png,
+em quadros de 44, postos no meio do de 48): o cabelo e o rosto seguem a cabeça de cada quadro, achada
+pela pose parada (Idle/rotations), e a camiseta também, cortada no contorno do corpo do quadro, com a
+pele do tronco que sobra pintada no tom da camiseta. Sem --run, o Correndo sobe e desce a pose parada.
+Com --run-part top=<zip>, a peça do lugar vem pronta do PixelLab, feita sobre a mesma corrida: a folha
+de items/ do zip (8 quadros de 44 por linha, uma linha por direção, na ordem S SE E NE N NW W SW);
+com #<item>, a folha cujo nome tem o texto (o zip pode trazer várias peças). A parte de baixo (bottom),
+que não vem no paperdoll, ganha o Parado desenhado aqui: o quadril e as pernas da pose parada pintados
+nos tons da peça, até o tornozelo (FEET_ROWS de pé ficam de pele).
 """
 
 import io
@@ -44,6 +53,12 @@ HEAD_END = 23
 TORSO_END = 29
 IDLE_STEPS = [(0, 0), (1, 1), (2, 1), (0, 0)]
 RUN_RISE = [0, 1, 1, 0, 1, 1]
+## As linhas da cabeça da pose parada (sem o pescoço), que acham a cabeça em cada quadro da corrida.
+HEAD_ROWS = range(9, 23)
+HEAD_SEARCH = 8
+SHEET_DIRECTIONS = ["south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"]
+RUN_CELL = 44
+FEET_ROWS = 2
 
 
 def brightness(rgb):
@@ -103,16 +118,19 @@ def tones(images, skip):
     return key_of
 
 
-def convert(images, is_body):
-    def underwear(pixel, y):
-        return is_body and y >= WAIST_ROW and OUTLINE_MAX < brightness(pixel[:3]) <= UNDERWEAR_MAX
+def convert(images, is_body, key_of=None, waists=None):
+    """As imagens nas cinzas-chave; devolve também a regra dos tons, para os quadros da corrida."""
+    def underwear(pixel, y, waist=WAIST_ROW):
+        return is_body and y >= waist and OUTLINE_MAX < brightness(pixel[:3]) <= UNDERWEAR_MAX
 
     def outline(pixel):
         return brightness(pixel[:3]) <= OUTLINE_MAX
 
-    key_of = tones(images, lambda pixel, y: outline(pixel) or underwear(pixel, y))
+    if key_of is None:
+        key_of = tones(images, lambda pixel, y: outline(pixel) or underwear(pixel, y))
     result = []
-    for image in images:
+    for index, image in enumerate(images):
+        waist = waists[index] if waists else WAIST_ROW
         out = Image.new("RGBA", image.size)
         for y in range(image.height):
             for x in range(image.width):
@@ -121,14 +139,132 @@ def convert(images, is_body):
                     continue
                 if outline(pixel):
                     color = OUTLINE
-                elif underwear(pixel, y):
+                elif underwear(pixel, y, waist):
                     color = UNDERWEAR[0] if brightness(pixel[:3]) <= UNDERWEAR_SPLIT else UNDERWEAR[1]
                 else:
                     gray = key_of(round(brightness(pixel[:3])))
                     color = (gray, gray, gray)
                 out.putpixel((x, y), color + (255,))
         result.append(out)
-    return result
+    return result, key_of
+
+
+def shifted(image, dx, dy):
+    out = Image.new("RGBA", image.size)
+    out.paste(image, (dx, dy), image)
+    return out
+
+
+def head_offset(pose, frame):
+    """O deslocamento que leva a cabeça da pose parada à do quadro, pelo brilho de cada pixel."""
+    points = [(x, y, brightness(pose.getpixel((x, y))[:3])) for y in HEAD_ROWS for x in range(CELL) if pose.getpixel((x, y))[3]]
+    best = None
+    for dy in range(-HEAD_SEARCH, HEAD_SEARCH + 1):
+        for dx in range(-HEAD_SEARCH, HEAD_SEARCH + 1):
+            error = 0
+            for x, y, level in points:
+                at = (x + dx, y + dy)
+                pixel = frame.getpixel(at) if 0 <= at[0] < CELL and 0 <= at[1] < CELL else (0, 0, 0, 0)
+                error += abs(brightness(pixel[:3]) - level) if pixel[3] else 255
+            if best is None or error < best[0]:
+                best = (error, dx, dy)
+    return best[1], best[2]
+
+
+def shirt_frame(shirt, body, dx, dy):
+    """A camiseta da pose parada no quadro: deslocada com a cabeça, cortada no contorno do corpo, e a
+    pele do tronco que sobra pintada no tom da camiseta (o claro, o médio e o escuro dela), só na
+    largura que a camiseta tem em cada linha e até o fim da cueca."""
+    moved = shifted(shirt, dx, dy)
+    out = Image.new("RGBA", (CELL, CELL))
+    for y in range(CELL):
+        for x in range(CELL):
+            if moved.getpixel((x, y))[3] and body.getpixel((x, y))[3]:
+                out.putpixel((x, y), moved.getpixel((x, y)))
+    counts = {}
+    for pixel in (shirt.getpixel((x, y)) for y in range(CELL) for x in range(CELL)):
+        if pixel[3] and pixel[:3] != OUTLINE:
+            counts[pixel[0]] = counts.get(pixel[0], 0) + 1
+    if not counts:
+        return out
+    main = max(counts, key=counts.get)
+    darker = sorted((gray for gray in counts if gray < main), reverse=True)
+    shades = {250: main, 230: main, 180: darker[0] if darker else main}
+    for gray in (130, 80, 40):
+        shades[gray] = darker[-1] if darker else main
+    left, top, right, bottom = shirt.getbbox()
+    briefs = [y for y in range(CELL) for x in range(CELL) if body.getpixel((x, y))[:3] in UNDERWEAR]
+    last = min(bottom + dy, max(briefs) + 1) if briefs else bottom + dy
+    for y in range(top + dy, last):
+        # A largura da camiseta nessa linha da pose: o braço que sai dela fica de pele.
+        row = [x for x in range(CELL) if shirt.getpixel((x, min(bottom - 1, y - dy)))[3]]
+        if not row:
+            continue
+        for x in range(min(row) + dx - 1, max(row) + dx + 2):
+            if not (0 <= x < CELL and 0 <= y < CELL) or out.getpixel((x, y))[3]:
+                continue
+            pixel = body.getpixel((x, y))
+            if pixel[3] and pixel[0] == pixel[1] == pixel[2] and pixel[0] in shades:
+                gray = shades[pixel[0]]
+                out.putpixel((x, y), (gray, gray, gray, 255))
+    return out
+
+
+def shades_of(frames, lightest=False):
+    """Os tons da peça: o mais usado, para a pele clara, e os mais escuros, para a sombra."""
+    counts = {}
+    for frame in frames:
+        for y in range(CELL):
+            for x in range(CELL):
+                pixel = frame.getpixel((x, y))
+                if pixel[3] and pixel[0] == pixel[1] == pixel[2] and pixel[0] in KEYS:
+                    counts[pixel[0]] = counts.get(pixel[0], 0) + 1
+    main = max(counts, key=counts.get)
+    darker = sorted((gray for gray in counts if gray < main), reverse=True) or [main]
+    return {250: main, 230: main, 180: main, 130: darker[0], 80: darker[-1], 40: darker[-1],
+            UNDERWEAR[1]: main, UNDERWEAR[0]: darker[0]}
+
+
+def bottom_pose(body, shades):
+    """A parte de baixo na pose parada: o quadril na largura da cueca (a mão ao lado fica de fora) e,
+    abaixo dela, os trechos das pernas que tocam a linha de cima, até o tornozelo."""
+    out = Image.new("RGBA", (CELL, CELL))
+    opaque = lambda x, y: body.getpixel((x, y))[3] > 0
+    briefs = {}
+    for y in range(CELL):
+        row = [x for x in range(CELL) if body.getpixel((x, y))[:3] in UNDERWEAR]
+        if row:
+            briefs[y] = (min(row) - 1, max(row) + 1)
+    if not briefs:
+        return out
+    last = body.getbbox()[3] - 1 - FEET_ROWS
+    taken = {}
+    for y in range(min(briefs), last + 1):
+        if y in briefs:
+            left, right = briefs[y]
+            taken[y] = [x for x in range(left, right + 1) if opaque(x, y)]
+            continue
+        above = set(taken.get(y - 1, []))
+        runs, run = [], []
+        for x in range(CELL + 1):
+            if x < CELL and opaque(x, y):
+                run.append(x)
+            elif run:
+                runs.append(run)
+                run = []
+        taken[y] = [x for run in runs if above & set(range(run[0] - 1, run[-1] + 2)) for x in run]
+    for y, xs in taken.items():
+        for x in xs:
+            pixel = body.getpixel((x, y))[:3]
+            if pixel == OUTLINE:
+                out.putpixel((x, y), OUTLINE + (255,))
+            elif pixel in shades:
+                gray = shades[pixel]
+                out.putpixel((x, y), (gray, gray, gray, 255))
+            elif pixel[0] == pixel[1] == pixel[2] and pixel[0] in shades:
+                gray = shades[pixel[0]]
+                out.putpixel((x, y), (gray, gray, gray, 255))
+    return out
 
 
 def breathe(image, head, torso):
@@ -155,22 +291,68 @@ def run_sheet(images, drop):
     return out
 
 
-def save(images, folder, drop):
+def frames_sheet(rows, drop):
+    out = Image.new("RGBA", (CELL * len(rows[0]), CELL * len(DIRECTIONS)))
+    for row, frames in enumerate(rows):
+        for column, frame in enumerate(frames):
+            out.alpha_composite(frame, (column * CELL, row * CELL + drop))
+    return out
+
+
+def save(images, folder, drop, run=None, run_drop=0):
     folder.mkdir(parents=True, exist_ok=True)
     idle_sheet(images, drop).save(folder / "idle.png")
-    run_sheet(images, drop).save(folder / "run.png")
+    if run is None:
+        run_sheet(images, drop).save(folder / "run.png")
+    else:
+        frames_sheet(run, run_drop).save(folder / "run.png")
     print("gravado", folder.relative_to(HERE))
+
+
+def open_run_part(value):
+    """As camadas de uma peça feita no PixelLab sobre a corrida, nas 5 linhas do jogo."""
+    path, _, item = value.partition("#")
+    with zipfile.ZipFile(path) as archive:
+        name = next(name for name in archive.namelist() if name.startswith("items/") and name.endswith(".png") and item in name)
+        sheet = Image.open(io.BytesIO(archive.read(name))).convert("RGBA")
+    rows = []
+    for direction in DIRECTIONS:
+        row = SHEET_DIRECTIONS.index(direction)
+        frames = []
+        for column in range(sheet.width // RUN_CELL):
+            cell = sheet.crop((column * RUN_CELL, row * RUN_CELL, (column + 1) * RUN_CELL, (row + 1) * RUN_CELL))
+            padded = Image.new("RGBA", (CELL, CELL))
+            padded.alpha_composite(cell, ((CELL - RUN_CELL) // 2, (CELL - RUN_CELL) // 2))
+            frames.append(padded)
+        rows.append(frames)
+    return rows
+
+
+def open_run(archive):
+    rows = []
+    for direction in DIRECTIONS:
+        folder = f"Idle/animations/Running/{direction}/"
+        names = sorted(name for name in archive.namelist() if name.startswith(folder) and name.endswith(".png"))
+        frames = []
+        for name in names:
+            image = Image.open(io.BytesIO(archive.read(name))).convert("RGBA")
+            padded = Image.new("RGBA", (CELL, CELL))
+            padded.alpha_composite(image, ((CELL - image.width) // 2, (CELL - image.height) // 2))
+            frames.append(padded)
+        rows.append(frames)
+    return open_layer(archive, "Idle/rotations"), rows
 
 
 def main():
     args = sys.argv[1:]
     if not args:
         sys.exit(__doc__)
-    body_zip = None
-    if "--body" in args:
-        at = args.index("--body")
-        body_zip = args[at + 1]
-        del args[at:at + 2]
+    body_zip = option(args, "--body")
+    run_zip = option(args, "--run")
+    run_parts = {}
+    while "--run-part" in args:
+        slot, path = option(args, "--run-part").split("=", 1)
+        run_parts[slot] = path
     targets = dict(arg.split("=", 1) for arg in args[1:])
     with zipfile.ZipFile(args[0]) as archive:
         doll = json.loads(archive.read("layers/paperdoll.json"))
@@ -182,18 +364,60 @@ def main():
             with zipfile.ZipFile(body_zip) as other:
                 body = open_layer(other, "Idle/rotations")
         drop = CELL - max(image.getbbox()[3] for image in body)
-        converted = convert(body, True)
+        converted, body_tones = convert(body, True)
+        run = None
+        run_drop = 0
+        if run_zip is not None:
+            with zipfile.ZipFile(run_zip) as other:
+                poses, raw = open_run(other)
+            offsets = [[head_offset(pose, frame) for frame in frames] for pose, frames in zip(poses, raw)]
+            run = [convert(frames, True, body_tones, [WAIST_ROW + dy for _, dy in row])[0] for frames, row in zip(raw, offsets)]
+            run_drop = CELL - max(frame.getbbox()[3] for frames in raw for frame in frames)
         for slug in BODIES:
-            save(converted, HERE / "bodies" / slug, drop)
+            save(converted, HERE / "bodies" / slug, drop, run, run_drop)
+        layers = {}
+        layer_tones = {}
         for slot in doll["slots"]:
-            slug = targets.get(slot["name"])
-            if slug is None:
+            if slot["name"] in targets:
+                layers[slot["name"]], layer_tones[slot["name"]] = convert(open_layer(archive, f"layers/layers/{slot['variants'][0]['folder']}/base"), False)
+            else:
                 print("sem destino para o lugar", slot["name"])
-                continue
-            layer = open_layer(archive, f"layers/layers/{slot['variants'][0]['folder']}/base")
-            save(convert(layer, False), HERE / "parts" / slug, drop)
         if "face" in targets:
-            save(eyes(), HERE / "parts" / targets["face"], drop)
+            layers["face"] = eyes()
+        run_only = {}
+        for name, value in run_parts.items():
+            if name not in layers and name in targets:
+                frames = open_run_part(value)
+                flat, part_tones = convert([frame for row in frames for frame in row], False)
+                width = len(frames[0])
+                converted_rows = [flat[at:at + width] for at in range(0, len(flat), width)]
+                run_only[name] = converted_rows
+                shades = shades_of([frame for row in converted_rows for frame in row])
+                layers[name] = [bottom_pose(pose, shades) for pose in converted]
+                layer_tones[name] = part_tones
+        for name, images in layers.items():
+            part_run = None
+            if run is not None and name in run_only:
+                part_run = run_only[name]
+            elif run is not None and name in run_parts:
+                part_run = [convert(frames, False, layer_tones[name])[0] for frames in open_run_part(run_parts[name])]
+            elif run is not None:
+                part_run = []
+                for image, frames, row in zip(images, run, offsets):
+                    if name == "top":
+                        part_run.append([shirt_frame(image, frame, dx, dy) for frame, (dx, dy) in zip(frames, row)])
+                    else:
+                        part_run.append([shifted(image, dx, dy) for dx, dy in row])
+            save(images, HERE / "parts" / targets[name], drop, part_run, run_drop)
+
+
+def option(args, name):
+    if name not in args:
+        return None
+    at = args.index(name)
+    value = args[at + 1]
+    del args[at:at + 2]
+    return value
 
 
 if __name__ == "__main__":

@@ -26,6 +26,8 @@ const NEIGHBOR_ROWS: Dictionary[Vector2i, int] = {
 const LEFT_NEIGHBORS: Array[Vector2i] = [Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(0, -1)]
 const IDLE_SECONDS := 0.8
 const RUN_SECONDS := 0.36
+## O Correndo anda a um ritmo por quadro, o das 6 de antes: a corrida do PixelLab tem 8 (tamer-looks/07).
+const RUN_FRAME_SECONDS := RUN_SECONDS / 6.0
 const PALETTE_SHADER := preload("res://ui/components/palette_swap.gdshader")
 
 ## As folhas montadas, por pasta e sufixo; null quando falta uma das duas.
@@ -129,9 +131,14 @@ static func frames_for(folder: String, suffix: String = "") -> SpriteFrames:
 		frames = SpriteFrames.new()
 		frames.remove_animation(&"default")
 		add_sheet_to(frames, IDLE, load(idle), IDLE_SECONDS)
-		add_sheet_to(frames, RUN, load(run), RUN_SECONDS)
+		var run_texture: Texture2D = load(run)
+		add_sheet_to(frames, RUN, run_texture, run_seconds(run_texture))
 	_frames[key] = frames
 	return frames
+
+
+static func run_seconds(texture: Texture2D) -> float:
+	return RUN_FRAME_SECONDS * floori(texture.get_width() / float(cell_of(texture).x))
 
 
 ## O material que troca as cores-chave pela paleta; null sem paleta.

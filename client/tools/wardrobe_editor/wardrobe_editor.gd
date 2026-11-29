@@ -423,7 +423,7 @@ func _refresh_guide() -> void:
 	if _sheet == null:
 		return
 	var entry := _entries[_entry]
-	var seconds := TamerSprite.IDLE_SECONDS if _animation == 0 else TamerSprite.RUN_SECONDS
+	var seconds := TamerSprite.IDLE_SECONDS if _animation == 0 else TamerSprite.RUN_FRAME_SECONDS * _sheet.columns()
 	var skin := _skin_option.get_selected_id()
 	if entry["kind"] == "body":
 		_canvas.guide = null
