@@ -106,6 +106,7 @@ var _arrival: HubArrival = null
 @onready var _featured_hp: HpBar = %FeaturedHp
 @onready var _party_row: HBoxContainer = %PartyRow
 @onready var _explore_button: Button = %ExploreButton
+@onready var _battle_button: Button = %BattleButton
 @onready var _tab_bar: Control = %TabBar
 @onready var _tab_background: Panel = %TabBackground
 @onready var _tabs: HBoxContainer = %Tabs
@@ -495,6 +496,14 @@ func _build_explore() -> void:
 	_explore_button.button_up.connect(_start_bounce)
 	_explore_button.resized.connect(func() -> void: _explore_button.pivot_offset = _explore_button.size / 2.0)
 	_start_bounce()
+	_battle_button.icon = load(ICON_PATH % "challenge") as Texture2D
+	GameButtonStyle.apply(_battle_button, UiPalette.ACTION_COLORS[&"challenge"][0], EXPLORE_RADIUS, BIG_OUTLINE)
+	_battle_button.pressed.connect(_open_battle)
+
+
+func _open_battle() -> void:
+	if not Session.player.party.is_empty():
+		Router.push(&"ranked")
 
 
 func _start_bounce() -> void:
@@ -563,6 +572,7 @@ func _refresh() -> void:
 		_bubbles[index].set_creature(creature)
 		_party_levels[index].text = "Nv. %d" % creature.level if creature != null else " "
 	_explore_button.disabled = player.party.is_empty()
+	_battle_button.disabled = player.party.is_empty()
 	if _explore_button.disabled:
 		_stop_bounce()
 	_show_featured()

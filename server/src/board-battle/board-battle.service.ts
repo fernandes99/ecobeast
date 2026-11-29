@@ -52,6 +52,9 @@ import {
   NO_ISLAND_TAMER,
 } from '../islands/island-tamers.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { RankedResultDto } from '../ranked/ranked.dto.js';
+import { RankedService } from '../ranked/ranked.service.js';
+import { RANKED_TEAM_SIZE } from '../domain/ranked/glory.js';
 import {
   INVALID_SKILL_TEST,
   type BoardBattleResponseDto,
@@ -83,8 +86,10 @@ function toResponse(
     milestones,
     league,
   }: BattleFinish = NOT_FINISHED,
+  ranked: RankedResultDto | null = null,
 ): BoardBattleResponseDto {
   return {
+    ranked,
     battle: toBoardBattleDto(state, tamer),
     events,
     captured_to: capturedTo,
@@ -126,7 +131,11 @@ interface BeginOptions {
   sandbox?: boolean;
   idleEnemies?: boolean;
   arenaMarks?: ArenaMark[];
+  ranked?: { matchId: string } | null;
 }
+
+/** O inimigo sem `creature` é o Ecobeast vivo de outro jogador, que não se captura. */
+type BeginEnemy = Pick<Enemy, 'combatant'> & Partial<WildCreature>;
 
 export interface SkillTest {
   skillId: number;
@@ -148,6 +157,7 @@ export class BoardBattleService {
     private readonly codex: CodexService,
     private readonly config: ConfigService<Env, true>,
     private readonly islandTamers: IslandTamersService,
+    private readonly ranked: RankedService,
   ) {}
 
   async start(
@@ -399,6 +409,45 @@ export class BoardBattleService {
     });
   }
 
+  /** A luta competitiva da busca em aberto (competitive/02, RF-06 a RF-11). */
+  async startRanked(userId: string): Promise<BoardBattleResponseDto> {
+    const plan = await this.ranked.startBattle(userId);
+    try {
+      const enemies: BeginEnemy[] = plan.enemies
+        ? plan.enemies.map((combatant) => ({ combatant }))
+        : await this.records.createEnemies(plan.generated);
+      return await this.begin(
+        userId,
+        { creatures: plan.player, bag: [], coins: 0 },
+        enemies,
+        {
+          slots: RANKED_TEAM_SIZE,
+          opponent: 'tamer',
+          tamer: { nameId: 0, source: 'ranked', name: plan.opponentName },
+          ranked: { matchId: plan.matchId },
+        },
+      );
+    } catch (error) {
+      await this.ranked.cancelStart(plan.matchId);
+      throw error;
+    }
+  }
+
+  private async finishRanked(
+    userId: string,
+    matchId: string,
+    state: BoardState,
+    events: BattleEvent[],
+    tamer: BattleTamer | null,
+  ): Promise<BoardBattleResponseDto> {
+    const result = await this.ranked.finish(
+      userId,
+      matchId,
+      state.result === 'victory',
+    );
+    return toResponse(state, events, tamer, NOT_FINISHED, result);
+  }
+
   async act(
     userId: string,
     input: BoardInput,
@@ -418,11 +467,22 @@ export class BoardBattleService {
 
     if (outcome.state.phase !== 'ended') {
       this.store.set(userId, { ...battle, state: outcome.state });
-      if (!battle.sandbox) await this.recordSeen(userId, outcome.events);
+      if (!battle.sandbox && !battle.ranked) {
+        await this.recordSeen(userId, outcome.events);
+      }
       return toResponse(outcome.state, outcome.events, tamer);
     }
     this.store.delete(userId);
     if (battle.sandbox) return toResponse(outcome.state, outcome.events, tamer);
+    if (battle.ranked) {
+      return this.finishRanked(
+        userId,
+        battle.ranked.matchId,
+        outcome.state,
+        outcome.events,
+        tamer,
+      );
+    }
     await this.recordSeen(userId, outcome.events);
     const finish = await this.finish(
       userId,
@@ -509,7 +569,7 @@ export class BoardBattleService {
   private async begin(
     userId: string,
     team: Team,
-    enemies: Enemy[],
+    enemies: BeginEnemy[],
     {
       godMode = false,
       slots = 1,
@@ -518,6 +578,7 @@ export class BoardBattleService {
       sandbox = false,
       idleEnemies = false,
       arenaMarks = [],
+      ranked = null,
     }: BeginOptions = {},
   ): Promise<BoardBattleResponseDto> {
     if (!sandbox && tamer?.source !== 'league') {
@@ -541,30 +602,39 @@ export class BoardBattleService {
         godMode,
         coins: team.coins,
         slots: sides,
-        partyFree: sandbox ? 0 : PARTY_SIZE - team.creatures.length,
+        partyFree: sandbox || ranked ? 0 : PARTY_SIZE - team.creatures.length,
         opponent,
         board,
         freeSkills: sandbox,
         idleEnemies,
-        noRewards: sandbox,
+        noRewards: sandbox || ranked !== null,
         marks: arenaMarkCells(board, arenaMarks, secureRandom, sides),
       },
     );
-    const wilds = enemies.map(({ creature, statIds }) => ({
-      creature,
-      statIds,
-    }));
+    const wilds = enemies.flatMap(({ creature, statIds }) =>
+      creature && statIds ? [{ creature, statIds }] : [],
+    );
     // Os inimigos podem jogar antes e acabar com a luta já na abertura: o fim
     // é gravado aqui, e não fica luta nenhuma, nem a anterior.
     if (state.phase === 'ended') {
       this.store.delete(userId);
       if (sandbox) return toResponse(state, events, tamer);
+      if (ranked) {
+        return this.finishRanked(userId, ranked.matchId, state, events, tamer);
+      }
       await this.recordSeen(userId, events);
       const finish = await this.finish(userId, state, wilds, tamer);
       return toResponse(state, events, tamer, finish);
     }
-    this.store.set(userId, { state, catalog, wilds, tamer, sandbox });
-    if (!sandbox) await this.recordSeen(userId, events);
+    this.store.set(userId, {
+      state,
+      catalog,
+      wilds,
+      tamer,
+      sandbox,
+      ...(ranked && { ranked }),
+    });
+    if (!sandbox && !ranked) await this.recordSeen(userId, events);
     return toResponse(state, events, tamer);
   }
 }

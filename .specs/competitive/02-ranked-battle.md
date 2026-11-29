@@ -1,6 +1,6 @@
 # 02. A busca, a luta competitiva e o histórico no servidor
 
-- **Status:** a fazer
+- **Status:** concluída (falta o dono conferir no jogo)
 - **Depende de:** [01-ranked-data](01-ranked-data.md), [architecture.md](architecture.md)
 
 ## Contexto
@@ -44,17 +44,17 @@ Com o time e a Glória guardados ([01](01-ranked-data.md)), falta achar o advers
 
 ## Critérios de aceite
 
-- [ ] Dois jogadores de teste com Glória 1.000 e 1.050 e médias de nível 30 e 31 se acham na etapa 1.
-- [ ] Um jogador sozinho na base (ou com todos os outros nos 3 últimos ataques) recebe o Domador sombra com os níveis do time dele.
-- [ ] Buscar de novo com a `pending` aberta devolve o mesmo `match_id` e adversário.
-- [ ] Na luta competitiva, a Técnica gasta PP e espera o countdown; o HP, o PP, o XP e o estado dos Ecobeasts de verdade dos dois jogadores não mudam depois da luta.
-- [ ] Vencer um defensor de mesma Glória dá +30 ao atacante e −15 ao defensor; perder dá −30 e não muda o defensor.
-- [ ] Um defensor com 5 de Glória vencido fica com 0, e o histórico dele mostra −5.
-- [ ] Buscar com uma luta `fighting` largada fecha ela como derrota e sorteia outra.
-- [ ] O `forfeit` fecha a luta como derrota; depois dele, `POST /v1/me/board-battle/action` dá 404.
-- [ ] O histórico mostra o ataque para o atacante e a defesa para o defensor, e o `unseen_defenses` do defensor zera depois de ler.
-- [ ] Apagar o progresso do defensor deixa a luta no histórico do atacante, com o nome e sem virar sombra.
-- [ ] `npm run lint`, `npm run typecheck`, `npm test` e `npm run test:e2e` passam.
+- [x] Dois jogadores de teste com Glória 1.000 e 1.050 e médias de nível 30 e 31 se acham na etapa 1.
+- [x] Um jogador sozinho na base (ou com todos os outros nos 3 últimos ataques) recebe o Domador sombra com os níveis do time dele.
+- [x] Buscar de novo com a `pending` aberta devolve o mesmo `match_id` e adversário.
+- [x] Na luta competitiva, a Técnica gasta PP e espera o countdown; o HP, o PP, o XP e o estado dos Ecobeasts de verdade dos dois jogadores não mudam depois da luta.
+- [x] Vencer um defensor de mesma Glória dá +30 ao atacante e −15 ao defensor; perder dá −30 e não muda o defensor.
+- [x] Um defensor com 5 de Glória vencido fica com 0, e o histórico dele mostra −5.
+- [x] Buscar com uma luta `fighting` largada fecha ela como derrota e sorteia outra.
+- [x] O `forfeit` fecha a luta como derrota; depois dele, `POST /v1/me/board-battle/action` dá 404.
+- [x] O histórico mostra o ataque para o atacante e a defesa para o defensor, e o `unseen_defenses` do defensor zera depois de ler.
+- [x] Apagar o progresso do defensor deixa a luta no histórico do atacante, com o nome e sem virar sombra.
+- [x] `npm run lint`, `npm run typecheck`, `npm test` e `npm run test:e2e` passam.
 
 ## Desenho técnico
 
@@ -63,4 +63,7 @@ Com o time e a Glória guardados ([01](01-ranked-data.md)), falta achar o advers
 
 ## Como ficou
 
-_A preencher na implementação._
+- O `RankedService` (`server/src/ranked/ranked.service.ts`) faz a busca, o `startBattle` (que monta os dois lados e passa a luta a `fighting`), o `cancelStart` (se o `begin` falhar, a luta volta a `pending` e não vira derrota), o `finish`, o `forfeit` e o histórico. O `BoardBattleService.startRanked` só chama o `begin`, e o `BoardBattleModule` importa o `RankedModule`.
+- A busca é uma consulta SQL por etapa (`$queryRaw`), ordenada por `abs(glory − G)` e limitada a 10, dentro da transação que trava o perfil do atacante (`FOR UPDATE`).
+- O `begin` aceita inimigos sem `creature` (o `BeginEnemy`): eles entram na luta, mas não em `wilds`. Com `ranked`, liga o `noRewards`, deixa o `freeSkills` e o `partyFree` em 0, pula o Bestiário e, no fim, chama o `RankedService.finish` no lugar do `records.finish`.
+- O `finish` confere que a luta é do atacante, relê a Glória dos dois e grava o delta que de fato mudou (a Glória não fica abaixo de 0).

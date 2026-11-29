@@ -22,6 +22,12 @@ const BOARD_WILD_PATH := "/v1/me/board-battle/wild"
 const BOARD_TAMER_PATH := "/v1/me/board-battle/tamer"
 const BOARD_ISLAND_TAMER_PATH := "/v1/me/board-battle/island-tamer"
 const BOARD_CHALLENGE_PATH := "/v1/me/board-battle/challenge"
+const BOARD_RANKED_PATH := "/v1/me/board-battle/ranked"
+const RANKED_PATH := "/v1/me/ranked"
+const RANKED_TEAM_PATH := "/v1/me/ranked/team"
+const RANKED_HISTORY_PATH := "/v1/me/ranked/history"
+const RANKED_MATCH_PATH := "/v1/me/ranked/match"
+const RANKED_FORFEIT_PATH := "/v1/me/ranked/forfeit"
 const BOARD_SKILL_TEST_PATH := "/v1/me/board-battle/skill-test"
 const BOARD_ACTION_PATH := "/v1/me/board-battle/action"
 const DEBUG_XP_PATH := "/v1/me/debug/xp"
@@ -325,6 +331,54 @@ func abandon_league() -> Result:
 
 func start_board_challenge() -> Result:
 	return _board_result(await Api.request(HTTPClient.METHOD_POST, BOARD_CHALLENGE_PATH, null, true))
+
+
+func load_ranked() -> Result:
+	return _ranked_result(await Api.request(HTTPClient.METHOD_GET, RANKED_PATH, null, true))
+
+
+func save_ranked_team(uids: Array[String]) -> Result:
+	var body := {"creature_uids": uids}
+	return _ranked_result(await Api.request(HTTPClient.METHOD_PUT, RANKED_TEAM_PATH, body, true))
+
+
+func load_ranked_history() -> Result:
+	var response: ApiResponse = await Api.request(HTTPClient.METHOD_GET, RANKED_HISTORY_PATH, null, true)
+	if not response.ok:
+		return Result.failure(response.error)
+	if not response.data is Dictionary:
+		return Result.failure(ApiResponse.SERVER_ERROR)
+	return Result.success(RankedMatchRecord.list_from(DictFields.get_array(response.data, "matches")))
+
+
+func find_ranked_match() -> Result:
+	var response: ApiResponse = await Api.request(HTTPClient.METHOD_POST, RANKED_MATCH_PATH, null, true)
+	if not response.ok:
+		return Result.failure(response.error)
+	if not response.data is Dictionary:
+		return Result.failure(ApiResponse.SERVER_ERROR)
+	var opponent := RankedOpponent.from_dict(response.data)
+	return Result.success(opponent) if opponent.team.size() > 0 else Result.failure(ApiResponse.SERVER_ERROR)
+
+
+func start_ranked_battle() -> Result:
+	return _board_result(await Api.request(HTTPClient.METHOD_POST, BOARD_RANKED_PATH, null, true))
+
+
+func forfeit_ranked() -> Result:
+	var response: ApiResponse = await Api.request(HTTPClient.METHOD_POST, RANKED_FORFEIT_PATH, null, true)
+	if not response.ok:
+		return Result.failure(response.error)
+	return Result.success(response.data) if response.data is Dictionary else Result.failure(ApiResponse.SERVER_ERROR)
+
+
+func _ranked_result(response: ApiResponse) -> Result:
+	if not response.ok:
+		return Result.failure(response.error)
+	var data: Variant = response.data.get("ranked") if response.data is Dictionary else null
+	if not data is Dictionary:
+		return Result.failure(ApiResponse.SERVER_ERROR)
+	return Result.success(RankedProfile.from_dict(data))
 
 
 func start_board_test_battle(enemies: Array[Dictionary], slots: int) -> Result:

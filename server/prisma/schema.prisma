@@ -958,15 +958,15 @@ model Item {
   healAmount     Int?    @map("heal_amount")
   curesStatus    Boolean @default(false) @map("cures_status")
 
-  itemCategory ItemCategory       @relation(fields: [itemCategoryId], references: [id], onDelete: Restrict)
+  itemCategory   ItemCategory       @relation(fields: [itemCategoryId], references: [id], onDelete: Restrict)
   /// A Loja só vende com tantas insígnias; nulo vende sempre. CHECK > 0 (migration badge_milestones)
-  requiredBadges Int? @map("required_badges")
-  inventory    InventoryItem[]
-  tamerLevels  TamerLevel[]
-  quests       Quest[]            @relation("QuestRewardItem")
-  targetQuests Quest[]            @relation("QuestTargetItem")
-  groundItems  IslandGroundItem[]
-  milestones   BadgeMilestone[]
+  requiredBadges Int?               @map("required_badges")
+  inventory      InventoryItem[]
+  tamerLevels    TamerLevel[]
+  quests         Quest[]            @relation("QuestRewardItem")
+  targetQuests   Quest[]            @relation("QuestTargetItem")
+  groundItems    IslandGroundItem[]
+  milestones     BadgeMilestone[]
 
   @@index([itemCategoryId])
   @@map("items")
@@ -1055,6 +1055,10 @@ model Player {
   badgeMilestones PlayerBadgeMilestone[]
   leagueRun       PlayerLeagueRun?
   leagueWins      PlayerLeagueWin[]
+  rankedProfile   RankedProfile?
+  rankedTeam      RankedTeamSlot[]
+  rankedAttacks   RankedMatch[]          @relation("RankedAttacker")
+  rankedDefenses  RankedMatch[]          @relation("RankedDefender")
   arenas          PlayerArena[]
   quests          PlayerQuest[]
   groundItems     PlayerGroundItem[]
@@ -1162,6 +1166,7 @@ model CreatureInstance {
   statusCondition StatusCondition?        @relation(fields: [statusConditionId], references: [id], onDelete: Restrict)
   stats           CreatureInstanceStat[]
   skills          CreatureInstanceSkill[]
+  rankedSlot      RankedTeamSlot?
 
   @@unique([playerId, partySlot])
   @@index([speciesId])
@@ -2273,5 +2278,76 @@ model PlayerGroundItem {
   @@id([playerId, islandId, itemKey])
   @@index([islandId])
   @@map("player_ground_items")
+  @@schema("ecobeasts")
+}
+
+/// O competitivo (competitive/01): a Glória e a soma dos níveis do time de batalha, guardada
+/// para a busca. Nasce quando o jogador abre a tela de Batalha.
+model RankedProfile {
+  playerId       String   @id @map("player_id") @db.Uuid
+  /// CHECK ≥ 0 (migration competitive)
+  glory          Int      @default(0)
+  /// Nula com o time incompleto (competitive/01, RF-11)
+  teamLevelSum   Int?     @map("team_level_sum")
+  defensesSeenAt DateTime @default(now()) @map("defenses_seen_at") @db.Timestamptz(3)
+
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@index([glory, teamLevelSum])
+  @@map("ranked_profiles")
+  @@schema("ecobeasts")
+}
+
+model RankedTeamSlot {
+  playerId    String @map("player_id") @db.Uuid
+  /// CHECK 1–3 (migration competitive)
+  slot        Int
+  creatureUid String @unique @map("creature_uid") @db.Uuid
+
+  player   Player           @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  creature CreatureInstance @relation(fields: [creatureUid], references: [uid], onDelete: Cascade)
+
+  @@id([playerId, slot])
+  @@map("ranked_team_slots")
+  @@schema("ecobeasts")
+}
+
+enum RankedMatchState {
+  pending
+  fighting
+  done
+
+  @@map("ranked_match_state")
+  @@schema("ecobeasts")
+}
+
+/// Uma luta competitiva, do sorteio ao fim; as `done` são o histórico (competitive/02).
+model RankedMatch {
+  id            String           @id @default(uuid()) @db.Uuid
+  attackerId    String?          @map("attacker_id") @db.Uuid
+  /// Nulo com o Domador sombra ou depois de o defensor apagar o progresso
+  defenderId    String?          @map("defender_id") @db.Uuid
+  isShadow      Boolean          @map("is_shadow")
+  attackerName  String           @map("attacker_name")
+  defenderName  String           @map("defender_name")
+  state         RankedMatchState @default(pending)
+  attackerWon   Boolean?         @map("attacker_won")
+  attackerGlory Int              @map("attacker_glory")
+  defenderGlory Int              @map("defender_glory")
+  attackerDelta Int?             @map("attacker_delta")
+  defenderDelta Int?             @map("defender_delta")
+  /// [{species_id, level}], os 3 na ordem, no sorteio
+  attackerTeam  Json             @map("attacker_team")
+  defenderTeam  Json             @map("defender_team")
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  finishedAt    DateTime?        @map("finished_at") @db.Timestamptz(3)
+
+  attacker Player? @relation("RankedAttacker", fields: [attackerId], references: [id], onDelete: SetNull)
+  defender Player? @relation("RankedDefender", fields: [defenderId], references: [id], onDelete: SetNull)
+
+  @@index([attackerId, state])
+  @@index([attackerId, finishedAt])
+  @@index([defenderId, finishedAt])
+  @@map("ranked_matches")
   @@schema("ecobeasts")
 }

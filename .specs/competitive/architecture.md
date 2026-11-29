@@ -30,7 +30,7 @@ Tudo é estado do jogador, numa migration `competitive` gerada do `schema.prisma
 
 ### A soma dos níveis
 
-`RankedTeamLevel.refresh(tx, playerId)` refaz `ranked_profiles.team_level_sum` (nula com menos de 3 linhas no time). O `server/CLAUDE.md` não deixa gatilho no banco, então ela é chamada, na mesma transação, em todo caminho que muda o `level` de um `creature_instances` ou apaga um: o fim da luta que dá XP (`battle-records.service.ts`), a Evolução (`progression.service.ts`), o `PUT /v1/me/ranked/team` e quem mais mudar nível ou apagar Ecobeast (a fase 01 lista os caminhos com `grep` e um teste confere cada um). A apagada de um Ecobeast tira a linha do time pela FK em cascade, e o `refresh` deixa a soma nula.
+`refreshTeamLevelSum(tx, playerId)` (`server/src/ranked/team-level.ts`) refaz `ranked_profiles.team_level_sum` (nula com menos de 3 linhas no time) numa consulta só. O `server/CLAUDE.md` não deixa gatilho no banco, então ela é chamada, na mesma transação, em todo caminho que muda o `level` de um `creature_instances`: hoje, o fim da luta que dá XP (`battle-records.service.ts`), além da criação do perfil e do `PUT /v1/me/ranked/team`. A apagada de um Ecobeast tira a linha do time pela FK em cascade, e o `refresh` deixa a soma nula.
 
 ## Regras puras (`server/src/domain/ranked/`)
 

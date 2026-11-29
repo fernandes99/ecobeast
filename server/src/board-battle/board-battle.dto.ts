@@ -1,3 +1,4 @@
+import { RankedResultDto } from '../ranked/ranked.dto.js';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { TamerProgressDto } from '../tamer-level/tamer-level.dto.js';
@@ -338,11 +339,13 @@ export class BattleTamerDto {
   @ApiProperty({
     description:
       'De onde o Domador veio: `map`, do hexágono do jogador; `challenge`, ' +
-      'do Desafiar do Hub; ou `island`, um Domador fixo da ilha (auralis/04).',
-    enum: ['map', 'challenge', 'island', 'league'],
+      'do Desafiar do Hub; `island`, um Domador fixo da ilha (auralis/04); ' +
+      '`league`, um membro da Liga; ou `ranked`, o time de batalha de outro ' +
+      'jogador ou o Domador sombra (competitive/02).',
+    enum: ['map', 'challenge', 'island', 'league', 'ranked'],
     example: 'map',
   })
-  source: 'map' | 'challenge' | 'island' | 'league';
+  source: 'map' | 'challenge' | 'island' | 'league' | 'ranked';
 
   @ApiProperty({
     type: String,
@@ -574,4 +577,13 @@ export class BoardBattleResponseDto {
     nullable: true,
   })
   league: LeagueResultDto | null;
+
+  @ApiProperty({
+    description:
+      'No fim da luta competitiva, a Glória ganha ou perdida (competitive/02). ' +
+      'Nulo nas outras e antes do fim.',
+    type: () => RankedResultDto,
+    nullable: true,
+  })
+  ranked: RankedResultDto | null;
 }

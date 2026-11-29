@@ -15,6 +15,10 @@ const PICK_SPHERE_TEXT := "Toque no Ecobeast selvagem."
 const FLEE_TEXT := "Fugir"
 const FLEE_CONFIRM_TEXT := "Desfazer e fugir"
 const FLEE_UNDO_TEXT := "Para fugir, o passo é desfeito. Toque de novo em Fugir."
+## A luta competitiva (competitive/04): o Desistir no lugar do Fugir.
+const FORFEIT_TEXT := "Desistir"
+const FORFEIT_ASK_TEXT := "Desistir conta como derrota. Continuar?"
+const FORFEIT_RESULT_TEXT := "Você desistiu."
 const RESULT_TEXTS: Dictionary[String, String] = {
 	"victory": "Você venceu!",
 	"defeat": "Você perdeu.",
@@ -76,6 +80,7 @@ var _against_tamer: bool = false
 var _island_tamer_npc: int = 0
 var _league := false
 var _challenge: bool = false
+var _ranked := false
 var _tamer_name := ""
 var _biome := BoardView.DEFAULT_BIOME
 var _zone := ""
@@ -186,6 +191,7 @@ func setup(params: Dictionary) -> void:
 	_island_tamer_npc = params.get("island_tamer", 0)
 	_league = bool(params.get("league", false))
 	_challenge = params.get("challenge", false)
+	_ranked = bool(params.get("ranked", false))
 	_coord = params.get("tamer_coord", params.get("coord", Vector2i.ZERO))
 	_test_slots = params.get("test_slots", 0)
 	_skill_test = params.get("skill_test", {})
@@ -348,6 +354,8 @@ func handle_back() -> bool:
 		_close_skills()
 	elif _result_box.visible:
 		_leave()
+	elif _ranked:
+		_forfeit()
 	return true
 
 
@@ -358,6 +366,8 @@ func _begin() -> void:
 		result = await Session.start_board_skill_test(_skill_test)
 	elif _test_slots > 0:
 		result = await Session.start_board_test_battle(_test_enemies(), _test_slots)
+	elif _ranked:
+		result = await Session.start_ranked_battle()
 	elif _league:
 		result = await Session.start_league_battle()
 	elif _island_tamer_npc > 0:
@@ -410,6 +420,10 @@ func _meet_tamer(view: BoardBattleView) -> void:
 		return
 	_narrator.set_tamer_name(_tamer_name)
 	_flee_button.hide()
+	if _ranked:
+		_flee_button.text = FORFEIT_TEXT
+		_flee_button.show()
+		_bag_button.hide()
 
 
 func _test_enemies() -> Array[Dictionary]:
@@ -634,6 +648,8 @@ func _show_turn(turn: BoardTurn) -> void:
 				text += "
 " + ARENA_WON_TEXT % turn.arena_won_name
 				Session.open_arena_room(turn.arena_next_interior_id)
+			if turn.has_ranked:
+				text += "\n" + ranked_text(turn.ranked_glory_delta, turn.ranked_glory)
 			if turn.league_result:
 				text += "
 " + league_text(turn)
@@ -645,6 +661,12 @@ func _show_turn(turn: BoardTurn) -> void:
 				text += "
 " + ISLAND_UNLOCKED_TEXT % turn.island_unlocked_name
 			_show_exit(text, true)
+
+
+## A Glória no fim da luta competitiva (competitive/04): "+28 Glória · Glória: 1.268".
+static func ranked_text(delta: int, glory: int) -> String:
+	var change := "+%d" % delta if delta >= 0 else "−%d" % -delta
+	return "%s Glória · Glória: %s" % [change, NumberFormat.thousands(glory)]
 
 
 ## A tentativa da Liga no fim da luta (arenas-league/04).
@@ -1431,6 +1453,9 @@ func _on_creature_chosen(team_index: int) -> void:
 ## O servidor recusa andar e fugir juntos: depois de andar, o primeiro toque
 ## avisa, e o segundo desfaz o passo e foge.
 func _flee() -> void:
+	if _ranked:
+		_forfeit()
+		return
 	if not _can_choose():
 		return
 	_cancel_skill()
@@ -1446,9 +1471,29 @@ func _flee() -> void:
 	_send({"type": "flee"})
 
 
+## O Desistir da luta competitiva: pergunta antes e termina como derrota.
+func _forfeit() -> void:
+	if _busy or _result_box.visible or _leaving:
+		return
+	if not await LeagueGuard.ask(self, FORFEIT_ASK_TEXT, FORFEIT_TEXT, "Batalha"):
+		return
+	_set_busy(true)
+	var result: Result = await Session.forfeit_ranked()
+	if not is_inside_tree():
+		return
+	_set_busy(false)
+	if not result.ok:
+		_show_message(result.error)
+		return
+	var data: Dictionary = result.data
+	Music.fade_out()
+	var text := FORFEIT_RESULT_TEXT + "\n" + ranked_text(DictFields.get_int(data, "glory_delta"), DictFields.get_int(data, "glory"))
+	_show_exit(text, true)
+
+
 func _disarm_flee() -> void:
 	_flee_armed = false
-	_flee_button.text = FLEE_TEXT
+	_flee_button.text = FORFEIT_TEXT if _ranked else FLEE_TEXT
 	if _message.text == FLEE_UNDO_TEXT:
 		_show_message("")
 
@@ -1686,7 +1731,7 @@ func _set_busy(busy: bool) -> void:
 	_wait_button.disabled = busy
 	_emergency_button.disabled = busy
 	_bag_button.disabled = busy
-	_flee_button.disabled = busy or _view == null or not _view.can_flee
+	_flee_button.disabled = busy or _view == null or not (_view.can_flee or _ranked)
 	if busy:
 		_skill_detail.hide()
 	for button: Node in _skills_grid.get_children():

@@ -21,6 +21,11 @@ var milestones: Array[Dictionary] = []
 var league_result := false
 var league_next_position := 0
 var league_champion := false
+## O fim da luta competitiva (competitive/04).
+var has_ranked := false
+var ranked_won := false
+var ranked_glory_delta := 0
+var ranked_glory := 0
 
 
 static func from_dict(d: Dictionary) -> BoardTurn:
@@ -47,6 +52,12 @@ static func from_dict(d: Dictionary) -> BoardTurn:
 	var arena := DictFields.get_dict(d, "arena_won")
 	turn.arena_won_name = DictFields.get_string(arena, "name")
 	turn.arena_next_interior_id = DictFields.get_int(arena, "next_interior_id")
+	var ranked: Variant = d.get("ranked")
+	if ranked is Dictionary:
+		turn.has_ranked = true
+		turn.ranked_won = DictFields.get_bool(ranked, "won")
+		turn.ranked_glory_delta = DictFields.get_int(ranked, "glory_delta")
+		turn.ranked_glory = DictFields.get_int(ranked, "glory")
 	var league: Variant = d.get("league")
 	if league is Dictionary:
 		turn.league_result = true

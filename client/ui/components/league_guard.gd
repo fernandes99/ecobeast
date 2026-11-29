@@ -18,9 +18,9 @@ static func confirm(host: Node) -> bool:
 
 
 ## A pergunta de sim ou não da Liga; verdadeiro no botão de seguir.
-static func ask(host: Node, text: String, ok_text := "Encerrar") -> bool:
+static func ask(host: Node, text: String, ok_text := "Encerrar", title := "Liga") -> bool:
 	var dialog := ConfirmationDialog.new()
-	dialog.title = "Liga"
+	dialog.title = title
 	dialog.dialog_text = text
 	dialog.ok_button_text = ok_text
 	dialog.cancel_button_text = "Voltar"

@@ -84,6 +84,28 @@ extends RefCounted
 @abstract func start_board_challenge() -> Result
 
 
+## A Glória e o time de batalha (competitive/03); `data` é `RankedProfile`.
+@abstract func load_ranked() -> Result
+
+
+@abstract func save_ranked_team(uids: Array[String]) -> Result
+
+
+## `data` é `Array[RankedMatchRecord]`.
+@abstract func load_ranked_history() -> Result
+
+
+## A busca (competitive/04); `data` é `RankedOpponent`.
+@abstract func find_ranked_match() -> Result
+
+
+@abstract func start_ranked_battle() -> Result
+
+
+## `data` é o `Dictionary` com `won`, `glory_delta` e `glory`.
+@abstract func forfeit_ranked() -> Result
+
+
 ## O Domador fixo do NPC da ilha explorada (auralis/04).
 @abstract func start_board_island_tamer(npc_id: int, god: bool = false) -> Result
 

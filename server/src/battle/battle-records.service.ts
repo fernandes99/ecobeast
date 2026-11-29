@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { refreshTeamLevelSum } from '../ranked/team-level.js';
 import { CodexService } from '../codex/codex.service.js';
 import { CountersService } from '../counters/counters.service.js';
 import { tamerXpFromBattle } from '../domain/progression/tamer-level.js';
@@ -526,6 +527,9 @@ export class BattleRecordsService {
       ...tamer.writes,
       ...(island?.writes ?? []),
       ...(league?.writes ?? []),
+      ...(progressByUid.size > 0
+        ? [refreshTeamLevelSum(this.prisma, userId)]
+        : []),
       // O Bestiário fica por último: o resultado dele é o `results.at(-1)`.
       ...(codexWrite ? [codexWrite] : []),
     ]);

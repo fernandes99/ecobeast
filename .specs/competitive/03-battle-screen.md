@@ -1,6 +1,6 @@
 # 03. O botão Batalha e a tela de Batalha
 
-- **Status:** a fazer
+- **Status:** concluída (falta o dono conferir no jogo)
 - **Depende de:** [01-ranked-data](01-ranked-data.md), [02-ranked-battle](02-ranked-battle.md) (o histórico)
 
 ## Contexto
@@ -53,7 +53,7 @@ O servidor já guarda a Glória, o time de batalha e o histórico. Esta fase põ
 - [ ] A primeira abertura mostra os 3 primeiros da equipe no pedestal e Glória 0.
 - [ ] Trocar o time por 3 do Santuário e salvar mostra os 3 novos no pedestal, também depois de sair e voltar.
 - [ ] O histórico lista as lutas de um jogador de teste com ataques e defesas, com as cores do delta, e a bolinha some depois de aberto.
-- [ ] O projeto abre sem erros nem avisos de script.
+- [x] O projeto abre sem erros nem avisos de script.
 
 ## Desenho técnico
 
@@ -64,4 +64,7 @@ O servidor já guarda a Glória, o time de batalha e o histórico. Esta fase põ
 
 ## Como ficou
 
-_A preencher na implementação._
+- O botão Batalha fica apagado só sem equipe, como o Explorar: a Home não sabe quantos Ecobeasts há no Santuário. Com menos de 3, a tela de Batalha mostra "Precisa de 3 Ecobeasts." no pedestal, que vem do servidor (diverge do RF-02).
+- A tela é montada por código (`ranked_screen.gd`), com as peças repetidas em `RankedUi` (o texto contornado, o rosto, a fileira dos 3, o cartão por cima da tela e o botão de jogo). A Glória aparece como "1.240 Glória", sem o 🏆, e o histórico diz "Ataque" e "Defesa" no lugar de ⚔ e 🛡: a fonte do jogo não tem esses emojis.
+- A média aparece como "Média Nv. 31" ou "Média Nv. 30,7".
+- O painel de troca lê o Santuário pelo `Session.load_storage()` ao abrir.

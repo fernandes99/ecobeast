@@ -472,6 +472,41 @@ func start_board_challenge() -> Result:
 	return await _service.start_board_challenge()
 
 
+## A Glória e o time de batalha (competitive/03); `data` é `RankedProfile`.
+func load_ranked() -> Result:
+	@warning_ignore("redundant_await")
+	return await _service.load_ranked()
+
+
+func save_ranked_team(uids: Array[String]) -> Result:
+	@warning_ignore("redundant_await")
+	return await _service.save_ranked_team(uids)
+
+
+## `data` é `Array[RankedMatchRecord]`.
+func load_ranked_history() -> Result:
+	@warning_ignore("redundant_await")
+	return await _service.load_ranked_history()
+
+
+## A busca (competitive/04); `data` é `RankedOpponent`.
+func find_ranked_match() -> Result:
+	@warning_ignore("redundant_await")
+	return await _service.find_ranked_match()
+
+
+## A luta competitiva começa, e a tentativa da Liga acaba.
+func start_ranked_battle() -> Result:
+	league_run = 0
+	@warning_ignore("redundant_await")
+	return await _service.start_ranked_battle()
+
+
+func forfeit_ranked() -> Result:
+	@warning_ignore("redundant_await")
+	return await _service.forfeit_ranked()
+
+
 func start_board_test_battle(enemies: Array[Dictionary], slots: int) -> Result:
 	@warning_ignore("redundant_await")
 	return await _service.start_board_test_battle(enemies, slots)

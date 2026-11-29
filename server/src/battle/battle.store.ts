@@ -12,7 +12,7 @@ export interface WildCreature {
 export interface BattleTamer {
   /** 0 no Domador da ilha, que tem o `name`. */
   nameId: number;
-  source: 'map' | 'challenge' | 'island' | 'league';
+  source: 'map' | 'challenge' | 'island' | 'league' | 'ranked';
   name?: string;
   /** O Domador da ilha (auralis/04), em `tamers`. */
   islandTamer?: {
@@ -32,6 +32,8 @@ export interface StoredBattle {
   tamer?: BattleTamer | null;
   /** A luta de teste da Técnica (skill-test/01): o fim não grava nada. */
   sandbox?: boolean;
+  /** A luta competitiva (competitive/02): o fim só grava a Glória e o histórico. */
+  ranked?: { matchId: string };
 }
 
 interface Entry {

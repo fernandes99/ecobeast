@@ -1,3 +1,4 @@
+import { NO_PENDING, TEAM_INCOMPLETE } from '../ranked/ranked.service.js';
 import { Body, Controller, HttpCode, Post, UseGuards } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
@@ -232,6 +233,26 @@ export class BoardBattleController {
     @CurrentUser() userId: string,
   ): Promise<BoardBattleResponseDto> {
     return this.battles.startChallenge(userId);
+  }
+
+  @Post('ranked')
+  @ApiOperation({
+    summary: 'Começar a luta competitiva',
+    description:
+      'A luta 3×3 da busca em aberto (POST /v1/me/ranked/match): o time de ' +
+      'batalha do jogador contra o do adversário como está agora (ou o Domador ' +
+      'sombra), os dois com HP e PP cheios, sem Mochila, fuga nem Esfera. ' +
+      'Nada da luta é gravado nos Ecobeasts; o fim grava a Glória e o histórico ' +
+      'e vem em `ranked`. Encerra a tentativa na Liga.',
+  })
+  @ApiCreatedResponse({ type: BoardBattleResponseDto })
+  @ApiConflictResponse({
+    description:
+      `Sem busca em aberto: "${NO_PENDING}". Sem o time completo: ` +
+      `"${TEAM_INCOMPLETE}"`,
+  })
+  startRanked(@CurrentUser() userId: string): Promise<BoardBattleResponseDto> {
+    return this.battles.startRanked(userId);
   }
 
   @Post('action')

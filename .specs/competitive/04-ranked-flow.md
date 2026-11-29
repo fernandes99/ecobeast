@@ -1,6 +1,6 @@
 # 04. O cartão do adversário e a luta competitiva no jogo
 
-- **Status:** a fazer
+- **Status:** concluída (falta o dono conferir no jogo)
 - **Depende de:** [02-ranked-battle](02-ranked-battle.md), [03-battle-screen](03-battle-screen.md)
 
 ## Contexto
@@ -44,7 +44,7 @@ A tela de Batalha já tem o Buscar batalha ([03](03-battle-screen.md)) e o servi
 - [ ] Vencer mostra "+N Glória" e a tela de Batalha volta com a Glória nova; Desistir mostra "−N Glória".
 - [ ] Com uma tentativa na Liga, Buscar batalha pergunta antes de encerrá-la.
 - [ ] Depois da luta, o HP da equipe de Explorar na Home é o mesmo de antes.
-- [ ] O projeto abre sem erros nem avisos de script.
+- [x] O projeto abre sem erros nem avisos de script.
 
 ## Desenho técnico
 
@@ -54,4 +54,6 @@ A tela de Batalha já tem o Buscar batalha ([03](03-battle-screen.md)) e o servi
 
 ## Como ficou
 
-_A preencher na implementação._
+- O Desistir é o próprio botão Fugir com outro texto: com `ranked`, o `_meet_tamer` o mostra de novo como "Desistir" e esconde a Mochila. A pergunta usa o `LeagueGuard.ask`, que ganhou o título (`"Batalha"`).
+- O fim mostra o resultado de Domador ("Você venceu Tomás!") e, embaixo, "+28 Glória · Glória: 1.268" (`ranked_text`). O Desistir mostra "Você desistiu." e a Glória perdida.
+- `Session.start_ranked_battle()` zera o `league_run`, porque o servidor encerra a tentativa na Liga.
