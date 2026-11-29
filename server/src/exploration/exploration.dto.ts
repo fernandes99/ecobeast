@@ -19,6 +19,7 @@ export const INVALID_DEBUG_MINUTE =
 export const INVALID_TAMER = 'Domador de depuração inválido.';
 import { BIOMES, MAX_HEIGHT } from '../domain/exploration/map-generator.js';
 import type { Biome } from '../domain/exploration/map-generator.js';
+import type { MapSpawn } from '../domain/exploration/spawns.js';
 import { DEFAULT_BRIDGE_WIDTH } from '../domain/islands/island-draft.js';
 import type {
   DraftBridge,
@@ -620,6 +621,15 @@ export function toNpcDto(npc: DraftNpc): Omit<MapNpcDto, 'id'> {
     dialogue: npc.dialogue,
     action_type_id: npc.actionTypeId,
   };
+}
+
+export function toMapCreatureDto({
+  id,
+  speciesId,
+  q,
+  r,
+}: MapSpawn): MapCreatureDto {
+  return { id, species_id: speciesId, q, r };
 }
 
 export function toPropDto(prop: DraftProp): MapPropDto {

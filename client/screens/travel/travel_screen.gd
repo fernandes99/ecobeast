@@ -77,7 +77,7 @@ func _go_island(island_id: int) -> void:
 func _go(id: StringName) -> void:
 	match id:
 		&"zone":
-			Router.go_to(&"exploration")
+			ExploreEntry.open_random()
 		&"challenge":
 			if not await LeagueGuard.confirm(self):
 				return

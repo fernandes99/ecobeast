@@ -45,7 +45,7 @@ func _label(text: String, variation: StringName) -> Label:
 func _go(id: StringName) -> void:
 	match id:
 		&"random":
-			Router.go_to(&"exploration")
+			ExploreEntry.open_random()
 		&"archipelago":
 			Router.push(&"archipelago")
 		&"league":

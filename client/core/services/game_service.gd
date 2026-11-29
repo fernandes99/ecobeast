@@ -48,6 +48,10 @@ extends RefCounted
 @abstract func start_exploration(island_id: int = 0) -> Result
 
 
+## As paisagens da apresentação do mapa sorteado (explore-intro/01).
+@abstract func load_explore_intro() -> Result
+
+
 @abstract func list_islands() -> Result
 
 

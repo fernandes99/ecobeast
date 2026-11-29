@@ -13,11 +13,7 @@ import {
 import { secureRandom } from '../common/secure-random.js';
 import { generateMap } from '../domain/exploration/map-generator.js';
 import { assignZones } from '../domain/exploration/map-zones.js';
-import {
-  bornIn,
-  type MapSpawn,
-  rollSpawns,
-} from '../domain/exploration/spawns.js';
+import { bornIn, rollSpawns } from '../domain/exploration/spawns.js';
 import {
   areasBornIn,
   rollAreaSpawns,
@@ -48,8 +44,8 @@ import {
   DebugTamerBodyDto,
   DebugTamerResponseDto,
   ExplorationResponseDto,
-  MapCreatureDto,
   MapTamerDto,
+  toMapCreatureDto,
   toBridgeDto,
   toPropDto,
   toNpcDto,
@@ -84,10 +80,6 @@ function toMapTamerDto({
   greetingId,
 }: MapTamer): MapTamerDto {
   return { id, q, r, name_id: nameId, greeting_id: greetingId };
-}
-
-function toMapCreatureDto({ id, speciesId, q, r }: MapSpawn): MapCreatureDto {
-  return { id, species_id: speciesId, q, r };
 }
 
 @Injectable()

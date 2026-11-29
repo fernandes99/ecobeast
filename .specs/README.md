@@ -140,6 +140,7 @@ O Ecobeast é um jogo mobile (Android/iOS, retrato): o cliente em **Godot 4.7 co
 | [arenas-league](arenas-league/) | As insígnias das Arenas, com o símbolo, a regra da casa e a placa de dificuldade, os marcos de 3, 6 e 9, e a Liga de 12 insígnias, com 5 lutas seguidas sem cura e o Hall da Fama |
 | [arena-editor](arena-editor/) | As Arenas e a Liga montadas pelo F2, pelo botão Arena / Liga do painel da peça com sala, com a janela Domador de cada NPC da sala |
 | [element-icons](element-icons/) | Os ícones dos 15 Elementos em pixel art de 40×40, da arte do dono, e onde usá-los |
+| [explore-intro](explore-intro/) | A apresentação antes do primeiro mapa sorteado: 7 paisagens reais, a câmera na diagonal e a narração do que dá para encontrar |
 
 As próximas iniciativas estão no [roadmap.md](roadmap.md).
 

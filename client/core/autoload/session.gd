@@ -259,6 +259,13 @@ func start_exploration(island_id: int = 0) -> Result:
 	return result
 
 
+## As paisagens da apresentação do mapa sorteado (explore-intro/02); `data` é
+## `Array[ExploreShowcase]`.
+func load_explore_intro() -> Result:
+	@warning_ignore("redundant_await")
+	return await _service.load_explore_intro()
+
+
 ## Relê as missões aceitas; a primeira leitura não avisa as que já estavam prontas.
 func load_quests() -> Result:
 	@warning_ignore("redundant_await")

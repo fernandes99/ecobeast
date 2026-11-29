@@ -7,6 +7,8 @@ import { QuestsModule } from '../quests/quests.module.js';
 import { ExplorationController } from './exploration.controller.js';
 import { ExplorationService } from './exploration.service.js';
 import { ExplorationStoreModule } from './exploration-store.module.js';
+import { ExploreIntroController } from './explore-intro.controller.js';
+import { ExploreIntroService } from './explore-intro.service.js';
 
 @Module({
   imports: [
@@ -17,8 +19,8 @@ import { ExplorationStoreModule } from './exploration-store.module.js';
     QuestsModule,
     GroundItemsModule,
   ],
-  controllers: [ExplorationController],
-  providers: [ExplorationService],
+  controllers: [ExplorationController, ExploreIntroController],
+  providers: [ExplorationService, ExploreIntroService],
   exports: [ExplorationStoreModule],
 })
 export class ExplorationModule {}

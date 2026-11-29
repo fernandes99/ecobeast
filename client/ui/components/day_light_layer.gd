@@ -36,6 +36,9 @@ const LIGHT_KEYFRAMES: Array[Array] = [
 
 ## Quanto o filtro passa de cada borda do pai: o chão do tabuleiro vai além do `Board`.
 var margin := 0.0
+## A hora que vale no lugar do relógio do mundo, ou negativa para seguir o relógio
+## (explore-intro/02).
+var fixed_hour := -1.0
 
 var _material := ShaderMaterial.new()
 var _lights: Array[MapLight] = []
@@ -58,10 +61,10 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if not WorldClock.is_synced():
+	if fixed_hour < 0.0 and not WorldClock.is_synced():
 		visible = false
 		return
-	var hour := WorldClock.hour()
+	var hour := fixed_hour if fixed_hour >= 0.0 else WorldClock.hour()
 	var sky := sky_at(hour)
 	var ambient: Color = sky[0]
 	var saturation: float = sky[1]

@@ -16,6 +16,7 @@ const TEAM_ORDER_PATH := "/v1/me/team/order"
 const TEAM_BRING_PATH := "/v1/me/team/bring"
 const TEAM_STORE_PATH := "/v1/me/team/store"
 const EXPLORATION_PATH := "/v1/me/exploration"
+const EXPLORE_INTRO_PATH := "/v1/explore-intro"
 const BOARD_BATTLE_PATH := "/v1/me/board-battle"
 const BOARD_WILD_PATH := "/v1/me/board-battle/wild"
 const BOARD_TAMER_PATH := "/v1/me/board-battle/tamer"
@@ -145,6 +146,18 @@ func start_exploration(island_id: int = 0) -> Result:
 	exploration.quest_places = QuestTalk.places_from(DictFields.get_array(response.data, "quest_places"))
 	exploration.ground_items = MapGroundItem.list_from(DictFields.get_array(response.data, "ground_items"))
 	return Result.success(exploration)
+
+
+func load_explore_intro() -> Result:
+	var response: ApiResponse = await Api.request(HTTPClient.METHOD_GET, EXPLORE_INTRO_PATH, null, true)
+	if not response.ok:
+		return Result.failure(response.error)
+	if not response.data is Dictionary:
+		return Result.failure(ApiResponse.SERVER_ERROR)
+	var showcases := ExploreShowcase.list_from(DictFields.get_array(response.data, "showcases"))
+	if showcases.is_empty():
+		return Result.failure(ApiResponse.SERVER_ERROR)
+	return Result.success(showcases)
 
 
 func load_quests() -> Result:
