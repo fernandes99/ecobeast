@@ -142,7 +142,7 @@ describe('Ilhas do jogador (e2e)', () => {
           dialogue: 'Bem-vindo!\n\nO Refúgio fica ali.',
           action_type_id: refuge,
         },
-        { npc_id: 2, q: -1, r: 0, still: true },
+        { npc_id: 6, q: -1, r: 0, still: true },
       ],
       areas: [
         {
@@ -358,7 +358,7 @@ describe('Ilhas do jogador (e2e)', () => {
         },
         {
           id: 2,
-          npc_id: 2,
+          npc_id: 6,
           q: -1,
           r: 0,
           still: true,

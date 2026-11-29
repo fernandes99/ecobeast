@@ -11,17 +11,6 @@
 		"default_dialogue": ""
 	},
 	{
-		"id": 2,
-		"slug": "guard_ruvak",
-		"name": "Ruvak, o guardião",
-		"description": "Vigia a entrada da vila.",
-		"sprite": "ruvak",
-		"body_type_id": null,
-		"skin_palette_id": null,
-		"voice_id": 6,
-		"default_dialogue": ""
-	},
-	{
 		"id": 3,
 		"slug": "grandpa",
 		"name": "Avô",

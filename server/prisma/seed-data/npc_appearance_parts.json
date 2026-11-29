@@ -103,12 +103,6 @@
 	},
 	{
 		"npc_id": 7,
-		"appearance_slot_id": 3,
-		"appearance_part_id": 17,
-		"palette_id": 22
-	},
-	{
-		"npc_id": 7,
 		"appearance_slot_id": 4,
 		"appearance_part_id": 10,
 		"palette_id": 19

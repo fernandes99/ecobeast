@@ -17,7 +17,8 @@ com #<item>, a folha cujo nome tem o texto (o zip pode trazer várias peças). A
 que não vem no paperdoll, ganha o Parado desenhado aqui: o quadril e as pernas da pose parada pintados
 nos tons da peça, até o tornozelo (FEET_ROWS de pé ficam de pele). O calçado (feet) ganha o Parado
 nas SHOE_ROWS últimas linhas do corpo, e o chapéu (headwear) o do quadro HEADWEAR_FRAME da corrida,
-levado de volta pela cabeça, respirando inteiro com ela; com --rigid, o Correndo do chapéu também é esse
+levado de volta pela cabeça, respirando inteiro com ela; o vestido (dress), o quadro da corrida com mais vestido
+e as pernas mais juntas, levado de volta pela cabeça, com os buracos dos braços tapados (dress_pose); com --rigid, o Correndo do chapéu também é esse
 quadro seguindo a cabeça, para quando o PixelLab erra a peça em alguns quadros da corrida. Com --only <slug>,..., só essas peças são
 gravadas (nem o corpo), para não regravar o que o dono editou no F6.
 
@@ -79,6 +80,7 @@ SHEET_DIRECTIONS = ["south", "south-east", "east", "north-east", "north", "north
 RUN_CELL = 44
 FEET_ROWS = 2
 SHOE_ROWS = 3
+DRESS_LEGS = 4
 ## O quadro da corrida que dá a pose parada do chapéu, levado de volta pelo deslocamento da cabeça.
 HEADWEAR_FRAME = 0
 ## Fora do chapéu, o corte do cabelo desce tantas linhas por coluna, para não sair reto como uma asa.
@@ -86,6 +88,7 @@ CUT_SLOPE = 1
 ## O chapéu cujo corte é o _short de todos; um chapéu que fica noutra altura ganha o seu, _short_<slug>.
 DEFAULT_SHORT_HAT = "cap"
 SPECK = 3
+SPECK_GAP = 4
 
 
 def brightness(rgb):
@@ -357,6 +360,40 @@ def feet_pose(body, frames):
     return out
 
 
+def dress_pose(dress_frames, offsets, body_frames, pose):
+    """O vestido na pose parada, tirado da própria corrida: o quadro com mais vestido à mostra e as pernas
+    mais juntas (DRESS_LEGS pixels de vestido valem 1 pixel a menos de largura das pernas abaixo da
+    cintura), levado de volta pela cabeça; os buracos onde o braço passava na frente, sobre o corpo parado,
+    ganham a cor do pixel de vestido mais perto na mesma linha, sem contar o contorno, e a cueca do corpo
+    parado que ficaria à mostra, a do pixel de vestido mais perto."""
+    def score(index):
+        frame, (_, dy) = body_frames[index], offsets[index]
+        xs = [x for y in range(WAIST_ROW + dy, CELL) for x in range(CELL) if frame.getpixel((x, y))[3]]
+        width = max(xs) - min(xs) if xs else CELL
+        count = sum(1 for pixel in dress_frames[index].getdata() if pixel[3])
+        return count - DRESS_LEGS * width
+    best = max(range(len(dress_frames)), key=score)
+    dx, dy = offsets[best]
+    out = shifted(dress_frames[best], -dx, -dy)
+    for y in range(CELL):
+        row = [(x, out.getpixel((x, y))) for x in range(CELL) if out.getpixel((x, y))[3]]
+        if not row:
+            continue
+        cloth = [(x, pixel) for x, pixel in row if pixel[:3] != OUTLINE]
+        for x in range(row[0][0], row[-1][0] + 1):
+            if cloth and not out.getpixel((x, y))[3] and pose.getpixel((x, y))[3]:
+                out.putpixel((x, y), min(cloth, key=lambda item: abs(item[0] - x))[1])
+    cloth = [(x, y, out.getpixel((x, y))) for y in range(CELL) for x in range(CELL)
+             if out.getpixel((x, y))[3] and out.getpixel((x, y))[:3] != OUTLINE]
+    if cloth:
+        for y in range(CELL):
+            for x in range(CELL):
+                if pose.getpixel((x, y))[:3] in UNDERWEAR and not out.getpixel((x, y))[3]:
+                    near = min(cloth, key=lambda item: abs(item[0] - x) + abs(item[1] - y) * 2)
+                    out.putpixel((x, y), near[2])
+    return out
+
+
 def breathe(image, head, torso, rigid=False):
     if rigid:
         return shifted(image, 0, head)
@@ -428,7 +465,7 @@ def open_run_part(value):
             cell = sheet.crop((column * RUN_CELL, row * RUN_CELL, (column + 1) * RUN_CELL, (row + 1) * RUN_CELL))
             padded = Image.new("RGBA", (CELL, CELL))
             padded.alpha_composite(cell, ((CELL - RUN_CELL) // 2, (CELL - RUN_CELL) // 2))
-            frames.append(padded)
+            frames.append(without_specks(padded, isolated=True))
         rows.append(frames)
     return rows
 
@@ -442,8 +479,11 @@ def open_rotations(path):
     return [without_specks(sheet.crop((SHEET_DIRECTIONS.index(d) * CELL, 0, (SHEET_DIRECTIONS.index(d) + 1) * CELL, CELL))) for d in DIRECTIONS]
 
 
-def without_specks(image):
-    """Sem os pixels soltos que o PixelLab deixa longe da peça: os grupos de até SPECK pixels."""
+def without_specks(image, isolated=False):
+    """Sem os pixels soltos que o PixelLab deixa longe da peça: os grupos de até SPECK pixels; com
+    isolated, os pixels a até SPECK_GAP um do outro contam como um grupo só, e só os grupos assim de até
+    SPECK pixels saem (os pedaços de roupa entre os braços, na corrida, ficam)."""
+    reach = SPECK_GAP if isolated else 1
     out = image.copy()
     seen = set()
     for start in ((x, y) for y in range(image.height) for x in range(image.width)):
@@ -454,8 +494,8 @@ def without_specks(image):
         while todo:
             x, y = todo.pop()
             group.append((x, y))
-            for dx in (-1, 0, 1):
-                for dy in (-1, 0, 1):
+            for dx in range(-reach, reach + 1):
+                for dy in range(-reach, reach + 1):
                     near = (x + dx, y + dy)
                     if near not in seen and 0 <= near[0] < image.width and 0 <= near[1] < image.height and image.getpixel(near)[3]:
                         seen.add(near)
@@ -556,6 +596,11 @@ def main():
                                     for row, offset in zip(converted_rows, offsets)]
                 elif name == "feet":
                     layers[name] = [feet_pose(pose, flat) for pose in converted]
+                elif name == "dress":
+                    if run is None:
+                        sys.exit("o vestido precisa do --run, que acha a cabeça e as pernas em cada quadro")
+                    layers[name] = [dress_pose(row, offset, frames, pose)
+                                    for row, offset, frames, pose in zip(converted_rows, offsets, run, converted)]
                 else:
                     shades = shades_of(flat)
                     layers[name] = [bottom_pose(pose, shades) for pose in converted]
@@ -568,6 +613,11 @@ def main():
                 part_run = [[shifted(image, dx, dy) for dx, dy in row] for image, row in zip(images, offsets)]
             elif run is not None and name in run_only:
                 part_run = run_only[name]
+            elif run is not None and name in run_parts and name in loose:
+                # O Parado avulso e a corrida do item têm tons próprios: a corrida fica igual à do item sozinho.
+                frames = open_run_part(run_parts[name])
+                flat, _ = convert([frame for row in frames for frame in row], False)
+                part_run = [flat[at:at + len(frames[0])] for at in range(0, len(flat), len(frames[0]))]
             elif run is not None and name in run_parts:
                 part_run = [convert(frames, False, layer_tones[name])[0] for frames in open_run_part(run_parts[name])]
             elif run is not None:

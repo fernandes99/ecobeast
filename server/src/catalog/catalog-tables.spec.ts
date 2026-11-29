@@ -520,10 +520,9 @@ describe('carga inicial dos NPCs (island-npcs/01)', () => {
     'npc_appearance_parts.json',
   );
 
-  it('tem os NPCs de Ecobeast e as 3 pessoas da introdução (liora-intro/02 e 04)', () => {
+  it('tem os NPCs de Ecobeast e as 3 pessoas da introdução, sem o Ruvak (id 2), que o dono apagou (liora-intro/02 e 04)', () => {
     expect(npcs.map(({ id, slug }) => [id, slug])).toEqual([
       [1, 'village_ruvo'],
-      [2, 'guard_ruvak'],
       [3, 'grandpa'],
       [4, 'mira'],
       [5, 'refuge_keeper'],
@@ -640,7 +639,6 @@ describe('carga inicial das vozes (dialogue-voices/01)', () => {
       Object.fromEntries(npcs.map(({ slug, voice_id }) => [slug, voice_id])),
     ).toEqual({
       village_ruvo: 6,
-      guard_ruvak: 6,
       grandpa: 3,
       mira: 5,
       refuge_keeper: 4,
@@ -788,8 +786,8 @@ describe('carga inicial do guarda-roupa (tamer-appearance/04)', () => {
   >('appearance_parts.json');
   const palettes = read<{ kind: string }[]>('palettes.json');
 
-  it('tem as 25 peças, só a saia presa a um corpo e só os chapéus escondendo cabelo', () => {
-    expect(parts).toHaveLength(25);
+  it('tem as 26 peças, só a saia presa a um corpo e só os chapéus escondendo cabelo', () => {
+    expect(parts).toHaveLength(26);
     expect(parts.filter(({ body_type_id }) => body_type_id !== null)).toEqual([
       expect.objectContaining({ slug: 'skirt', body_type_id: 2 }),
     ]);
@@ -827,6 +825,14 @@ describe('carga inicial do guarda-roupa (tamer-appearance/04)', () => {
       'hair_volume',
       'hair_ring',
     ]);
+  });
+
+  it('tem as 2 partes de cima, o Vestido no id 32 (tamer-looks/07)', () => {
+    expect(
+      parts
+        .filter(({ appearance_slot_id }) => appearance_slot_id === 4)
+        .map(({ slug }) => slug),
+    ).toEqual(['tshirt', 'dress']);
   });
 
   it('tem os 4 chapéus, o Capuz no id 31 escondendo o cabelo inteiro (tamer-looks/07)', () => {

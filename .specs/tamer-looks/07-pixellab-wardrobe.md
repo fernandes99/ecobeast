@@ -22,7 +22,7 @@ Depois, o dono mandou a corrida do corpo (Running, no zip `Tiny_top-down_RPG_ove
 
 - O Andando (Walking) que veio no zip da corrida: o jogo ainda não usa.
 - A criança (Menino e Menina) e as peças dela (`child/`), que ficam como estão.
-- O banco: nenhuma migration; as peças escondidas continuam em `appearance_parts` (depois, os cabelos novos ganharam as migrations `more_hairs`, RF-19, e `ring_hair`, RF-20, e o Capuz a `hood`, RF-21).
+- O banco: nenhuma migration; as peças escondidas continuam em `appearance_parts` (depois, os cabelos novos ganharam as migrations `more_hairs`, RF-19, e `ring_hair`, RF-20, o Capuz a `hood`, RF-21, e o Vestido a `dress`, RF-22).
 
 ## Requisitos
 
@@ -46,7 +46,8 @@ Depois, o dono mandou a corrida do corpo (Running, no zip `Tiny_top-down_RPG_ove
 - **RF-19:** Mais 2 cabelos do PixelLab, de zips avulsos só com as rotações (RF-16), em peças novas: a migration `more_hairs` cria a 28 (`hair_bob`, "Chanel com coque", do `a_neat_chin-length_bob_in_neutral_gray_w.zip`) e a 29 (`hair_volume`, "Volumoso", do `a_voluminous_neutral_gray_wig_featuring_.zip`), no lugar 5 (`hair`), de todos os corpos e sem `hair_cut`; o seed (`appearance_parts.json`) tem as mesmas linhas, e o `catalog-tables.spec.ts` confere os 5 cabelos. Só há a folha de adulto, e a Aparência os esconde num corpo de criança. O script descarta os grupos de até 3 pixels soltos do zip (`without_specks`, `SPECK`). Os dois têm o `_short` (o Boné) e o `_short_straw_hat`; o Volumoso, que desce até os ombros, usa `--short hair_volume=cap --slope 3`, porque com 1 linha por coluna o corte deixava uma pirâmide de cabelo de costas.
 - **RF-20:** O cabelo Careca, uma coroa de cabelo em volta da cabeça com o alto careca (`a_short_fluffy_ring_of_neutral_gray_hair.zip`, só as rotações), na peça 30 (`hair_ring`, "Careca"), criada pela migration `ring_hair`, como no RF-19 (o seed e o teste também), com o `_short` e o `_short_straw_hat` na inclinação de sempre.
 - **RF-21:** O Capuz, feito no PixelLab sobre a corrida (o item `knitted_hood` do `Idle-Running (3).zip`), na peça 31 (`hood`, "Capuz"), no lugar 6 (`headwear`), com `hair_cut` `all`, que esconde o cabelo inteiro, como o Capacete; criada pela migration `hood`, com o seed e o teste dos 4 chapéus. O Parado é o do chapéu (RF-14). Na corrida de frente, o PixelLab virou o capuz sobre o rosto em 7 dos 8 quadros, e o `--rigid` faz o Correndo do chapéu ser o mesmo quadro do Parado seguindo a cabeça em cada quadro, nas 5 linhas. A jaqueta do mesmo zip (`a_charcoal_grey_cotton_jacket`) não entrou: o PixelLab só deu os pedaços que o capuz não cobre (de frente, só a gola e os ombros), e o dono vai gerá-la de novo sem o capuz.
-- **RF-09:** O `hand_drawn.json` ganha o Curto e a Camiseta, para o `make_wardrobe.gd` não gravar por cima da arte nova, e depois o Boné, o Chapéu de palha, o Espetado, os Rostos 2 e 3, o Chanel com coque, o Volumoso, a Careca e o Capuz (o Tênis já estava).
+- **RF-22:** O Vestido, feito no PixelLab sobre a corrida (o item `neutral_red_dress` do `Idle-Running (4).zip`), na peça 32 (`dress`, "Vestido"), no lugar 4 (`top`), de todos os corpos, criada pela migration `dress`, com o seed e o teste das partes de cima. O Correndo é a folha do item (os buracos onde o braço passa na frente ficam certos sobre o corpo). O Parado é o das rotações que o dono gerou depois (`a_simple_neutral_red_dress_with_a_fitted.zip`), pelo `--layer dress=<zip>` junto do `--run-part dress=...`; com os dois, a corrida é convertida com os tons dela, e fica igual à de antes. Os pixels soltos da corrida das peças saem também (`without_specks(..., isolated=True)`: os pixels a até `SPECK_GAP` (4) um do outro formam um grupo, e os grupos de até 3 saem), como os 3 que o PixelLab deixou na altura da cabeça, de lado. Sem as rotações, o Parado sai da própria corrida (`dress_pose`): em cada direção, o quadro com mais vestido à mostra e as pernas mais juntas (`DRESS_LEGS`: 4 pixels de vestido valem 1 pixel a menos de largura das pernas abaixo da cintura), levado de volta pela cabeça; os buracos onde o braço passava na frente, sobre o corpo parado, ganham a cor do pixel de vestido mais perto na linha (sem o contorno), e a cueca do corpo parado que ficaria à mostra, a do pixel de vestido mais perto. Antes, o Parado era desenhado pelo corpo, com o tronco na forma da camiseta, e o dono viu no jogo que não ficava igual ao vestido do PixelLab, que não tem manga e tem o corpete justo e a saia curta e rodada.
+- **RF-09:** O `hand_drawn.json` ganha o Curto e a Camiseta, para o `make_wardrobe.gd` não gravar por cima da arte nova, e depois o Boné, o Chapéu de palha, o Espetado, os Rostos 2 e 3, o Chanel com coque, o Volumoso, a Careca, o Capuz e o Vestido (o Tênis já estava).
 
 ## Critérios de aceite
 
@@ -84,6 +85,7 @@ O `--check-only` do Godot nos scripts mexidos e uma cena temporária que monta o
 - [x] O Chanel com coque e o Volumoso, com a migration (RF-19).
 - [x] A Careca (RF-20).
 - [x] O Capuz (RF-21).
+- [x] O Vestido (RF-22).
 - [ ] A jaqueta, quando o dono gerar de novo sem o capuz.
 
 ## Notas

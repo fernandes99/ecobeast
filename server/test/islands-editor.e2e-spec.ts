@@ -953,14 +953,14 @@ describe('Editor de ilhas (e2e)', () => {
 
     it('salva, lê de volta, publica e marca a mudança dos NPCs', async () => {
       const body = draft();
-      body.npcs = [walker(), { npc_id: 2, q: -1, r: 0, still: true }];
+      body.npcs = [walker(), { npc_id: 6, q: -1, r: 0, still: true }];
       const id = await create(body);
       const read = (await call('get', `/islands/${id}`).expect(200))
         .body as Draft;
       expect(read.npcs).toEqual([
         walker(),
         {
-          npc_id: 2,
+          npc_id: 6,
           q: -1,
           r: 0,
           still: true,

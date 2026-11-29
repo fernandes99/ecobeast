@@ -198,5 +198,13 @@
 		"appearance_slot_id": 6,
 		"body_type_id": null,
 		"hair_cut": "all"
+	},
+	{
+		"id": 32,
+		"slug": "dress",
+		"name": "Vestido",
+		"appearance_slot_id": 4,
+		"body_type_id": null,
+		"hair_cut": "none"
 	}
 ]
