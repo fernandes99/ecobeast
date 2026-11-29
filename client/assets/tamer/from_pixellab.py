@@ -17,7 +17,8 @@ com #<item>, a folha cujo nome tem o texto (o zip pode trazer várias peças). A
 que não vem no paperdoll, ganha o Parado desenhado aqui: o quadril e as pernas da pose parada pintados
 nos tons da peça, até o tornozelo (FEET_ROWS de pé ficam de pele). O calçado (feet) ganha o Parado
 nas SHOE_ROWS últimas linhas do corpo, e o chapéu (headwear) o do quadro HEADWEAR_FRAME da corrida,
-levado de volta pela cabeça, respirando inteiro com ela. Com --only <slug>,..., só essas peças são
+levado de volta pela cabeça, respirando inteiro com ela; com --rigid, o Correndo do chapéu também é esse
+quadro seguindo a cabeça, para quando o PixelLab erra a peça em alguns quadros da corrida. Com --only <slug>,..., só essas peças são
 gravadas (nem o corpo), para não regravar o que o dono editou no F6.
 
 Com --layer <lugar>=<zip>, o lugar vem de um zip avulso do PixelLab, só com as rotações (-Rotations-, 8
@@ -25,7 +26,8 @@ quadros de 48 numa linha), feito sobre o mesmo corpo, no lugar da camada do pape
 segue a cabeça como o cabelo.
 
 python from_pixellab.py --short <cabelo>=<chapéu> grava o idle_short.png e o run_short.png do cabelo (o que
-o jogo usa sob o chapéu com hair_cut "top"), cortados quadro a quadro pelas folhas do chapéu em parts/.
+o jogo usa sob o chapéu com hair_cut "top"), cortados quadro a quadro pelas folhas do chapéu em parts/;
+com --slope N, o corte fora do chapéu desce N linhas por coluna (o cabelo comprido pede mais que CUT_SLOPE).
 Com um chapéu que não é o DEFAULT_SHORT_HAT, as folhas são idle_short_<chapéu>.png e run_short_<chapéu>.png,
 que o jogo prefere sob esse chapéu.
 """
@@ -58,6 +60,11 @@ EYES = [
     [],
 ]
 EYE_HEIGHT = 3
+## Os outros rostos, sobre os olhos de EYES (o Rosto 1 é o eyes()): os olhos de 2 colunas com o brilho
+## no alto da de dentro e os fechados de risada (um ^), com a bochecha embaixo do olho.
+FACES = {"face_2": "bright", "face_3": "laugh"}
+LIGHT = (0xFA, 0xF3, 0xE8)
+BLUSH = (0xD1, 0x9D, 0xA7)
 ## O Parado respira como o de antes: em cada quadro, quanto descem a cabeça (até o pescoço,
 ## HEAD_END) e o tronco (até a cintura, TORSO_END); as pernas ficam. Todas as camadas são
 ## cortadas nas mesmas linhas, para continuarem encaixadas.
@@ -78,6 +85,7 @@ HEADWEAR_FRAME = 0
 CUT_SLOPE = 1
 ## O chapéu cujo corte é o _short de todos; um chapéu que fica noutra altura ganha o seu, _short_<slug>.
 DEFAULT_SHORT_HAT = "cap"
+SPECK = 3
 
 
 def brightness(rgb):
@@ -103,6 +111,44 @@ def eyes():
         for x, top in row:
             for y in range(top, top + EYE_HEIGHT):
                 image.putpixel((x, y), OUTLINE + (255,))
+        images.append(image)
+    return images
+
+
+def is_skin(image, x, y):
+    if not (0 <= x < CELL and 0 <= y < CELL):
+        return False
+    pixel = image.getpixel((x, y))
+    return pixel[3] > 0 and pixel[:3] != OUTLINE and pixel[0] == pixel[1] == pixel[2]
+
+
+def face_images(slug, bodies):
+    """O rosto escolhido (FACES) sobre cada pose parada: os olhos de EYES redesenhados e a bochecha."""
+    kind = FACES[slug]
+    images = []
+    for body, row in zip(bodies, EYES):
+        image = Image.new("RGBA", (CELL, CELL))
+
+        def put(x, y, color):
+            if is_skin(body, x, y):
+                image.putpixel((x, y), color + (255,))
+
+        center = sum(x for x, _ in row) / len(row) if row else 0
+        for x, top in row:
+            if len(row) > 1:
+                inward = 1 if x < center else -1
+            else:
+                inward = -1 if is_skin(body, x - 1, top) else 1
+            if kind == "laugh":
+                for dx, dy in ((0, 1), (-1, 2), (1, 2)):
+                    put(x + dx, top + dy, OUTLINE)
+            else:
+                for y in range(top, top + EYE_HEIGHT):
+                    put(x, y, OUTLINE)
+                    if kind == "bright":
+                        put(x + inward, y, LIGHT if y == top else OUTLINE)
+            for dx in (0, -inward):
+                put(x + dx, top + EYE_HEIGHT, BLUSH)
         images.append(image)
     return images
 
@@ -337,11 +383,24 @@ def run_sheet(images, drop):
     return out
 
 
+def fitted(frame, dy):
+    """O quadro descido dy dentro da própria célula: o que passaria da borda de baixo (a sola do PixelLab,
+    1 pixel abaixo do pé do corpo) vai para a última linha, em vez de vazar no quadro da linha de baixo."""
+    out = Image.new("RGBA", (CELL, CELL))
+    out.alpha_composite(frame, (0, dy))
+    for y in range(CELL - dy, CELL):
+        for x in range(CELL):
+            pixel = frame.getpixel((x, y))
+            if pixel[3]:
+                out.putpixel((x, CELL - 1), pixel)
+    return out
+
+
 def frames_sheet(rows, drop):
     out = Image.new("RGBA", (CELL * len(rows[0]), CELL * len(DIRECTIONS)))
     for row, frames in enumerate(rows):
         for column, frame in enumerate(frames):
-            out.alpha_composite(frame, (column * CELL, row * CELL + drop))
+            out.alpha_composite(fitted(frame, drop), (column * CELL, row * CELL))
     return out
 
 
@@ -380,7 +439,31 @@ def open_rotations(path):
     with zipfile.ZipFile(path) as archive:
         name = next(name for name in archive.namelist() if "-Rotations-" in name and name.endswith(".png"))
         sheet = Image.open(io.BytesIO(archive.read(name))).convert("RGBA")
-    return [sheet.crop((SHEET_DIRECTIONS.index(d) * CELL, 0, (SHEET_DIRECTIONS.index(d) + 1) * CELL, CELL)) for d in DIRECTIONS]
+    return [without_specks(sheet.crop((SHEET_DIRECTIONS.index(d) * CELL, 0, (SHEET_DIRECTIONS.index(d) + 1) * CELL, CELL))) for d in DIRECTIONS]
+
+
+def without_specks(image):
+    """Sem os pixels soltos que o PixelLab deixa longe da peça: os grupos de até SPECK pixels."""
+    out = image.copy()
+    seen = set()
+    for start in ((x, y) for y in range(image.height) for x in range(image.width)):
+        if start in seen or not image.getpixel(start)[3]:
+            continue
+        group, todo = [], [start]
+        seen.add(start)
+        while todo:
+            x, y = todo.pop()
+            group.append((x, y))
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    near = (x + dx, y + dy)
+                    if near not in seen and 0 <= near[0] < image.width and 0 <= near[1] < image.height and image.getpixel(near)[3]:
+                        seen.add(near)
+                        todo.append(near)
+        if len(group) <= SPECK:
+            for pixel in group:
+                out.putpixel(pixel, (0, 0, 0, 0))
+    return out
 
 
 def open_run(archive):
@@ -404,11 +487,15 @@ def main():
         sys.exit(__doc__)
     if args[0] == "--short":
         hair_slug, hat_slug = args[1].split("=", 1)
-        short_hair(hair_slug, hat_slug)
+        slope = option(args, "--slope")
+        short_hair(hair_slug, hat_slug, CUT_SLOPE if slope is None else int(slope))
         return
     body_zip = option(args, "--body")
     run_zip = option(args, "--run")
     only = option(args, "--only")
+    rigid = "--rigid" in args
+    if rigid:
+        args.remove("--rigid")
     only = None if only is None else set(only.split(","))
     run_parts = {}
     while "--run-part" in args:
@@ -453,7 +540,7 @@ def main():
             else:
                 print("sem destino para o lugar", slot["name"])
         if "face" in targets:
-            layers["face"] = eyes()
+            layers["face"] = face_images(targets["face"], converted) if targets["face"] in FACES else eyes()
         run_only = {}
         for name, value in run_parts.items():
             if name not in layers and name in targets:
@@ -477,7 +564,9 @@ def main():
             if only is not None and targets[name] not in only:
                 continue
             part_run = None
-            if run is not None and name in run_only:
+            if run is not None and name == "headwear" and rigid:
+                part_run = [[shifted(image, dx, dy) for dx, dy in row] for image, row in zip(images, offsets)]
+            elif run is not None and name in run_only:
                 part_run = run_only[name]
             elif run is not None and name in run_parts:
                 part_run = [convert(frames, False, layer_tones[name])[0] for frames in open_run_part(run_parts[name])]
@@ -491,7 +580,7 @@ def main():
             save(images, HERE / "parts" / targets[name], drop, part_run, run_drop, name == "headwear")
 
 
-def cut_under_hat(hair, hat):
+def cut_under_hat(hair, hat, slope=CUT_SLOPE):
     """O cabelo de um quadro sem o que fica acima da linha de baixo do chapéu: em cada coluna do chapéu,
     a linha dele mais baixa; nas de fora, a da ponta mais perto, descendo CUT_SLOPE por coluna. O alto que
     sobra à mostra vira contorno."""
@@ -508,9 +597,9 @@ def cut_under_hat(hair, hat):
         if x in bottoms:
             cut = bottoms[x]
         elif x < left:
-            cut = bottoms[left] + (left - x) * CUT_SLOPE
+            cut = bottoms[left] + (left - x) * slope
         elif x > right:
-            cut = bottoms[right] + (x - right) * CUT_SLOPE
+            cut = bottoms[right] + (x - right) * slope
         else:
             continue
         cut = min(cut, CELL - 1)
@@ -522,7 +611,7 @@ def cut_under_hat(hair, hat):
     return out
 
 
-def short_hair(hair_slug, hat_slug):
+def short_hair(hair_slug, hat_slug, slope=CUT_SLOPE):
     """As folhas _short do cabelo, cortadas quadro a quadro pelo chapéu já gravado em parts/: as do
     DEFAULT_SHORT_HAT valem para todo chapéu sem corte próprio; as dos outros levam o slug dele."""
     suffix = "_short" if hat_slug == DEFAULT_SHORT_HAT else f"_short_{hat_slug}"
@@ -533,7 +622,7 @@ def short_hair(hair_slug, hat_slug):
         for top in range(0, hair.height, CELL):
             for left in range(0, hair.width, CELL):
                 box = (left, top, left + CELL, top + CELL)
-                out.alpha_composite(cut_under_hat(hair.crop(box), hat.crop(box)), (left, top))
+                out.alpha_composite(cut_under_hat(hair.crop(box), hat.crop(box), slope), (left, top))
         out.save(HERE / "parts" / hair_slug / f"{anim}{suffix}.png")
     print("gravado", f"parts/{hair_slug}/*{suffix}.png")
 

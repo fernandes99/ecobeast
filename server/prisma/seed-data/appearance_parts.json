@@ -166,5 +166,37 @@
 		"appearance_slot_id": 3,
 		"body_type_id": null,
 		"hair_cut": "none"
+	},
+	{
+		"id": 28,
+		"slug": "hair_bob",
+		"name": "Chanel com coque",
+		"appearance_slot_id": 5,
+		"body_type_id": null,
+		"hair_cut": "none"
+	},
+	{
+		"id": 29,
+		"slug": "hair_volume",
+		"name": "Volumoso",
+		"appearance_slot_id": 5,
+		"body_type_id": null,
+		"hair_cut": "none"
+	},
+	{
+		"id": 30,
+		"slug": "hair_ring",
+		"name": "Careca",
+		"appearance_slot_id": 5,
+		"body_type_id": null,
+		"hair_cut": "none"
+	},
+	{
+		"id": 31,
+		"slug": "hood",
+		"name": "Capuz",
+		"appearance_slot_id": 6,
+		"body_type_id": null,
+		"hair_cut": "all"
 	}
 ]

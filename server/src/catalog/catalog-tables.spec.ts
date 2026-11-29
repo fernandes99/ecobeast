@@ -788,8 +788,8 @@ describe('carga inicial do guarda-roupa (tamer-appearance/04)', () => {
   >('appearance_parts.json');
   const palettes = read<{ kind: string }[]>('palettes.json');
 
-  it('tem as 21 peças, só a saia presa a um corpo e só os chapéus escondendo cabelo', () => {
-    expect(parts).toHaveLength(21);
+  it('tem as 25 peças, só a saia presa a um corpo e só os chapéus escondendo cabelo', () => {
+    expect(parts).toHaveLength(25);
     expect(parts.filter(({ body_type_id }) => body_type_id !== null)).toEqual([
       expect.objectContaining({ slug: 'skirt', body_type_id: 2 }),
     ]);
@@ -811,6 +811,34 @@ describe('carga inicial do guarda-roupa (tamer-appearance/04)', () => {
       'face_5',
       'face_6',
       'face_7',
+    ]);
+  });
+
+  it('tem os 6 cabelos, o Chanel com coque, o Volumoso e a Careca nos ids 28 a 30 (tamer-looks/07)', () => {
+    expect(
+      parts
+        .filter(({ appearance_slot_id }) => appearance_slot_id === 5)
+        .map(({ slug }) => slug),
+    ).toEqual([
+      'hair_short',
+      'hair_spiky',
+      'hair_ponytail',
+      'hair_bob',
+      'hair_volume',
+      'hair_ring',
+    ]);
+  });
+
+  it('tem os 4 chapéus, o Capuz no id 31 escondendo o cabelo inteiro (tamer-looks/07)', () => {
+    expect(
+      parts
+        .filter(({ appearance_slot_id }) => appearance_slot_id === 6)
+        .map(({ slug, hair_cut }) => [slug, hair_cut]),
+    ).toEqual([
+      ['cap', 'top'],
+      ['straw_hat', 'top'],
+      ['helmet', 'all'],
+      ['hood', 'all'],
     ]);
   });
 
