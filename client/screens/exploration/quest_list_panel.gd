@@ -11,6 +11,7 @@ const SafeAreaScene := preload("res://ui/components/safe_area.tscn")
 const TITLE := "Missões"
 const FROM_TEXT := "de %s"
 const CLOSE_TEXT := "Fechar"
+const EMPTY_TEXT := "Nenhuma missão aceita."
 const BACKDROP_ALPHA := 0.92
 const ROW_FONT := 22
 const SMALL_FONT := 17
@@ -77,6 +78,13 @@ func open(quests: Array[ActiveQuest], island_id: int) -> void:
 			header.add_theme_font_size_override(&"font_size", ISLAND_FONT)
 			_list.add_child(header)
 		_list.add_child(_card(quest))
+	if quests.is_empty():
+		var empty := Label.new()
+		empty.text = EMPTY_TEXT
+		empty.theme_type_variation = &"SecondaryLabel"
+		empty.add_theme_font_size_override(&"font_size", ROW_FONT)
+		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_list.add_child(empty)
 	_scroll.scroll_vertical = 0
 	show()
 

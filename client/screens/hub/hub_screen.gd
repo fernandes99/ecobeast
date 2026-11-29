@@ -2,18 +2,20 @@ extends Control
 
 ## O Hub, a primeira tela do jogo (.specs/hub-start/): a barra de abas embaixo, com a
 ## Home no meio, e as outras abas trocando a página dentro dele (03-tab-bar.md). A Home
-## é o céu da parte do dia com a ilhota do Domador e do Ecobeast (04-game-look.md).
+## é o céu da parte do dia com a ilhota do Domador e do Ecobeast (04-game-look.md), com o
+## topo e os atalhos do lado (09-top-bar.md).
 
 const ICON_PATH := "res://ui/icons/%s.svg"
 const HOME := &"home"
 const SHOP := &"shop"
+const BAG := &"bag"
 ## As abas, da esquerda para a direita; o id é a tela do Router mostrada na aba.
 const TABS: Array[Dictionary] = [
 	{"id": SHOP, "title": "Loja", "icon": "shop"},
 	{"id": &"heal_station", "title": "Refúgio", "icon": "refuge"},
 	{"id": HOME, "title": "Home", "icon": "home"},
 	{"id": &"team", "title": "Ecobeasts", "icon": "team"},
-	{"id": &"bag", "title": "Mochila", "icon": "bag"},
+	{"id": BAG, "title": "Mochila", "icon": "bag"},
 ]
 
 const BAR_HEIGHT := 96
@@ -34,9 +36,25 @@ const SHADE_BOTTOM_ALPHA := 0.85
 const SHADE_FADE := 120.0
 
 const PLATE_GAP := 10.0
-const LEVEL_BADGE_BORDER := 3
-const LEVEL_BADGE_SIZE := 40
 const PARTY_LEVEL_FONT := 18
+
+## A mesma folga em volta do avatar: em cima, embaixo e à esquerda.
+const TOP_BAR_PADDING := 10
+const AVATAR_BORDER := 4
+const AVATAR_RADIUS := 10
+## O busto do Domador no avatar: o aumento e a folga entre o alto do quadro e a cabeça.
+const AVATAR_SCALE := 4.0
+const AVATAR_HEAD_GAP := 8.0
+const AVATAR_FIGURE_HEIGHT := 25.0
+
+const SHORTCUT_SIZE := 76
+const SHORTCUT_ICON := 40
+const SHORTCUT_RADIUS := 16
+const SHORTCUT_LIP := 6
+const SHORTCUT_PADDING := 4
+const SHORTCUT_FONT := 18
+const DOT_SIZE := 28
+const DOT_FONT := 16
 
 const EXPLORE_RADIUS := 24
 const BOUNCE_SCALE := 1.04
@@ -54,6 +72,10 @@ var _tamer := TamerSprite.new()
 var _creature: Node = null
 var _party_levels: Array[Label] = []
 var _bubbles: Array[PartyBubble] = []
+var _avatar_tamer := TamerSprite.new()
+var _quest_dot := PanelContainer.new()
+var _quest_dot_label := Label.new()
+var _quest_list := QuestListPanel.new()
 ## A chegada (06-starter-island.md), enquanto falta ao Domador o nome ou o inicial.
 var _arrival: HubArrival = null
 
@@ -65,10 +87,11 @@ var _arrival: HubArrival = null
 @onready var _vignette: TextureRect = %Vignette
 @onready var _back_clouds: HubClouds = %BackClouds
 @onready var _front_clouds: HubClouds = %FrontClouds
-@onready var _player_area: Control = %Player
-@onready var _avatar_initial: Label = %AvatarInitial
+@onready var _top_bar: PanelContainer = %TopBar
+@onready var _avatar: PanelContainer = %Avatar
+@onready var _avatar_art: Control = %AvatarArt
 @onready var _name_label: Label = %NameLabel
-@onready var _level_badge: PanelContainer = %LevelBadge
+@onready var _level_row: Control = %LevelRow
 @onready var _level_label: Label = %LevelLabel
 @onready var _xp_bar: ProgressBar = %XpBar
 @onready var _coin_chip: PanelContainer = %CoinChip
@@ -86,18 +109,22 @@ var _arrival: HubArrival = null
 @onready var _tab_bar: Control = %TabBar
 @onready var _tab_background: Panel = %TabBackground
 @onready var _tabs: HBoxContainer = %Tabs
-@onready var _top_bar: Control = $Pages/HomePage/SafeArea/Padding/Column/TopBar
-@onready var _badge_row: Control = $Pages/HomePage/SafeArea/Padding/Column/BadgeRow
+@onready var _home_padding: MarginContainer = $Pages/HomePage/SafeArea/Padding
+@onready var _top_space: Control = %TopSpace
+@onready var _day_badge: Control = %DayPhaseBadge
+@onready var _shortcuts: VBoxContainer = %Shortcuts
 
 
 func _ready() -> void:
 	_pages[HOME] = _home_page
 	_home_safe.bottom_override = RAISED_HEIGHT - BAR_HEIGHT
-	_player_area.gui_input.connect(_on_player_input)
+	for area: Control in [_avatar, _name_label, _level_row]:
+		area.gui_input.connect(_on_player_input)
 	_coin_chip.gui_input.connect(_on_coins_input)
 	_settings_button.icon = load(ICON_PATH % "gear") as Texture2D
 	_settings_button.pressed.connect(Router.push.bind(&"settings"))
-	_paint_level_badge()
+	_build_top_bar()
+	_build_shortcuts()
 	for label: Label in [_name_label, _level_label, _coins_label, _featured_name, _featured_level]:
 		_outline(label, OUTLINE)
 	_vignette.texture = _vignette_texture()
@@ -115,6 +142,9 @@ func _ready() -> void:
 	_paint_sky()
 	Session.player_changed.connect(_refresh)
 	_refresh()
+	Session.quests_changed.connect(_paint_quest_dot)
+	_paint_quest_dot()
+	Session.load_quests()
 	var player := Session.player
 	if player != null and not (player.has_name() and player.has_starter()):
 		_begin_arrival()
@@ -124,6 +154,9 @@ func _ready() -> void:
 func handle_back() -> bool:
 	if _arrival != null:
 		return _arrival.handle_back()
+	if _quest_list.visible:
+		_quest_list.close_panel()
+		return true
 	if _current == HOME:
 		return false
 	var page := _pages[_current]
@@ -251,13 +284,119 @@ func _paint_tab(button: Button, raised: bool) -> void:
 # --- A Home ---
 
 
-func _paint_level_badge() -> void:
-	var badge := StyleBoxFlat.new()
-	badge.bg_color = UiPalette.ACCENT
-	badge.border_color = UiPalette.TEXT
-	badge.set_border_width_all(LEVEL_BADGE_BORDER)
-	badge.set_corner_radius_all(LEVEL_BADGE_SIZE)
-	_level_badge.add_theme_stylebox_override(&"panel", badge)
+func _build_top_bar() -> void:
+	get_viewport().size_changed.connect(_paint_top_bar)
+	_paint_top_bar()
+	_top_bar.resized.connect(_fit_top_space)
+	_fit_top_space.call_deferred()
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = UiPalette.PRIMARY
+	frame.border_color = UiPalette.ACCENT
+	frame.set_border_width_all(AVATAR_BORDER)
+	frame.set_corner_radius_all(AVATAR_RADIUS)
+	frame.set_content_margin_all(AVATAR_BORDER)
+	_avatar.add_theme_stylebox_override(&"panel", frame)
+	_avatar_tamer.scale = Vector2.ONE * AVATAR_SCALE
+	_avatar_art.add_child(_avatar_tamer)
+	_avatar_art.resized.connect(_place_avatar_tamer)
+	_avatar.resized.connect(_square_avatar)
+
+
+## O avatar ocupa a altura da faixa, então as folgas em volta dele ficam iguais.
+func _square_avatar() -> void:
+	_avatar.custom_minimum_size.x = _avatar.size.y
+
+
+## A faixa fica fora das margens da Home, de ponta a ponta, com as próprias folgas
+## somadas à área segura do aparelho.
+func _paint_top_bar() -> void:
+	var insets := SafeArea.screen_insets(get_viewport())
+	var bar := StyleBoxFlat.new()
+	bar.bg_color = UiPalette.HUB_TOP_BAR
+	bar.border_color = UiPalette.BORDER
+	bar.border_width_bottom = TAB_LINE
+	bar.content_margin_left = insets[0] + TOP_BAR_PADDING
+	bar.content_margin_top = insets[1] + TOP_BAR_PADDING
+	bar.content_margin_right = insets[2] + TOP_BAR_PADDING
+	bar.content_margin_bottom = TOP_BAR_PADDING
+	_top_bar.add_theme_stylebox_override(&"panel", bar)
+
+
+## A coluna da Home começa embaixo da faixa.
+func _fit_top_space() -> void:
+	var column_top := _home_safe.get_theme_constant(&"margin_top") + _home_padding.get_theme_constant(&"margin_top")
+	_top_space.custom_minimum_size.y = maxf(_top_bar.size.y - column_top, 0.0)
+
+
+## O busto: a cabeça perto do alto do quadro, cortado no peito.
+func _place_avatar_tamer() -> void:
+	var feet := AVATAR_HEAD_GAP + AVATAR_FIGURE_HEIGHT * AVATAR_SCALE
+	_avatar_tamer.position = Vector2(_avatar_art.size.x / 2.0, feet).round()
+
+
+func _build_shortcuts() -> void:
+	var quests := _make_shortcut("quests", "Missões", &"quests", _open_quests)
+	_shortcuts.add_child(quests)
+	_shortcuts.add_child(_make_shortcut("bag", "Mochila", &"bag", _select.bind(BAG)))
+	_build_quest_dot()
+	quests.get_child(0).add_child(_quest_dot)
+	add_child(_quest_list)
+
+
+func _make_shortcut(icon: String, title: String, color: StringName, action: Callable) -> Control:
+	var column := VBoxContainer.new()
+	column.mouse_filter = MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override(&"separation", 0)
+	var button := Button.new()
+	button.icon = load(ICON_PATH % icon) as Texture2D
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.custom_minimum_size = Vector2.ONE * SHORTCUT_SIZE
+	button.size_flags_horizontal = SIZE_SHRINK_CENTER
+	button.focus_mode = FOCUS_NONE
+	button.add_theme_constant_override(&"icon_max_width", SHORTCUT_ICON)
+	GameButtonStyle.apply(button, UiPalette.ACTION_COLORS[color][0], SHORTCUT_RADIUS, 0, SHORTCUT_LIP, SHORTCUT_PADDING)
+	button.pressed.connect(action)
+	column.add_child(button)
+	var label := Label.new()
+	label.text = title
+	label.theme_type_variation = &"BoldLabel"
+	label.add_theme_font_size_override(&"font_size", SHORTCUT_FONT)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_outline(label, OUTLINE)
+	column.add_child(label)
+	return column
+
+
+## A bolinha vermelha com o número de missões prontas, no canto do atalho.
+func _build_quest_dot() -> void:
+	_quest_dot.mouse_filter = MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = UiPalette.DANGER
+	style.border_color = UiPalette.TEXT
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(DOT_SIZE)
+	_quest_dot.add_theme_stylebox_override(&"panel", style)
+	_quest_dot.custom_minimum_size = Vector2.ONE * DOT_SIZE
+	_quest_dot.size = Vector2.ONE * DOT_SIZE
+	_quest_dot.position = Vector2(SHORTCUT_SIZE - DOT_SIZE * 0.7, -DOT_SIZE * 0.3)
+	_quest_dot_label.theme_type_variation = &"BoldLabel"
+	_quest_dot_label.add_theme_font_size_override(&"font_size", DOT_FONT)
+	_quest_dot_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_quest_dot_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_quest_dot.add_child(_quest_dot_label)
+
+
+func _paint_quest_dot() -> void:
+	var count := 0
+	for quest: ActiveQuest in Session.quests:
+		if quest.done:
+			count += 1
+	_quest_dot.visible = count > 0
+	_quest_dot_label.text = str(count)
+
+
+func _open_quests() -> void:
+	_quest_list.open(Session.quests, -1)
 
 
 func _paint_sky() -> void:
@@ -413,12 +552,12 @@ func _refresh() -> void:
 	# trocando para a tela de entrada.
 	if player == null:
 		return
-	_avatar_initial.text = player.name.left(1).to_upper()
 	_name_label.text = player.name
-	_level_label.text = str(player.level)
+	_level_label.text = "Nv. %d" % player.level
 	_xp_bar.value = player.level_ratio()
 	_coins_label.text = NumberFormat.thousands(player.coins)
 	_tamer.set_appearance(player.appearance)
+	_avatar_tamer.set_appearance(player.appearance)
 	for index: int in Player.PARTY_SIZE:
 		var creature: CreatureInstance = player.party[index] if index < player.party.size() else null
 		_bubbles[index].set_creature(creature)
@@ -475,7 +614,7 @@ func _open_featured() -> void:
 
 
 func _hub_ui() -> Array[Control]:
-	return [_top_bar, _badge_row, _party_row, _explore_button, _tab_bar]
+	return [_top_bar, _day_badge, _shortcuts, _party_row, _explore_button, _tab_bar]
 
 
 func _begin_arrival() -> void:

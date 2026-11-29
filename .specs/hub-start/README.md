@@ -93,3 +93,4 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 | 6 | [06-starter-island](06-starter-island.md) | A chegada na ilha do Hub: a criação do Domador por cima dela, os 3 iniciais em hexágonos, o painel com a descrição, o som de sucesso e a fala | concluída |
 | 7 | [07-opening](07-opening.md) | A abertura: a câmera de longe entre as nuvens se aproximando do Domador com as falas que apresentam o jogo, a criação no zoom 6 e a música de abertura | concluída |
 | 8 | [08-starter-focus](08-starter-focus.md) | O foco nos iniciais: a ilha escurecida com círculos de luz nos iniciais e no Domador, o anel no chão e a seta do Sunnyside balançando em cima de cada inicial | concluída |
+| 9 | [09-top-bar](09-top-bar.md) | O topo da Home com o avatar quadrado, o nível e a barra de XP até a ponta, as moedas e a engrenagem; os atalhos Missões e Mochila na direita; a parte do dia na esquerda; e a aba Home sem cobrir o Explorar | concluída |

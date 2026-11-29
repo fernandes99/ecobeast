@@ -116,133 +116,10 @@ theme_override_constants/margin_bottom = 16
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="TopBar" type="HBoxContainer" parent="Pages/HomePage/SafeArea/Padding/Column" unique_id=1905581002]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Player" type="Control" parent="Pages/HomePage/SafeArea/Padding/Column/TopBar" unique_id=1388307208]
+[node name="TopSpace" type="Control" parent="Pages/HomePage/SafeArea/Padding/Column"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_default_cursor_shape = 2
-
-[node name="PlayerPanel" type="PanelContainer" parent="Pages/HomePage/SafeArea/Padding/Column/TopBar/Player" unique_id=506076531]
-layout_mode = 1
-anchors_preset = 14
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = 40.0
-offset_top = -36.0
-offset_bottom = 36.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_type_variation = &"PlayerPanel"
-
-[node name="Info" type="VBoxContainer" parent="Pages/HomePage/SafeArea/Padding/Column/TopBar/Player/PlayerPanel" unique_id=2044186793]
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-theme_override_constants/separation = 2
-
-[node name="NameLabel" type="Label" parent="Pages/HomePage/SafeArea/Padding/Column/TopBar/Player/PlayerPanel/Info" unique_id=1533689128]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"TitleLabel"
-theme_override_font_sizes/font_size = 26
-text_overrun_behavior = 3
-
-[node name="XpBar" type="ProgressBar" parent="Pages/HomePage/SafeArea/Padding/Column/TopBar/Player/PlayerPanel/Info" unique_id=11830913]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"XpBar"
-max_value = 1.0
-step = 0.0
-show_percentage = false
-
-[node name="Avatar" type="PanelContainer" parent="Pages/HomePage/SafeArea/Padding/Column/TopBar/Player" unique_id=1249235342]
-layout_mode = 1
-anchors_preset = 4
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_top = -44.0
-offset_right = 88.0
-offset_bottom = 44.0
-grow_vertical = 2
-mouse_filter = 2
-theme_type_variation = &"AvatarPanel"
-
-[node name="AvatarInitial" type="Label" parent="Pages/HomePage/SafeArea/Padding/Column/TopBar/Player/Avatar" unique_id=281852641]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"TitleLabel"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="LevelBadge" type="PanelContainer" parent="Pages/HomePage/SafeArea/Padding/Column/TopBar/Player"]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 58.0
-offset_top = 56.0
-offset_right = 98.0
-offset_bottom = 96.0
-mouse_filter = 2
-
-[node name="LevelLabel" type="Label" parent="Pages/HomePage/SafeArea/Padding/Column/TopBar/Player/LevelBadge"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"TitleLabel"
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="CoinChip" type="PanelContainer" parent="Pages/HomePage/SafeArea/Padding/Column/TopBar" unique_id=571315394]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 4
-mouse_default_cursor_shape = 2
-theme_type_variation = &"CoinChip"
-
-[node name="Row" type="HBoxContainer" parent="Pages/HomePage/SafeArea/Padding/Column/TopBar/CoinChip" unique_id=1324597435]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="CoinIcon" type="TextureRect" parent="Pages/HomePage/SafeArea/Padding/Column/TopBar/CoinChip/Row" unique_id=1802986262]
-custom_minimum_size = Vector2(36, 36)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("3_coin")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="CoinsLabel" type="Label" parent="Pages/HomePage/SafeArea/Padding/Column/TopBar/CoinChip/Row" unique_id=1582479085]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"BoldLabel"
-theme_override_font_sizes/font_size = 24
-
-[node name="SettingsButton" type="Button" parent="Pages/HomePage/SafeArea/Padding/Column/TopBar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 56)
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"IconButton"
-theme_override_constants/icon_max_width = 32
-icon_alignment = 1
-
-[node name="BadgeRow" type="HBoxContainer" parent="Pages/HomePage/SafeArea/Padding/Column"]
-layout_mode = 2
-mouse_filter = 2
-alignment = 2
-
-[node name="DayPhaseBadge" parent="Pages/HomePage/SafeArea/Padding/Column/BadgeRow" instance=ExtResource("90_day_phase")]
-layout_mode = 2
 
 [node name="Stage" type="Control" parent="Pages/HomePage/SafeArea/Padding/Column"]
 unique_name_in_owner = true
@@ -265,6 +142,20 @@ bottom = 0.95
 min_speed = 9.0
 max_speed = 16.0
 cloud_alpha = 0.92
+
+[node name="DayPhaseBadge" parent="Pages/HomePage/SafeArea/Padding/Column/Stage" instance=ExtResource("90_day_phase")]
+unique_name_in_owner = true
+layout_mode = 0
+
+[node name="Shortcuts" type="VBoxContainer" parent="Pages/HomePage/SafeArea/Padding/Column/Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 12
 
 [node name="CreatureTap" type="PanelContainer" parent="Pages/HomePage/SafeArea/Padding/Column/Stage"]
 unique_name_in_owner = true
@@ -324,6 +215,113 @@ theme_override_constants/icon_max_width = 56
 theme_override_constants/h_separation = 16
 theme_override_font_sizes/font_size = 44
 text = "Explorar"
+
+[node name="TopBar" type="PanelContainer" parent="Pages/HomePage" unique_id=1905581002]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+
+[node name="Row" type="HBoxContainer" parent="Pages/HomePage/TopBar"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Avatar" type="PanelContainer" parent="Pages/HomePage/TopBar/Row" unique_id=1249235342]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+
+[node name="AvatarArt" type="Control" parent="Pages/HomePage/TopBar/Row/Avatar"]
+unique_name_in_owner = true
+texture_filter = 1
+clip_contents = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Info" type="VBoxContainer" parent="Pages/HomePage/TopBar/Row" unique_id=2044186793]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="NameRow" type="HBoxContainer" parent="Pages/HomePage/TopBar/Row/Info"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="NameLabel" type="Label" parent="Pages/HomePage/TopBar/Row/Info/NameRow" unique_id=1533689128]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+mouse_default_cursor_shape = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 24
+text_overrun_behavior = 3
+
+[node name="CoinChip" type="PanelContainer" parent="Pages/HomePage/TopBar/Row/Info/NameRow" unique_id=571315394]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_type_variation = &"CoinChip"
+
+[node name="CoinRow" type="HBoxContainer" parent="Pages/HomePage/TopBar/Row/Info/NameRow/CoinChip" unique_id=1324597435]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="CoinIcon" type="TextureRect" parent="Pages/HomePage/TopBar/Row/Info/NameRow/CoinChip/CoinRow" unique_id=1802986262]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CoinsLabel" type="Label" parent="Pages/HomePage/TopBar/Row/Info/NameRow/CoinChip/CoinRow" unique_id=1582479085]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BoldLabel"
+theme_override_font_sizes/font_size = 20
+
+[node name="SettingsButton" type="Button" parent="Pages/HomePage/TopBar/Row/Info/NameRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"IconButton"
+theme_override_constants/icon_max_width = 26
+icon_alignment = 1
+
+[node name="LevelRow" type="HBoxContainer" parent="Pages/HomePage/TopBar/Row/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_constants/separation = 10
+
+[node name="LevelLabel" type="Label" parent="Pages/HomePage/TopBar/Row/Info/LevelRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BoldLabel"
+theme_override_font_sizes/font_size = 20
+
+[node name="XpBar" type="ProgressBar" parent="Pages/HomePage/TopBar/Row/Info/LevelRow" unique_id=11830913]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"XpBar"
+max_value = 1.0
+step = 0.0
+show_percentage = false
 
 [node name="TabBar" type="Control" parent="."]
 unique_name_in_owner = true

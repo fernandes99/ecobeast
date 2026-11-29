@@ -73,7 +73,11 @@ const ACTION_COLORS: Dictionary[StringName, Array] = {
 	&"storage": [Color("#6A44C2"), Color("#2A2360")],
 	&"codex": [Color("#1E7FD0"), Color("#0E3C61")],
 	&"bag": [Color("#9C6E43"), Color("#3E362F")],
+	&"quests": [Color("#3F6FC6"), Color("#16305A")],
 }
+
+## A faixa do topo da Home (hub-start/09).
+const HUB_TOP_BAR := Color("#0A1A2BE6")
 
 const GENE_RANK_COLORS: Dictionary[String, Color] = {
 	"common": SURFACE_RAISED,

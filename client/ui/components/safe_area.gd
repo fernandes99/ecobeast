@@ -5,7 +5,11 @@ const MIN_SIDE_MARGIN := 24
 
 ## Dentro de uma aba do Hub, a margem de baixo é só a folga da aba levantada, porque a
 ## barra de abas já cuida da área segura (hub-start/03); -1 usa a área segura.
-var bottom_override: int = -1
+var bottom_override: int = -1:
+	set(value):
+		bottom_override = value
+		if is_inside_tree():
+			_update_margins()
 
 
 func _ready() -> void:
