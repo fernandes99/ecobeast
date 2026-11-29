@@ -18,7 +18,7 @@ Depois, no mesmo dia, o dono mandou o mesmo corpo sem os olhos (`Tiny_top-down_R
 
 ## Fora do escopo
 
-- A animação: o PixelLab mandou só a pose parada de cada direção.
+- A animação do Correndo: o PixelLab mandou só a pose parada de cada direção.
 - A criança (Menino e Menina) e as peças dela (`child/`), que ficam como estão.
 - O banco: nenhuma migration; as peças escondidas continuam em `appearance_parts`.
 
@@ -27,7 +27,7 @@ Depois, no mesmo dia, o dono mandou o mesmo corpo sem os olhos (`Tiny_top-down_R
 - **RF-01:** Backup: `client/assets/tamer/backup/2026-11-29/` guarda uma cópia das folhas de hoje dos corpos `male` e `female` e de todas as folhas de adulto das peças (`parts/<slug>/*.png`, sem o `child/`), com um `.gdignore` para o Godot não importá-las. Voltar ao de antes é copiar de volta.
 - **RF-02:** `client/assets/tamer/from_pixellab.py <zip> <lugar>=<slug> ...` lê o zip do PixelLab sem extrair e grava, no formato do jogo, o corpo em `bodies/male/` e `bodies/female/` e cada lugar do `paperdoll.json` (`top`, `hair`) na peça escolhida (`parts/<slug>/`). As direções `south`, `south-east`, `east`, `north-east` e `north` viram as 5 linhas (Frente, Diagonal de baixo, Lado, Diagonal de cima e Costas, olhando para a direita). Cada quadro tem 48×48, com o pé do corpo na última linha e todas as camadas descidas do mesmo tanto.
 - **RF-03:** As cores: o pixel com o brilho até 12 vira o contorno `#2f2522`; no corpo, da cintura (a linha 29 do PixelLab) para baixo, o pixel com o brilho até 140 vira a cueca, em 2 tons fixos (`#2e3752` e `#3f4a6b`); o resto de cada camada é agrupado pelo brilho em até 6 tons, cada um uma cinza-chave, do mais claro ao mais escuro: 250, 230, 180, 130, 80 e 40.
-- **RF-04:** A animação provisória: o Parado repete a pose 4 vezes, e o Correndo tem 6 quadros, subindo 1 pixel no 2º, 3º, 5º e 6º.
+- **RF-04:** A animação: o Parado respira como o de antes, em 4 quadros, com a cabeça (até o pescoço, a linha 23 do PixelLab) descendo 0, 1, 2 e 0 pixels e o tronco (até a cintura, a linha 29) 0, 1, 1 e 0, e as pernas paradas; todas as camadas são cortadas nas mesmas linhas (`IDLE_STEPS`, pedido do dono depois de ver a prévia). O Correndo, provisório, tem 6 quadros, subindo 1 pixel no 2º, 3º, 5º e 6º.
 - **RF-05:** O `SheetSprite` lê o tamanho do quadro de cada folha (a altura dividida pelas 5 linhas), e o pé fica no meio de baixo do quadro mostrado; o que media o Domador pelo quadro de 32 (a área que o terreno deixa transparente em Explorar, o toque no NPC pessoa e a prévia do F1) passa a usar o quadro dele.
 - **RF-06:** O `palette_swap.gdshader` troca 6 cinzas-chave: a 250 vira o brilho (a cor 1 da paleta, 40% para o branco), as 4 de antes as cores 1 a 4, e a 40 a sombra funda (a cor 4, 45% para o preto). As peças de antes, nas 4 cinzas, ficam iguais.
 - **RF-07:** A tela Aparência e o botão Aparência da ferramenta NPC do F2 só mostram, num corpo de adulto, a peça que tem a folha de adulto; um lugar sem peça nenhuma não aparece, e a peça vestida sem folha sai do rascunho ao abrir. O Domador e os NPCs que vestiam uma peça escondida aparecem sem ela.
@@ -61,6 +61,7 @@ O `--check-only` do Godot nos scripts mexidos e uma cena temporária que monta o
 - [x] A Aparência e o F6.
 - [x] As specs e o `CLAUDE.md`.
 - [x] O corpo sem olhos e o Rosto 1 com os olhos (RF-10 e RF-11).
+- [x] A respiração do Parado (RF-04).
 
 ## Notas
 

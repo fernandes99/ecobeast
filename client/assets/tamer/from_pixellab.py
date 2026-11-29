@@ -37,7 +37,12 @@ EYES = [
     [],
 ]
 EYE_HEIGHT = 3
-IDLE_RISE = [0, 0, 0, 0]
+## O Parado respira como o de antes: em cada quadro, quanto descem a cabeça (até o pescoço,
+## HEAD_END) e o tronco (até a cintura, TORSO_END); as pernas ficam. Todas as camadas são
+## cortadas nas mesmas linhas, para continuarem encaixadas.
+HEAD_END = 23
+TORSO_END = 29
+IDLE_STEPS = [(0, 0), (1, 1), (2, 1), (0, 0)]
 RUN_RISE = [0, 1, 1, 0, 1, 1]
 
 
@@ -126,18 +131,34 @@ def convert(images, is_body):
     return result
 
 
-def sheet(images, drop, rises):
-    out = Image.new("RGBA", (CELL * len(rises), CELL * len(DIRECTIONS)))
+def breathe(image, head, torso):
+    out = Image.new("RGBA", image.size)
+    out.alpha_composite(image.crop((0, TORSO_END + 1, CELL, CELL)), (0, TORSO_END + 1))
+    out.alpha_composite(image.crop((0, HEAD_END + 1, CELL, TORSO_END + 1)), (0, HEAD_END + 1 + torso))
+    out.alpha_composite(image.crop((0, 0, CELL, HEAD_END + 1)), (0, head))
+    return out
+
+
+def idle_sheet(images, drop):
+    out = Image.new("RGBA", (CELL * len(IDLE_STEPS), CELL * len(DIRECTIONS)))
     for row, image in enumerate(images):
-        for column, rise in enumerate(rises):
+        for column, (head, torso) in enumerate(IDLE_STEPS):
+            out.alpha_composite(breathe(image, head, torso), (column * CELL, row * CELL + drop))
+    return out
+
+
+def run_sheet(images, drop):
+    out = Image.new("RGBA", (CELL * len(RUN_RISE), CELL * len(DIRECTIONS)))
+    for row, image in enumerate(images):
+        for column, rise in enumerate(RUN_RISE):
             out.alpha_composite(image, (column * CELL, row * CELL + drop - rise))
     return out
 
 
 def save(images, folder, drop):
     folder.mkdir(parents=True, exist_ok=True)
-    sheet(images, drop, IDLE_RISE).save(folder / "idle.png")
-    sheet(images, drop, RUN_RISE).save(folder / "run.png")
+    idle_sheet(images, drop).save(folder / "idle.png")
+    run_sheet(images, drop).save(folder / "run.png")
     print("gravado", folder.relative_to(HERE))
 
 
