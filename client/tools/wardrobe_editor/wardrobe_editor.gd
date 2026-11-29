@@ -30,7 +30,7 @@ const ARROWS: Dictionary[Key, Vector2i] = {KEY_LEFT: Vector2i.LEFT, KEY_RIGHT: V
 var _entries: Array[Dictionary] = []
 var _entry := -1
 var _animation := 0
-var _suffix := 0
+var _suffix := ""
 var _sheet: WardrobeSheet = null
 
 var _list := ItemList.new()
@@ -207,7 +207,7 @@ func _build_side() -> Control:
 	column.add_child(_animation_option)
 	column.add_child(_heading("Folha"))
 	_sheet_option.focus_mode = Control.FOCUS_NONE
-	_sheet_option.item_selected.connect(func(item: int) -> void: _change_sheet(_animation, _sheet_option.get_item_id(item)))
+	_sheet_option.item_selected.connect(func(item: int) -> void: _change_sheet(_animation, _sheet_option.get_item_metadata(item)))
 	column.add_child(_sheet_option)
 	return column
 
@@ -351,13 +351,33 @@ func _select_list_entry(index: int) -> void:
 func _fill_sheet_options() -> void:
 	_sheet_option.clear()
 	var folder: String = _entries[_entry]["folder"]
-	for index: int in SUFFIXES.size():
-		if _exists(folder, ANIMATIONS[_animation], SUFFIXES[index]):
-			_sheet_option.add_item(SUFFIX_NAMES[index], index)
-	if _sheet_option.get_item_index(_suffix) < 0:
-		_suffix = _sheet_option.get_item_id(0) if _sheet_option.item_count > 0 else 0
-	_sheet_option.select(maxi(_sheet_option.get_item_index(_suffix), 0))
+	var names := _sheet_names()
+	for suffix: String in names:
+		if _exists(folder, ANIMATIONS[_animation], suffix):
+			_sheet_option.add_item(names[suffix])
+			_sheet_option.set_item_metadata(_sheet_option.item_count - 1, suffix)
+	if _suffix_item() < 0:
+		_suffix = _sheet_option.get_item_metadata(0) if _sheet_option.item_count > 0 else ""
+	_sheet_option.select(maxi(_suffix_item(), 0))
 	_animation_option.select(_animation)
+
+
+## As folhas de uma peça e o nome de cada uma, com o cabelo cortado só para um chapéu (RF-17).
+func _sheet_names() -> Dictionary[String, String]:
+	var names: Dictionary[String, String] = {}
+	for index: int in SUFFIXES.size():
+		names[SUFFIXES[index]] = SUFFIX_NAMES[index]
+	for part: Dictionary in GameData.get_rows("appearance_parts"):
+		if part.get("hair_cut", "none") == "top":
+			names[TamerSprite.short_suffix_of(part["slug"])] = "Curta (%s)" % part["name"]
+	return names
+
+
+func _suffix_item() -> int:
+	for item: int in _sheet_option.item_count:
+		if _sheet_option.get_item_metadata(item) == _suffix:
+			return item
+	return -1
 
 
 func _fill_palettes() -> void:
@@ -384,12 +404,12 @@ func _palettes_of(kind: String) -> Array[Dictionary]:
 
 # --- folhas --------------------------------------------------------------------
 
-func _change_sheet(animation: int, suffix: int) -> void:
+func _change_sheet(animation: int, suffix: String) -> void:
 	if animation == _animation and suffix == _suffix:
 		return
 	if not await _resolve_unsaved():
 		_animation_option.select(_animation)
-		_sheet_option.select(maxi(_sheet_option.get_item_index(_suffix), 0))
+		_sheet_option.select(maxi(_suffix_item(), 0))
 		return
 	_animation = animation
 	_suffix = suffix
@@ -399,13 +419,13 @@ func _change_sheet(animation: int, suffix: int) -> void:
 
 func _open_sheet() -> void:
 	var folder: String = _entries[_entry]["folder"]
-	if not _exists(folder, ANIMATIONS[_animation], SUFFIXES[_suffix]):
+	if not _exists(folder, ANIMATIONS[_animation], _suffix):
 		_sheet = null
 		_say("Esta peça não tem a folha %s." % ANIMATION_NAMES[_animation])
 		return
 	if _sheet != null and _sheet.changed.is_connected(_refresh_buttons):
 		_sheet.changed.disconnect(_refresh_buttons)
-	_sheet = WardrobeSheet.open(_sheet_path(folder, ANIMATIONS[_animation], SUFFIXES[_suffix]))
+	_sheet = WardrobeSheet.open(_sheet_path(folder, ANIMATIONS[_animation], _suffix))
 	_sheet.changed.connect(_refresh_buttons)
 	var cell := _canvas.cell
 	cell.x = mini(cell.x, _sheet.columns() - 1)

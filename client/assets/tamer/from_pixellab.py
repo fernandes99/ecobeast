@@ -15,7 +15,19 @@ Com --run-part top=<zip>, a peça do lugar vem pronta do PixelLab, feita sobre a
 de items/ do zip (8 quadros de 44 por linha, uma linha por direção, na ordem S SE E NE N NW W SW);
 com #<item>, a folha cujo nome tem o texto (o zip pode trazer várias peças). A parte de baixo (bottom),
 que não vem no paperdoll, ganha o Parado desenhado aqui: o quadril e as pernas da pose parada pintados
-nos tons da peça, até o tornozelo (FEET_ROWS de pé ficam de pele).
+nos tons da peça, até o tornozelo (FEET_ROWS de pé ficam de pele). O calçado (feet) ganha o Parado
+nas SHOE_ROWS últimas linhas do corpo, e o chapéu (headwear) o do quadro HEADWEAR_FRAME da corrida,
+levado de volta pela cabeça, respirando inteiro com ela. Com --only <slug>,..., só essas peças são
+gravadas (nem o corpo), para não regravar o que o dono editou no F6.
+
+Com --layer <lugar>=<zip>, o lugar vem de um zip avulso do PixelLab, só com as rotações (-Rotations-, 8
+quadros de 48 numa linha), feito sobre o mesmo corpo, no lugar da camada do paperdoll; no Correndo, ele
+segue a cabeça como o cabelo.
+
+python from_pixellab.py --short <cabelo>=<chapéu> grava o idle_short.png e o run_short.png do cabelo (o que
+o jogo usa sob o chapéu com hair_cut "top"), cortados quadro a quadro pelas folhas do chapéu em parts/.
+Com um chapéu que não é o DEFAULT_SHORT_HAT, as folhas são idle_short_<chapéu>.png e run_short_<chapéu>.png,
+que o jogo prefere sob esse chapéu.
 """
 
 import io
@@ -59,6 +71,13 @@ HEAD_SEARCH = 8
 SHEET_DIRECTIONS = ["south", "south-east", "east", "north-east", "north", "north-west", "west", "south-west"]
 RUN_CELL = 44
 FEET_ROWS = 2
+SHOE_ROWS = 3
+## O quadro da corrida que dá a pose parada do chapéu, levado de volta pelo deslocamento da cabeça.
+HEADWEAR_FRAME = 0
+## Fora do chapéu, o corte do cabelo desce tantas linhas por coluna, para não sair reto como uma asa.
+CUT_SLOPE = 1
+## O chapéu cujo corte é o _short de todos; um chapéu que fica noutra altura ganha o seu, _short_<slug>.
+DEFAULT_SHORT_HAT = "cap"
 
 
 def brightness(rgb):
@@ -267,7 +286,34 @@ def bottom_pose(body, shades):
     return out
 
 
-def breathe(image, head, torso):
+def feet_pose(body, frames):
+    """O calçado na pose parada: as SHOE_ROWS últimas linhas do corpo (o pé), cada tom da pele no tom
+    da peça mais perto, e o mais claro do pé no mais claro da peça (o tom mais usado é a lateral)."""
+    out = Image.new("RGBA", (CELL, CELL))
+    bottom = body.getbbox()[3]
+    rows = range(bottom - SHOE_ROWS, bottom)
+    used = {pixel[0] for frame in frames for pixel in frame.getdata() if pixel[3] and pixel[:3] != OUTLINE}
+    foot = [body.getpixel((x, y))[0] for y in rows for x in range(CELL) if body.getpixel((x, y))[3] and body.getpixel((x, y))[:3] != OUTLINE]
+    if not used or not foot:
+        return out
+    shades = {gray: min(used, key=lambda key: abs(key - gray)) for gray in KEYS}
+    shades[max(foot)] = max(used)
+    for y in rows:
+        for x in range(CELL):
+            pixel = body.getpixel((x, y))
+            if not pixel[3]:
+                continue
+            if pixel[:3] == OUTLINE:
+                out.putpixel((x, y), OUTLINE + (255,))
+            elif pixel[0] == pixel[1] == pixel[2] and pixel[0] in shades:
+                gray = shades[pixel[0]]
+                out.putpixel((x, y), (gray, gray, gray, 255))
+    return out
+
+
+def breathe(image, head, torso, rigid=False):
+    if rigid:
+        return shifted(image, 0, head)
     out = Image.new("RGBA", image.size)
     out.alpha_composite(image.crop((0, TORSO_END + 1, CELL, CELL)), (0, TORSO_END + 1))
     out.alpha_composite(image.crop((0, HEAD_END + 1, CELL, TORSO_END + 1)), (0, HEAD_END + 1 + torso))
@@ -275,11 +321,11 @@ def breathe(image, head, torso):
     return out
 
 
-def idle_sheet(images, drop):
+def idle_sheet(images, drop, rigid=False):
     out = Image.new("RGBA", (CELL * len(IDLE_STEPS), CELL * len(DIRECTIONS)))
     for row, image in enumerate(images):
         for column, (head, torso) in enumerate(IDLE_STEPS):
-            out.alpha_composite(breathe(image, head, torso), (column * CELL, row * CELL + drop))
+            out.alpha_composite(breathe(image, head, torso, rigid), (column * CELL, row * CELL + drop))
     return out
 
 
@@ -299,9 +345,9 @@ def frames_sheet(rows, drop):
     return out
 
 
-def save(images, folder, drop, run=None, run_drop=0):
+def save(images, folder, drop, run=None, run_drop=0, rigid=False):
     folder.mkdir(parents=True, exist_ok=True)
-    idle_sheet(images, drop).save(folder / "idle.png")
+    idle_sheet(images, drop, rigid).save(folder / "idle.png")
     if run is None:
         run_sheet(images, drop).save(folder / "run.png")
     else:
@@ -328,6 +374,15 @@ def open_run_part(value):
     return rows
 
 
+def open_rotations(path):
+    """Uma peça avulsa do PixelLab (o zip de uma rotação só, -Rotations-, 8 quadros de 48 numa linha,
+    na ordem S SE E NE N NW W SW), nas 5 linhas do jogo."""
+    with zipfile.ZipFile(path) as archive:
+        name = next(name for name in archive.namelist() if "-Rotations-" in name and name.endswith(".png"))
+        sheet = Image.open(io.BytesIO(archive.read(name))).convert("RGBA")
+    return [sheet.crop((SHEET_DIRECTIONS.index(d) * CELL, 0, (SHEET_DIRECTIONS.index(d) + 1) * CELL, CELL)) for d in DIRECTIONS]
+
+
 def open_run(archive):
     rows = []
     for direction in DIRECTIONS:
@@ -347,12 +402,22 @@ def main():
     args = sys.argv[1:]
     if not args:
         sys.exit(__doc__)
+    if args[0] == "--short":
+        hair_slug, hat_slug = args[1].split("=", 1)
+        short_hair(hair_slug, hat_slug)
+        return
     body_zip = option(args, "--body")
     run_zip = option(args, "--run")
+    only = option(args, "--only")
+    only = None if only is None else set(only.split(","))
     run_parts = {}
     while "--run-part" in args:
         slot, path = option(args, "--run-part").split("=", 1)
         run_parts[slot] = path
+    loose = {}
+    while "--layer" in args:
+        slot, path = option(args, "--layer").split("=", 1)
+        loose[slot] = path
     targets = dict(arg.split("=", 1) for arg in args[1:])
     with zipfile.ZipFile(args[0]) as archive:
         doll = json.loads(archive.read("layers/paperdoll.json"))
@@ -374,10 +439,15 @@ def main():
             run = [convert(frames, True, body_tones, [WAIST_ROW + dy for _, dy in row])[0] for frames, row in zip(raw, offsets)]
             run_drop = CELL - max(frame.getbbox()[3] for frames in raw for frame in frames)
         for slug in BODIES:
-            save(converted, HERE / "bodies" / slug, drop, run, run_drop)
+            if only is None:
+                save(converted, HERE / "bodies" / slug, drop, run, run_drop)
         layers = {}
         layer_tones = {}
+        for name, path in loose.items():
+            layers[name], layer_tones[name] = convert(open_rotations(path), False)
         for slot in doll["slots"]:
+            if slot["name"] in loose:
+                continue
             if slot["name"] in targets:
                 layers[slot["name"]], layer_tones[slot["name"]] = convert(open_layer(archive, f"layers/layers/{slot['variants'][0]['folder']}/base"), False)
             else:
@@ -392,10 +462,20 @@ def main():
                 width = len(frames[0])
                 converted_rows = [flat[at:at + width] for at in range(0, len(flat), width)]
                 run_only[name] = converted_rows
-                shades = shades_of([frame for row in converted_rows for frame in row])
-                layers[name] = [bottom_pose(pose, shades) for pose in converted]
+                if name == "headwear":
+                    if run is None:
+                        sys.exit("o chapéu precisa do --run, que acha a cabeça em cada quadro")
+                    layers[name] = [shifted(row[HEADWEAR_FRAME], -offset[HEADWEAR_FRAME][0], -offset[HEADWEAR_FRAME][1])
+                                    for row, offset in zip(converted_rows, offsets)]
+                elif name == "feet":
+                    layers[name] = [feet_pose(pose, flat) for pose in converted]
+                else:
+                    shades = shades_of(flat)
+                    layers[name] = [bottom_pose(pose, shades) for pose in converted]
                 layer_tones[name] = part_tones
         for name, images in layers.items():
+            if only is not None and targets[name] not in only:
+                continue
             part_run = None
             if run is not None and name in run_only:
                 part_run = run_only[name]
@@ -408,7 +488,54 @@ def main():
                         part_run.append([shirt_frame(image, frame, dx, dy) for frame, (dx, dy) in zip(frames, row)])
                     else:
                         part_run.append([shifted(image, dx, dy) for dx, dy in row])
-            save(images, HERE / "parts" / targets[name], drop, part_run, run_drop)
+            save(images, HERE / "parts" / targets[name], drop, part_run, run_drop, name == "headwear")
+
+
+def cut_under_hat(hair, hat):
+    """O cabelo de um quadro sem o que fica acima da linha de baixo do chapéu: em cada coluna do chapéu,
+    a linha dele mais baixa; nas de fora, a da ponta mais perto, descendo CUT_SLOPE por coluna. O alto que
+    sobra à mostra vira contorno."""
+    out = hair.copy()
+    bottoms = {}
+    for x in range(CELL):
+        rows = [y for y in range(CELL) if hat.getpixel((x, y))[3]]
+        if rows:
+            bottoms[x] = max(rows)
+    if not bottoms:
+        return out
+    left, right = min(bottoms), max(bottoms)
+    for x in range(CELL):
+        if x in bottoms:
+            cut = bottoms[x]
+        elif x < left:
+            cut = bottoms[left] + (left - x) * CUT_SLOPE
+        elif x > right:
+            cut = bottoms[right] + (x - right) * CUT_SLOPE
+        else:
+            continue
+        cut = min(cut, CELL - 1)
+        for y in range(cut + 1):
+            out.putpixel((x, y), (0, 0, 0, 0))
+        below = cut + 1
+        if below < CELL and out.getpixel((x, below))[3] and hair.getpixel((x, cut))[3] and not hat.getpixel((x, cut))[3]:
+            out.putpixel((x, below), OUTLINE + (255,))
+    return out
+
+
+def short_hair(hair_slug, hat_slug):
+    """As folhas _short do cabelo, cortadas quadro a quadro pelo chapéu já gravado em parts/: as do
+    DEFAULT_SHORT_HAT valem para todo chapéu sem corte próprio; as dos outros levam o slug dele."""
+    suffix = "_short" if hat_slug == DEFAULT_SHORT_HAT else f"_short_{hat_slug}"
+    for anim in ("idle", "run"):
+        hair = Image.open(HERE / "parts" / hair_slug / f"{anim}.png").convert("RGBA")
+        hat = Image.open(HERE / "parts" / hat_slug / f"{anim}.png").convert("RGBA")
+        out = Image.new("RGBA", hair.size)
+        for top in range(0, hair.height, CELL):
+            for left in range(0, hair.width, CELL):
+                box = (left, top, left + CELL, top + CELL)
+                out.alpha_composite(cut_under_hat(hair.crop(box), hat.crop(box)), (left, top))
+        out.save(HERE / "parts" / hair_slug / f"{anim}{suffix}.png")
+    print("gravado", f"parts/{hair_slug}/*{suffix}.png")
 
 
 def option(args, name):

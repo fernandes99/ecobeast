@@ -38,7 +38,11 @@ Depois, o dono mandou a corrida do corpo (Running, no zip `Tiny_top-down_RPG_ove
 - **RF-11:** No lugar obrigatório (o rosto), a peça vestida sem folha de adulto dá lugar à primeira do lugar que tem, no `TamerSprite`; a Aparência veste o Rosto 1 quando o rascunho fica sem rosto.
 - **RF-12:** O Correndo do PixelLab: `from_pixellab.py ... --run <zip>` lê a animação Running (`Idle/animations/Running/<direção>/frame_*.png`, 8 quadros de 44×44, postos no meio do quadro de 48) e grava o `run.png` de 8 quadros do corpo e de cada peça. Em cada quadro, a cabeça é achada pela pose parada (as linhas 9 a 22, pelo brilho de cada pixel, a até 8 pixels), e o cabelo e o rosto vão com ela; a camiseta vai também, cortada no contorno do corpo do quadro, e a pele do tronco que sobra vira o tom da camiseta, só na largura que ela tem em cada linha e até o fim da cueca. Os tons do corpo são os da pose parada, e o pé mais baixo de todos os quadros fica na última linha. Uma peça feita pelo PixelLab sobre a corrida entra por `--run-part <lugar>=<zip>` (a folha de `items/` do zip, 8 quadros de 44 por linha, uma linha por direção, na ordem S SE E NE N NW W SW), nos tons da pose parada da peça, no lugar da adaptação; a Camiseta usa a dela. O `TamerSprite` mantém o tempo de cada quadro do Correndo (`RUN_FRAME_SECONDS`, 0,06 s, o das 6 de antes, `run_seconds`), e o F6 e o F1 também.
 - **RF-13:** A Calça (`pants`, 13) vem do PixelLab: `--run-part bottom=<zip>#basic_pant ... bottom=pants` usa a folha do item `basic_pant` no Correndo, e o Parado é desenhado pelo script (`bottom_pose`): o quadril na largura da cueca (a mão ao lado fica de fora), as pernas que tocam a linha de cima até o tornozelo (as 2 últimas linhas do corpo, `FEET_ROWS`, ficam de pele), e os tons da pele e da cueca trocados pelos da calça na corrida (o mais usado e os mais escuros, `shades_of`). A Calça volta à Aparência; a Bermuda e a Saia continuam no backup.
-- **RF-09:** O `hand_drawn.json` ganha o Curto e a Camiseta, para o `make_wardrobe.gd` não gravar por cima da arte nova.
+- **RF-14:** O Boné (`cap`, 7), o Chapéu de palha (`straw_hat`, 8) e o Tênis (`sneakers`, 16) vêm do PixelLab, feitos sobre a mesma corrida (o zip `Idle-Running (2).zip`, os itens `a_simple_cap`, `straw_hat` e `low-top_sneakers`), e voltam à Aparência. O Correndo é a folha do item; o Parado é montado pelo script: o do chapéu (`--run-part headwear=...`) é o 1º quadro da corrida (`HEADWEAR_FRAME`) levado de volta pelo deslocamento da cabeça, e respira inteiro com ela (sem o corte no pescoço, porque a aba passa da linha 23); o do calçado (`--run-part feet=...`, `feet_pose`) são as 3 últimas linhas do corpo (`SHOE_ROWS`, o pé), cada tom da pele no tom da peça mais perto e o mais claro do pé no mais claro da peça. `--only <slug>,...` grava só essas peças, sem o corpo, para não regravar o que o dono editou no F6; os dois chapéus são duas rodadas, uma com `headwear=cap` e outra com `headwear=straw_hat`.
+- **RF-15:** O cabelo sob o chapéu: o dono viu o Curto inteiro saindo por cima e pelos lados do Boné e pediu que "seja cortado a parte de cima do cabelo de uma forma que não fique estranha". `from_pixellab.py --short hair_short=cap` grava o `idle_short.png` e o `run_short.png` do Curto, que o `TamerSprite` já usa sob um chapéu com `hair_cut` `top` (o Boné e o Chapéu de palha), cortados quadro a quadro pelas folhas do Boné, o menor dos dois: em cada coluna do chapéu, some o cabelo até a linha mais baixa dele; nas de fora, até a da ponta mais perto, descendo 1 linha por coluna de distância (`CUT_SLOPE`), e o pixel de cabelo logo abaixo de um corte à mostra vira contorno. O Chapéu de palha, de aba maior, usa o mesmo corte. A folha `_short` abre no F6 para retoque; rodar o `--short` de novo grava por cima.
+- **RF-16:** O Espetado (`hair_spiky`, 4) vem do PixelLab, de um zip avulso só com as rotações (`a_voluminous_mop_of_messy_spiky_charcoal.zip`, 8 quadros de 48 numa linha, na ordem S SE E NE N NW W SW, feitos sobre o mesmo corpo): `--layer hair=<zip> --only hair_spiky hair=hair_spiky` usa as rotações no lugar da camada do paperdoll, e no Correndo o cabelo segue a cabeça, como o Curto. O `_short` dele sai do `--short hair_spiky=cap` (RF-15), e o Espetado volta à Aparência. Todo cabelo novo ganha o seu `_short` no mesmo passo.
+- **RF-17:** O corte de cada chapéu: o dono viu a frente sob o Chapéu de palha estranha (ele fica mais alto na cabeça que o Boné, e o corte pelo Boné deixava a testa careca embaixo da aba, com restos finos de cabelo no rosto). Um chapéu pode ter o seu corte, as folhas `idle_short_<chapéu>.png` e `run_short_<chapéu>.png` do cabelo, que o `TamerSprite` prefere sob esse chapéu (`short_suffix_of`), caindo no `_short` sem elas. `--short <cabelo>=<chapéu>` grava o `_short` com o Boné (`DEFAULT_SHORT_HAT`) e o `_short_<chapéu>` com os outros; o Curto e o Espetado ganharam o `_short_straw_hat`, com a franja e as laterais por baixo da aba. O F6 lista essas folhas no menu Folha como "Curta (<chapéu>)", para todo chapéu com `hair_cut` `top`.
+- **RF-09:** O `hand_drawn.json` ganha o Curto e a Camiseta, para o `make_wardrobe.gd` não gravar por cima da arte nova, e depois o Boné, o Chapéu de palha e o Espetado (o Tênis já estava).
 
 ## Critérios de aceite
 
@@ -50,7 +54,7 @@ Depois, o dono mandou a corrida do corpo (Running, no zip `Tiny_top-down_RPG_ove
 ## Desenho técnico
 
 - `client/assets/tamer/from_pixellab.py`, `client/assets/tamer/backup/2026-11-29/`, `client/assets/tamer/hand_drawn.json` e as folhas em `bodies/` e `parts/`.
-- `client/ui/components/sheet_sprite.gd`, `tamer_sprite.gd`, `tamer_editor.gd`, `npc_sprite.gd` e `palette_swap.gdshader`.
+- `client/ui/components/sheet_sprite.gd`, `tamer_sprite.gd` (o corte por chapéu, RF-17), `tamer_editor.gd`, `npc_sprite.gd` e `palette_swap.gdshader`.
 - `client/screens/exploration/exploration_screen.gd` e `client/tools/content_viewer/file_preview.gd`.
 - `client/tools/wardrobe_editor/` (`wardrobe_sheet.gd`, `wardrobe_canvas.gd`, `wardrobe_frames.gd`, `wardrobe_preview.gd` e `wardrobe_editor.gd`).
 
@@ -68,6 +72,10 @@ O `--check-only` do Godot nos scripts mexidos e uma cena temporária que monta o
 - [x] A respiração do Parado (RF-04).
 - [x] O Correndo do PixelLab (RF-12).
 - [x] A Calça (RF-13).
+- [x] O Boné, o Chapéu de palha e o Tênis (RF-14).
+- [x] O Curto cortado sob o chapéu (RF-15).
+- [x] O Espetado e o seu `_short` (RF-16).
+- [x] O corte próprio do Chapéu de palha (RF-17).
 
 ## Notas
 

@@ -57,9 +57,12 @@ func set_appearance(appearance: TamerAppearance) -> void:
 	var part_folder := CHILD_PART_FOLDER if is_child_body(body) else PART_FOLDER
 
 	var hair_cut := "none"
+	var hat_slug := ""
 	for part: Dictionary in appearance.parts:
 		if _slot_slug(part) == HEADWEAR_SLOT:
-			hair_cut = GameData.get_row("appearance_parts", part["part_id"]).get("hair_cut", "none")
+			var hat := GameData.get_row("appearance_parts", part["part_id"])
+			hair_cut = hat.get("hair_cut", "none")
+			hat_slug = hat.get("slug", "")
 	for part: Dictionary in appearance.parts:
 		var row := GameData.get_row("appearance_parts", part["part_id"])
 		if row.is_empty():
@@ -69,8 +72,12 @@ func set_appearance(appearance: TamerAppearance) -> void:
 		if _slot_slug(part) == HAIR_SLOT:
 			if hair_cut == "all":
 				continue
-			if hair_cut == "top" and frames_for(folder, SHORT_SUFFIX) != null:
-				front = frames_for(folder, SHORT_SUFFIX)
+			if hair_cut == "top":
+				var cut := frames_for(folder, short_suffix_of(hat_slug))
+				if cut == null:
+					cut = frames_for(folder, SHORT_SUFFIX)
+				if cut != null:
+					front = cut
 		if front == null:
 			front = _required_fallback(row, part_folder)
 		if front == null:
@@ -80,6 +87,11 @@ func set_appearance(appearance: TamerAppearance) -> void:
 		if back != null:
 			_add_layer(back, true, part["palette_id"])
 	_sync_layers()
+
+
+## O cabelo cortado só para um chapéu, que fica noutra altura (tamer-looks/07 RF-17).
+static func short_suffix_of(hat_slug: String) -> String:
+	return "%s_%s" % [SHORT_SUFFIX, hat_slug]
 
 
 static func is_child_body(body: Dictionary) -> bool:
