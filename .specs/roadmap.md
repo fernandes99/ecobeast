@@ -122,6 +122,10 @@ O que vem depois do MVP de estrutura (entrada, escolha do inicial e Hub). Cada l
 | 105 | `hidden-items` | Itens escondidos no mapa sorteado, como os itens no chão das ilhas (`auralis/09`), mas sorteados pelo servidor | explore-intro | planejada |
 | 106 | `wild-arenas` | Arenas e insígnias que só existem no mapa sorteado, raras de achar, fora das 12 da Liga | explore-intro, arenas-league | planejada |
 | 107 | `wild-tamers` | Domadores únicos do mapa sorteado: raros, com nome, equipe e fala próprios, além dos sorteados de hoje | explore-intro, npc-tamers | planejada |
+| 108 | [`competitive`](competitive/) | O competitivo assíncrono: o botão Batalha, o time de batalha de 3, a Glória, a busca por Glória e nível com o Domador sombra, a luta 3×3 contra o time de outro jogador jogado pela IA e o histórico de ataques e defesas | board-battle, npc-tamers, arenas-league | planejada |
+| 109 | `ranked-ladder` | O ranking dos melhores em Glória, as divisões (Bronze, Prata...) e as temporadas | competitive | planejada |
+| 110 | `ranked-rewards` | As recompensas do competitivo (moedas, XP de Domador) e, se preciso, o limite ou o escudo das defesas perdidas | competitive | planejada |
+| 111 | `live-pvp` | A luta em tempo real entre dois jogadores | competitive | planejada |
 
 ## Pós-lançamento (do GDD)
 
