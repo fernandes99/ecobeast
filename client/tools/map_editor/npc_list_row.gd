@@ -14,12 +14,16 @@ const DESCRIPTION_FONT_SIZE := 16
 const DISABLED_ALPHA := 0.45
 
 var npc_id := 0
+## O selo de onde ele está posto: "No mapa" na ilha, "Na sala" num interior (arena-rooms/02).
+var place_word := "No mapa"
+var place_hint := "Já está nesta ilha. Clicar escolhe o primeiro dele no mapa."
 var button: Button
 var name_text := ""
 var description := ""
 var _placed_chip: Label
 var _quests_chip: Label
 var _tamer_chip: Label
+var _about: Label
 
 
 func _init(id: int, button_group: ButtonGroup) -> void:
@@ -64,9 +68,9 @@ func _init(id: int, button_group: ButtonGroup) -> void:
 	_tamer_chip.text = "Domador"
 	_tamer_chip.visible = false
 	top.add_child(_tamer_chip)
-	var about := _label(description, UiPalette.TEXT_SECONDARY)
-	about.add_theme_font_size_override(&"font_size", DESCRIPTION_FONT_SIZE)
-	texts.add_child(about)
+	_about = _label(description, UiPalette.TEXT_SECONDARY)
+	_about.add_theme_font_size_override(&"font_size", DESCRIPTION_FONT_SIZE)
+	texts.add_child(_about)
 
 	button.disabled = not _has_art(id)
 	if button.disabled:
@@ -77,20 +81,32 @@ func _init(id: int, button_group: ButtonGroup) -> void:
 ## Quantas vezes está no mapa e quantas missões dá; -1 é "ainda sem a lista".
 func set_counts(placed: int, quests: int) -> void:
 	_placed_chip.visible = placed > 0
-	_placed_chip.text = "No mapa" if placed == 1 else "No mapa ×%d" % placed
+	_placed_chip.text = place_word if placed == 1 else "%s ×%d" % [place_word, placed]
 	_quests_chip.visible = quests > 0
 	_quests_chip.text = "%d missão" % quests if quests == 1 else "%d missões" % quests
 	var lines: Array[String] = [name_text, description]
 	if button.disabled:
 		lines.append("Sem as folhas assets/creatures/%s/explore/idle.png e walk.png." % NpcSprite.slug_of(npc_id))
 	elif placed > 0:
-		lines.append("Já está nesta ilha. Clicar escolhe o primeiro dele no mapa.")
+		lines.append(place_hint)
 	button.tooltip_text = "\n".join(lines)
 
 
 ## Domador fixo da ilha aberta (npc-fixed-teams/01).
 func set_tamer(on: bool) -> void:
 	_tamer_chip.visible = on
+
+
+## O selo de quem luta, com o texto e a cor dele: "Mestre", "Domador · 3" (arena-rooms/02).
+func set_tamer_label(text: String, color: Color) -> void:
+	_tamer_chip.visible = not text.is_empty()
+	_tamer_chip.text = text
+	(_tamer_chip.get_theme_stylebox(&"normal") as StyleBoxFlat).bg_color = color
+
+
+## A linha de baixo; vazia volta à descrição do catálogo.
+func set_subtitle(text: String) -> void:
+	_about.text = text if not text.is_empty() else description
 
 
 func is_tamer() -> bool:

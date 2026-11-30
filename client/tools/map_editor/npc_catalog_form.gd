@@ -117,6 +117,13 @@ func set_target(id: int) -> void:
 	_remove_button.tooltip_text = "Apaga %s do catálogo, se ele não estiver em uso." % npc_name if id > 0 else "Escolha um NPC na lista."
 
 
+## Abre o formulário de um NPC (0 é o novo), como o Editar e o + Novo NPC.
+func open_form(id: int) -> void:
+	if id > 0:
+		set_target(id)
+	_open(id)
+
+
 func is_open() -> bool:
 	return _editing >= 0
 

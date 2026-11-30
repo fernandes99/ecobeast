@@ -14,9 +14,6 @@ signal quests_requested(npc_id: int, quest_id: int)
 const DIALOGUE_HEIGHT := 140.0
 const NO_ACTION := 0
 const DIALOGUE_STEP := "Diálogo do NPC"
-const APPEARANCE_SCREEN := "res://screens/appearance/appearance_screen.tscn"
-const APPEARANCE_WINDOW_SIZE := Vector2i(540, 960)
-const LISTEN_FALLBACK := "Olá! Tudo bem por aqui?"
 const TAMER_TIP := "Faz deste NPC um Domador da ilha, com o formato e a equipe. Grava na hora, fora do desfazer."
 const TAMER_SAVE_FIRST := "Salve a ilha antes de pôr um Domador."
 
@@ -45,10 +42,9 @@ var _mark_button: Button
 var _dialogue: TextEdit
 var _action_option: OptionButton
 var _appearance_button: Button
-var _voice_option: OptionButton
+var _voice: NpcVoiceRow
 var _tamer_button: Button
 var _tamers: Dictionary[int, bool] = {}
-var _preview: TamerGreetingPanel
 var _group := ButtonGroup.new()
 var _catalog: NpcCatalogForm
 
@@ -183,37 +179,11 @@ func _build_quest_box() -> void:
 
 ## A voz do NPC do catálogo e o Ouvir, com a fala numa caixa pequena (dialogue-voices/03).
 func _build_voice_row() -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 6)
-	_selected_box.add_child(row)
-	var label := Label.new()
-	label.text = "Voz"
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(label)
-	_voice_option = OptionButton.new()
-	_voice_option.focus_mode = Control.FOCUS_NONE
-	for voice: Dictionary in GameData.get_rows("voices"):
-		_voice_option.add_item(str(voice.get("name", "")), int(voice.get("id", 0)))
-	_voice_option.item_selected.connect(_on_voice_selected)
-	row.add_child(_voice_option)
-	var listen := Button.new()
-	listen.text = "Ouvir"
-	listen.icon = load(MapEditor.ICONS % "play") as Texture2D
-	listen.expand_icon = false
-	listen.add_theme_constant_override(&"icon_max_width", 16)
-	listen.focus_mode = Control.FOCUS_NONE
-	listen.tooltip_text = "Toca a primeira fala do NPC com a voz da lista."
-	listen.pressed.connect(_listen)
-	row.add_child(listen)
-	var note := Label.new()
-	note.text = "A voz vale para este NPC em todas as ilhas."
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.add_theme_color_override(&"font_color", UiPalette.TEXT_SECONDARY)
-	_selected_box.add_child(note)
-	_preview = TamerGreetingPanel.new()
-	_preview.hide()
-	_preview.tapped.connect(_preview.close)
-	_selected_box.add_child(_preview)
+	_voice = NpcVoiceRow.new()
+	_voice.dialogue_of = func() -> String:
+		return str(_draft.npcs[selected].get("dialogue", "")) if _draft != null and selected >= 0 else ""
+	_voice.message.connect(func(text: String, error: bool) -> void: message.emit(text, error))
+	_selected_box.add_child(_voice)
 
 
 func _build_list() -> void:
@@ -263,7 +233,7 @@ func select(index: int) -> void:
 		index = -1
 	if index != selected:
 		marking = false
-		_preview.close()
+		_voice.close_preview()
 	selected = index
 	if index >= 0:
 		npc_id = int(_draft.npcs[index].get("npc_id", 0))
@@ -282,7 +252,7 @@ func refresh() -> void:
 	var npc: Dictionary = _draft.npcs[selected]
 	var row := GameData.get_npc(int(npc.get("npc_id", 0)))
 	_appearance_button.visible = TamerAppearance.for_npc(int(npc.get("npc_id", 0))) != null
-	_voice_option.select(maxi(0, _voice_option.get_item_index(int(row.get("voice_id", 0)))))
+	_voice.set_npc(int(npc.get("npc_id", 0)))
 	_tamer_button.disabled = _draft.id <= 0
 	_tamer_button.tooltip_text = TAMER_TIP if _draft.id > 0 else TAMER_SAVE_FIRST
 	var coord := _draft.npc_coord(selected)
@@ -514,61 +484,14 @@ func _selected_npc_id() -> int:
 	return int(_draft.npcs[selected].get("npc_id", 0)) if _draft != null and selected >= 0 else 0
 
 
-func _on_voice_selected(item: int) -> void:
-	var id := _selected_npc_id()
-	if id <= 0:
-		return
-	var before := int(GameData.get_npc(id).get("voice_id", 0))
-	var voice_id := _voice_option.get_item_id(item)
-	if voice_id == before:
-		return
-	_voice_option.disabled = true
-	var response := await EditorApi.set_npc_voice(id, voice_id)
-	_voice_option.disabled = false
-	var npc_name := str(GameData.get_npc(id).get("name", ""))
-	if not response.ok:
-		if _selected_npc_id() == id:
-			_voice_option.select(maxi(0, _voice_option.get_item_index(before)))
-		message.emit(response.error, true)
-		return
-	GameData.set_npc_voice(id, voice_id)
-	message.emit("Voz de %s: %s." % [npc_name, GameData.get_voice(voice_id).get("name", "")], false)
-
-
-func _listen() -> void:
-	var id := _selected_npc_id()
-	if id <= 0:
-		return
-	var npc := MapNpc.new()
-	npc.dialogue = str(_draft.npcs[selected].get("dialogue", ""))
-	var lines := npc.lines()
-	var text := lines[0] if not lines.is_empty() else LISTEN_FALLBACK
-	var voice := GameData.get_voice(_voice_option.get_selected_id())
-	_preview.say("%s: %s" % [GameData.get_npc(id).get("name", ""), text], voice)
-
-
 ## A tela Aparência no modo NPC, numa janela por cima do editor.
 func _open_appearance() -> void:
 	if _draft == null or selected < 0:
 		return
-	var id := int(_draft.npcs[selected].get("npc_id", 0))
-	var window := Window.new()
-	window.title = "Aparência de %s" % GameData.get_npc(id).get("name", "")
-	window.size = APPEARANCE_WINDOW_SIZE
-	window.exclusive = true
-	var screen: Control = (load(APPEARANCE_SCREEN) as PackedScene).instantiate()
-	screen.call(&"setup", {"npc_id": id})
-	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	window.add_child(screen)
-	screen.connect(&"closed", func(saved: bool) -> void:
-		window.queue_free()
-		if saved:
-			_build_list()
-			refresh()
-			looks_changed.emit())
-	window.close_requested.connect(window.queue_free)
-	add_child(window)
-	window.popup_centered()
+	NpcAppearanceWindow.open(self, int(_draft.npcs[selected].get("npc_id", 0)), func() -> void:
+		_build_list()
+		refresh()
+		looks_changed.emit())
 
 
 func _open_tamer() -> void:

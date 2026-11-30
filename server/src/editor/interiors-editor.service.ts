@@ -18,15 +18,18 @@ import type {
 import { InteriorsService } from '../interiors/interiors.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type {
+  InteriorIslandsDto,
   InteriorListDto,
   NewInteriorDto,
 } from './interiors-editor.dto.js';
+import { islandName } from './tamers-editor.service.js';
 
 export const EDITOR_INTERIOR_NOT_FOUND = 'Interior não encontrado.';
 export const INTERIOR_IN_USE = 'Uma peça de ilha leva a esse interior.';
 const MAX_ID = 2_147_483_647;
 const CHUNK = 2_000;
 const TRANSACTION = { maxWait: 10_000, timeout: 60_000 };
+const MAP_KINDS = ['draft', 'published'];
 
 @Injectable()
 export class InteriorsEditorService {
@@ -135,17 +138,19 @@ export class InteriorsEditorService {
       }
       // Numa inserção só, o serial cresce na ordem do corpo, que é a ordem de desenho.
       await tx.interiorObject.createMany({
-        data: body.objects.map(({ x, y, sheet, col, row, width, height, action_type_id }) => ({
-          interiorId: id,
-          x,
-          y,
-          sheet,
-          col,
-          row,
-          width,
-          height,
-          actionTypeId: action_type_id,
-        })),
+        data: body.objects.map(
+          ({ x, y, sheet, col, row, width, height, action_type_id }) => ({
+            interiorId: id,
+            x,
+            y,
+            sheet,
+            col,
+            row,
+            width,
+            height,
+            actionTypeId: action_type_id,
+          }),
+        ),
       });
       await tx.interiorBlock.createMany({
         data: body.blocks.map(({ x, y }) => ({ interiorId: id, x, y })),
@@ -162,6 +167,26 @@ export class InteriorsEditorService {
       });
     }, TRANSACTION);
     return this.read(id);
+  }
+
+  /** As ilhas cujos prédios abrem a sala: os Domadores da sala são dessas ilhas (arena-rooms/02). */
+  async islands(id: number): Promise<InteriorIslandsDto> {
+    await this.ensure(id);
+    const rows = await this.prisma.island.findMany({
+      where: {
+        maps: {
+          some: {
+            kind: { in: MAP_KINDS },
+            props: { some: { interiorId: id } },
+          },
+        },
+      },
+      orderBy: { id: 'asc' },
+      select: { id: true, maps: { select: { kind: true, name: true } } },
+    });
+    return {
+      islands: rows.map((row) => ({ id: row.id, name: islandName(row.maps) })),
+    };
   }
 
   async remove(id: number): Promise<void> {

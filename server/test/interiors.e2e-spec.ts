@@ -10,8 +10,9 @@ import { createTestTokens, TestTokens } from './support/tokens.js';
 // As salas dos interiores (interiors/01). Cria as próprias salas e as apaga no fim;
 // a sala 1, o Refúgio, só é lida.
 
-const GRANDPA = 3;
-const DOOR_MESSAGE = 'A porta precisa estar num quadrado de chão, sem bloqueio.';
+const TOME = 7;
+const DOOR_MESSAGE =
+  'A porta precisa estar num quadrado de chão, sem bloqueio.';
 
 interface Tile {
   layer: string;
@@ -26,7 +27,14 @@ function floorOf(width: number, height: number): Tile[] {
   const tiles: Tile[] = [];
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      tiles.push({ layer: 'floor', x, y, sheet: 'walls_floor', col: 4, row: 9 });
+      tiles.push({
+        layer: 'floor',
+        x,
+        y,
+        sheet: 'walls_floor',
+        col: 4,
+        row: 9,
+      });
     }
   }
   return tiles;
@@ -63,11 +71,26 @@ describe('Interiores (e2e)', () => {
       door: { x: 4, y: 5 },
       tiles: floorOf(8, 6),
       objects: [
-        { x: 1, y: 1, sheet: 'interior', col: 0, row: 0, width: 2, height: 2, action_type_id: refugeAction },
+        {
+          x: 1,
+          y: 1,
+          sheet: 'interior',
+          col: 0,
+          row: 0,
+          width: 2,
+          height: 2,
+          action_type_id: refugeAction,
+        },
       ],
       blocks: [{ x: 1, y: 2 }],
       npcs: [
-        { npc_id: GRANDPA, x: 5, y: 2, dialogue: 'Olá!', action_type_id: refugeAction },
+        {
+          npc_id: TOME,
+          x: 5,
+          y: 2,
+          dialogue: 'Olá!',
+          action_type_id: refugeAction,
+        },
       ],
     };
     change(room);
@@ -96,21 +119,35 @@ describe('Interiores (e2e)', () => {
 
   describe('o jogo', () => {
     it('traz o Refúgio, o hospital, com a porta num chão livre e a máquina de cura', async () => {
-      const response = await request(server()).get('/v1/interiors/1').set(auth()).expect(200);
+      const response = await request(server())
+        .get('/v1/interiors/1')
+        .set(auth())
+        .expect(200);
       const room = response.body;
       expect(room.id).toBe(1);
       expect(room.name).toBe('Refúgio');
       const layers = new Set((room.tiles as Tile[]).map(({ layer }) => layer));
-      expect([...layers].sort()).toEqual(['floor', 'floor_detail', 'wall', 'wall_detail']);
+      expect([...layers].sort()).toEqual([
+        'floor',
+        'floor_detail',
+        'wall',
+        'wall_detail',
+      ]);
       expect(room.objects.length).toBeGreaterThan(0);
       expect(room.blocks.length).toBeGreaterThan(0);
       expect(room.objects).toContainEqual(
-        expect.objectContaining({ sheet: 'refuge', width: 5, height: 2, action_type_id: refugeAction }),
+        expect.objectContaining({
+          sheet: 'refuge',
+          width: 5,
+          height: 2,
+          action_type_id: refugeAction,
+        }),
       );
       const door = room.door as { x: number; y: number };
       expect(
         (room.tiles as Tile[]).some(
-          ({ layer, x, y }) => layer === 'floor' && x === door.x && y === door.y,
+          ({ layer, x, y }) =>
+            layer === 'floor' && x === door.x && y === door.y,
         ),
       ).toBe(true);
       expect(
@@ -141,12 +178,18 @@ describe('Interiores (e2e)', () => {
         .get('/v1/editor/interiors')
         .set(auth())
         .expect(200);
-      expect(response.body.interiors).toContainEqual({ id: 1, name: 'Refúgio' });
+      expect(response.body.interiors).toContainEqual({
+        id: 1,
+        name: 'Refúgio',
+      });
     });
 
     it('recusa quem não edita (403)', async () => {
       const other = await tokens.sign(randomUUID());
-      await request(server()).get('/v1/editor/interiors').set(auth(other)).expect(403);
+      await request(server())
+        .get('/v1/editor/interiors')
+        .set(auth(other))
+        .expect(403);
     });
 
     it('cria uma sala vazia com a porta no meio da linha de baixo', async () => {
@@ -188,13 +231,17 @@ describe('Interiores (e2e)', () => {
         .expect(200);
       expect(read.body).toEqual(second.body);
       expect(read.body.npcs[0]).toMatchObject({
-        npc_id: GRANDPA,
+        npc_id: TOME,
         x: 5,
         y: 2,
         dialogue: 'Olá!',
         action_type_id: refugeAction,
       });
-      expect(read.body.objects[0]).toMatchObject({ x: 1, y: 1, action_type_id: refugeAction });
+      expect(read.body.objects[0]).toMatchObject({
+        x: 1,
+        y: 1,
+        action_type_id: refugeAction,
+      });
     });
 
     it('recusa o objeto com uma ação que não existe', async () => {
@@ -204,11 +251,14 @@ describe('Interiores (e2e)', () => {
         .set(auth())
         .send(
           body((room) => {
-            (room.objects as Record<string, unknown>[])[0]!.action_type_id = 9_999;
+            (room.objects as Record<string, unknown>[])[0]!.action_type_id =
+              9_999;
           }),
         )
         .expect(400);
-      expect(response.body.message).toBe('O objeto tem uma ação que não existe.');
+      expect(response.body.message).toBe(
+        'O objeto tem uma ação que não existe.',
+      );
     });
 
     it('recusa a porta bloqueada e o tile fora da sala', async () => {
@@ -224,7 +274,14 @@ describe('Interiores (e2e)', () => {
         .set(auth())
         .send(
           body((room) =>
-            (room.tiles as Tile[]).push({ layer: 'wall', x: 8, y: 0, sheet: 'walls_floor', col: 1, row: 1 }),
+            (room.tiles as Tile[]).push({
+              layer: 'wall',
+              x: 8,
+              y: 0,
+              sheet: 'walls_floor',
+              col: 1,
+              row: 1,
+            }),
           ),
         )
         .expect(400);
@@ -242,8 +299,14 @@ describe('Interiores (e2e)', () => {
 
     it('apaga a sala', async () => {
       const id = await newRoom();
-      await request(server()).delete(`/v1/editor/interiors/${id}`).set(auth()).expect(204);
-      await request(server()).get(`/v1/editor/interiors/${id}`).set(auth()).expect(404);
+      await request(server())
+        .delete(`/v1/editor/interiors/${id}`)
+        .set(auth())
+        .expect(204);
+      await request(server())
+        .get(`/v1/editor/interiors/${id}`)
+        .set(auth())
+        .expect(404);
     });
   });
 
@@ -253,9 +316,13 @@ describe('Interiores (e2e)', () => {
       { q: 1, r: 0, biome: 'temperate', height: 1, variant: 1 },
     ];
 
-    async function island(interiorId: number): Promise<{ id: number; draft: Record<string, unknown> }> {
+    async function island(
+      interiorId: number,
+    ): Promise<{ id: number; draft: Record<string, unknown> }> {
       const house = (
-        await prisma.propType.findUniqueOrThrow({ where: { slug: 'big_house' } })
+        await prisma.propType.findUniqueOrThrow({
+          where: { slug: 'big_house' },
+        })
       ).id;
       const draft = {
         name: 'Ilha da sala e2e',
@@ -290,10 +357,16 @@ describe('Interiores (e2e)', () => {
     it('guarda a sala da peça no rascunho e na publicação', async () => {
       const room = await newRoom();
       const { id } = await island(room);
-      const read = await request(server()).get(`/v1/editor/islands/${id}`).set(auth()).expect(200);
+      const read = await request(server())
+        .get(`/v1/editor/islands/${id}`)
+        .set(auth())
+        .expect(200);
       expect(read.body.props[0].interior_id).toBe(room);
 
-      await request(server()).post(`/v1/editor/islands/${id}/publish`).set(auth()).expect(200);
+      await request(server())
+        .post(`/v1/editor/islands/${id}/publish`)
+        .set(auth())
+        .expect(200);
       const published = await prisma.islandProp.findFirstOrThrow({
         where: { islandMap: { islandId: id, kind: 'published' } },
       });
@@ -304,7 +377,10 @@ describe('Interiores (e2e)', () => {
       const room = await newRoom();
       const other = await newRoom();
       const { id, draft } = await island(room);
-      await request(server()).post(`/v1/editor/islands/${id}/publish`).set(auth()).expect(200);
+      await request(server())
+        .post(`/v1/editor/islands/${id}/publish`)
+        .set(auth())
+        .expect(200);
       (draft.props as Record<string, unknown>[])[0]!.interior_id = other;
       const saved = await request(server())
         .put(`/v1/editor/islands/${id}/draft`)
@@ -326,6 +402,30 @@ describe('Interiores (e2e)', () => {
       expect(response.body.message).toBe('Esse interior não existe.');
     });
 
+    it('lista as ilhas com um prédio que abre a sala (arena-rooms/02)', async () => {
+      const room = await newRoom();
+      const islandsOf = async (id: number) =>
+        (
+          await request(server())
+            .get(`/v1/editor/interiors/${id}/islands`)
+            .set(auth())
+            .expect(200)
+        ).body;
+      expect(await islandsOf(room)).toEqual({ islands: [] });
+      const first = await island(room);
+      const second = await island(room);
+      expect(await islandsOf(room)).toEqual({
+        islands: [
+          { id: first.id, name: 'Ilha da sala e2e' },
+          { id: second.id, name: 'Ilha da sala e2e' },
+        ],
+      });
+      await request(server())
+        .get('/v1/editor/interiors/999999/islands')
+        .set(auth())
+        .expect(404);
+    });
+
     it('não apaga a sala que só o rascunho de uma ilha usa (409)', async () => {
       const room = await newRoom();
       await island(room);
@@ -333,7 +433,9 @@ describe('Interiores (e2e)', () => {
         .delete(`/v1/editor/interiors/${room}`)
         .set(auth())
         .expect(409);
-      expect(response.body.message).toBe('Uma peça de ilha leva a esse interior.');
+      expect(response.body.message).toBe(
+        'Uma peça de ilha leva a esse interior.',
+      );
     });
   });
 });

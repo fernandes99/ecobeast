@@ -128,6 +128,8 @@ func save() -> bool:
 	_saved_version = _history.get_version()
 	_canvas.refresh_all()
 	_refresh_header()
+	_refresh_selection()
+	_npc_panel.set_room(_draft.interior.id)
 	_set_message(SAVED_TEXT)
 	await _load_list()
 	return true
@@ -192,6 +194,7 @@ func _set_draft(room: Interior) -> void:
 	if _draft != null:
 		_canvas.set_draft(_draft)
 	_canvas.visible = _draft != null
+	_npc_panel.set_room(room.id if room != null else 0)
 	_refresh_header()
 	_refresh_selection()
 
@@ -406,6 +409,9 @@ func _start_npc(cell: Vector2i) -> void:
 		return
 	if index < 0:
 		var values := _npc_panel.values()
+		if int(values["npc_id"]) <= 0:
+			_set_message("Escolha um NPC em \"Pôr um NPC\" antes.", true)
+			return
 		var dialogue := str(values["dialogue"])
 		if dialogue.is_empty():
 			dialogue = str(GameData.get_npc(int(values["npc_id"])).get("default_dialogue", ""))
@@ -634,6 +640,15 @@ func _build() -> void:
 	_palette.picked.connect(func(_sheet: String, _atlas: Vector2i, _size: Vector2i) -> void: _refresh_preview())
 	side.add_child(_palette)
 	_npc_panel.changed.connect(_on_npc_changed)
+	_npc_panel.select_requested.connect(func(index: int) -> void:
+		_selected_npc = index
+		_refresh_selection())
+	_npc_panel.remove_requested.connect(_delete_selected)
+	_npc_panel.message.connect(_set_message)
+	_npc_panel.catalog_changed.connect(func() -> void: _canvas.refresh_marks())
+	_npc_panel.save_room = save
+	_npc_panel.room_dirty = is_dirty
+	_npc_panel.current_room = func() -> Interior: return _draft.interior if _draft != null else null
 	side.add_child(_npc_panel)
 	_hover_label = Label.new()
 	_hover_label.theme_type_variation = &"SecondaryLabel"

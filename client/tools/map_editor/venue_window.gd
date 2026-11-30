@@ -1,24 +1,32 @@
 class_name VenueWindow
 extends Window
 
-## A janela Arena / Liga do painel da peça (arena-editor/02): marca o prédio com sala
-## como Arena, Liga ou nada na ilha aberta, gravada na hora no servidor, e abre a janela
-## Domador de cada NPC da sala.
+## A janela Arena / Liga (arena-editor/02, refeita na arena-rooms/03): marca a sala do
+## prédio como Arena, Liga ou nada na ilha, gravada na hora no servidor, e abre a janela
+## Domador de cada NPC da sala. Aberta pelo painel da peça no mapa e pela ferramenta NPC
+## do modo Interiores.
 
 signal saved(text: String)
 
-const WINDOW_SIZE := Vector2i(760, 820)
+const WINDOW_SIZE := Vector2i(1000, 900)
 const KINDS: Array[String] = ["none", "arena", "league"]
 const KIND_TITLES: Array[String] = ["Nada", "Arena", "Liga"]
+const KIND_ABOUT: Array[String] = ["Uma sala comum, sem insígnia.", "O Mestre e a insígnia da ilha.", "4 Guardiões e o Campeão."]
 const SYMBOLS: Array[String] = ["arena", "fire", "water", "flora", "earth", "wind", "volt", "ice", "metal", "toxin", "light", "shadow", "mind", "arcane", "beast"]
+const SYMBOL_NAMES: Array[String] = ["Arena", "Fogo", "Água", "Flora", "Terra", "Vento", "Volt", "Gelo", "Metal", "Toxina", "Luz", "Sombra", "Psíquico", "Arcano", "Instinto"]
 const MEMBER_TITLES: Array[String] = ["Guardião 1", "Guardião 2", "Guardião 3", "Guardião 4", "Campeão"]
 ## O padrão de `arenas.badge_color` no banco.
 const DEFAULT_COLOR := "#7A6FF0"
 const DEFAULT_BADGES := 12
-const SYMBOL_SIZE := 48.0
-const PREVIEW_SIZE := 96.0
+const SYMBOL_CELL := 60.0
+const SYMBOL_INSET := 7.0
+const PREVIEW_SIZE := 136.0
+const BADGE_COLUMN := 380.0
+const LABEL_WIDTH := 130.0
+const PORTRAIT_SCALE := 0.8
 const MAX_MARK_COUNT := 12
 const LOSS_PREFIX := "Isso apaga"
+const NONE_TEXT := "A sala fica comum: os NPCs dela conversam e podem lutar como Domadores, mas sem insígnia nem regra de Arena."
 
 var island_id := 0
 var interior_id := 0
@@ -39,8 +47,9 @@ var required_badges := DEFAULT_BADGES
 var members: Array[int] = [0, 0, 0, 0, 0]
 
 var _kind_buttons: Array[Button] = []
-var _arena_box: VBoxContainer
-var _league_box: VBoxContainer
+var _none_box: Control
+var _arena_box: Control
+var _league_box: Control
 var _orphans_box: VBoxContainer
 var _name_edit: LineEdit
 var _position_box: SpinBox
@@ -49,11 +58,15 @@ var _symbol_icons: Array[BadgeIcon] = []
 var _symbol_buttons: Array[Button] = []
 var _color_button: ColorPickerButton
 var _preview: BadgeIcon
-var _cap_check: CheckBox
+var _preview_name: Label
+var _preview_symbol: Label
+var _cap_check: CheckButton
 var _cap_box: SpinBox
 var _marks_box: VBoxContainer
 var _add_mark: Button
 var _boss_select: OptionButton
+var _boss_status: Label
+var _boss_team: Button
 var _league_name_edit: LineEdit
 var _badges_box: SpinBox
 var _member_selects: Array[OptionButton] = []
@@ -271,72 +284,74 @@ func _needs_team(id: int) -> String:
 
 
 func _build() -> void:
+	var background := Panel.new()
+	var back_style := StyleBoxFlat.new()
+	back_style.bg_color = UiPalette.BACKGROUND_DEEP
+	background.add_theme_stylebox_override(&"panel", back_style)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(background)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 16)
+		margin.add_theme_constant_override("margin_" + side, 18)
 	add_child(margin)
 	var outer := VBoxContainer.new()
-	outer.add_theme_constant_override(&"separation", 10)
+	outer.add_theme_constant_override(&"separation", 12)
 	margin.add_child(outer)
+
+	var kinds := HBoxContainer.new()
+	kinds.add_theme_constant_override(&"separation", 10)
+	outer.add_child(kinds)
+	var group := ButtonGroup.new()
+	for index in KINDS.size():
+		var button := _choice_button(KIND_TITLES[index], KIND_ABOUT[index], group)
+		var value := KINDS[index]
+		button.pressed.connect(func() -> void: set_kind(value))
+		kinds.add_child(button)
+		_kind_buttons.append(button)
+
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	outer.add_child(scroll)
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_theme_constant_override(&"separation", 10)
+	column.add_theme_constant_override(&"separation", 12)
 	scroll.add_child(column)
-
-	var kinds := HBoxContainer.new()
-	kinds.add_theme_constant_override(&"separation", 6)
-	column.add_child(kinds)
-	var group := ButtonGroup.new()
-	for index in KINDS.size():
-		var button := Button.new()
-		button.text = KIND_TITLES[index]
-		button.toggle_mode = true
-		button.button_group = group
-		button.focus_mode = Control.FOCUS_NONE
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var value := KINDS[index]
-		button.pressed.connect(func() -> void: set_kind(value))
-		kinds.add_child(button)
-		_kind_buttons.append(button)
-
 	_orphans_box = VBoxContainer.new()
+	_orphans_box.add_theme_constant_override(&"separation", 6)
 	column.add_child(_orphans_box)
-	_arena_box = VBoxContainer.new()
-	_arena_box.add_theme_constant_override(&"separation", 8)
-	column.add_child(_arena_box)
-	_build_arena()
-	_league_box = VBoxContainer.new()
-	_league_box.add_theme_constant_override(&"separation", 8)
-	column.add_child(_league_box)
-	_build_league()
-
-	column.add_child(HSeparator.new())
-	column.add_child(_title("NPCs da sala"))
+	var none_card := _card(column, "Sala comum")
+	none_card.add_child(_note(NONE_TEXT))
+	_none_box = none_card.get_parent()
+	_build_arena(column)
+	_build_league(column)
+	var npcs := _card(column, "NPCs da sala", "Quem luta precisa ser Domador, com a equipe. O botão Equipe abre a janela Domador.")
 	_npcs_box = VBoxContainer.new()
-	column.add_child(_npcs_box)
+	_npcs_box.add_theme_constant_override(&"separation", 6)
+	npcs.add_child(_npcs_box)
 
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override(&"separation", 10)
+	outer.add_child(footer)
 	_error = Label.new()
 	_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_error.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_error.add_theme_color_override(&"font_color", UiPalette.DANGER)
-	_error.visible = false
-	outer.add_child(_error)
-	var buttons := HBoxContainer.new()
-	buttons.alignment = BoxContainer.ALIGNMENT_END
-	buttons.add_theme_constant_override(&"separation", 8)
-	outer.add_child(buttons)
+	footer.add_child(_error)
 	_cancel = Button.new()
 	_cancel.text = "Cancelar"
+	_cancel.theme_type_variation = &"OutlineButton"
+	_cancel.focus_mode = Control.FOCUS_NONE
+	_cancel.custom_minimum_size.x = 150.0
 	_cancel.pressed.connect(queue_free)
-	buttons.add_child(_cancel)
+	footer.add_child(_cancel)
 	_save = Button.new()
 	_save.text = "Salvar"
+	_save.focus_mode = Control.FOCUS_NONE
+	_save.custom_minimum_size.x = 170.0
 	_save.pressed.connect(_on_save)
-	buttons.add_child(_save)
+	footer.add_child(_save)
 	_confirm = ConfirmationDialog.new()
 	_confirm.ok_button_text = "Apagar e salvar"
 	_confirm.confirmed.connect(func() -> void: _send(true))
@@ -344,66 +359,39 @@ func _build() -> void:
 	close_requested.connect(queue_free)
 
 
-func _build_arena() -> void:
-	var name_row := _row(_arena_box, "Nome")
+func _build_arena(parent: Control) -> void:
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override(&"separation", 12)
+	parent.add_child(columns)
+	_arena_box = columns
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_theme_constant_override(&"separation", 12)
+	columns.add_child(left)
+
+	var identity := _card(left, "Identidade")
 	_name_edit = LineEdit.new()
 	_name_edit.max_length = 40
+	_name_edit.placeholder_text = "Arena de Pedra"
 	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_name_edit.text_changed.connect(func(text: String) -> void: arena_name = text)
-	name_row.add_child(_name_edit)
-	var position_row := _row(_arena_box, "Ordem na ilha")
+	_name_edit.text_changed.connect(func(text: String) -> void:
+		arena_name = text
+		_refresh_preview())
+	_field(identity, "Nome", _name_edit)
 	_position_box = _spin(1, 99)
 	_position_box.value_changed.connect(func(value: float) -> void: arena_position = int(value))
-	position_row.add_child(_position_box)
-	_positions_label = Label.new()
-	_positions_label.theme_type_variation = &"SecondaryLabel"
-	_positions_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_arena_box.add_child(_positions_label)
+	_field(identity, "Ordem na ilha", _position_box)
+	_positions_label = _note("")
+	identity.add_child(_positions_label)
 
-	_arena_box.add_child(_title("Símbolo e cor"))
-	var symbol_row := HBoxContainer.new()
-	symbol_row.add_theme_constant_override(&"separation", 12)
-	_arena_box.add_child(symbol_row)
-	var grid := GridContainer.new()
-	grid.columns = 5
-	grid.add_theme_constant_override(&"h_separation", 4)
-	grid.add_theme_constant_override(&"v_separation", 4)
-	symbol_row.add_child(grid)
-	for slug: String in SYMBOLS:
-		var button := Button.new()
-		button.toggle_mode = true
-		button.focus_mode = Control.FOCUS_NONE
-		button.tooltip_text = slug
-		button.custom_minimum_size = Vector2(SYMBOL_SIZE, SYMBOL_SIZE) + Vector2(8, 8)
-		var icon := BadgeIcon.new()
-		icon.custom_minimum_size = Vector2(SYMBOL_SIZE, SYMBOL_SIZE)
-		icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-		button.add_child(icon)
-		button.pressed.connect(func() -> void:
-			badge_slug = slug
-			_render())
-		grid.add_child(button)
-		_symbol_buttons.append(button)
-		_symbol_icons.append(icon)
-	var preview_box := VBoxContainer.new()
-	preview_box.add_theme_constant_override(&"separation", 8)
-	symbol_row.add_child(preview_box)
-	_preview = BadgeIcon.new()
-	_preview.custom_minimum_size = Vector2(PREVIEW_SIZE, PREVIEW_SIZE)
-	preview_box.add_child(_preview)
-	_color_button = ColorPickerButton.new()
-	_color_button.edit_alpha = false
-	_color_button.custom_minimum_size = Vector2(PREVIEW_SIZE, 32)
-	_color_button.color_changed.connect(func(color: Color) -> void:
-		badge_color = "#" + color.to_html(false).to_upper()
-		_render())
-	preview_box.add_child(_color_button)
-
+	var rules := _card(left, "Regras da casa", "Opcionais. Valem na luta contra qualquer Domador desta sala.")
 	var cap_row := HBoxContainer.new()
-	cap_row.add_theme_constant_override(&"separation", 8)
-	_arena_box.add_child(cap_row)
-	_cap_check = CheckBox.new()
+	cap_row.add_theme_constant_override(&"separation", 10)
+	rules.add_child(cap_row)
+	_cap_check = CheckButton.new()
 	_cap_check.text = "Nível máximo"
+	_cap_check.focus_mode = Control.FOCUS_NONE
+	_cap_check.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_cap_check.toggled.connect(func(on: bool) -> void:
 		level_cap_on = on
 		_render())
@@ -411,46 +399,121 @@ func _build_arena() -> void:
 	_cap_box = _spin(1, 100)
 	_cap_box.value_changed.connect(func(value: float) -> void: level_cap = int(value))
 	cap_row.add_child(_cap_box)
-
-	_arena_box.add_child(_title("Marcas no chão"))
+	rules.add_child(_note("Quem tiver um Ecobeast acima do nível não entra."))
+	rules.add_child(HSeparator.new())
+	var marks_title := Label.new()
+	marks_title.text = "Marcas no chão desde o começo"
+	rules.add_child(marks_title)
 	_marks_box = VBoxContainer.new()
-	_arena_box.add_child(_marks_box)
-	_add_mark = Button.new()
-	_add_mark.text = "Adicionar marca"
-	_add_mark.pressed.connect(add_mark)
-	_arena_box.add_child(_add_mark)
+	_marks_box.add_theme_constant_override(&"separation", 6)
+	rules.add_child(_marks_box)
+	_add_mark = _outline("+ Adicionar marca", add_mark)
+	rules.add_child(_add_mark)
 
-	var boss_row := _row(_arena_box, "Mestre")
+	var boss := _card(left, "Mestre", "O NPC da sala que dá a insígnia. Precisa ser Domador desta ilha.")
 	_boss_select = OptionButton.new()
 	_boss_select.focus_mode = Control.FOCUS_NONE
 	_boss_select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_boss_select.item_selected.connect(func(index: int) -> void:
 		boss_npc_id = _boss_select.get_item_id(index)
 		_render())
-	boss_row.add_child(_boss_select)
+	boss.add_child(_boss_select)
+	_boss_status = _note("")
+	boss.add_child(_boss_status)
+	_boss_team = _outline("Equipe do Mestre", func() -> void:
+		if boss_npc_id > 0:
+			_open_tamer(boss_npc_id))
+	boss.add_child(_boss_team)
+
+	var badge := _card(columns, "Insígnia")
+	var badge_panel := badge.get_parent() as Control
+	badge_panel.custom_minimum_size.x = BADGE_COLUMN
+	badge_panel.size_flags_horizontal = Control.SIZE_FILL
+	badge_panel.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var medal := PanelContainer.new()
+	medal.add_theme_stylebox_override(&"panel", QuestEditorStyle.box_style(UiPalette.BACKGROUND_DEEP, UiPalette.BORDER, 14.0))
+	badge.add_child(medal)
+	var medal_box := VBoxContainer.new()
+	medal_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	medal_box.add_theme_constant_override(&"separation", 4)
+	medal.add_child(medal_box)
+	var center := CenterContainer.new()
+	medal_box.add_child(center)
+	_preview = BadgeIcon.new()
+	_preview.custom_minimum_size = Vector2(PREVIEW_SIZE, PREVIEW_SIZE)
+	center.add_child(_preview)
+	_preview_name = Label.new()
+	_preview_name.theme_type_variation = &"BoldLabel"
+	_preview_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_preview_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	medal_box.add_child(_preview_name)
+	_preview_symbol = _note("")
+	_preview_symbol.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	medal_box.add_child(_preview_symbol)
+	_color_button = ColorPickerButton.new()
+	_color_button.edit_alpha = false
+	_color_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_color_button.custom_minimum_size.y = 40.0
+	_color_button.color_changed.connect(func(color: Color) -> void:
+		badge_color = "#" + color.to_html(false).to_upper()
+		_render())
+	_field(badge, "Cor", _color_button, 60.0)
+	var symbols_title := Label.new()
+	symbols_title.text = "Símbolo"
+	badge.add_child(symbols_title)
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.add_theme_constant_override(&"h_separation", 6)
+	grid.add_theme_constant_override(&"v_separation", 6)
+	badge.add_child(grid)
+	for index in SYMBOLS.size():
+		var slug := SYMBOLS[index]
+		var button := _symbol_button()
+		button.tooltip_text = SYMBOL_NAMES[index]
+		var icon := BadgeIcon.new()
+		icon.custom_minimum_size = Vector2.ZERO
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		for side: Side in [SIDE_LEFT, SIDE_TOP]:
+			icon.set_offset(side, SYMBOL_INSET)
+		for side: Side in [SIDE_RIGHT, SIDE_BOTTOM]:
+			icon.set_offset(side, -SYMBOL_INSET)
+		button.add_child(icon)
+		button.pressed.connect(func() -> void:
+			badge_slug = slug
+			_render())
+		grid.add_child(button)
+		_symbol_buttons.append(button)
+		_symbol_icons.append(icon)
 
 
-func _build_league() -> void:
+func _build_league(parent: Control) -> void:
+	var holder := VBoxContainer.new()
+	holder.add_theme_constant_override(&"separation", 12)
+	parent.add_child(holder)
+	_league_box = holder
+	var info := _card(holder, "Liga")
 	_league_note = Label.new()
+	_league_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_league_note.add_theme_color_override(&"font_color", UiPalette.DANGER)
-	_league_box.add_child(_league_note)
-	var name_row := _row(_league_box, "Nome")
+	info.add_child(_league_note)
 	_league_name_edit = LineEdit.new()
 	_league_name_edit.max_length = 40
+	_league_name_edit.placeholder_text = "Liga de Auralis"
 	_league_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_league_name_edit.text_changed.connect(func(text: String) -> void: league_name = text)
-	name_row.add_child(_league_name_edit)
-	var badges_row := _row(_league_box, "Insígnias pedidas")
+	_field(info, "Nome", _league_name_edit)
 	_badges_box = _spin(1, 99)
 	_badges_box.value_changed.connect(func(value: float) -> void: required_badges = int(value))
-	badges_row.add_child(_badges_box)
+	_field(info, "Insígnias", _badges_box)
+	info.add_child(_note("Quantas insígnias o Domador precisa para entrar."))
+	var order := _card(holder, "Os 5 da Liga", "Lutas seguidas, sem cura, nesta ordem. Podem ser Domadores de qualquer ilha.")
 	for slot in MEMBER_TITLES.size():
-		var row := _row(_league_box, MEMBER_TITLES[slot])
 		var select := OptionButton.new()
 		select.focus_mode = Control.FOCUS_NONE
 		select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		select.item_selected.connect(func(index: int) -> void: set_member(slot, select.get_item_id(index)))
-		row.add_child(select)
+		_field(order, MEMBER_TITLES[slot], select)
 		_member_selects.append(select)
 
 
@@ -462,6 +525,7 @@ func _render() -> void:
 	var other: Variant = venue.get("other_league")
 	_kind_buttons[2].disabled = other is Dictionary and kind != "league"
 	_kind_buttons[2].tooltip_text = "Já existe a Liga %s" % other.get("name", "") if other is Dictionary else ""
+	_none_box.visible = kind == "none"
 	_arena_box.visible = kind == "arena"
 	_league_box.visible = kind == "league"
 	_render_orphans()
@@ -470,17 +534,20 @@ func _render() -> void:
 		_name_edit.text = arena_name
 	_position_box.set_value_no_signal(arena_position)
 	_positions_label.text = used_positions_text()
-	var color := Color.html(badge_color) if Color.html_is_valid(badge_color) else Color.html(DEFAULT_COLOR)
+	_positions_label.visible = not _positions_label.text.is_empty()
+	var color := _color()
 	for index in SYMBOLS.size():
 		_symbol_icons[index].set_badge(SYMBOLS[index], color, true)
 		_symbol_buttons[index].set_pressed_no_signal(SYMBOLS[index] == badge_slug)
-	_preview.set_badge(badge_slug, color, true)
 	_color_button.color = color
+	_refresh_preview()
 	_cap_check.set_pressed_no_signal(level_cap_on)
 	_cap_box.editable = level_cap_on
+	_cap_box.modulate.a = 1.0 if level_cap_on else 0.45
 	_cap_box.set_value_no_signal(level_cap)
 	_render_marks()
 	_fill_npc_select(_boss_select, boss_npc_id, _npc_ids())
+	_render_boss()
 
 	_league_note.text = "Já existe a Liga %s." % other.get("name", "") if other is Dictionary else ""
 	_league_note.visible = other is Dictionary
@@ -493,28 +560,65 @@ func _render() -> void:
 	_save.disabled = _busy
 
 
+func _color() -> Color:
+	return Color.html(badge_color) if Color.html_is_valid(badge_color) else Color.html(DEFAULT_COLOR)
+
+
+func _refresh_preview() -> void:
+	_preview.set_badge(badge_slug, _color(), true)
+	_preview_name.text = arena_name.strip_edges() if not arena_name.strip_edges().is_empty() else "Arena sem nome"
+	_preview_symbol.text = "Símbolo: %s" % SYMBOL_NAMES[maxi(0, SYMBOLS.find(badge_slug))]
+
+
+func _render_boss() -> void:
+	_boss_team.disabled = boss_npc_id <= 0 or _npc(boss_npc_id).is_empty()
+	if boss_npc_id <= 0:
+		_boss_status.text = "Escolha o Mestre entre os NPCs da sala." if not _npcs().is_empty() else "Ponha os NPCs nesta sala pelo modo Interiores antes."
+		_boss_status.add_theme_color_override(&"font_color", UiPalette.TEXT_SECONDARY)
+	elif _has_team(boss_npc_id, true):
+		_boss_status.text = "Pronto: %s." % _seal(_npc(boss_npc_id))
+		_boss_status.add_theme_color_override(&"font_color", UiPalette.HP_HIGH)
+	else:
+		_boss_status.text = _needs_team(boss_npc_id)
+		_boss_status.add_theme_color_override(&"font_color", UiPalette.DANGER)
+
+
 func _render_orphans() -> void:
 	for child: Node in _orphans_box.get_children():
 		child.queue_free()
 	if kind == "league":
 		return
-	for orphan: Variant in venue.get("orphans", []):
+	var orphans: Array = venue.get("orphans", [])
+	if orphans.is_empty():
+		return
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override(&"panel", QuestEditorStyle.box_style(UiPalette.SURFACE, UiPalette.WARNING, 12.0))
+	_orphans_box.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override(&"separation", 6)
+	panel.add_child(box)
+	var title_label := Label.new()
+	title_label.text = "Arenas sem prédio nesta ilha"
+	title_label.theme_type_variation = &"BoldLabel"
+	box.add_child(title_label)
+	box.add_child(_note("Mover uma para cá guarda as insígnias de quem já venceu."))
+	for orphan: Variant in orphans:
 		if not orphan is Dictionary:
 			continue
 		var id := int(orphan.get("id", 0))
-		var button := Button.new()
-		button.text = "Mover a Arena %s para esta sala" % orphan.get("name", "")
+		var button := _outline("Mover a Arena %s para esta sala" % orphan.get("name", ""), func() -> void: move_orphan(id))
 		button.tooltip_text = "Guarda as insígnias de %d jogador(es)." % int(orphan.get("winners", 0))
 		button.toggle_mode = true
 		button.button_pressed = move_arena_id == id
 		button.disabled = venue.get("arena") is Dictionary
-		button.pressed.connect(func() -> void: move_orphan(id))
-		_orphans_box.add_child(button)
+		box.add_child(button)
 
 
 func _render_marks() -> void:
 	for child: Node in _marks_box.get_children():
 		child.queue_free()
+	if marks.is_empty():
+		_marks_box.add_child(_note("Nenhuma marca."))
 	for index in marks.size():
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override(&"separation", 6)
@@ -538,13 +642,10 @@ func _render_marks() -> void:
 		count.suffix = "casas"
 		count.value_changed.connect(func(value: float) -> void: marks[at]["count"] = int(value))
 		row.add_child(count)
-		var remove := Button.new()
-		remove.text = "×"
-		remove.tooltip_text = "Tirar a marca"
-		remove.focus_mode = Control.FOCUS_NONE
-		remove.pressed.connect(func() -> void:
+		var remove := QuestEditorStyle.mini("✕", func() -> void:
 			marks.remove_at(at)
-			_render())
+			_render(), true)
+		remove.tooltip_text = "Tirar a marca"
 		row.add_child(remove)
 	_add_mark.disabled = mark_choices(-1).is_empty()
 
@@ -561,41 +662,63 @@ func _render_npcs() -> void:
 		child.queue_free()
 	var npcs := _npcs()
 	if npcs.is_empty():
-		var empty := Label.new()
-		empty.text = "Ponha os NPCs nesta sala pelo modo Interiores."
-		empty.theme_type_variation = &"SecondaryLabel"
-		_npcs_box.add_child(empty)
+		_npcs_box.add_child(_note("Nenhum NPC. Ponha os NPCs nesta sala pelo modo Interiores."))
 		return
-	var chosen: Array[int] = []
-	if kind == "arena":
-		chosen.append(boss_npc_id)
-	elif kind == "league":
-		chosen.assign(members)
 	for npc: Dictionary in npcs:
 		var id := int(npc.get("npc_id", 0))
+		var panel := PanelContainer.new()
+		panel.add_theme_stylebox_override(&"panel", QuestEditorStyle.box_style(UiPalette.BACKGROUND_DEEP, UiPalette.BORDER, 8.0))
+		_npcs_box.add_child(panel)
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override(&"separation", 8)
-		_npcs_box.add_child(row)
-		var label := Label.new()
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.text = "%s · %s" % [npc.get("name", ""), _seal(npc)]
-		var has_team := _has_team(id, kind == "arena")
-		if chosen.has(id) and not has_team:
-			label.add_theme_color_override(&"font_color", UiPalette.DANGER)
-		row.add_child(label)
-		var button := Button.new()
-		button.text = "Domador"
-		button.pressed.connect(func() -> void: _open_tamer(id))
+		row.add_theme_constant_override(&"separation", 10)
+		panel.add_child(row)
+		row.add_child(NpcListRow._portrait(id))
+		var texts := VBoxContainer.new()
+		texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		texts.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_child(texts)
+		var top := HBoxContainer.new()
+		top.add_theme_constant_override(&"separation", 8)
+		texts.add_child(top)
+		var name_label := Label.new()
+		name_label.text = str(npc.get("name", ""))
+		name_label.theme_type_variation = &"BoldLabel"
+		top.add_child(name_label)
+		var role := _role(id)
+		if not role.is_empty():
+			top.add_child(_chip(role, UiPalette.WARNING))
+		var seal := _note(_seal(npc))
+		var ready := _has_team(id, role == "Mestre")
+		if not role.is_empty() and not ready:
+			seal.text = _needs_team(id)
+			seal.add_theme_color_override(&"font_color", UiPalette.DANGER)
+		texts.add_child(seal)
+		var button := _outline("Equipe", func() -> void: _open_tamer(id))
+		button.size_flags_horizontal = Control.SIZE_SHRINK_END
+		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		button.custom_minimum_size.x = 120.0
 		row.add_child(button)
+
+
+## O papel do NPC na escolha de agora: Mestre ou o lugar dele na Liga.
+func _role(id: int) -> String:
+	if kind == "arena" and id == boss_npc_id:
+		return "Mestre"
+	if kind == "league":
+		var at := members.find(id)
+		if at >= 0:
+			return MEMBER_TITLES[at]
+	return ""
 
 
 func _seal(npc: Dictionary) -> String:
 	var tamer: Variant = npc.get("tamer")
 	if not tamer is Dictionary or int(tamer.get("creatures", 0)) <= 0:
-		return "Sem equipe"
+		return "Só conversa: sem equipe."
+	var count := int(tamer.get("creatures", 0))
 	if int(tamer.get("island_id", 0)) != island_id:
-		return "Domador de %s" % tamer.get("island_name", "?")
-	return "Domador · %d Ecobeasts" % int(tamer.get("creatures", 0))
+		return "Domador de %s · %d Ecobeasts" % [tamer.get("island_name", "?"), count]
+	return "Domador · %d %s" % [count, "Ecobeast" if count == 1 else "Ecobeasts"]
 
 
 func _npc_ids() -> Array[int]:
@@ -607,7 +730,7 @@ func _npc_ids() -> Array[int]:
 
 func _fill_npc_select(select: OptionButton, chosen: int, ids: Array[int]) -> void:
 	select.clear()
-	select.add_item("—", 0)
+	select.add_item("Escolha um NPC", 0)
 	for id: int in ids:
 		select.add_item(str(_npc(id).get("name", "?")), id)
 	if chosen > 0 and select.get_item_index(chosen) < 0:
@@ -672,22 +795,126 @@ func _show_error(text: String) -> void:
 	_error.visible = true
 
 
-func _row(parent: Control, text: String) -> HBoxContainer:
+# Peças da janela.
+
+## Um cartão com o título e, embaixo, a explicação; devolve a coluna de dentro.
+func _card(parent: Control, title_text: String, about := "") -> VBoxContainer:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.add_theme_stylebox_override(&"panel", QuestEditorStyle.box_style(UiPalette.SURFACE, UiPalette.BORDER, 14.0))
+	parent.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override(&"separation", 8)
+	panel.add_child(box)
+	var heading := Label.new()
+	heading.text = title_text
+	heading.theme_type_variation = &"BoldLabel"
+	box.add_child(heading)
+	if not about.is_empty():
+		box.add_child(_note(about))
+	return box
+
+
+func _field(parent: Control, text: String, control: Control, width := LABEL_WIDTH) -> void:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 8)
+	row.add_theme_constant_override(&"separation", 10)
 	parent.add_child(row)
 	var label := Label.new()
 	label.text = text
-	label.custom_minimum_size.x = 150
+	label.custom_minimum_size.x = width
+	label.add_theme_color_override(&"font_color", UiPalette.TEXT_SECONDARY)
 	row.add_child(label)
-	return row
+	row.add_child(control)
 
 
-func _title(text: String) -> Label:
+func _note(text: String) -> Label:
 	var label := Label.new()
 	label.text = text
-	label.theme_type_variation = &"BoldLabel"
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_color_override(&"font_color", UiPalette.TEXT_SECONDARY)
+	label.add_theme_font_size_override(&"font_size", QuestEditorStyle.LABEL_FONT)
 	return label
+
+
+func _chip(text: String, color: Color) -> Label:
+	var chip := Label.new()
+	chip.text = text
+	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	chip.add_theme_font_size_override(&"font_size", QuestEditorStyle.SMALL_FONT)
+	chip.add_theme_color_override(&"font_color", UiPalette.BACKGROUND_DEEP)
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.set_corner_radius_all(4)
+	style.content_margin_left = 6
+	style.content_margin_right = 6
+	style.content_margin_top = 1
+	style.content_margin_bottom = 1
+	chip.add_theme_stylebox_override(&"normal", style)
+	return chip
+
+
+func _outline(text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.theme_type_variation = &"OutlineButton"
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(action)
+	return button
+
+
+## Um cartão de escolha (Nada, Arena e Liga): o título e a frase, com a borda acesa no escolhido.
+func _choice_button(title_text: String, about: String, group: ButtonGroup) -> Button:
+	var button := Button.new()
+	button.toggle_mode = true
+	button.button_group = group
+	button.focus_mode = Control.FOCUS_NONE
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size.y = 76.0
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_style_toggle(button, UiPalette.SURFACE, 12.0)
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.add_theme_constant_override(&"separation", 2)
+	button.add_child(box)
+	var heading := Label.new()
+	heading.text = title_text
+	heading.theme_type_variation = &"BoldLabel"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(heading)
+	var line := _note(about)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(line)
+	return button
+
+
+func _symbol_button() -> Button:
+	var button := Button.new()
+	button.toggle_mode = true
+	button.focus_mode = Control.FOCUS_NONE
+	button.custom_minimum_size = Vector2(SYMBOL_CELL, SYMBOL_CELL)
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_style_toggle(button, UiPalette.BACKGROUND_DEEP, 0.0)
+	return button
+
+
+## Os estados de um botão que é um cartão: o fundo, a borda clara ao passar e a acesa no escolhido.
+static func _style_toggle(button: Button, background: Color, margin: float) -> void:
+	var idle := QuestEditorStyle.box_style(background, UiPalette.BORDER, margin)
+	var hover := QuestEditorStyle.box_style(UiPalette.SURFACE_RAISED, UiPalette.TEXT_SECONDARY, margin)
+	var chosen := QuestEditorStyle.box_style(UiPalette.SURFACE_RAISED, UiPalette.ACCENT, margin)
+	chosen.set_border_width_all(3)
+	var disabled := QuestEditorStyle.box_style(background, UiPalette.BORDER, margin)
+	disabled.bg_color.a = 0.4
+	button.add_theme_stylebox_override(&"normal", idle)
+	button.add_theme_stylebox_override(&"hover", hover)
+	button.add_theme_stylebox_override(&"pressed", chosen)
+	button.add_theme_stylebox_override(&"hover_pressed", chosen)
+	button.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
+	button.add_theme_stylebox_override(&"disabled", disabled)
 
 
 func _spin(minimum: int, maximum: int) -> SpinBox:
@@ -696,4 +923,5 @@ func _spin(minimum: int, maximum: int) -> SpinBox:
 	box.max_value = maximum
 	box.step = 1
 	box.rounded = true
+	box.custom_minimum_size.x = 130.0
 	return box

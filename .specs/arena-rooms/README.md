@@ -37,3 +37,5 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | #   | Fase                                  | Status    |
 | --- | ------------------------------------- | --------- |
 | 1   | [01-arena-rooms](01-arena-rooms.md)   | concluída (falta o dono conferir no F2) |
+| 2   | [02-room-npc-panel](02-room-npc-panel.md) | concluída (falta o dono conferir no F2) |
+| 3   | [03-venue-window-look](03-venue-window-look.md) | concluída (falta o dono conferir no F2) |

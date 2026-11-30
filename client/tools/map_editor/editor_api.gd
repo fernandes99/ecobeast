@@ -70,6 +70,11 @@ static func read_interior(id: int) -> ApiResponse:
 	return await _call(HTTPClient.METHOD_GET, "%s/%d" % [INTERIORS_PATH, id])
 
 
+## As ilhas com um prédio que abre a sala (arena-rooms/02).
+static func interior_islands(id: int) -> ApiResponse:
+	return await _call(HTTPClient.METHOD_GET, "%s/%d/islands" % [INTERIORS_PATH, id])
+
+
 static func create_interior(interior_name: String, width: int, height: int) -> ApiResponse:
 	return await _call(HTTPClient.METHOD_POST, INTERIORS_PATH, {"name": interior_name, "width": width, "height": height})
 

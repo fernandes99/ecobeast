@@ -30,3 +30,23 @@ export class InteriorListDto {
   @ApiProperty({ type: [InteriorSummaryDto] })
   interiors: InteriorSummaryDto[];
 }
+
+export class InteriorIslandDto {
+  @ApiProperty({ example: 1199 })
+  id: number;
+
+  @ApiProperty({
+    description: 'O nome do rascunho, ou o publicado.',
+    example: 'Liora',
+  })
+  name: string;
+}
+
+export class InteriorIslandsDto {
+  @ApiProperty({
+    description:
+      'As ilhas com um prédio que abre a sala, no rascunho salvo ou no mapa publicado, por id.',
+    type: [InteriorIslandDto],
+  })
+  islands: InteriorIslandDto[];
+}
