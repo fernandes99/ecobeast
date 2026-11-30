@@ -4,7 +4,7 @@
 		"slug": "face",
 		"name": "Rosto",
 		"layer": 1,
-		"palette_kind": null,
+		"palette_kind": "hair",
 		"required": true
 	},
 	{

@@ -21,6 +21,13 @@
 		"hair_ring",
 		"hood",
 		"dress",
-		"hair_thin"
+		"hair_thin",
+		"face_old",
+		"face_old_stache",
+		"face_iris",
+		"face_lashes",
+		"face_angry",
+		"face_wink",
+		"face_glasses"
 	]
 }

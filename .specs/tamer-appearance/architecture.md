@@ -70,7 +70,7 @@ O corpo de criança é só de NPC: o `PUT /v1/me/appearance` o recusa com "Esse 
 
 | id | slug | name | layer | palette_kind | required |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `face` | Rosto | 1 | — | sim |
+| 1 | `face` | Rosto | 1 | `hair` (desde a [tamer-looks/08](../tamer-looks/08-face-color.md)) | sim |
 | 2 | `bottom` | Parte de baixo | 2 | `cloth` | não |
 | 3 | `shoes` | Calçado | 3 | `cloth` | não |
 | 4 | `top` | Parte de cima | 4 | `cloth` | não |

@@ -63,9 +63,26 @@ EYES = [
 EYE_HEIGHT = 3
 ## Os outros rostos, sobre os olhos de EYES (o Rosto 1 é o eyes()): os olhos de 2 colunas com o brilho
 ## no alto da de dentro e os fechados de risada (um ^), com a bochecha embaixo do olho.
-FACES = {"face_2": "bright", "face_3": "laugh"}
+FACES = {"face_2": "bright", "face_3": "laugh", "face_old": "old", "face_old_stache": "old_stache",
+         "face_iris": "iris", "face_lashes": "lashes", "face_angry": "angry", "face_wink": "wink", "face_glasses": "glasses"}
 LIGHT = (0xFA, 0xF3, 0xE8)
 BLUSH = (0xD1, 0x9D, 0xA7)
+## O rosto de velho (tamer-looks/08): a sobrancelha e o bigode nas cinzas-chave, que viram a cor do
+## rosto; as rugas e o nariz meio transparentes, para escurecer qualquer pele.
+BROW = (180, 180, 180)
+BROW_SHADE = (80, 80, 80)
+STACHE = (230, 230, 230)
+STACHE_SHADE = (130, 130, 130)
+WRINKLE = (0x6A, 0x36, 0x24, 110)
+NOSE = (0x8A, 0x40, 0x28, 120)
+## Os rostos da tamer-looks/09 (drawn_face): os olhos coloridos, o Bravo, a Piscadinha e os Óculos.
+DRAWN = {"iris", "lashes", "angry", "wink", "glasses"}
+MOUTH = (0x6A, 0x36, 0x24, 150)
+LENS = (0xE8, 0xF4, 0xFF, 70)
+GLINT = (0xFF, 0xFF, 0xFF, 210)
+TONGUE = (0xD8, 0x6A, 0x6A)
+KEY_130 = (130, 130, 130)
+KEY_40 = (40, 40, 40)
 ## O Parado respira como o de antes: em cada quadro, quanto descem a cabeça (até o pescoço,
 ## HEAD_END) e o tronco (até a cintura, TORSO_END); as pernas ficam. Todas as camadas são
 ## cortadas nas mesmas linhas, para continuarem encaixadas.
@@ -129,14 +146,24 @@ def face_images(slug, bodies):
     """O rosto escolhido (FACES) sobre cada pose parada: os olhos de EYES redesenhados e a bochecha."""
     kind = FACES[slug]
     images = []
-    for body, row in zip(bodies, EYES):
+    for index, (body, row) in enumerate(zip(bodies, EYES)):
         image = Image.new("RGBA", (CELL, CELL))
 
         def put(x, y, color):
             if is_skin(body, x, y):
-                image.putpixel((x, y), color + (255,))
+                image.putpixel((x, y), color if len(color) == 4 else color + (255,))
 
         center = sum(x for x, _ in row) / len(row) if row else 0
+        if kind in DRAWN:
+            if row:
+                drawn_face(put, kind, index, row)
+            images.append(image)
+            continue
+        if kind.startswith("old"):
+            if row:
+                old_face(put, row, center, kind == "old_stache")
+            images.append(image)
+            continue
         for x, top in row:
             if len(row) > 1:
                 inward = 1 if x < center else -1
@@ -154,6 +181,156 @@ def face_images(slug, bodies):
                 put(x + dx, top + EYE_HEIGHT, BLUSH)
         images.append(image)
     return images
+
+
+def old_face(put, row, center, stache):
+    """O velho: o olho caído de 2 pixels sob a sobrancelha grossa, as rugas, o nariz e, com stache, o bigode."""
+    for x, top in row:
+        inward = (1 if x < center else -1) if len(row) > 1 else -1
+        out = -inward
+        put(x, top + 1, OUTLINE)
+        put(x, top + 2, OUTLINE)
+        for dx in (0, inward, out):
+            put(x + dx, top, BROW)
+        put(x + out, top + 1, BROW_SHADE)
+        put(x + out, top + 2, WRINKLE)
+        put(x, top + 3, WRINKLE)
+    xs = [x for x, _ in row]
+    top = row[0][1]
+    left, right = (min(xs) - 1, max(xs) + 1) if len(row) > 1 else (xs[0] - 4, xs[0] + 1)
+    for y, a, b in ((top - 4, left + 1, right - 1), (top - 2, left, right)):
+        for x in range(a, b + 1):
+            put(x, y, WRINKLE)
+    side = len(row) == 1
+    front = len(row) > 1 and row[0][1] == row[1][1]
+    mid = xs[0] + 1 if side else round(center)
+    if front:
+        nose = [(mid - 1, top + 2), (mid, top + 2)]
+    elif side:
+        nose = [(mid, top + 1), (mid, top + 2)]
+    else:
+        nose = [(mid + 1, top + 2), (mid + 2, top + 2)]
+    for x, y in nose:
+        put(x, y, NOSE)
+    if not stache:
+        return
+    y = top + 3
+    if front:
+        span, shade, mouth = (mid - 3, mid + 2), [mid - 3, mid + 2, mid - 1, mid], [mid - 1, mid]
+    elif side:
+        span, shade, mouth = (mid - 2, mid + 1), [mid - 2, mid], [mid]
+    else:
+        span, shade, mouth = (mid - 1, mid + 4), [mid - 1, mid + 1, mid + 2], [mid + 1, mid + 2]
+    for yy in (y, y + 1):
+        for x in range(span[0], span[1] + 1):
+            put(x, yy, STACHE)
+    for x in shade:
+        put(x, y + 1, STACHE_SHADE)
+    for x in mouth:
+        put(x, y + 2, WRINKLE)
+
+
+def drawn_face(put, kind, view, eyes):
+    """Os rostos da tamer-looks/09 sobre os olhos de EYES; view é a linha (0 Frente, 2 Lado)."""
+    center = sum(x for x, _ in eyes) / len(eyes)
+    front, side = view == 0, view == 2
+    for i, (x, top) in enumerate(eyes):
+        inward = (1 if x < center else -1) if len(eyes) > 1 else -1
+        out = -inward
+        if kind == "iris":
+            for y in range(top, top + 3):
+                put(x, y, OUTLINE)
+            put(x + inward, top, LIGHT)
+            put(x + inward, top + 1, BROW)
+            put(x + inward, top + 2, BROW_SHADE)
+            put(x + inward, top - 1, OUTLINE)
+            put(x, top - 1, OUTLINE)
+        elif kind == "lashes":
+            put(x, top, OUTLINE)
+            put(x + out, top, OUTLINE)
+            put(x, top + 1, BROW)
+            put(x, top + 2, BROW_SHADE)
+            put(x + inward, top + 1, LIGHT)
+            put(x + inward, top + 2, KEY_130)
+        elif kind == "angry":
+            put(x, top + 1, OUTLINE)
+            put(x, top + 2, OUTLINE)
+            put(x + out, top - 2, BROW_SHADE)
+            put(x, top - 2, BROW_SHADE)
+            put(x, top - 1, KEY_40)
+            put(x + inward, top - 1, KEY_40)
+            put(x + inward, top, KEY_40)
+        elif kind == "wink":
+            if i == len(eyes) - 1 and len(eyes) > 1:
+                put(x + out, top, OUTLINE)
+                put(x, top + 1, OUTLINE)
+                put(x + out, top + 2, OUTLINE)
+            else:
+                for y in range(top, top + 3):
+                    put(x, y, OUTLINE)
+                put(x + inward, top, LIGHT)
+            for dx in (0, out):
+                put(x + dx, top + 3, BLUSH)
+    if kind == "glasses":
+        glasses(put, eyes, front, side)
+        for x, top in eyes:
+            x -= 1 if side else 0
+            put(x, top + 1, OUTLINE)
+            put(x, top + 2, OUTLINE)
+    top = eyes[0][1]
+    mid = eyes[0][0] + 1 if side else round(center)
+    mouth = [mid - 1, mid] if front else [mid] if side else [mid + 1, mid + 2]
+    y = top + 4
+    if kind == "angry":
+        for x in mouth:
+            put(x, y, MOUTH)
+        put(mouth[0] - 1, y + 1 if front else y, MOUTH)
+        if front:
+            put(mouth[-1] + 1, y + 1, MOUTH)
+    elif kind == "wink":
+        for x in ([mouth[0] - 1, mouth[0]] if side else range(mouth[0] - 1, mouth[-1] + 2)):
+            put(x, y, OUTLINE)
+        for x in mouth:
+            put(x, y + 1, TONGUE)
+    else:
+        for x in mouth:
+            put(x, y, MOUTH)
+
+
+def lens(put, left, right, top, glint):
+    """Um aro de cantos redondos com as laterais em left e right e a lente clara por dentro."""
+    for x in range(left + 1, right):
+        put(x, top - 1, BROW_SHADE)
+        put(x, top + 3, BROW_SHADE)
+        for dy in range(3):
+            put(x, top + dy, LENS)
+    for dy in range(3):
+        put(left, top + dy, BROW_SHADE)
+        put(right, top + dy, BROW_SHADE)
+    if glint:
+        put(left + 1, top, GLINT)
+
+
+def glasses(put, eyes, front, side):
+    if side:
+        x, top = eyes[0]
+        for dy in range(-1, 4):
+            put(x + 1, top + dy, BROW_SHADE)
+        for dy in range(3):
+            put(x, top + dy, LENS)
+        for arm in range(x - 5, x + 1):
+            put(arm, top - 1, BROW_SHADE)
+        return
+    (a, near_top), (b, far_top) = sorted(eyes)
+    lens(put, a - 2, a + 2, near_top, True)
+    if front:
+        lens(put, b - 2, b + 2, far_top, True)
+        for x in range(a + 3, b - 2):
+            put(x, near_top, BROW_SHADE)
+    else:
+        lens(put, a + 2, b + 2, far_top, False)
+        for x in range(a - 7, a - 2):
+            put(x, near_top, BROW_SHADE)
 
 
 def tones(images, skip):

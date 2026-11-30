@@ -16,7 +16,7 @@ const STAT_KEYS = ['atk', 'def', 'hp', 'sp_atk', 'sp_def', 'spd'];
 const DEFAULT_APPEARANCE = {
   body_type_id: 1,
   skin_palette_id: 1,
-  parts: [{ part_id: 1, palette_id: null }],
+  parts: [{ part_id: 1, palette_id: 2 }],
 };
 
 interface Creature {
@@ -534,7 +534,7 @@ describe('Rotas do jogador (e2e)', () => {
         parts: [
           { part_id: 5, palette_id: 11 },
           { part_id: 15, palette_id: 20 },
-          { part_id: 2, palette_id: null },
+          { part_id: 2, palette_id: 2 },
           { part_id: 10, palette_id: 24 },
           { part_id: 17, palette_id: 22 },
           { part_id: 8, palette_id: 18 },
@@ -595,9 +595,14 @@ describe('Rotas do jogador (e2e)', () => {
         'A cor 3 não serve para Cabelo.',
       ],
       [
-        'cor no lugar de cor fixa',
+        'rosto com cor de roupa',
         { parts: [{ part_id: 1, palette_id: 3 }] },
         'A cor 3 não serve para Rosto.',
+      ],
+      [
+        'rosto sem cor (tamer-looks/08)',
+        { parts: [{ part_id: 1, palette_id: null }] },
+        'Escolha uma cor para Rosto.',
       ],
     ])('recusa %s e não muda nada', async (_name, change, message) => {
       const user = await newUser();

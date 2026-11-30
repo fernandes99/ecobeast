@@ -208,10 +208,66 @@
 		"hair_cut": "none"
 	},
 	{
+		"id": 33,
+		"slug": "face_old",
+		"name": "Velho",
+		"appearance_slot_id": 1,
+		"body_type_id": null,
+		"hair_cut": "none"
+	},
+	{
+		"id": 34,
+		"slug": "face_old_stache",
+		"name": "Velho de bigode",
+		"appearance_slot_id": 1,
+		"body_type_id": null,
+		"hair_cut": "none"
+	},
+	{
 		"id": 35,
 		"slug": "hair_thin",
 		"name": "Quase careca",
 		"appearance_slot_id": 5,
+		"body_type_id": null,
+		"hair_cut": "none"
+	},
+	{
+		"id": 36,
+		"slug": "face_iris",
+		"name": "Olhos coloridos",
+		"appearance_slot_id": 1,
+		"body_type_id": null,
+		"hair_cut": "none"
+	},
+	{
+		"id": 37,
+		"slug": "face_lashes",
+		"name": "Olhos com cílios",
+		"appearance_slot_id": 1,
+		"body_type_id": null,
+		"hair_cut": "none"
+	},
+	{
+		"id": 38,
+		"slug": "face_angry",
+		"name": "Bravo",
+		"appearance_slot_id": 1,
+		"body_type_id": null,
+		"hair_cut": "none"
+	},
+	{
+		"id": 39,
+		"slug": "face_wink",
+		"name": "Piscadinha",
+		"appearance_slot_id": 1,
+		"body_type_id": null,
+		"hair_cut": "none"
+	},
+	{
+		"id": 40,
+		"slug": "face_glasses",
+		"name": "Óculos",
+		"appearance_slot_id": 1,
 		"body_type_id": null,
 		"hair_cut": "none"
 	}

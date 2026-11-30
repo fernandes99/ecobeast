@@ -83,7 +83,7 @@ describe('Editor de NPCs (e2e)', () => {
       body_type_id: 2,
       skin_palette_id: 5,
       parts: [
-        { part_id: 2, palette_id: null },
+        { part_id: 2, palette_id: 2 },
         { part_id: 5, palette_id: 11 },
       ],
     };
@@ -111,7 +111,7 @@ describe('Editor de NPCs (e2e)', () => {
       body_type_id: 4,
       skin_palette_id: 5,
       parts: [
-        { part_id: 2, palette_id: null },
+        { part_id: 2, palette_id: 2 },
         { part_id: 15, palette_id: 20 },
       ],
     };
@@ -124,7 +124,7 @@ describe('Editor de NPCs (e2e)', () => {
       body_type_id: 3,
       skin_palette_id: 5,
       parts: [
-        { part_id: 2, palette_id: null },
+        { part_id: 2, palette_id: 2 },
         { part_id: 15, palette_id: 20 },
       ],
     }).expect(400);
@@ -137,7 +137,7 @@ describe('Editor de NPCs (e2e)', () => {
     const response = await put(PUFFCOO_NPC, {
       body_type_id: 1,
       skin_palette_id: 1,
-      parts: [{ part_id: 1, palette_id: null }],
+      parts: [{ part_id: 1, palette_id: 2 }],
     }).expect(400);
     expect(response.body.message).toBe('Esse NPC é um Ecobeast.');
   });

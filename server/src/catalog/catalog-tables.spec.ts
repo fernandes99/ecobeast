@@ -770,8 +770,8 @@ describe('carga inicial do guarda-roupa (tamer-appearance/04)', () => {
   >('appearance_parts.json');
   const palettes = read<{ kind: string }[]>('palettes.json');
 
-  it('tem as 27 peças, só a saia presa a um corpo e só os chapéus escondendo cabelo', () => {
-    expect(parts).toHaveLength(27);
+  it('tem as 34 peças, só a saia presa a um corpo e só os chapéus escondendo cabelo', () => {
+    expect(parts).toHaveLength(34);
     expect(parts.filter(({ body_type_id }) => body_type_id !== null)).toEqual([
       expect.objectContaining({ slug: 'skirt', body_type_id: 2 }),
     ]);
@@ -780,7 +780,7 @@ describe('carga inicial do guarda-roupa (tamer-appearance/04)', () => {
     }
   });
 
-  it('tem os 7 rostos, os 5 últimos nos ids 18 a 22 (tamer-looks/01)', () => {
+  it('tem os 14 rostos: os 3 a 7 nos ids 18 a 22 (tamer-looks/01), o Velho e o Velho de bigode nos 33 e 34 (tamer-looks/08) e os 5 da tamer-looks/09 nos 36 a 40', () => {
     expect(
       parts
         .filter(({ appearance_slot_id }) => appearance_slot_id === 1)
@@ -793,6 +793,13 @@ describe('carga inicial do guarda-roupa (tamer-appearance/04)', () => {
       'face_5',
       'face_6',
       'face_7',
+      'face_old',
+      'face_old_stache',
+      'face_iris',
+      'face_lashes',
+      'face_angry',
+      'face_wink',
+      'face_glasses',
     ]);
   });
 

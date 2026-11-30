@@ -70,6 +70,7 @@ func open(appearance: TamerAppearance, ask_name: bool) -> void:
 	_tab = BODY_TAB
 	_build_tabs()
 	_wear_required()
+	_fill_colors()
 	_update_name_hint()
 	_refresh()
 
@@ -240,12 +241,30 @@ func _wear(part: Dictionary, refresh: bool = true) -> void:
 	if kind != null:
 		palette_id = _worn(slot["id"]).get("palette_id", -1)
 		if palette_id <= 0:
-			var palettes := _palettes_of(kind)
-			palette_id = palettes[0]["id"] if not palettes.is_empty() else -1
+			palette_id = _default_palette(kind, slot["id"])
 	_take_off(slot["id"], false)
 	draft.parts.append({"part_id": part["id"], "palette_id": palette_id})
 	if refresh:
 		_refresh()
+
+
+## A peça de um lugar com cor que veio sem cor ganha a cor padrão (tamer-looks/08).
+func _fill_colors() -> void:
+	for part: Dictionary in draft.parts:
+		var slot := _slot(_slot_id_of(part["part_id"]))
+		var kind: Variant = slot.get("palette_kind")
+		if kind != null and int(part["palette_id"]) <= 0:
+			part["palette_id"] = _default_palette(kind, slot["id"])
+
+
+## A cor de outra peça vestida do mesmo tipo (o rosto pega a do cabelo), ou a primeira do tipo.
+func _default_palette(kind: String, slot_id: int) -> int:
+	for part: Dictionary in draft.parts:
+		var other := _slot(_slot_id_of(part["part_id"]))
+		if other.get("id", slot_id) != slot_id and other.get("palette_kind") == kind and int(part["palette_id"]) > 0:
+			return int(part["palette_id"])
+	var palettes := _palettes_of(kind)
+	return palettes[0]["id"] if not palettes.is_empty() else -1
 
 
 func _take_off(slot_id: int, refresh: bool = true) -> void:

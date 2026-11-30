@@ -27,6 +27,7 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | Uma peça ou um corpo editado à mão entra no `assets/tamer/hand_drawn.json`, que o `make_wardrobe.gd` lê e deixa de gravar (a fase 4 começou com a lista `HAND_DRAWN` no script; a fase 5 a trocou pelo arquivo, que o F6 escreve) | O script gera todas as peças de uma vez e apagaria a edição |
 | A Saia longa é só do corpo Feminino, como a Saia | Segue a regra da peça que já existe; o dono a libera pelo painel se quiser |
 | Os rostos novos se chamam "Rosto 3" a "Rosto 7", como os de antes | A tela Aparência mostra a miniatura, e os nomes seguem os que já existem |
+| Na fase 8, o rosto usa as paletas de cabelo, sem um tipo novo | O bigode e a sobrancelha combinam com o cabelo, e as cores de cabelo também servem para os olhos depois |
 | Os 3 primeiros rostos são os olhos brilhantes, as sardas e os olhos semicerrados; os 2 seguintes, os olhos fechados de alegria (arco e ^) da imagem do dono | Cada um muda o rosto de um jeito que se lê em 25 pixels de altura, e também na criança |
 
 ## Fases
@@ -40,3 +41,5 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | 5 | [05-wardrobe-editor](05-wardrobe-editor.md) | O editor de roupas no F6, pixel a pixel, com o salvar por peça ([plano](05-wardrobe-editor-plan.md)) | concluída (falta o dono conferir no F6) |
 | 6 | [06-fewer-parts](06-fewer-parts.md) | Saem o cabelo Comprido, a Jaqueta, a Regata, a Saia longa, a Calça capri e a Calça boca de sino | concluída (falta aplicar a migration e o dono conferir) |
 | 7 | [07-pixellab-wardrobe](07-pixellab-wardrobe.md) | O corpo, o Curto, a Camiseta e a Calça do PixelLab, em quadros de 48 e 6 cinzas-chave, com o Parado que respira e o Correndo do PixelLab, o Rosto 1 com os olhos desenhados à parte e as outras peças de adulto no backup | concluída (falta o dono conferir no jogo e no F6) |
+| 8 | [08-face-color](08-face-color.md) | O Velho e o Velho de bigode, e a cor do rosto (as paletas de cabelo nas cinzas-chave do rosto) | concluída (falta o dono conferir na Aparência) |
+| 9 | [09-expressive-faces](09-expressive-faces.md) | Os Olhos coloridos, os Olhos com cílios, o Bravo, a Piscadinha e os Óculos | concluída (falta o dono conferir na Aparência) |

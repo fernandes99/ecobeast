@@ -35,8 +35,12 @@ const NO_PLAYER = 'Crie seu Domador primeiro.';
 const STARTER_TAKEN = 'Você já escolheu seu Ecobeast.';
 const NOT_A_STARTER = 'Esse Ecobeast não pode ser escolhido.';
 export const CREATURE_NOT_FOUND = 'Ecobeast não encontrado.';
-/** O rosto 1, no lugar Rosto: a aparência padrão de quem é criado. */
-const DEFAULT_FACE = { appearanceSlotId: 1, appearancePartId: 1 };
+/** O rosto 1, no lugar Rosto, na cor Castanho: a aparência padrão de quem é criado. */
+const DEFAULT_FACE = {
+  appearanceSlotId: 1,
+  appearancePartId: 1,
+  paletteId: 2,
+};
 
 const HEAL_INCLUDE = {
   creatures: {
