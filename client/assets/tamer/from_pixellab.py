@@ -470,13 +470,15 @@ def open_run_part(value):
     return rows
 
 
-def open_rotations(path):
+def open_rotations(path, keep_specks=False):
     """Uma peça avulsa do PixelLab (o zip de uma rotação só, -Rotations-, 8 quadros de 48 numa linha,
-    na ordem S SE E NE N NW W SW), nas 5 linhas do jogo."""
+    na ordem S SE E NE N NW W SW), nas 5 linhas do jogo; com keep_specks, sem tirar os pixels soltos
+    (os fios de um cabelo ralo)."""
     with zipfile.ZipFile(path) as archive:
         name = next(name for name in archive.namelist() if "-Rotations-" in name and name.endswith(".png"))
         sheet = Image.open(io.BytesIO(archive.read(name))).convert("RGBA")
-    return [without_specks(sheet.crop((SHEET_DIRECTIONS.index(d) * CELL, 0, (SHEET_DIRECTIONS.index(d) + 1) * CELL, CELL))) for d in DIRECTIONS]
+    cells = [sheet.crop((SHEET_DIRECTIONS.index(d) * CELL, 0, (SHEET_DIRECTIONS.index(d) + 1) * CELL, CELL)) for d in DIRECTIONS]
+    return cells if keep_specks else [without_specks(cell) for cell in cells]
 
 
 def without_specks(image, isolated=False):
@@ -533,6 +535,9 @@ def main():
     body_zip = option(args, "--body")
     run_zip = option(args, "--run")
     only = option(args, "--only")
+    keep_specks = "--keep-specks" in args
+    if keep_specks:
+        args.remove("--keep-specks")
     rigid = "--rigid" in args
     if rigid:
         args.remove("--rigid")
@@ -571,7 +576,7 @@ def main():
         layers = {}
         layer_tones = {}
         for name, path in loose.items():
-            layers[name], layer_tones[name] = convert(open_rotations(path), False)
+            layers[name], layer_tones[name] = convert(open_rotations(path, keep_specks), False)
         for slot in doll["slots"]:
             if slot["name"] in loose:
                 continue

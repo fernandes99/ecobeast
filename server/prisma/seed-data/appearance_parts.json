@@ -206,5 +206,13 @@
 		"appearance_slot_id": 4,
 		"body_type_id": null,
 		"hair_cut": "none"
+	},
+	{
+		"id": 35,
+		"slug": "hair_thin",
+		"name": "Quase careca",
+		"appearance_slot_id": 5,
+		"body_type_id": null,
+		"hair_cut": "none"
 	}
 ]
