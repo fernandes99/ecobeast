@@ -2,18 +2,33 @@ class_name InteriorPalette
 extends VBoxContainer
 
 ## A folha escolhida como paleta (interiors/03): um clique escolhe um tile, arrastar
-## escolhe um retângulo de até 8×8. Qualquer aba serve a qualquer ferramenta. Na folha do
-## Refúgio, um clique num móvel escolhe a peça inteira (interiors/04).
+## escolhe um retângulo de até 8×8. Qualquer folha serve a qualquer ferramenta, escolhida
+## numa lista (arena-rooms/01). Na folha do Refúgio, um clique num móvel escolhe a peça
+## inteira (interiors/04).
 
 signal picked(sheet: String, atlas: Vector2i, size: Vector2i)
 
 const ZOOM := 2.0
 const MAX_PICK := 8
 const TABS: Array[Dictionary] = [
-	{"sheet": "walls_floor", "name": "Chão e paredes"},
-	{"sheet": "interior", "name": "Móveis"},
-	{"sheet": "doors_windows", "name": "Portas e janelas"},
+	{"sheet": "walls_floor", "name": "Casa: chão e paredes"},
+	{"sheet": "interior", "name": "Casa: móveis"},
+	{"sheet": "doors_windows", "name": "Casa: portas e janelas"},
 	{"sheet": "refuge", "name": "Refúgio"},
+	{"sheet": "fdr_interior", "name": "Interior"},
+	{"sheet": "fdr_dungeon", "name": "Masmorra"},
+	{"sheet": "fdr_castle", "name": "Castelo"},
+	{"sheet": "fdr_castle_props", "name": "Castelo: portões e braseiros"},
+	{"sheet": "fdr_lab", "name": "Laboratório"},
+	{"sheet": "fdr_blacksmith", "name": "Ferreiro"},
+	{"sheet": "fdr_caves", "name": "Caverna"},
+	{"sheet": "fd_interior", "name": "Interior clássico"},
+	{"sheet": "fd_dungeon", "name": "Masmorra clássica"},
+	{"sheet": "fd_dungeon_doors", "name": "Masmorra clássica: portas"},
+	{"sheet": "fd_castle", "name": "Castelo clássico"},
+	{"sheet": "fd_caves", "name": "Caverna clássica"},
+	{"sheet": "fd_dreams", "name": "Sonho"},
+	{"sheet": "fd_dreams_doors", "name": "Sonho: portas"},
 ]
 ## Os móveis de mais de um tile de cada folha, como os monta o make_refuge_sheet.py.
 const PIECES: Dictionary[String, Array] = {
@@ -32,7 +47,7 @@ var sheet := "walls_floor"
 var atlas := Vector2i(4, 9)
 var size_cells := Vector2i.ONE
 
-var _tab_buttons: Array[Button] = []
+var _sheet_list: OptionButton
 var _sheet_view: Control
 var _dragging := false
 var _drag_start := Vector2i.ZERO
@@ -40,19 +55,12 @@ var _drag_start := Vector2i.ZERO
 
 func _init() -> void:
 	add_theme_constant_override(&"separation", 6)
-	var tabs := HFlowContainer.new()
-	tabs.add_theme_constant_override(&"h_separation", 4)
-	tabs.add_theme_constant_override(&"v_separation", 4)
-	add_child(tabs)
+	_sheet_list = OptionButton.new()
+	_sheet_list.focus_mode = Control.FOCUS_NONE
 	for tab: Dictionary in TABS:
-		var button := Button.new()
-		button.text = tab["name"]
-		button.toggle_mode = true
-		button.focus_mode = Control.FOCUS_NONE
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.pressed.connect(_show_sheet.bind(str(tab["sheet"])))
-		tabs.add_child(button)
-		_tab_buttons.append(button)
+		_sheet_list.add_item(str(tab["name"]))
+	_sheet_list.item_selected.connect(func(index: int) -> void: _show_sheet(str(TABS[index]["sheet"])))
+	add_child(_sheet_list)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(scroll)
@@ -78,7 +86,8 @@ func _visible_cells() -> Vector2i:
 func _show_sheet(slug: String) -> void:
 	sheet = slug
 	for index: int in TABS.size():
-		_tab_buttons[index].set_pressed_no_signal(TABS[index]["sheet"] == slug)
+		if TABS[index]["sheet"] == slug:
+			_sheet_list.select(index)
 	_sheet_view.custom_minimum_size = Vector2(_visible_cells() * InteriorTiles.CELL) * ZOOM
 	_sheet_view.queue_redraw()
 

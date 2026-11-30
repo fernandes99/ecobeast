@@ -1,17 +1,36 @@
 class_name InteriorTiles
 extends RefCounted
 
-## As folhas das salas (interiors/02): as 3 do pacote Main Characters Home e a do
-## Refúgio, montada com as peças do Fantasy Dreamland Reborn (interiors/04); o `TileSet`
+## As folhas das salas (interiors/02): as 3 do pacote Main Characters Home, a do
+## Refúgio, montada com as peças do Fantasy Dreamland Reborn (interiors/04), e as de
+## interior dos pacotes da ElvGames, copiadas sem mudar (arena-rooms/01); o `TileSet`
 ## montado por código, uma fonte de atlas por folha (o id é o índice em SHEETS), e a regra
 ## do bloqueio (.specs/interiors/architecture.md).
 
-const SHEETS: Array[String] = ["walls_floor", "interior", "doors_windows", "refuge"]
+const SHEETS: Array[String] = [
+	"walls_floor", "interior", "doors_windows", "refuge",
+	"fdr_interior", "fdr_dungeon", "fdr_castle", "fdr_castle_props", "fdr_lab", "fdr_blacksmith", "fdr_caves",
+	"fd_interior", "fd_dungeon", "fd_dungeon_doors", "fd_castle", "fd_caves", "fd_dreams", "fd_dreams_doors",
+]
 const SHEET_PATHS: Dictionary[String, String] = {
 	"walls_floor": "res://assets/interiors/main_home/walls_floor.png",
 	"interior": "res://assets/interiors/main_home/interior.png",
 	"doors_windows": "res://assets/interiors/main_home/doors_windows.png",
 	"refuge": "res://assets/interiors/fdr/refuge.png",
+	"fdr_interior": "res://assets/interiors/fdr/fdr_interior.png",
+	"fdr_dungeon": "res://assets/interiors/fdr/fdr_dungeon.png",
+	"fdr_castle": "res://assets/interiors/fdr/fdr_castle.png",
+	"fdr_castle_props": "res://assets/interiors/fdr/fdr_castle_props.png",
+	"fdr_lab": "res://assets/interiors/fdr/fdr_lab.png",
+	"fdr_blacksmith": "res://assets/interiors/fdr/fdr_blacksmith.png",
+	"fdr_caves": "res://assets/interiors/fdr/fdr_caves.png",
+	"fd_interior": "res://assets/interiors/fd/fd_interior.png",
+	"fd_dungeon": "res://assets/interiors/fd/fd_dungeon.png",
+	"fd_dungeon_doors": "res://assets/interiors/fd/fd_dungeon_doors.png",
+	"fd_castle": "res://assets/interiors/fd/fd_castle.png",
+	"fd_caves": "res://assets/interiors/fd/fd_caves.png",
+	"fd_dreams": "res://assets/interiors/fd/fd_dreams.png",
+	"fd_dreams_doors": "res://assets/interiors/fd/fd_dreams_doors.png",
 }
 const CELL := 16
 const SOLID_PIXELS := 128
