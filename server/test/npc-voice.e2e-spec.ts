@@ -8,9 +8,9 @@ import { createTestPrisma } from './support/db.js';
 import { createTestTokens, TestTokens } from './support/tokens.js';
 
 // Trocar a voz de um NPC pelo editor (dialogue-voices/01). Grava no catálogo:
-// guarda a voz do avô antes e a devolve no fim.
+// guarda a voz do Tomé antes e a devolve no fim.
 
-const GRANDPA = 3;
+const TOME = 7;
 const MEDIUM = 4;
 
 describe('Voz dos NPCs no editor (e2e)', () => {
@@ -35,13 +35,13 @@ describe('Voz dos NPCs no editor (e2e)', () => {
       env: { MAP_EDITOR_USER_IDS: [editor] },
     });
     owner = await tokens.sign(editor);
-    saved = (await prisma.npc.findUniqueOrThrow({ where: { id: GRANDPA } }))
+    saved = (await prisma.npc.findUniqueOrThrow({ where: { id: TOME } }))
       .voiceId;
   });
 
   afterAll(async () => {
     await prisma.npc.update({
-      where: { id: GRANDPA },
+      where: { id: TOME },
       data: { voiceId: saved },
     });
     await prisma.$disconnect();
@@ -70,20 +70,20 @@ describe('Voz dos NPCs no editor (e2e)', () => {
   });
 
   it('troca a voz do avô e o catálogo traz a nova', async () => {
-    const response = await put(GRANDPA, { voice_id: MEDIUM }).expect(200);
-    expect(response.body).toEqual({ id: GRANDPA, voice_id: MEDIUM });
+    const response = await put(TOME, { voice_id: MEDIUM }).expect(200);
+    expect(response.body).toEqual({ id: TOME, voice_id: MEDIUM });
 
     const catalog = await request(app.getHttpServer())
       .get('/v1/catalog')
       .expect(200);
     const npcs = catalog.body.tables.npcs as { id: number; voice_id: number }[];
-    expect(npcs.find(({ id }) => id === GRANDPA)!.voice_id).toBe(MEDIUM);
+    expect(npcs.find(({ id }) => id === TOME)!.voice_id).toBe(MEDIUM);
   });
 
   it('recusa uma voz que não existe (400)', async () => {
-    const response = await put(GRANDPA, { voice_id: 99 }).expect(400);
+    const response = await put(TOME, { voice_id: 99 }).expect(400);
     expect(response.body.message).toBe('Essa voz não existe.');
-    await put(GRANDPA, { voice_id: 'grave' }).expect(400);
+    await put(TOME, { voice_id: 'grave' }).expect(400);
   });
 
   it('recusa um NPC que não existe (404)', async () => {
@@ -94,6 +94,6 @@ describe('Voz dos NPCs no editor (e2e)', () => {
 
   it('recusa quem não edita (403)', async () => {
     const other = await tokens.sign(randomUUID());
-    await put(GRANDPA, { voice_id: MEDIUM }, other).expect(403);
+    await put(TOME, { voice_id: MEDIUM }, other).expect(403);
   });
 });

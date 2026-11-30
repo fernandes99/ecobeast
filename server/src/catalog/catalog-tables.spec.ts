@@ -520,23 +520,15 @@ describe('carga inicial dos NPCs (island-npcs/01)', () => {
     'npc_appearance_parts.json',
   );
 
-  it('tem os NPCs de Ecobeast e as 3 pessoas da introdução, sem o Ruvak (id 2), que o dono apagou (liora-intro/02 e 04)', () => {
+  it('tem o Puffcoo e os moradores que o dono deixou (apagou o Ruvo, o Ruvak, o Avô, a Mira, o Responsável do Refúgio, o Caio, a Clara, a Rosa e a Dália) (liora-intro/02 e village-crowd)', () => {
     expect(npcs.map(({ id, slug }) => [id, slug])).toEqual([
-      [1, 'village_ruvo'],
-      [3, 'grandpa'],
-      [4, 'mira'],
-      [5, 'refuge_keeper'],
       [6, 'liora_puffcoo'],
       [7, 'villager_tome'],
       [8, 'villager_baltazar'],
-      [9, 'villager_caio'],
       [10, 'villager_severino'],
       [11, 'villager_joaquim'],
       [12, 'villager_lucia'],
       [13, 'villager_benedita'],
-      [14, 'villager_clara'],
-      [15, 'villager_rosa'],
-      [16, 'villager_dalia'],
       [17, 'villager_juca'],
       [18, 'villager_nina'],
       [19, 'villager_bia'],
@@ -553,7 +545,7 @@ describe('carga inicial dos NPCs (island-npcs/01)', () => {
     const villagers = read<
       { id: number; skin_palette_id: number; default_dialogue: string }[]
     >('npcs.json').filter(({ id }) => id >= 7 && id <= 19);
-    expect(villagers).toHaveLength(13);
+    expect(villagers).toHaveLength(9);
     for (const villager of villagers) {
       expect(kind(villager.skin_palette_id), String(villager.id)).toBe('skin');
       expect(villager.default_dialogue.length).toBeGreaterThan(0);
@@ -638,21 +630,13 @@ describe('carga inicial das vozes (dialogue-voices/01)', () => {
     expect(
       Object.fromEntries(npcs.map(({ slug, voice_id }) => [slug, voice_id])),
     ).toEqual({
-      village_ruvo: 6,
-      grandpa: 3,
-      mira: 5,
-      refuge_keeper: 4,
       liora_puffcoo: 6,
       villager_tome: 4,
       villager_baltazar: 3,
-      villager_caio: 4,
       villager_severino: 3,
       villager_joaquim: 4,
       villager_lucia: 5,
       villager_benedita: 4,
-      villager_clara: 5,
-      villager_rosa: 4,
-      villager_dalia: 5,
       villager_juca: 5,
       villager_nina: 5,
       villager_bia: 5,

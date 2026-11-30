@@ -939,7 +939,7 @@ describe('Editor de ilhas (e2e)', () => {
 
   describe('os NPCs (island-npcs/01)', () => {
     const walker = (): DraftNpc => ({
-      npc_id: 1,
+      npc_id: 7,
       q: 0,
       r: 0,
       still: false,

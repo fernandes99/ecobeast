@@ -131,7 +131,7 @@ describe('Ilhas do jogador (e2e)', () => {
       ],
       npcs: [
         {
-          npc_id: 1,
+          npc_id: 7,
           q: 0,
           r: 0,
           still: false,
@@ -344,7 +344,7 @@ describe('Ilhas do jogador (e2e)', () => {
       expect(map.npcs).toEqual([
         {
           id: 1,
-          npc_id: 1,
+          npc_id: 7,
           q: 0,
           r: 0,
           still: false,

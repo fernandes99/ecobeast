@@ -8,10 +8,10 @@ import { createTestPrisma } from './support/db.js';
 import { createTestTokens, TestTokens } from './support/tokens.js';
 
 // Vestir um NPC pessoa pelo editor (liora-intro/02). Grava no catálogo: guarda a
-// aparência da Mira antes e a devolve no fim.
+// aparência da Lúcia antes e a devolve no fim.
 
-const MIRA = 4;
-const RUVO_NPC = 1;
+const LUCIA = 12;
+const PUFFCOO_NPC = 6;
 
 describe('Editor de NPCs (e2e)', () => {
   let app: INestApplication<App>;
@@ -43,14 +43,14 @@ describe('Editor de NPCs (e2e)', () => {
       env: { MAP_EDITOR_USER_IDS: [editor] },
     });
     owner = await tokens.sign(editor);
-    const mira = await prisma.npc.findUniqueOrThrow({
-      where: { id: MIRA },
+    const lucia = await prisma.npc.findUniqueOrThrow({
+      where: { id: LUCIA },
       include: { appearanceParts: true },
     });
     saved = {
-      bodyTypeId: mira.bodyTypeId,
-      skinPaletteId: mira.skinPaletteId,
-      parts: mira.appearanceParts.map(
+      bodyTypeId: lucia.bodyTypeId,
+      skinPaletteId: lucia.skinPaletteId,
+      parts: lucia.appearanceParts.map(
         ({ appearanceSlotId, appearancePartId, paletteId }) => ({
           appearanceSlotId,
           appearancePartId,
@@ -63,22 +63,22 @@ describe('Editor de NPCs (e2e)', () => {
   afterAll(async () => {
     await prisma.$transaction([
       prisma.npc.update({
-        where: { id: MIRA },
+        where: { id: LUCIA },
         data: {
           bodyTypeId: saved.bodyTypeId,
           skinPaletteId: saved.skinPaletteId,
         },
       }),
-      prisma.npcAppearancePart.deleteMany({ where: { npcId: MIRA } }),
+      prisma.npcAppearancePart.deleteMany({ where: { npcId: LUCIA } }),
       prisma.npcAppearancePart.createMany({
-        data: saved.parts.map((part) => ({ npcId: MIRA, ...part })),
+        data: saved.parts.map((part) => ({ npcId: LUCIA, ...part })),
       }),
     ]);
     await prisma.$disconnect();
     await app.close();
   });
 
-  it('troca a aparência da Mira e o catálogo traz a nova', async () => {
+  it('troca a aparência da Lúcia e o catálogo traz a nova', async () => {
     const body = {
       body_type_id: 2,
       skin_palette_id: 5,
@@ -87,8 +87,8 @@ describe('Editor de NPCs (e2e)', () => {
         { part_id: 5, palette_id: 11 },
       ],
     };
-    const response = await put(MIRA, body).expect(200);
-    expect(response.body).toEqual({ id: MIRA, ...body });
+    const response = await put(LUCIA, body).expect(200);
+    expect(response.body).toEqual({ id: LUCIA, ...body });
 
     const catalog = await request(app.getHttpServer())
       .get('/v1/catalog')
@@ -97,16 +97,16 @@ describe('Editor de NPCs (e2e)', () => {
       string,
       Record<string, unknown>[]
     >;
-    const mira = tables.npcs.find(({ id }) => id === MIRA)!;
-    expect(mira.skin_palette_id).toBe(5);
+    const lucia = tables.npcs.find(({ id }) => id === LUCIA)!;
+    expect(lucia.skin_palette_id).toBe(5);
     const parts = tables.npc_appearance_parts
-      .filter(({ npc_id }) => npc_id === MIRA)
+      .filter(({ npc_id }) => npc_id === LUCIA)
       .map(({ appearance_part_id }) => appearance_part_id)
       .sort();
     expect(parts).toEqual([2, 5]);
   });
 
-  it('veste a Mira de Menina, com a Saia do corpo Feminino (village-crowd/02)', async () => {
+  it('veste a Lúcia de Menina, com a Saia do corpo Feminino (village-crowd/02)', async () => {
     const body = {
       body_type_id: 4,
       skin_palette_id: 5,
@@ -115,12 +115,12 @@ describe('Editor de NPCs (e2e)', () => {
         { part_id: 15, palette_id: 20 },
       ],
     };
-    const response = await put(MIRA, body).expect(200);
-    expect(response.body).toEqual({ id: MIRA, ...body });
+    const response = await put(LUCIA, body).expect(200);
+    expect(response.body).toEqual({ id: LUCIA, ...body });
   });
 
   it('recusa a Saia no Menino (400)', async () => {
-    const response = await put(MIRA, {
+    const response = await put(LUCIA, {
       body_type_id: 3,
       skin_palette_id: 5,
       parts: [
@@ -134,7 +134,7 @@ describe('Editor de NPCs (e2e)', () => {
   });
 
   it('recusa um NPC de Ecobeast (400)', async () => {
-    const response = await put(RUVO_NPC, {
+    const response = await put(PUFFCOO_NPC, {
       body_type_id: 1,
       skin_palette_id: 1,
       parts: [{ part_id: 1, palette_id: null }],
@@ -150,7 +150,7 @@ describe('Editor de NPCs (e2e)', () => {
   });
 
   it('recusa a aparência sem rosto, com a mensagem do Domador (400)', async () => {
-    const response = await put(MIRA, {
+    const response = await put(LUCIA, {
       body_type_id: 2,
       skin_palette_id: 1,
       parts: [],
@@ -161,7 +161,7 @@ describe('Editor de NPCs (e2e)', () => {
   it('recusa quem não edita (403)', async () => {
     const other = await tokens.sign(randomUUID());
     await request(app.getHttpServer())
-      .put(`/v1/editor/npcs/${MIRA}/appearance`)
+      .put(`/v1/editor/npcs/${LUCIA}/appearance`)
       .set('Authorization', `Bearer ${other}`)
       .send({ body_type_id: 2, skin_palette_id: 1, parts: [] })
       .expect(403);

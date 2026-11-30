@@ -1,49 +1,5 @@
 [
 	{
-		"id": 1,
-		"slug": "village_ruvo",
-		"name": "Ruvo da vila",
-		"description": "Mora na vila e conhece todo mundo.",
-		"sprite": "ruvo",
-		"body_type_id": null,
-		"skin_palette_id": null,
-		"voice_id": 6,
-		"default_dialogue": ""
-	},
-	{
-		"id": 3,
-		"slug": "grandpa",
-		"name": "Avô",
-		"description": "O avô do Domador, que mora na Vila Raiz.",
-		"sprite": null,
-		"body_type_id": 1,
-		"skin_palette_id": 4,
-		"voice_id": 3,
-		"default_dialogue": ""
-	},
-	{
-		"id": 4,
-		"slug": "mira",
-		"name": "Mira",
-		"description": "Amiga de infância do Domador, de volta do Instituto Meridian.",
-		"sprite": null,
-		"body_type_id": 2,
-		"skin_palette_id": 1,
-		"voice_id": 5,
-		"default_dialogue": ""
-	},
-	{
-		"id": 5,
-		"slug": "refuge_keeper",
-		"name": "Responsável do Refúgio",
-		"description": "Cuida do Refúgio da Vila Raiz e dos Ecobeasts jovens.",
-		"sprite": null,
-		"body_type_id": 1,
-		"skin_palette_id": 6,
-		"voice_id": 4,
-		"default_dialogue": ""
-	},
-	{
 		"id": 6,
 		"slug": "liora_puffcoo",
 		"name": "Puffcoo",
@@ -75,17 +31,6 @@
 		"skin_palette_id": 6,
 		"voice_id": 3,
 		"default_dialogue": "Na minha época, os Ecobeasts selvagens chegavam até a praça."
-	},
-	{
-		"id": 9,
-		"slug": "villager_caio",
-		"name": "Caio",
-		"description": "Morador da Vila Raiz.",
-		"sprite": null,
-		"body_type_id": 1,
-		"skin_palette_id": 5,
-		"voice_id": 4,
-		"default_dialogue": "Um dia eu ainda vou ser Domador também!"
 	},
 	{
 		"id": 10,
@@ -130,39 +75,6 @@
 		"skin_palette_id": 5,
 		"voice_id": 4,
 		"default_dialogue": "Já passou no Refúgio? Eles cuidam muito bem dos Ecobeasts."
-	},
-	{
-		"id": 14,
-		"slug": "villager_clara",
-		"name": "Clara",
-		"description": "Moradora da Vila Raiz.",
-		"sprite": null,
-		"body_type_id": 2,
-		"skin_palette_id": 1,
-		"voice_id": 5,
-		"default_dialogue": "Estou procurando flores para a minha horta."
-	},
-	{
-		"id": 15,
-		"slug": "villager_rosa",
-		"name": "Rosa",
-		"description": "Moradora da Vila Raiz.",
-		"sprite": null,
-		"body_type_id": 2,
-		"skin_palette_id": 8,
-		"voice_id": 4,
-		"default_dialogue": "Dizem que à noite aparecem vagalumes perto do campo."
-	},
-	{
-		"id": 16,
-		"slug": "villager_dalia",
-		"name": "Dália",
-		"description": "Moradora da Vila Raiz.",
-		"sprite": null,
-		"body_type_id": 2,
-		"skin_palette_id": 6,
-		"voice_id": 5,
-		"default_dialogue": "A Loja recebeu Esferas novas. Vale a pena dar uma olhada."
 	},
 	{
 		"id": 17,
