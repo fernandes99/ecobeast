@@ -1,4 +1,5 @@
 import { INestApplication } from '@nestjs/common';
+import { trainersFirstText } from '../src/domain/arenas/trainers-first.js';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
@@ -326,6 +327,9 @@ describe('As Arenas (e2e)', () => {
       [boss1, trainee, boss2].sort((a, b) => a - b),
     );
     expect((await me.fight(boss2).expect(409)).body.message).toBe(ARENA_LOCKED);
+    expect((await me.fight(boss1).expect(409)).body.message).toBe(
+      trainersFirstText(1),
+    );
 
     const training = await me.win(trainee);
     expect(training.battle.result).toBe('victory');
@@ -408,7 +412,7 @@ describe('As Arenas (e2e)', () => {
     });
     expect(barred.blockers).toHaveLength(1);
     expect(barred.rating?.slug).toBe('easy');
-    expect((await me.fight(boss).expect(409)).body.message).toBe(
+    expect((await me.fight(trainee).expect(409)).body.message).toBe(
       'Ruvo passa do nível máximo desta Arena (50).',
     );
 

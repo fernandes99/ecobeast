@@ -2,6 +2,10 @@ import { ConflictException, Injectable } from '@nestjs/common';
 import { arenaOpen } from '../domain/islands/archipelago.js';
 import type { ArenaMark } from '../domain/arenas/arena-marks.js';
 import { milestonesReached } from '../domain/arenas/milestones.js';
+import {
+  trainersFirstText,
+  trainersLeft,
+} from '../domain/arenas/trainers-first.js';
 import { itemQuestWrite } from '../quests/item-quests.js';
 import type { TamerCreature } from '../domain/tamers/tamers.js';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -111,6 +115,10 @@ export class IslandTamersService {
       );
       if (locked) throw new ConflictException(ARENA_LOCKED);
       home = arenas.find((arena) => rooms.has(arena.interiorId));
+      if (home?.bossTamerId === tamer.id) {
+        const left = await this.trainersLeft(userId, islandId, home, placed);
+        if (left > 0) throw new ConflictException(trainersFirstText(left));
+      }
     }
     return {
       id: tamer.id,
@@ -122,6 +130,31 @@ export class IslandTamersService {
         ? { id: home.id, levelCap: home.levelCap, marks: home.marks }
         : null,
     };
+  }
+
+  /**
+   * Os Domadores de treino da sala da Arena (os da ilha postos nela, menos o
+   * Mestre) que o Domador ainda não venceu (first-arenas/01).
+   */
+  private async trainersLeft(
+    userId: string,
+    islandId: number,
+    arena: ArenaRow,
+    placed: Awaited<ReturnType<IslandCompletionService['placedNpcs']>>,
+  ): Promise<number> {
+    const tamers = await this.prisma.tamer.findMany({
+      where: { islandId, id: { not: arena.bossTamerId } },
+      select: { id: true, npcId: true },
+    });
+    const trainers = tamers
+      .filter(({ npcId }) => placed.inside.get(npcId)?.has(arena.interiorId))
+      .map(({ id }) => id);
+    if (trainers.length === 0) return 0;
+    const wins = await this.prisma.playerTamerWin.findMany({
+      where: { playerId: userId, tamerId: { in: trainers } },
+      select: { tamerId: true },
+    });
+    return trainersLeft(trainers, new Set(wins.map(({ tamerId }) => tamerId)));
   }
 
   /** Os NPCs que são Domadores da ilha, de fora e de dentro das salas. */

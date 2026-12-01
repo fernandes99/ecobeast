@@ -19,7 +19,7 @@ Hoje:
 | Decisão | Motivo |
 | --- | --- |
 | `arenas` tem a ilha, a ordem nela, o nome, a sala e o Mestre (um `tamers`) | O Mestre e os de treino são Domadores como os da ilha; a Arena só junta a sala e a ordem |
-| Os Domadores de treino são os NPCs Domadores postos na sala da Arena; o Mestre também fica na sala | O dono monta a sala no modo Interiores do F2, como as outras |
+| Os Domadores de treino são os NPCs Domadores postos na sala da Arena; o Mestre também fica na sala (desde a [first-arenas/01](../first-arenas/01-first-arenas.md), o Mestre só luta depois de vencidos os de treino) | O dono monta a sala no modo Interiores do F2, como as outras |
 | Um NPC posto na sala de uma peça publicada da ilha conta como posto na ilha | Sem isso, nenhum Domador de dentro de uma sala lutaria |
 | A Arena trancada não abre: a porta mostra "Essa Arena ainda está trancada.", e o servidor recusa a luta contra quem está nela | O servidor é a autoridade, e o jogo não deixa entrar à toa |
 | A primeira vitória contra o Mestre dá o emblema (`player_arenas`) e paga o `arena` (500), no lugar do `island_tamer_win` | A regra da [tamer-level](../tamer-level/README.md) |

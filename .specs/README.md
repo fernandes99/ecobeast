@@ -144,6 +144,7 @@ O Ecobeast é um jogo mobile (Android/iOS, retrato): o cliente em **Godot 4.7 co
 | [competitive](competitive/) | O competitivo: o time de batalha de 3, a busca por Glória e nível, a luta 3×3 contra o time de outro jogador (ou o Domador sombra) e o histórico de ataques e defesas |
 | [quest-markers](quest-markers/) | O "!" em cima do NPC com uma missão para oferecer, subindo e descendo devagar |
 | [arena-rooms](arena-rooms/) | As folhas de interior dos pacotes da ElvGames no F2 e 8 salas de Arena com a mesma planta, sem NPCs |
+| [first-arenas](first-arenas/) | As 2 primeiras Arenas de Liora (Instinto e Inseto), com 5 Domadores de treino, 2 Mestres e o Mestre só depois dos de treino |
 
 As próximas iniciativas estão no [roadmap.md](roadmap.md).
 
