@@ -1,6 +1,6 @@
 # 02. O botão de ação em Explorar
 
-- **Status:** aprovada
+- **Status:** concluída (falta o dono conferir no jogo)
 - **Depende de:** [01](01-explore-joystick.md)
 
 ## Contexto
@@ -48,6 +48,7 @@ Com o joystick, o toque no mapa deixa de andar, e o dono escolheu um botão de a
 - `ExplorationScreen._action_target()`: monta a lista dos candidatos do RF-02 (os `_npc_sprites` perto e as peças `is_touchable()` dos hexágonos em volta do Domador, sem varrer o mapa inteiro) e devolve o mais perto, com o tipo (`&"npc"`, `&"enter"`, `&"look"`). A distância da peça usa o `ExplorationMap.nearest_on_lines(prop_world_lines(index), _player_point)` do `_touching_prop`, com `ACTION_REACH := 16.0`.
 - Apertar: `_marker.face_toward(...)`, depois `_talk(npc)` ou `_open_prop(index)`.
 - O `_on_map_input`, no modo joystick, para de chamar o `_tap` (tira a exceção da [01](01-explore-joystick.md) RF-19).
-- O botão é um `Button` (`%ActionButton`) dentro da coluna da direita da `BottomBar`, acima do joystick, com o texto contornado como o Procurar.
+- O botão é um `Button` (`%ActionButton`) dentro de um `ActionSlot` de 104 px na coluna da direita da `BottomBar`, acima do joystick, com o texto contornado como o Procurar. O `ActionSlot` fica no modo joystick mesmo sem alvo, para o aviso e a fileira de baixo não pularem quando o botão aparece.
+- Só as peças tocáveis com o pé a até 200 px do Domador (`ACTION_SEARCH`) entram na conta, para não medir as linhas de todas a cada quadro.
 
 Atualizar o `client/CLAUDE.md` (a Interface de Explorar) e o `CLAUDE.md` da raiz.

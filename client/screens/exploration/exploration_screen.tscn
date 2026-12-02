@@ -199,6 +199,23 @@ size_flags_vertical = 8
 mouse_filter = 2
 theme_override_constants/separation = 14
 
+[node name="ActionSlot" type="Control" parent="SafeArea/Column/BottomBar/RightColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(104, 104)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+
+[node name="ActionButton" type="Button" parent="SafeArea/Column/BottomBar/RightColumn/ActionSlot"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+focus_mode = 0
+text = "Falar"
+
 [node name="Joystick" type="Control" parent="SafeArea/Column/BottomBar/RightColumn"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(176, 176)

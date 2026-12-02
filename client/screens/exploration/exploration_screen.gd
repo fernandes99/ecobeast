@@ -48,6 +48,13 @@ const ROUTE_DOT_SPACING := 16.0
 ## O joystick olha um pouco além do passo, para os pés nunca pararem em cima de uma
 ## linha de bloqueio (joystick-movement/01).
 const STEER_PROBE := 2.0
+## O botão de ação aparece a até isto da linha de uma peça, em pixels da arte (joystick-movement/02).
+const ACTION_REACH := 16.0
+## Só as peças com o pé a até isto do Domador entram na conta do botão de ação.
+const ACTION_SEARCH := 200.0
+const ACTION_TEXTS: Dictionary[StringName, String] = {&"npc": "Falar", &"enter": "Entrar", &"look": "Ver"}
+const ACTION_KEYS: Array[Key] = [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]
+const ACTION_FONT := 24
 const STEER_KEYS: Dictionary[Key, Vector2] = {
 	KEY_LEFT: Vector2.LEFT, KEY_A: Vector2.LEFT,
 	KEY_RIGHT: Vector2.RIGHT, KEY_D: Vector2.RIGHT,
@@ -87,6 +94,11 @@ var _walking: bool = false
 var _joystick_mode := true
 var _steering := false
 var _controls_enabled := true
+## O alvo do botão de ação: um NPC ou o índice de uma peça (joystick-movement/02).
+var _action_npc: NpcSprite = null
+var _action_prop := -1
+## As peças com fala, sala ou ação do mapa aberto, pelo índice.
+var _touchable_props: Array[int] = []
 var _next_point: Variant = null
 var _route: Array[RouteMark] = []
 var _press_position := Vector2.ZERO
@@ -159,6 +171,8 @@ var _ready_quests: Array[ActiveQuest] = []
 @onready var _encounter_button: Button = %EncounterButton
 @onready var _bag_button: Button = %BagButton
 @onready var _joystick: WalkJoystick = %Joystick
+@onready var _action_slot: Control = %ActionSlot
+@onready var _action_button: Button = %ActionButton
 @onready var _back_button: Button = %BackButton
 @onready var _greeting: TamerGreetingPanel = %TamerGreeting
 @onready var _plates: ExplorePlates = %Plates
@@ -188,6 +202,7 @@ func _ready() -> void:
 	_pinch.excluded = _joystick.covers
 	_map_area.gui_input.connect(_on_map_input)
 	_apply_movement_mode()
+	_action_button.pressed.connect(_act)
 	_encounter_button.pressed.connect(_search)
 	_bag_button.pressed.connect(Router.push.bind(&"bag"))
 	_style_hud()
@@ -328,6 +343,7 @@ func _begin() -> void:
 	_reveal_player()
 	_show_island()
 	_add_npcs()
+	_index_touchable_props()
 	_add_ground_items()
 	_markers = _build_markers()
 	_rebuild_minimap()
@@ -423,19 +439,8 @@ func _on_map_input(event: InputEvent) -> void:
 		return
 	if mouse.pressed:
 		_press_position = mouse.position
-	elif mouse.position.distance_to(_press_position) <= MAX_TAP_TRAVEL:
-		if _joystick_mode and not _touches_talker(mouse.position):
-			return
+	elif mouse.position.distance_to(_press_position) <= MAX_TAP_TRAVEL and not _joystick_mode:
 		_tap(mouse.position)
-
-
-## No modo joystick, só o toque num NPC ou numa peça com fala, sala ou ação anda até
-## eles, até o botão de ação (joystick-movement/01 RF-19).
-func _touches_talker(point: Vector2) -> bool:
-	if _map == null:
-		return false
-	var art_point := (point - _map_view.position) / _map_view.pixel_scale()
-	return _npc_hit(art_point) != null or _prop_hit(art_point) >= 0
 
 
 func _tap(point: Vector2) -> void:
@@ -592,24 +597,34 @@ func _enter_hex(coord: Vector2i) -> MapTamer:
 func _apply_movement_mode() -> void:
 	_joystick_mode = ViewSettings.uses_joystick()
 	_joystick.visible = _joystick_mode
+	_action_slot.visible = _joystick_mode
 	if not _joystick_mode:
 		_stop_steering()
+		_set_action_target(null, -1)
 
 
 func _process(delta: float) -> void:
-	if not _joystick_mode or _walking or _map == null:
+	if not _joystick_mode or _map == null:
 		return
-	var direction: Vector2 = _steer_vector() if _can_steer() else Vector2.ZERO
-	if direction == Vector2.ZERO:
-		_stop_steering()
-		if _shown_rise != _map.rise_at(_player_point):
-			_place_player(delta)
-		return
-	_steer(direction, delta)
+	if not _walking:
+		var direction: Vector2 = _steer_vector() if _can_steer() else Vector2.ZERO
+		if direction == Vector2.ZERO:
+			_stop_steering()
+			if _shown_rise != _map.rise_at(_player_point):
+				_place_player(delta)
+		else:
+			_steer(direction, delta)
+	_refresh_action()
 
 
 func _can_steer() -> bool:
-	return is_visible_in_tree() and not _loading and _controls_enabled and _bottom_bar.visible 		and not _showing_whole_map and _challenger == null and not _in_talk() and not _overlay_open() 		and not _story_busy() and not _teleporting and not _pinch.blocks_tap()
+	return _can_act() and _controls_enabled and _bottom_bar.visible and not _pinch.blocks_tap()
+
+
+## O mapa está livre para o Domador agir: nada aberto por cima, nenhuma conversa nem cena.
+func _can_act() -> bool:
+	return is_visible_in_tree() and not _loading and not _showing_whole_map and _challenger == null \
+		and not _in_talk() and not _overlay_open() and not _story_busy() and not _teleporting
 
 
 ## O vetor do joystick ou, solto, o das setas e do WASD, de comprimento até 1.
@@ -667,6 +682,86 @@ func _steer(direction: Vector2, delta: float) -> void:
 func _steer_clear(step: Vector2) -> bool:
 	var probe := step + step.normalized() * STEER_PROBE
 	return WalkRoute.is_clear(_map, _player_point, _player_point + probe)
+
+
+# O botão de ação (joystick-movement/02).
+
+
+func _index_touchable_props() -> void:
+	_touchable_props.clear()
+	for index: int in _map.props.size():
+		if _map.props[index].is_touchable():
+			_touchable_props.append(index)
+
+
+func _refresh_action() -> void:
+	if not _can_act() or _walking:
+		_set_action_target(null, -1)
+		return
+	var best_npc: NpcSprite = null
+	var best_prop := -1
+	var best := INF
+	for sprite: NpcSprite in _npc_sprites:
+		if not _can_talk_to(sprite) or ExplorationMap.distance(_player_coord, sprite.coord) > 1:
+			continue
+		var distance := sprite.position.distance_to(_player_art_point())
+		if distance < best:
+			best = distance
+			best_npc = sprite
+	for index: int in _touchable_props:
+		var prop := _map.props[index]
+		if prop.foot().distance_to(_player_point) > ACTION_SEARCH or not _discovery.is_discovered(prop.coord):
+			continue
+		var distance := _prop_distance(index)
+		if distance <= ACTION_REACH and distance < best:
+			best = distance
+			best_npc = null
+			best_prop = index
+	_set_action_target(best_npc, best_prop)
+
+
+## A distância dos pés até a linha de bloqueio mais perto da peça ou, sem linhas, até o pé.
+func _prop_distance(index: int) -> float:
+	return _player_point.distance_to(_prop_touch_point(index))
+
+
+func _prop_touch_point(index: int) -> Vector2:
+	var lines := _map.prop_world_lines(index)
+	if lines.is_empty():
+		return _map.props[index].foot()
+	return ExplorationMap.nearest_on_lines(lines, _player_point)
+
+
+func _set_action_target(npc: NpcSprite, prop: int) -> void:
+	_action_npc = npc
+	_action_prop = prop
+	var kind := &""
+	if npc != null:
+		kind = &"npc"
+	elif prop >= 0:
+		var piece := _map.props[prop]
+		kind = &"enter" if piece.interior_id > 0 or piece.action_type_id > 0 else &"look"
+	_action_button.visible = kind != &""
+	_action_button.disabled = not _controls_enabled
+	if kind != &"" and _action_button.text != ACTION_TEXTS[kind]:
+		_action_button.text = ACTION_TEXTS[kind]
+
+
+func _act() -> void:
+	if not _action_button.visible or _action_button.disabled or not _can_act() or _walking:
+		return
+	var npc := _action_npc
+	var prop := _action_prop
+	_halt_steering()
+	_set_action_target(null, -1)
+	if npc != null and is_instance_valid(npc):
+		_marker.face_toward(WalkRoute.world(npc.position - _player_art_point()))
+		_talk(npc)
+	elif prop >= 0:
+		var toward := _prop_touch_point(prop)
+		if toward != _player_point:
+			_marker.face_toward(WalkRoute.world(toward - _player_point))
+		_open_prop(prop)
 
 
 func _stop_steering() -> void:
@@ -1057,11 +1152,15 @@ func _add_npcs() -> void:
 
 func _npc_hit(art_point: Vector2) -> NpcSprite:
 	for sprite: NpcSprite in _npc_sprites:
-		if not sprite.visible or _followers.has(sprite) or not _discovery.is_discovered(sprite.coord) or not sprite.hits(art_point):
-			continue
-		if sprite.npc.has_talk() or Story.scene_for_npc(_map.island_id, sprite.npc.npc_id) != null:
+		if _can_talk_to(sprite) and sprite.hits(art_point):
 			return sprite
 	return null
+
+
+func _can_talk_to(sprite: NpcSprite) -> bool:
+	if not sprite.visible or _followers.has(sprite) or not _discovery.is_discovered(sprite.coord):
+		return false
+	return sprite.npc.has_talk() or Story.scene_for_npc(_map.island_id, sprite.npc.npc_id) != null
 
 
 ## Perto, a conversa abre; longe, o Domador anda até o hexágono do NPC ou um vizinho,
@@ -1702,7 +1801,13 @@ func _open_team() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo or key.keycode != KEY_F4 or not OS.is_debug_build():
+	if key == null or not key.pressed or key.echo:
+		return
+	if _joystick_mode and ACTION_KEYS.has(key.physical_keycode) and _action_button.is_visible_in_tree():
+		get_viewport().set_input_as_handled()
+		_act()
+		return
+	if key.keycode != KEY_F4 or not OS.is_debug_build():
 		return
 	get_viewport().set_input_as_handled()
 	if _map == null or _story_busy() or _in_talk() or _overlay_open() or _challenger != null:
@@ -1792,6 +1897,9 @@ func _style_hud() -> void:
 	_round_button(_bag_button, raised, BAG_ICON, SMALL_LIP)
 	_round_button(_encounter_button, UiPalette.ACTION_COLORS[&"explore"][0], SEARCH_ICON, SEARCH_LIP)
 	_encounter_button.add_theme_font_size_override(&"font_size", SEARCH_FONT)
+	var side := roundi(_action_slot.custom_minimum_size.x)
+	GameButtonStyle.apply(_action_button, UiPalette.ACTION_COLORS[&"explore"][0], roundi(side / 2.0), ROUND_OUTLINE, SEARCH_LIP, roundi(side / 8.0))
+	_action_button.add_theme_font_size_override(&"font_size", ACTION_FONT)
 
 
 func _round_button(button: Button, fill: Color, icon_path: String, lip: int) -> void:
