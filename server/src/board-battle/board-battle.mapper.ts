@@ -24,6 +24,7 @@ export function toBoardBattleDto(
       zones: state.board.zones,
       columns: state.board.size.columns,
       rows: state.board.size.rows,
+      field_interior_id: state.board.fieldInteriorId ?? null,
     },
     marks: state.marks.map(({ cell, groundEffectId, remaining }) => ({
       ...cell,

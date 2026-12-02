@@ -388,6 +388,11 @@ func _begin() -> void:
 	var turn: BoardTurn = result.data
 	_remember_xp(turn.view)
 	_meet_tamer(turn.view)
+	if turn.view.field_interior_id > 0:
+		var room := await Session.load_interior(turn.view.field_interior_id)
+		# Sem a sala, a luta segue no chão de Explorar.
+		if room.ok:
+			_board.set_room(room.data)
 	_board.set_board(turn.view.board_cells, _biome, _height, _zone)
 	_frame_cells(turn.view.player_cells.values())
 	_opening_pending = true

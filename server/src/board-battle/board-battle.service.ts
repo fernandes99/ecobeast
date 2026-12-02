@@ -37,6 +37,11 @@ import {
 import { LEAGUE_SIZE } from '../domain/arenas/league.js';
 import { levelCapBlockers } from '../domain/arenas/level-cap.js';
 import { rollBoard } from '../domain/board/board.js';
+import {
+  fieldBoard,
+  type RoomField,
+  roomFieldOf,
+} from '../domain/board/room-field.js';
 import { borrowedTeam } from '../domain/board/skill-test.js';
 import type { BoardInput, BoardState } from '../domain/board/types.js';
 import type { HexCoord } from '../domain/exploration/hex.js';
@@ -132,6 +137,29 @@ interface BeginOptions {
   idleEnemies?: boolean;
   arenaMarks?: ArenaMark[];
   ranked?: { matchId: string } | null;
+  /** A sala com campo de luta, que dá o tabuleiro fixo (arena-field/01). */
+  room?: RoomPlace | null;
+}
+
+interface RoomPlace {
+  interiorId: number;
+  field: RoomField;
+}
+
+const FIELD_SELECT = {
+  id: true,
+  fieldColumns: true,
+  fieldRows: true,
+  fieldX: true,
+  fieldY: true,
+  fieldSlab: true,
+} as const;
+
+function roomPlaceOf(
+  interior: { id: number } & Parameters<typeof roomFieldOf>[0],
+): RoomPlace | null {
+  const field = roomFieldOf(interior);
+  return field && { interiorId: interior.id, field };
 }
 
 /** O inimigo sem `creature` é o Ecobeast vivo de outro jogador, que não se captura. */
@@ -278,7 +306,18 @@ export class BoardBattleService {
         },
       },
       arenaMarks: tamer.arena?.marks ?? [],
+      room: await this.npcRoom(npcId),
     });
+  }
+
+  /** A sala com campo onde o NPC do Domador está posto, a primeira pelo id (arena-field/01). */
+  private async npcRoom(npcId: number): Promise<RoomPlace | null> {
+    const placed = await this.prisma.interiorNpc.findFirst({
+      where: { npcId },
+      orderBy: { id: 'asc' },
+      select: { interior: { select: FIELD_SELECT } },
+    });
+    return placed ? roomPlaceOf(placed.interior) : null;
   }
 
   /** A luta do membro da vez da Liga, criando a tentativa (arenas-league/04). */
@@ -292,6 +331,7 @@ export class BoardBattleService {
       select: {
         id: true,
         requiredBadges: true,
+        interior: { select: FIELD_SELECT },
         members: {
           orderBy: { position: 'asc' },
           select: {
@@ -345,6 +385,7 @@ export class BoardBattleService {
             league: { leagueId: league.id, position: member.position },
           },
         },
+        room: roomPlaceOf(league.interior),
       });
     } catch (error) {
       await this.prisma.playerLeagueRun.updateMany({
@@ -579,6 +620,7 @@ export class BoardBattleService {
       idleEnemies = false,
       arenaMarks = [],
       ranked = null,
+      room = null,
     }: BeginOptions = {},
   ): Promise<BoardBattleResponseDto> {
     if (!sandbox && tamer?.source !== 'league') {
@@ -587,7 +629,9 @@ export class BoardBattleService {
       });
     }
     const catalog = await loadBattleCatalog(this.prisma);
-    const board = rollBoard(slots, secureRandom);
+    const board = room
+      ? fieldBoard(room.field, room.interiorId)
+      : rollBoard(slots, secureRandom);
     const standing = team.creatures.filter(
       (creature) => creature.currentHp > 0,
     ).length;

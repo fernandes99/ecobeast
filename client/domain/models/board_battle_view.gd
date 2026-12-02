@@ -12,6 +12,8 @@ var tamer_name: String = ""
 var team: Array[BattleCreature] = []
 var items: Array[InventorySlot] = []
 var board_cells: Array[Vector2i] = []
+## A sala cujo campo de luta é o tabuleiro (arena-field/01); 0 fora de uma sala com campo.
+var field_interior_id: int = 0
 var player_zone: Array[Vector2i] = []
 var enemy_zone: Array[Vector2i] = []
 var marks: Array[GroundMark] = []
@@ -59,6 +61,7 @@ static func from_dict(d: Dictionary) -> BoardBattleView:
 
 	var board := DictFields.get_dict(d, "board")
 	view.board_cells = _cells(DictFields.get_array(board, "cells"))
+	view.field_interior_id = DictFields.get_int(board, "field_interior_id")
 	var zones := DictFields.get_dict(board, "zones")
 	view.player_zone = _cells(DictFields.get_array(zones, "player"))
 	view.enemy_zone = _cells(DictFields.get_array(zones, "enemy"))

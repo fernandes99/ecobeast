@@ -272,16 +272,28 @@ export class BoardDto {
   zones: BoardZonesDto;
 
   @ApiProperty({
-    description: 'As colunas do tabuleiro, sorteadas pelo formato da luta.',
+    description:
+      'As colunas do tabuleiro, sorteadas pelo formato da luta, ou as do campo da sala.',
     example: 7,
   })
   columns: number;
 
   @ApiProperty({
-    description: 'As linhas do tabuleiro, sorteadas pelo formato da luta.',
+    description:
+      'As linhas do tabuleiro, sorteadas pelo formato da luta, ou as do campo da sala.',
     example: 9,
   })
   rows: number;
+
+  @ApiProperty({
+    description:
+      'A sala cujo campo de luta é este tabuleiro, com as colunas e as linhas fixas dele, ' +
+      'desenhada no lugar do chão de Explorar (GET /v1/interiors/:id). Nula fora de uma sala com campo.',
+    type: Number,
+    nullable: true,
+    example: 1169,
+  })
+  field_interior_id: number | null;
 }
 
 export class GroundMarkDto extends HexCoordDto {

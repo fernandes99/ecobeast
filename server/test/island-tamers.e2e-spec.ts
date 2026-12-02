@@ -307,6 +307,65 @@ describe('Os Domadores da ilha (e2e)', () => {
     expect(app.get(ExplorationStore).get(me.id)).toBeUndefined();
   });
 
+  it('o Domador posto numa sala com campo luta no tabuleiro fixo dela (arena-field/01)', async () => {
+    const lia = await npc();
+    const rui = await npc();
+    const first = await island('Domadores J', BASE_ORDER + 10, [lia, rui]);
+    await tamer(lia, first);
+    await tamer(rui, first);
+    const room = await prisma.interior.create({
+      data: {
+        name: 'zz_test_campo',
+        width: 19,
+        height: 16,
+        doorX: 9,
+        doorY: 15,
+        updatedAt: new Date(),
+        fieldColumns: 5,
+        fieldRows: 4,
+        fieldX: 64,
+        fieldY: 96,
+        fieldSlab: 'stone',
+        npcs: { create: [{ npcId: lia, x: 9, y: 4, dialogue: '' }] },
+      },
+    });
+    try {
+      const me = await player(100, 300);
+      await me.unlock(first);
+      type FieldBoard = {
+        cells: { q: number; r: number }[];
+        columns: number;
+        rows: number;
+        field_interior_id: number | null;
+      };
+      const boardOf = (body: BoardBody) =>
+        body.battle.board as unknown as FieldBoard;
+
+      await me.explore(first);
+      const opened = (await me.fight(lia, true).expect(201)).body as BoardBody;
+      const board = boardOf(opened);
+      expect(board).toMatchObject({
+        columns: 5,
+        rows: 4,
+        field_interior_id: room.id,
+      });
+      expect(board.cells).toHaveLength(20);
+      await me.playOut(opened);
+
+      await me.explore(first);
+      const again = (await me.fight(lia, true).expect(201)).body as BoardBody;
+      expect(boardOf(again).cells).toEqual(board.cells);
+      await me.playOut(again);
+
+      await me.explore(first);
+      const outside = (await me.fight(rui, true).expect(201)).body as BoardBody;
+      expect(boardOf(outside).field_interior_id).toBeNull();
+      await me.playOut(outside);
+    } finally {
+      await prisma.interior.delete({ where: { id: room.id } });
+    }
+  }, 120_000);
+
   it('sem exploração numa ilha, dá 409', async () => {
     const me = await player(100, 300);
     expect((await me.fight(1).expect(409)).body.message).toBe(NO_TAMER);

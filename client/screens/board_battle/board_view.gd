@@ -18,6 +18,13 @@ const CORNERS: Array[Vector2] = [
 const GROUND_SCALE := HEX_WIDTH / HexMapView.TILE_SIZE.x
 const DEFAULT_BIOME := "temperate"
 const DEFAULT_HEIGHT := 1
+## A sala na luta (arena-field/01): a laje de 32×29 vira o hexágono de 96×87.
+const ROOM_SCALE := HEX_WIDTH / 32.0
+const SLAB_PATH := "res://assets/interiors/slabs/%s.png"
+## Cada quadro da folha da laje tem 36×33: a junta no primeiro, 2 px maior, e as lajes depois.
+const SLAB_CELL := Vector2(36, 33)
+const SLAB_GROW := 2.0
+const SLAB_VARIANTS := 4
 const LOW_DECORATIONS: Array[String] = [
 	"tuft", "flowers", "pebbles", "fern", "moss", "dry_tuft", "fallen_branch", "dry_branch", "bleached_branch",
 	"frozen_branch", "mushrooms", "clover", "wildflowers", "yellow_flowers", "desert_flower", "dune_grass", "shells", "starfish",
@@ -191,6 +198,10 @@ var _tokens: Dictionary[String, Token] = {}
 var _active_key: String = ""
 var _origin := Vector2.ZERO
 var _board_size := Vector2.ZERO
+var _room: Interior = null
+var _room_view: InteriorView = null
+var _slabs := Node2D.new()
+var _slab_texture: Texture2D = null
 
 
 # Os três nascem antes de qualquer Ecobeast: quem é filho antes é desenhado antes.
@@ -211,6 +222,27 @@ func _ready() -> void:
 	gui_input.connect(_on_gui_input)
 
 
+## A luta numa sala com campo: a sala parada, sem os NPCs, no lugar do chão de Explorar, e as
+## lajes no tabuleiro, sem a luz da hora (arena-field/01). Chamado antes do `set_board`.
+func set_room(interior: Interior) -> void:
+	_room = interior
+	_ground.visible = false
+	_day_light.visible = false
+	_day_light.process_mode = Node.PROCESS_MODE_DISABLED
+	_room_view = InteriorView.new()
+	_room_view.scale = Vector2.ONE * ROOM_SCALE
+	_room_view.show_interior(interior)
+	add_child(_room_view)
+	move_child(_room_view, 0)
+	_slab_texture = load(SLAB_PATH % interior.field_slab) if ResourceLoader.exists(SLAB_PATH % interior.field_slab) else null
+	if _slab_texture == null:
+		push_warning("BoardView: sem a laje %s" % interior.field_slab)
+	_slabs.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_slabs.draw.connect(_draw_slabs)
+	add_child(_slabs)
+	move_child(_slabs, 1)
+
+
 func set_board(cells: Array[Vector2i], biome: String = DEFAULT_BIOME, height: int = DEFAULT_HEIGHT, zone: String = "") -> void:
 	_cells = cells
 	_biome = biome
@@ -226,6 +258,9 @@ func set_board(cells: Array[Vector2i], biome: String = DEFAULT_BIOME, height: in
 	_origin = -low
 	_board_size = high - low
 	custom_minimum_size = _board_size
+	if _room != null:
+		_room_view.position = _origin - Vector2(_room.field_origin) * ROOM_SCALE
+		_slabs.queue_redraw()
 	for token: Token in _tokens.values():
 		token.position = cell_center(token.cell)
 	cover(Rect2(Vector2.ZERO, _board_size))
@@ -238,6 +273,10 @@ func cover_screen() -> void:
 
 func cover(area: Rect2) -> void:
 	if _cells.is_empty() or not area.is_finite():
+		return
+	if _room != null:
+		_outside.clear()
+		_redraw()
 		return
 	if area.size.x > MAX_COVER_CELLS * STEP_X or area.size.y > MAX_COVER_CELLS * STEP_Y:
 		push_error("BoardView: área de chão grande demais: %s" % area)
@@ -648,11 +687,13 @@ func _draw_overlay() -> void:
 	var enemy_active := _tokens.has(_active_key) and _tokens[_active_key].side == "enemy"
 	for cell: Vector2i in _outside:
 		_overlay.draw_colored_polygon(_polygon(cell), UiPalette.BOARD_OUTSIDE)
-	for cell: Vector2i in _cells:
-		var corners := _polygon(cell)
-		for edge: int in HexTransitions.NEIGHBORS.size():
-			if not _cells.has(cell + HexTransitions.NEIGHBORS[edge]):
-				_overlay.draw_line(corners[edge], corners[(edge + 1) % corners.size()], UiPalette.BOARD_EDGE, OUTLINE_WIDTH, true)
+	# Na sala, a junta das lajes já é a borda do campo.
+	if _room == null:
+		for cell: Vector2i in _cells:
+			var corners := _polygon(cell)
+			for edge: int in HexTransitions.NEIGHBORS.size():
+				if not _cells.has(cell + HexTransitions.NEIGHBORS[edge]):
+					_overlay.draw_line(corners[edge], corners[(edge + 1) % corners.size()], UiPalette.BOARD_EDGE, OUTLINE_WIDTH, true)
 	for cell: Vector2i in _cells:
 		var points := _polygon(cell, HEX_GAP)
 		if _marks.has(cell):
@@ -681,6 +722,19 @@ func _on_gui_input(event: InputEvent) -> void:
 	var cell: Variant = cell_at(mouse.position)
 	if cell != null:
 		cell_tapped.emit(cell)
+
+
+func _draw_slabs() -> void:
+	if _slab_texture == null:
+		return
+	var slab_size := SLAB_CELL * ROOM_SCALE
+	var lift := Vector2.ONE * SLAB_GROW * ROOM_SCALE
+	for cell: Vector2i in _cells:
+		_slabs.draw_texture_rect_region(_slab_texture, Rect2(_raw_corner(cell) + _origin - lift, slab_size), Rect2(Vector2.ZERO, SLAB_CELL))
+	for cell: Vector2i in _cells:
+		var column := cell.x + floori(cell.y / 2.0)
+		var variant := (column * 7 + cell.y * 13) % SLAB_VARIANTS + 1
+		_slabs.draw_texture_rect_region(_slab_texture, Rect2(_raw_corner(cell) + _origin - lift, slab_size), Rect2(Vector2(SLAB_CELL.x * variant, 0.0), SLAB_CELL))
 
 
 func _raw_corner(cell: Vector2i) -> Vector2:

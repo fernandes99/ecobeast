@@ -11,6 +11,11 @@ import {
   MAX_SIZE,
   MIN_SIZE,
 } from '../domain/interiors/interior-body.js';
+import {
+  fieldFits,
+  NO_ROOM_FIELD,
+  roomFieldOf,
+} from '../domain/board/room-field.js';
 import type {
   InteriorBodyDto,
   InteriorDto,
@@ -94,10 +99,24 @@ export class InteriorsEditorService {
         action_type_id: npc.action_type_id ?? null,
       })),
     };
-    const [npcs, actions] = await Promise.all([
+    const [npcs, actions, current] = await Promise.all([
       this.prisma.npc.findMany({ select: { id: true } }),
       this.prisma.actionType.findMany({ select: { id: true } }),
+      this.prisma.interior.findUniqueOrThrow({
+        where: { id },
+        select: {
+          fieldColumns: true,
+          fieldRows: true,
+          fieldX: true,
+          fieldY: true,
+          fieldSlab: true,
+        },
+      }),
     ]);
+    const field = roomFieldOf(current);
+    // A sala que encolheu e não cabe mais o campo de luta fica sem ele (arena-field/01).
+    const lostField =
+      field !== null && !fieldFits(field, body.width, body.height);
     const error = interiorError(body, {
       npcIds: new Set(npcs.map(({ id: npcId }) => npcId)),
       actionTypeIds: new Set(actions.map(({ id: actionId }) => actionId)),
@@ -119,6 +138,7 @@ export class InteriorsEditorService {
           doorX: body.door.x,
           doorY: body.door.y,
           updatedAt: new Date(),
+          ...(lostField && NO_ROOM_FIELD),
         },
       });
       for (let first = 0; first < body.tiles.length; first += CHUNK) {

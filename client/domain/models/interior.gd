@@ -16,6 +16,10 @@ var tiles: Array[InteriorTile] = []
 var objects: Array[InteriorObject] = []
 var blocks: Array[Vector2i] = []
 var npcs: Array[InteriorNpc] = []
+## O campo de luta (arena-field/01): o canto do tabuleiro em pixels da sala e a laje
+## (`assets/interiors/slabs/<slug>.png`); vazio na sala sem campo. Só se lê: o salvar não o manda.
+var field_origin := Vector2i.ZERO
+var field_slab := ""
 
 
 static func from_dict(d: Dictionary) -> Interior:
@@ -40,6 +44,10 @@ static func from_dict(d: Dictionary) -> Interior:
 	for entry: Variant in DictFields.get_array(d, "npcs"):
 		if entry is Dictionary:
 			room.npcs.append(InteriorNpc.from_dict(entry))
+	var field := DictFields.get_dict(d, "field")
+	if not field.is_empty():
+		room.field_origin = Vector2i(DictFields.get_int(field, "x"), DictFields.get_int(field, "y"))
+		room.field_slab = DictFields.get_string(field, "slab")
 	return room
 
 

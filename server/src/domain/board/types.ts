@@ -16,6 +16,8 @@ export interface Board {
   size: BoardSize;
   /** Em ordem de entrada: a linha da frente primeiro, e as colunas em ordem. */
   zones: Record<SideSlug, HexCoord[]>;
+  /** A sala cujo campo de luta é este tabuleiro (arena-field/01); sem ela, o chão de Explorar. */
+  fieldInteriorId?: number;
 }
 
 export interface GroundMark {

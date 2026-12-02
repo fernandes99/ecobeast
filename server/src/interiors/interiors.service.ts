@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { roomFieldOf } from '../domain/board/room-field.js';
 import { INTERIOR_LAYERS } from '../domain/interiors/interior-body.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { InteriorDto } from './interiors.dto.js';
@@ -63,6 +64,7 @@ export class InteriorsService {
         dialogue,
         action_type_id: actionTypeId,
       })),
+      field: roomFieldOf(room),
     };
   }
 }

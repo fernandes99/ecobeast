@@ -1758,6 +1758,15 @@ model Interior {
   doorX     Int      @map("door_x") @db.SmallInt
   doorY     Int      @map("door_y") @db.SmallInt
   updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+  /// O campo de luta: o tabuleiro fixo de uma luta na sala (arena-field/01). As cinco nulas
+  /// ou as cinco preenchidas, de 4 a 16, dentro da sala (CHECK interiors_field_check)
+  fieldColumns Int?    @map("field_columns") @db.SmallInt
+  fieldRows    Int?    @map("field_rows") @db.SmallInt
+  /// O canto de cima à esquerda do tabuleiro, em pixels da sala
+  fieldX       Int?    @map("field_x") @db.SmallInt
+  fieldY       Int?    @map("field_y") @db.SmallInt
+  /// A laje, client/assets/interiors/slabs/<slug>.png. CHECK ^[a-z0-9_]{1,40}$
+  fieldSlab    String? @map("field_slab")
 
   tiles   InteriorTile[]
   objects InteriorObject[]

@@ -180,7 +180,38 @@ export class InteriorBodyDto extends InteriorFieldsDto {
   id?: number;
 }
 
+/** O campo de luta da sala (arena-field/01): o tabuleiro fixo de uma luta nela. */
+export class InteriorBattleFieldDto {
+  @ApiProperty({ description: 'As colunas do tabuleiro.', example: 5 })
+  columns: number;
+
+  @ApiProperty({ description: 'As linhas do tabuleiro.', example: 5 })
+  rows: number;
+
+  @ApiProperty({
+    description: 'O canto de cima à esquerda do tabuleiro, em pixels da sala.',
+    example: 64,
+  })
+  x: number;
+
+  @ApiProperty({ example: 96 })
+  y: number;
+
+  @ApiProperty({
+    description: 'A laje, client/assets/interiors/slabs/<slug>.png.',
+    example: 'stone',
+  })
+  slab: string;
+}
+
 export class InteriorDto extends InteriorFieldsDto {
   @ApiProperty({ example: 1 })
   id: number;
+
+  @ApiProperty({
+    description: 'O campo de luta, ou nulo na sala sem campo.',
+    type: () => InteriorBattleFieldDto,
+    nullable: true,
+  })
+  field: InteriorBattleFieldDto | null;
 }

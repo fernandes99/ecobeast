@@ -39,6 +39,7 @@ Schema `ecobeasts`. Os interiores não entram no catálogo (`GET /v1/catalog`): 
 | `width`, `height` | smallint | 4 a 64 quadrados |
 | `door_x`, `door_y` | smallint | dentro da sala (`CHECK door_x < width` e `door_y < height`) |
 | `updated_at` | timestamptz | |
+| `field_columns`, `field_rows`, `field_x`, `field_y`, `field_slab` | smallint e text, nulos | o campo de luta ([arena-field/01](../arena-field/01-room-field.md)): as cinco nulas ou as cinco preenchidas, o tabuleiro de 4 a 16 dentro da sala (`interiors_field_check`) |
 
 **`interior_tiles`**, a chave é (`interior_id`, `layer`, `x`, `y`):
 
@@ -90,7 +91,7 @@ Respostas e corpos em `snake_case`, como o resto da API. O corpo da sala é o me
 
 | Rota | Quem | O que faz |
 | --- | --- | --- |
-| `GET /v1/interiors/:id` | jogador (`AuthGuard`) | a sala; 404 "Esse lugar não existe." |
+| `GET /v1/interiors/:id` | jogador (`AuthGuard`) | a sala, com o `field` (o campo de luta, ou nulo, arena-field/01); 404 "Esse lugar não existe." |
 | `GET /v1/editor/interiors` | editor | a lista, `[{ "id", "name" }]`, por `id` |
 | `GET /v1/editor/interiors/:id` | editor | a sala; 404 "Interior não encontrado." |
 | `POST /v1/editor/interiors` | editor | `{ "name", "width", "height" }` cria uma sala vazia, com a porta no meio da linha de baixo, e a devolve |
