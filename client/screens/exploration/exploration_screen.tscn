@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://screens/exploration/map_toast.gd" id="12_toast"]
 [ext_resource type="Script" path="res://screens/exploration/party_strip.gd" id="13_party"]
 [ext_resource type="Script" path="res://screens/exploration/explore_plates.gd" id="15_plates"]
+[ext_resource type="Script" path="res://ui/components/walk_joystick.gd" id="16_joystick"]
 
 [node name="ExplorationScreen" type="Control"]
 layout_mode = 3
@@ -152,39 +153,59 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="Party" type="HBoxContainer" parent="SafeArea/Column/BottomBar"]
-unique_name_in_owner = true
+[node name="LeftColumn" type="VBoxContainer" parent="SafeArea/Column/BottomBar"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 8
 mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Party" type="HBoxContainer" parent="SafeArea/Column/BottomBar/LeftColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
 script = ExtResource("13_party")
 
-[node name="Actions" type="VBoxContainer" parent="SafeArea/Column/BottomBar"]
+[node name="Actions" type="HBoxContainer" parent="SafeArea/Column/BottomBar/LeftColumn"]
 layout_mode = 2
-size_flags_vertical = 8
 mouse_filter = 2
 theme_override_constants/separation = 14
 
-[node name="BagButton" type="Button" parent="SafeArea/Column/BottomBar/Actions"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 72)
-layout_mode = 2
-size_flags_horizontal = 8
-disabled = true
-icon_alignment = 1
-expand_icon = true
-
-[node name="EncounterButton" type="Button" parent="SafeArea/Column/BottomBar/Actions"]
+[node name="EncounterButton" type="Button" parent="SafeArea/Column/BottomBar/LeftColumn/Actions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(128, 128)
 layout_mode = 2
-size_flags_horizontal = 8
+size_flags_vertical = 8
 disabled = true
 text = "Procurar"
 icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
+
+[node name="BagButton" type="Button" parent="SafeArea/Column/BottomBar/LeftColumn/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+size_flags_vertical = 8
+disabled = true
+icon_alignment = 1
+expand_icon = true
+
+[node name="RightColumn" type="VBoxContainer" parent="SafeArea/Column/BottomBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(176, 176)
+layout_mode = 2
+size_flags_vertical = 8
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Joystick" type="Control" parent="SafeArea/Column/BottomBar/RightColumn"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(176, 176)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 10
+script = ExtResource("16_joystick")
 
 [node name="BottomSpace" type="Control" parent="SafeArea/Column"]
 custom_minimum_size = Vector2(0, 8)

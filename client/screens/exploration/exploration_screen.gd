@@ -45,6 +45,15 @@ const RISE_SPEED := 160.0
 ## O plano é o da linha um pouco abaixo dos pés, para a linha da frente não cobri-los.
 const FEET_DEPTH := 6.0
 const ROUTE_DOT_SPACING := 16.0
+## O joystick olha um pouco além do passo, para os pés nunca pararem em cima de uma
+## linha de bloqueio (joystick-movement/01).
+const STEER_PROBE := 2.0
+const STEER_KEYS: Dictionary[Key, Vector2] = {
+	KEY_LEFT: Vector2.LEFT, KEY_A: Vector2.LEFT,
+	KEY_RIGHT: Vector2.RIGHT, KEY_D: Vector2.RIGHT,
+	KEY_UP: Vector2.UP, KEY_W: Vector2.UP,
+	KEY_DOWN: Vector2.DOWN, KEY_S: Vector2.DOWN,
+}
 ## Até quanto o dedo pode correr, em pontos da tela lógica, para ainda ser um toque.
 const MAX_TAP_TRAVEL := 24.0
 ## De quanto em quanto tempo os hexágonos descobertos de uma ilha vão para o servidor.
@@ -74,6 +83,10 @@ var _player_point := Vector2.ZERO
 var _shown_rise := 0.0
 var _loading: bool = true
 var _walking: bool = false
+## O jeito de andar das Configurações (joystick-movement/01).
+var _joystick_mode := true
+var _steering := false
+var _controls_enabled := true
 var _next_point: Variant = null
 var _route: Array[RouteMark] = []
 var _press_position := Vector2.ZERO
@@ -145,6 +158,7 @@ var _ready_quests: Array[ActiveQuest] = []
 @onready var _party: PartyStrip = %Party
 @onready var _encounter_button: Button = %EncounterButton
 @onready var _bag_button: Button = %BagButton
+@onready var _joystick: WalkJoystick = %Joystick
 @onready var _back_button: Button = %BackButton
 @onready var _greeting: TamerGreetingPanel = %TamerGreeting
 @onready var _plates: ExplorePlates = %Plates
@@ -171,7 +185,9 @@ func _ready() -> void:
 	_pinch.pinch_started.connect(_on_pinch_started)
 	_pinch.pinched.connect(func(ratio: float, _center: Vector2) -> void: _show_zoom(_pinch_start_zoom * ratio))
 	_pinch.pinch_ended.connect(func() -> void: _settle_zoom(roundi(_camera_zoom())))
+	_pinch.excluded = _joystick.covers
 	_map_area.gui_input.connect(_on_map_input)
+	_apply_movement_mode()
 	_encounter_button.pressed.connect(_search)
 	_bag_button.pressed.connect(Router.push.bind(&"bag"))
 	_style_hud()
@@ -408,7 +424,18 @@ func _on_map_input(event: InputEvent) -> void:
 	if mouse.pressed:
 		_press_position = mouse.position
 	elif mouse.position.distance_to(_press_position) <= MAX_TAP_TRAVEL:
+		if _joystick_mode and not _touches_talker(mouse.position):
+			return
 		_tap(mouse.position)
+
+
+## No modo joystick, só o toque num NPC ou numa peça com fala, sala ou ação anda até
+## eles, até o botão de ação (joystick-movement/01 RF-19).
+func _touches_talker(point: Vector2) -> bool:
+	if _map == null:
+		return false
+	var art_point := (point - _map_view.position) / _map_view.pixel_scale()
+	return _npc_hit(art_point) != null or _prop_hit(art_point) >= 0
 
 
 func _tap(point: Vector2) -> void:
@@ -492,20 +519,9 @@ func _walk(route: PackedVector2Array) -> void:
 		var coord := HexMapView.grid_coord(at)
 		if coord != _player_coord and _map.has(coord):
 			origin = _player_coord
-			_player_coord = coord
-			_update_music()
-			Session.count_hex(_map.tile_at(coord).biome)
-			_map_view.set_current(coord)
-			_discover()
-			_check_quest_place(coord)
-			_check_ground_item(coord)
-			_refresh_wild_sprites()
-			_lead_followers(origin)
-			if not _story_busy():
-				tamer = _map.tamer_at(coord)
-				_area_scene = Story.scene_for_tile(_map.island_id, coord)
-				if _area_scene != null:
-					_stop_walk = true
+			tamer = _enter_hex(coord)
+			if _area_scene != null:
+				_stop_walk = true
 		_place_player(delta)
 		_trim_route(traveled)
 	while _shown_rise != _map.rise_at(_player_point):
@@ -549,6 +565,120 @@ func _walk(route: PackedVector2Array) -> void:
 			_talk(npc)
 	else:
 		_enter_action(_map.action_at(origin), _map.action_at(_player_coord))
+
+
+## Os pés entraram num hexágono novo, andando por toque ou pelo joystick. Devolve o
+## Domador NPC do hexágono, que para o andar; a cena da área fica em `_area_scene`.
+func _enter_hex(coord: Vector2i) -> MapTamer:
+	var origin := _player_coord
+	_player_coord = coord
+	_update_music()
+	Session.count_hex(_map.tile_at(coord).biome)
+	_map_view.set_current(coord)
+	_discover()
+	_check_quest_place(coord)
+	_check_ground_item(coord)
+	_refresh_wild_sprites()
+	_lead_followers(origin)
+	if _story_busy():
+		return null
+	_area_scene = Story.scene_for_tile(_map.island_id, coord)
+	return _map.tamer_at(coord)
+
+
+# O andar pelo joystick e pelo teclado (joystick-movement/01).
+
+
+func _apply_movement_mode() -> void:
+	_joystick_mode = ViewSettings.uses_joystick()
+	_joystick.visible = _joystick_mode
+	if not _joystick_mode:
+		_stop_steering()
+
+
+func _process(delta: float) -> void:
+	if not _joystick_mode or _walking or _map == null:
+		return
+	var direction: Vector2 = _steer_vector() if _can_steer() else Vector2.ZERO
+	if direction == Vector2.ZERO:
+		_stop_steering()
+		if _shown_rise != _map.rise_at(_player_point):
+			_place_player(delta)
+		return
+	_steer(direction, delta)
+
+
+func _can_steer() -> bool:
+	return is_visible_in_tree() and not _loading and _controls_enabled and _bottom_bar.visible 		and not _showing_whole_map and _challenger == null and not _in_talk() and not _overlay_open() 		and not _story_busy() and not _teleporting and not _pinch.blocks_tap()
+
+
+## O vetor do joystick ou, solto, o das setas e do WASD, de comprimento até 1.
+func _steer_vector() -> Vector2:
+	var direction := _joystick.vector()
+	if direction != Vector2.ZERO or _joystick.is_held():
+		return direction
+	var keys := Vector2.ZERO
+	for key: Key in STEER_KEYS:
+		if Input.is_physical_key_pressed(key):
+			keys += STEER_KEYS[key]
+	return keys.limit_length(1.0)
+
+
+## Um passo na direção da tela, no ritmo do toque: a velocidade é medida com a altura
+## esticada, como no `WalkRoute`. Bloqueado, tenta só o lado e depois só cima e baixo.
+func _steer(direction: Vector2, delta: float) -> void:
+	var unit := direction.normalized()
+	var stretched := WalkRoute.world(unit).length()
+	var step := unit * WalkRoute.WALK_SPEED * direction.length() * delta / stretched
+	_marker.face_toward(WalkRoute.world(unit))
+	var moved := false
+	for attempt: Vector2 in [step, Vector2(step.x, 0.0), Vector2(0.0, step.y)]:
+		if attempt.length() > 0.01 and _steer_clear(attempt):
+			_player_point += attempt
+			moved = true
+			break
+	if not moved:
+		_stop_steering()
+		return
+	if not _steering:
+		_steering = true
+		_message.hide_now()
+		_marker.play_run()
+	var coord := HexMapView.grid_coord(_player_point)
+	if coord != _player_coord and _map.has(coord):
+		var origin := _player_coord
+		var tamer := _enter_hex(coord)
+		_place_player(delta)
+		if tamer != null:
+			_halt_steering()
+			_challenge(tamer)
+			return
+		if _area_scene != null:
+			var scene := _area_scene
+			_area_scene = null
+			_halt_steering()
+			_play_scene(scene)
+			return
+		_enter_action(_map.action_at(origin), _map.action_at(coord))
+		return
+	_place_player(delta)
+
+
+func _steer_clear(step: Vector2) -> bool:
+	var probe := step + step.normalized() * STEER_PROBE
+	return WalkRoute.is_clear(_map, _player_point, _player_point + probe)
+
+
+func _stop_steering() -> void:
+	if _steering:
+		_steering = false
+		_marker.play_idle()
+
+
+## Para e solta o dedo: o joystick só volta a andar num toque novo.
+func _halt_steering() -> void:
+	_joystick.release()
+	_stop_steering()
 
 
 func _place_player(delta: float) -> void:
@@ -638,6 +768,8 @@ func _on_visibility_changed() -> void:
 	if not visible:
 		Session.send_island_discoveries()
 		Session.send_counters_ping()
+	if visible:
+		_apply_movement_mode()
 	if visible and _map != null:
 		_update_music(EXPLORE_MUSIC_FADE_IN)
 		var fought := Session.take_fought_spawn()
@@ -1156,6 +1288,9 @@ func _release_challenge() -> void:
 
 
 func _set_controls_enabled(enabled: bool) -> void:
+	_controls_enabled = enabled
+	if not enabled:
+		_halt_steering()
 	_encounter_button.disabled = not enabled
 	_bag_button.disabled = not enabled
 	_back_button.disabled = not enabled

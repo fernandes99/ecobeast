@@ -8,6 +8,9 @@ signal pinched(ratio: float, center: Vector2)
 ## Saiu um dos dois dedos, ou a pinça foi cancelada (camera-zoom/03).
 signal pinch_ended
 
+## Diz se um dedo que começa nesse ponto da tela é de outro controle, como o joystick
+## (joystick-movement/01), e não conta para a pinça.
+var excluded := Callable()
 var _touches: Dictionary[int, Vector2] = {}
 var _start_distance := 0.0
 var _pinching := false
@@ -20,6 +23,8 @@ func feed(event: InputEvent, area: Rect2) -> bool:
 	var touch := event as InputEventScreenTouch
 	if touch != null:
 		if touch.pressed:
+			if excluded.is_valid() and excluded.call(touch.position):
+				return false
 			_touches[touch.index] = touch.position
 			if _touches.size() == 2 and not _pinching and _all_inside(area):
 				_pinching = true

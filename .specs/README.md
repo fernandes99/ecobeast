@@ -146,6 +146,7 @@ O Ecobeast é um jogo mobile (Android/iOS, retrato): o cliente em **Godot 4.7 co
 | [arena-rooms](arena-rooms/) | As folhas de interior dos pacotes da ElvGames no F2 e 8 salas de Arena com a mesma planta, sem NPCs |
 | [first-arenas](first-arenas/) | As 2 primeiras Arenas de Liora (Instinto e Inseto), com 5 Domadores de treino, 2 Mestres e o Mestre só depois dos de treino |
 | [arena-field](arena-field/) | A luta numa sala acontece na própria sala, num campo fixo de lajes hexagonais |
+| [joystick-movement](joystick-movement/) | O Domador andando por um joystick no canto de baixo à direita de Explorar e da sala, com o botão de ação para falar e entrar, e o toque de antes como opção nas Configurações |
 
 As próximas iniciativas estão no [roadmap.md](roadmap.md).
 

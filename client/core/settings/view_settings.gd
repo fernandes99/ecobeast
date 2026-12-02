@@ -36,6 +36,19 @@ static func set_quests_collapsed(on: bool) -> void:
 	_write("quests_collapsed", on)
 
 
+## O jeito de andar, `&"joystick"` (o padrão) ou `&"touch"` (joystick-movement/01).
+static func movement() -> StringName:
+	return &"touch" if _read().get("movement") == "touch" else &"joystick"
+
+
+static func uses_joystick() -> bool:
+	return movement() == &"joystick"
+
+
+static func set_movement(mode: StringName) -> void:
+	_write("movement", String(mode))
+
+
 static func _write(key: String, value: Variant) -> void:
 	var data := _read()
 	data[key] = value

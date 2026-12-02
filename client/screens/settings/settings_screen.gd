@@ -1,6 +1,6 @@
 extends Control
-## As Configurações (hub-start/02): os volumes, o Sair da conta e, só em depuração, o
-## Apagar progresso.
+## As Configurações (hub-start/02): o jeito de andar (joystick-movement/01), os volumes,
+## o Sair da conta e, só em depuração, o Apagar progresso.
 
 const RESET_TEXT := "Apagar progresso"
 const CONFIRM_TEXT := "Toque de novo para apagar"
@@ -8,8 +8,12 @@ const LABEL_FONT := 24
 const SLIDER_HEIGHT := 48
 const TRACK_HEIGHT := 8
 const GRABBER_SIZE := 36
+const MOVEMENT_MODES: Array[StringName] = [&"joystick", &"touch"]
+const MOVEMENT_NAMES: Array[String] = ["Joystick", "Toque"]
+const MOVEMENT_BUTTON_HEIGHT := 64
 
 var _busy: bool = false
+var _movement_buttons: Array[Button] = []
 
 @onready var _volumes: VBoxContainer = %Volumes
 @onready var _logout_button: Button = %LogoutButton
@@ -20,6 +24,7 @@ var _busy: bool = false
 
 
 func _ready() -> void:
+	_build_movement()
 	_add_volume("Música", AudioSettings.music_volume(), AudioSettings.set_music_volume)
 	_add_volume("Sons", AudioSettings.sounds_volume(), AudioSettings.set_sounds_volume)
 	_reset_button.visible = OS.is_debug_build()
@@ -58,6 +63,45 @@ func _add_volume(title: String, volume: float, store: Callable) -> void:
 	slider.value_changed.connect(func(value: float) -> void:
 		percent.text = "%d%%" % int(value)
 		store.call(value / 100.0))
+
+
+func _build_movement() -> void:
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = &"SectionPanel"
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", _volumes.get_theme_constant(&"separation"))
+	panel.add_child(column)
+	var label := Label.new()
+	label.text = "Movimento"
+	label.theme_type_variation = &"BoldLabel"
+	label.add_theme_font_size_override(&"font_size", LABEL_FONT)
+	column.add_child(label)
+	var row := HBoxContainer.new()
+	column.add_child(row)
+	for index: int in MOVEMENT_MODES.size():
+		var button := Button.new()
+		button.text = MOVEMENT_NAMES[index]
+		button.custom_minimum_size.y = MOVEMENT_BUTTON_HEIGHT
+		button.size_flags_horizontal = SIZE_EXPAND_FILL
+		button.pressed.connect(_choose_movement.bind(MOVEMENT_MODES[index]))
+		row.add_child(button)
+		_movement_buttons.append(button)
+	var sound_panel := _volumes.get_parent()
+	sound_panel.get_parent().add_child(panel)
+	sound_panel.get_parent().move_child(panel, sound_panel.get_index())
+	_show_movement()
+
+
+func _choose_movement(mode: StringName) -> void:
+	ViewSettings.set_movement(mode)
+	_show_movement()
+
+
+func _show_movement() -> void:
+	var current := ViewSettings.movement()
+	for index: int in _movement_buttons.size():
+		var chosen := MOVEMENT_MODES[index] == current
+		_movement_buttons[index].theme_type_variation = &"" if chosen else &"OutlineButton"
 
 
 func _paint_slider(slider: HSlider) -> void:
