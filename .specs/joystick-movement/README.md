@@ -89,4 +89,4 @@ Escolhas de Claude (_a revisar_):
 | --- | --- | --- | --- |
 | 1 | [01-explore-joystick](01-explore-joystick.md) | Jogo: o `WalkJoystick`, a preferência e a seção Movimento das Configurações, a parte de baixo de Explorar reorganizada e o Domador andando pelo joystick e pelo teclado | concluída (falta o dono conferir no jogo) |
 | 2 | [02-action-button](02-action-button.md) | Jogo: o botão de ação em Explorar (Falar, Entrar e Ver) e o toque no mapa desligado no modo joystick | concluída (falta o dono conferir no jogo) |
-| 3 | [03-interior-joystick](03-interior-joystick.md) | Jogo: o joystick e o botão de ação (Falar e Usar) na sala de um prédio | aprovada |
+| 3 | [03-interior-joystick](03-interior-joystick.md) | Jogo: o joystick e o botão de ação (Falar e Usar) na sala de um prédio | concluída (falta o dono conferir no jogo) |

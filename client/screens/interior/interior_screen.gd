@@ -1,8 +1,8 @@
 extends Control
 
 ## O lado de dentro de um prédio (interiors/02), aberto por cima de Explorar: o Domador
-## nasce na porta, anda por toque, fala com os NPCs parados e sai ao pisar na porta
-## vindo de outro quadrado.
+## nasce na porta, anda pelo joystick ou por toque (joystick-movement/03), fala com os
+## NPCs parados e sai ao pisar na porta vindo de outro quadrado.
 
 const LOADING_TEXT := "Entrando…"
 const MAX_TAP_TRAVEL := 24.0
@@ -13,6 +13,10 @@ const HEAL_PULSES := 3
 const HEAL_SECONDS := 1.2
 const HEAL_GLOW := Color(1.8, 1.8, 2.1)
 const HEAL_SOUND := preload("res://assets/sounds/refuge/heal.wav")
+## O joystick olha um pouco além do passo, para os pés não encostarem num quadrado bloqueado.
+const STEER_PROBE := 2.0
+const ACTION_TEXTS: Dictionary[StringName, String] = {&"npc": "Falar", &"use": "Usar"}
+const CONTROLS_GAP := 14
 
 var _interior: Interior = null
 var _interior_id := 0
@@ -40,6 +44,15 @@ var _conversing := false
 ## A sala da Liga (arenas-league/04): os membros por posição e a placa da tentativa.
 var _league_members: Dictionary[int, int] = {}
 var _league_plate: Label = null
+## O jeito de andar das Configurações e os controles do joystick (joystick-movement/03).
+var _joystick_mode := true
+var _steering := false
+var _controls := HBoxContainer.new()
+var _joystick := WalkJoystick.new()
+var _action_slot := Control.new()
+var _action_button := WalkJoystick.make_action_button()
+var _action_npc: NpcSprite = null
+var _action_object := -1
 
 @onready var _background: ColorRect = %Background
 @onready var _room_area: Control = %RoomArea
@@ -85,6 +98,8 @@ func _ready() -> void:
 	column.add_child(_choices)
 	column.move_child(_choices, _greeting.get_index())
 	_conversation = QuestConversation.new(_greeting, _choices)
+	_build_controls()
+	visibility_changed.connect(_apply_movement_mode)
 	if not _league_members.is_empty():
 		_build_league_bar()
 		visibility_changed.connect(_refresh_league_plate)
@@ -148,7 +163,7 @@ func player_point() -> Vector2:
 
 ## O toque na sala, em pixels da arte (o mesmo caminho do toque na tela).
 func tap_art(point: Vector2) -> void:
-	if _route == null or _leaving or _conversing:
+	if _route == null or _leaving or _conversing or _joystick_mode:
 		return
 	_npc_target = null
 	_object_target = -1
@@ -185,6 +200,7 @@ func _show(interior: Interior) -> void:
 	_tamer.face_toward(Vector2.UP)
 	_tamer.play_idle()
 	_view.visible = true
+	_apply_movement_mode()
 	_place_camera()
 
 
@@ -198,6 +214,8 @@ func _walk(path: PackedVector2Array) -> void:
 
 
 func _process(delta: float) -> void:
+	if _joystick_mode:
+		_steer_process(delta)
 	if _path.is_empty() or _leaving:
 		return
 	var step := WalkRoute.WALK_SPEED * delta
@@ -227,6 +245,156 @@ func _process(delta: float) -> void:
 			var index := _object_target
 			_object_target = -1
 			_use_object(index)
+
+
+# O joystick e o botão de ação (joystick-movement/03).
+
+
+func _build_controls() -> void:
+	_controls.mouse_filter = MOUSE_FILTER_IGNORE
+	var space := Control.new()
+	space.size_flags_horizontal = SIZE_EXPAND_FILL
+	space.mouse_filter = MOUSE_FILTER_IGNORE
+	_controls.add_child(space)
+	var right := VBoxContainer.new()
+	right.mouse_filter = MOUSE_FILTER_IGNORE
+	right.add_theme_constant_override(&"separation", CONTROLS_GAP)
+	_controls.add_child(right)
+	_action_slot.custom_minimum_size = Vector2(WalkJoystick.ACTION_SIDE, WalkJoystick.ACTION_SIDE)
+	_action_slot.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	_action_slot.mouse_filter = MOUSE_FILTER_IGNORE
+	right.add_child(_action_slot)
+	_action_slot.add_child(_action_button)
+	_action_button.pressed.connect(_act)
+	right.add_child(_joystick)
+	_greeting.get_parent().add_child(_controls)
+	_apply_movement_mode()
+
+
+func _apply_movement_mode() -> void:
+	if not is_visible_in_tree():
+		return
+	_joystick_mode = ViewSettings.uses_joystick()
+	_controls.visible = _joystick_mode and _view.visible
+	if not _joystick_mode:
+		_stop_steering()
+		_set_action_target(null, -1)
+
+
+func _can_act() -> bool:
+	return _route != null and _view.visible and not _leaving and not _conversing \
+		and not _greeting.visible and _path.is_empty() and is_visible_in_tree()
+
+
+func _steer_process(delta: float) -> void:
+	_controls.visible = _view.visible and not _conversing and not _greeting.visible and not _leaving
+	if not _can_act():
+		_stop_steering()
+		_set_action_target(null, -1)
+		return
+	var direction := _joystick.steer_vector()
+	if direction == Vector2.ZERO:
+		_stop_steering()
+	elif _steer(direction, delta):
+		return
+	_refresh_action()
+
+
+## Um passo na direção da tela; bloqueado, tenta só o lado e depois só cima e baixo.
+## Devolve `true` quando o passo saiu da sala.
+func _steer(direction: Vector2, delta: float) -> bool:
+	var step := direction.normalized() * WalkRoute.WALK_SPEED * direction.length() * delta
+	_tamer.face_toward(direction)
+	for attempt: Vector2 in [step, Vector2(step.x, 0.0), Vector2(0.0, step.y)]:
+		if attempt.length() <= 0.01:
+			continue
+		if not _route.is_clear(_point, _point + attempt + attempt.normalized() * STEER_PROBE):
+			continue
+		_point += attempt
+		if not _steering:
+			_steering = true
+			_show_message("")
+			_tamer.play_run()
+		if _enter_cell(InteriorTiles.cell_of(_point)):
+			return true
+		_tamer.position = _point.round()
+		_place_camera()
+		return false
+	_stop_steering()
+	return false
+
+
+func _stop_steering() -> void:
+	if _steering:
+		_steering = false
+		_tamer.play_idle()
+
+
+## O mais perto entre os NPCs num quadrado de lado ao do Domador e os objetos com ação
+## com um quadrado de lado ao dele.
+func _refresh_action() -> void:
+	var mine := InteriorTiles.cell_of(_point)
+	var best_npc: NpcSprite = null
+	var best_object := -1
+	var best := INF
+	for sprite: NpcSprite in _npc_sprites:
+		var cell := sprite.npc.coord
+		if absi(mine.x - cell.x) + absi(mine.y - cell.y) != 1:
+			continue
+		var distance := _point.distance_to(sprite.position)
+		if distance < best:
+			best = distance
+			best_npc = sprite
+	for index: int in _interior.objects.size():
+		var item := _interior.objects[index]
+		if item.action_type_id <= 0 or not _beside(item.rect(), mine):
+			continue
+		var art := Rect2(Vector2(item.cell * InteriorTiles.CELL), Vector2(item.size * InteriorTiles.CELL))
+		var distance := _point.distance_to(_point.clamp(art.position, art.end))
+		if distance < best:
+			best = distance
+			best_npc = null
+			best_object = index
+	_set_action_target(best_npc, best_object)
+
+
+static func _beside(rect: Rect2i, cell: Vector2i) -> bool:
+	var inside_x := cell.x >= rect.position.x and cell.x < rect.end.x
+	var inside_y := cell.y >= rect.position.y and cell.y < rect.end.y
+	if inside_x == inside_y:
+		return false
+	if inside_x:
+		return cell.y == rect.position.y - 1 or cell.y == rect.end.y
+	return cell.x == rect.position.x - 1 or cell.x == rect.end.x
+
+
+func _set_action_target(npc: NpcSprite, object: int) -> void:
+	_action_npc = npc
+	_action_object = object
+	var kind := &"npc" if npc != null else (&"use" if object >= 0 else &"")
+	_action_button.visible = kind != &""
+	if kind != &"" and _action_button.text != ACTION_TEXTS[kind]:
+		_action_button.text = ACTION_TEXTS[kind]
+
+
+func _act() -> void:
+	if not _action_button.visible or not _can_act():
+		return
+	var npc := _action_npc
+	var object := _action_object
+	_joystick.release()
+	_stop_steering()
+	_set_action_target(null, -1)
+	if npc != null and is_instance_valid(npc):
+		_talk(npc)
+	elif object >= 0:
+		_use_object(object)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _joystick_mode and WalkJoystick.is_action_key(event) and _action_button.is_visible_in_tree():
+		get_viewport().set_input_as_handled()
+		_act()
 
 
 func _add_npcs(interior: Interior) -> void:

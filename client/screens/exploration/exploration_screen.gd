@@ -53,14 +53,6 @@ const ACTION_REACH := 16.0
 ## Só as peças com o pé a até isto do Domador entram na conta do botão de ação.
 const ACTION_SEARCH := 200.0
 const ACTION_TEXTS: Dictionary[StringName, String] = {&"npc": "Falar", &"enter": "Entrar", &"look": "Ver"}
-const ACTION_KEYS: Array[Key] = [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]
-const ACTION_FONT := 24
-const STEER_KEYS: Dictionary[Key, Vector2] = {
-	KEY_LEFT: Vector2.LEFT, KEY_A: Vector2.LEFT,
-	KEY_RIGHT: Vector2.RIGHT, KEY_D: Vector2.RIGHT,
-	KEY_UP: Vector2.UP, KEY_W: Vector2.UP,
-	KEY_DOWN: Vector2.DOWN, KEY_S: Vector2.DOWN,
-}
 ## Até quanto o dedo pode correr, em pontos da tela lógica, para ainda ser um toque.
 const MAX_TAP_TRAVEL := 24.0
 ## De quanto em quanto tempo os hexágonos descobertos de uma ilha vão para o servidor.
@@ -172,7 +164,7 @@ var _ready_quests: Array[ActiveQuest] = []
 @onready var _bag_button: Button = %BagButton
 @onready var _joystick: WalkJoystick = %Joystick
 @onready var _action_slot: Control = %ActionSlot
-@onready var _action_button: Button = %ActionButton
+var _action_button := WalkJoystick.make_action_button()
 @onready var _back_button: Button = %BackButton
 @onready var _greeting: TamerGreetingPanel = %TamerGreeting
 @onready var _plates: ExplorePlates = %Plates
@@ -202,6 +194,7 @@ func _ready() -> void:
 	_pinch.excluded = _joystick.covers
 	_map_area.gui_input.connect(_on_map_input)
 	_apply_movement_mode()
+	_action_slot.add_child(_action_button)
 	_action_button.pressed.connect(_act)
 	_encounter_button.pressed.connect(_search)
 	_bag_button.pressed.connect(Router.push.bind(&"bag"))
@@ -607,7 +600,7 @@ func _process(delta: float) -> void:
 	if not _joystick_mode or _map == null:
 		return
 	if not _walking:
-		var direction: Vector2 = _steer_vector() if _can_steer() else Vector2.ZERO
+		var direction: Vector2 = _joystick.steer_vector() if _can_steer() else Vector2.ZERO
 		if direction == Vector2.ZERO:
 			_stop_steering()
 			if _shown_rise != _map.rise_at(_player_point):
@@ -625,18 +618,6 @@ func _can_steer() -> bool:
 func _can_act() -> bool:
 	return is_visible_in_tree() and not _loading and not _showing_whole_map and _challenger == null \
 		and not _in_talk() and not _overlay_open() and not _story_busy() and not _teleporting
-
-
-## O vetor do joystick ou, solto, o das setas e do WASD, de comprimento até 1.
-func _steer_vector() -> Vector2:
-	var direction := _joystick.vector()
-	if direction != Vector2.ZERO or _joystick.is_held():
-		return direction
-	var keys := Vector2.ZERO
-	for key: Key in STEER_KEYS:
-		if Input.is_physical_key_pressed(key):
-			keys += STEER_KEYS[key]
-	return keys.limit_length(1.0)
 
 
 ## Um passo na direção da tela, no ritmo do toque: a velocidade é medida com a altura
@@ -1803,7 +1784,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if _joystick_mode and ACTION_KEYS.has(key.physical_keycode) and _action_button.is_visible_in_tree():
+	if _joystick_mode and WalkJoystick.is_action_key(key) and _action_button.is_visible_in_tree():
 		get_viewport().set_input_as_handled()
 		_act()
 		return
@@ -1897,9 +1878,6 @@ func _style_hud() -> void:
 	_round_button(_bag_button, raised, BAG_ICON, SMALL_LIP)
 	_round_button(_encounter_button, UiPalette.ACTION_COLORS[&"explore"][0], SEARCH_ICON, SEARCH_LIP)
 	_encounter_button.add_theme_font_size_override(&"font_size", SEARCH_FONT)
-	var side := roundi(_action_slot.custom_minimum_size.x)
-	GameButtonStyle.apply(_action_button, UiPalette.ACTION_COLORS[&"explore"][0], roundi(side / 2.0), ROUND_OUTLINE, SEARCH_LIP, roundi(side / 8.0))
-	_action_button.add_theme_font_size_override(&"font_size", ACTION_FONT)
 
 
 func _round_button(button: Button, fill: Color, icon_path: String, lip: int) -> void:

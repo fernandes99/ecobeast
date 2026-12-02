@@ -14,6 +14,21 @@ const HELD_LIGHTEN := 0.15
 ## O dedo do mouse, que não tem índice de toque.
 const MOUSE := -2
 const NONE := -1
+## As teclas que andam no computador e as que apertam o botão de ação (joystick-movement/01 e 02).
+const STEER_KEYS: Dictionary[Key, Vector2] = {
+	KEY_LEFT: Vector2.LEFT, KEY_A: Vector2.LEFT,
+	KEY_RIGHT: Vector2.RIGHT, KEY_D: Vector2.RIGHT,
+	KEY_UP: Vector2.UP, KEY_W: Vector2.UP,
+	KEY_DOWN: Vector2.DOWN, KEY_S: Vector2.DOWN,
+}
+const ACTION_KEYS: Array[Key] = [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]
+## O botão de ação: redondo, de jogo, na cor do Procurar.
+const ACTION_SIDE := 104
+const ACTION_RADIUS := 52
+const ACTION_PADDING := 13
+const ACTION_OUTLINE := 8
+const ACTION_LIP := 8
+const ACTION_FONT := 24
 
 var _held := NONE
 var _knob := Vector2.ZERO
@@ -35,6 +50,33 @@ func vector() -> Vector2:
 
 func is_held() -> bool:
 	return _held != NONE
+
+
+## O vetor do joystick ou, solto, o das setas e do WASD, de comprimento até 1.
+func steer_vector() -> Vector2:
+	if _held != NONE:
+		return vector()
+	var keys := Vector2.ZERO
+	for key: Key in STEER_KEYS:
+		if Input.is_physical_key_pressed(key):
+			keys += STEER_KEYS[key]
+	return keys.limit_length(1.0)
+
+
+static func is_action_key(event: InputEvent) -> bool:
+	var key := event as InputEventKey
+	return key != null and key.pressed and not key.echo and ACTION_KEYS.has(key.physical_keycode)
+
+
+## O botão de ação, escondido, para pôr num lugar de `ACTION_SIDE` px.
+static func make_action_button() -> Button:
+	var button := Button.new()
+	button.visible = false
+	button.focus_mode = Control.FOCUS_NONE
+	button.set_anchors_preset(Control.PRESET_FULL_RECT)
+	GameButtonStyle.apply(button, UiPalette.ACTION_COLORS[&"explore"][0], ACTION_RADIUS, ACTION_OUTLINE, ACTION_LIP, ACTION_PADDING)
+	button.add_theme_font_size_override(&"font_size", ACTION_FONT)
+	return button
 
 
 ## Se o toque em `point` (da tela) começaria no joystick.

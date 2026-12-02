@@ -1,6 +1,6 @@
 # 03. O joystick na sala
 
-- **Status:** aprovada
+- **Status:** concluída (falta o dono conferir no jogo)
 - **Depende de:** [02](02-action-button.md), [interiors](../interiors/)
 
 ## Contexto
@@ -34,7 +34,7 @@ Na sala de um prédio (`screens/interior/`), o Domador anda por toque pelo `Inte
 
 ## Desenho técnico
 
-- Reaproveitar o `WalkJoystick` e o botão da [02](02-action-button.md) (o componente, se a fase o criou).
+- Reaproveitar o `WalkJoystick` e o botão da [02](02-action-button.md): as teclas (`steer_vector`, `is_action_key`) e o botão (`make_action_button`) saíram de Explorar para o `WalkJoystick`, usados pelas duas telas. Na sala, os controles são montados por código, numa fileira embaixo da caixa de fala.
 - No `_process`, com o modo joystick e sem `_path`, `_leaving` nem conversa: o passo como em Explorar, com o `_route.is_clear`, o `_enter_cell` a cada quadrado novo e o `_place_camera`.
 - O alvo: os `_npc_sprites` e os objetos com ação cujos quadrados ficam a 1 de lado do quadrado do Domador.
 
