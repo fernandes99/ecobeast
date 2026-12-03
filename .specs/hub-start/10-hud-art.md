@@ -1,6 +1,6 @@
 # 10. A HUD da Home em pixel art
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** desfeita em 2026-12-03, a pedido do dono: a Home voltou à HUD da [09-top-bar](09-top-bar.md), e o `HudArt`, o `make_hud.py` e `client/assets/ui/hud/` saíram (as pranchas continuam em `art-source/hud/`)
 - **Depende de:** [09-top-bar](09-top-bar.md)
 
 ## Contexto

@@ -3,32 +3,34 @@ extends Control
 ## O Hub, a primeira tela do jogo (.specs/hub-start/): a barra de abas embaixo, com a
 ## Home no meio, e as outras abas trocando a página dentro dele (03-tab-bar.md). A Home
 ## é o céu da parte do dia com a ilhota do Domador e do Ecobeast (04-game-look.md), com o
-## topo e os atalhos do lado (09-top-bar.md), com as peças de pixel art do `HudArt`
-## (10-hud-art.md).
+## topo e os atalhos do lado (09-top-bar.md).
 
+const ICON_PATH := "res://ui/icons/%s.svg"
 const HOME := &"home"
 const SHOP := &"shop"
 const BAG := &"bag"
-## As abas, da esquerda para a direita; o id é a tela do Router mostrada na aba, e o
-## ícone, o `icon_<ícone>` de `assets/ui/hud/`.
+## As abas, da esquerda para a direita; o id é a tela do Router mostrada na aba.
 const TABS: Array[Dictionary] = [
-	{"id": SHOP, "title": "Loja", "icon": "tab_shop"},
-	{"id": &"heal_station", "title": "Refúgio", "icon": "tab_refuge"},
-	{"id": HOME, "title": "Home", "icon": "tab_home"},
-	{"id": &"team", "title": "Ecobeasts", "icon": "tab_team"},
-	{"id": BAG, "title": "Mochila", "icon": "tab_bag"},
+	{"id": SHOP, "title": "Loja", "icon": "shop"},
+	{"id": &"heal_station", "title": "Refúgio", "icon": "refuge"},
+	{"id": HOME, "title": "Home", "icon": "home"},
+	{"id": &"team", "title": "Ecobeasts", "icon": "team"},
+	{"id": BAG, "title": "Mochila", "icon": "bag"},
 ]
 
 const BAR_HEIGHT := 96
 const RAISED_HEIGHT := 124
 const RAISED_RATIO := 1.6
-const TAB_ICON_TIMES := 2
+const TAB_ICON := 40
+const RAISED_ICON := 52
 const TAB_FONT := 20
-const TAB_GAP := 4
+const TAB_RADIUS := 20
+const TAB_BORDER := 3
 const TAB_SWITCH_SECONDS := 0.15
+const TAB_LINE := 2
 
 const OUTLINE := 8
-const BIG_OUTLINE := 10
+const BIG_OUTLINE := 12
 const SHADE_ALPHA := 0.55
 const SHADE_BOTTOM_ALPHA := 0.85
 const SHADE_FADE := 120.0
@@ -38,21 +40,23 @@ const PARTY_LEVEL_FONT := 18
 
 ## A mesma folga em volta do avatar: em cima, embaixo e à esquerda.
 const TOP_BAR_PADDING := 10
+const AVATAR_BORDER := 4
+const AVATAR_RADIUS := 10
 ## O busto do Domador no avatar: o aumento e a folga entre o alto do quadro e a cabeça.
 const AVATAR_SCALE := 3.0
 const AVATAR_HEAD_GAP := 8.0
 const AVATAR_FIGURE_HEIGHT := 34.0
 
+const SHORTCUT_SIZE := 76
+const SHORTCUT_ICON := 40
+const SHORTCUT_RADIUS := 16
+const SHORTCUT_LIP := 6
+const SHORTCUT_PADDING := 4
 const SHORTCUT_FONT := 18
-const DOT_SIZE := 39
+const DOT_SIZE := 28
 const DOT_FONT := 16
-## Os ícones de 32 pixels dos botões grandes e dos atalhos, aumentados 2 vezes, e os
-## pequenos (a moeda e a engrenagem), 3 vezes.
-const ICON_TIMES := 2
-const SMALL_ICON_TIMES := 3
-## A bússola e as espadas do Explorar e da Batalha, que encostam na moldura do botão.
-const ACTION_ICON_TIMES := 3
 
+const EXPLORE_RADIUS := 24
 const BOUNCE_SCALE := 1.04
 const BOUNCE_SECONDS := 0.18
 const BOUNCE_EVERY := 3.0
@@ -86,12 +90,11 @@ var _arrival: HubArrival = null
 @onready var _top_bar: PanelContainer = %TopBar
 @onready var _avatar: PanelContainer = %Avatar
 @onready var _avatar_art: Control = %AvatarArt
-@onready var _name_plate: PanelContainer = %NamePlate
 @onready var _name_label: Label = %NameLabel
+@onready var _level_row: Control = %LevelRow
 @onready var _level_label: Label = %LevelLabel
 @onready var _xp_bar: ProgressBar = %XpBar
 @onready var _coin_chip: PanelContainer = %CoinChip
-@onready var _coin_icon: TextureRect = %CoinIcon
 @onready var _coins_label: Label = %CoinsLabel
 @onready var _settings_button: Button = %SettingsButton
 @onready var _stage: Control = %Stage
@@ -102,7 +105,6 @@ var _arrival: HubArrival = null
 @onready var _featured_level: Label = %FeaturedLevel
 @onready var _featured_hp: HpBar = %FeaturedHp
 @onready var _party_row: HBoxContainer = %PartyRow
-@onready var _action_row: HBoxContainer = %ActionRow
 @onready var _explore_button: Button = %ExploreButton
 @onready var _battle_button: Button = %BattleButton
 @onready var _tab_bar: Control = %TabBar
@@ -117,15 +119,15 @@ var _arrival: HubArrival = null
 func _ready() -> void:
 	_pages[HOME] = _home_page
 	_home_safe.bottom_override = RAISED_HEIGHT - BAR_HEIGHT
-	for area: Control in [_avatar, _name_plate]:
+	for area: Control in [_avatar, _name_label, _level_row]:
 		area.gui_input.connect(_on_player_input)
 	_coin_chip.gui_input.connect(_on_coins_input)
+	_settings_button.icon = load(ICON_PATH % "gear") as Texture2D
 	_settings_button.pressed.connect(Router.push.bind(&"settings"))
 	_build_top_bar()
 	_build_shortcuts()
-	for label: Label in [_name_label, _level_label, _coins_label]:
+	for label: Label in [_name_label, _level_label, _coins_label, _featured_name, _featured_level]:
 		_outline(label, OUTLINE)
-	_build_plate()
 	_vignette.texture = _vignette_texture()
 	_build_stage()
 	_build_party()
@@ -174,9 +176,11 @@ static func _outline(label: Label, size: int) -> void:
 
 
 func _build_tab_bar() -> void:
-	_tab_bar.texture_filter = TEXTURE_FILTER_NEAREST
-	_tab_background.add_theme_stylebox_override(&"panel", HudArt.box("tab_bar"))
-	_tabs.add_theme_constant_override(&"separation", TAB_GAP)
+	var bar := StyleBoxFlat.new()
+	bar.bg_color = UiPalette.BACKGROUND_DEEP
+	bar.border_color = UiPalette.BORDER
+	bar.border_width_top = TAB_LINE
+	_tab_background.add_theme_stylebox_override(&"panel", bar)
 	for tab: Dictionary in TABS:
 		_tabs.add_child(_make_tab(tab))
 	_show_tabs(false)
@@ -192,6 +196,7 @@ func _place_tab_bar() -> void:
 
 func _make_tab(tab: Dictionary) -> Button:
 	var button := Button.new()
+	button.icon = load(ICON_PATH % tab["icon"]) as Texture2D
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	button.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -240,9 +245,7 @@ func _show_tabs(animate: bool) -> void:
 		var button := _tab_buttons[tab["id"]]
 		var raised: bool = tab["id"] == _current
 		button.text = tab["title"] if raised else ""
-		var icon := "icon_%s" % tab["icon"]
-		button.icon = HudArt.texture(icon, TAB_ICON_TIMES)
-		button.add_theme_constant_override(&"icon_max_width", HudArt.icon_width(icon, TAB_ICON_TIMES))
+		button.add_theme_constant_override(&"icon_max_width", RAISED_ICON if raised else TAB_ICON)
 		_paint_tab(button, raised)
 		var height := float(RAISED_HEIGHT if raised else BAR_HEIGHT)
 		var ratio := RAISED_RATIO if raised else 1.0
@@ -254,12 +257,27 @@ func _show_tabs(animate: bool) -> void:
 			button.size_flags_stretch_ratio = ratio
 
 
-## A aba escolhida é o pergaminho com a moldura dourada; as outras, o quadro de madeira,
-## com o ícone no meio da altura da barra.
 func _paint_tab(button: Button, raised: bool) -> void:
-	var style := HudArt.box("tab_active", Vector4i(-6, -5, -6, -5)) if raised else HudArt.box("tab", Vector4i(-4, 1, -4, -7))
+	var style: StyleBox = StyleBoxEmpty.new()
+	if raised:
+		var flat := StyleBoxFlat.new()
+		flat.bg_color = UiPalette.SURFACE_RAISED
+		flat.border_color = UiPalette.ACCENT
+		flat.border_width_top = TAB_BORDER
+		flat.border_width_left = TAB_BORDER
+		flat.border_width_right = TAB_BORDER
+		flat.corner_radius_top_left = TAB_RADIUS
+		flat.corner_radius_top_right = TAB_RADIUS
+		flat.content_margin_top = 14
+		flat.content_margin_bottom = 10
+		style = flat
+	else:
+		style.content_margin_top = 26
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
 		button.add_theme_stylebox_override(state, style)
+	var icon_color := UiPalette.TEXT if raised else UiPalette.TEXT_SECONDARY
+	for state: StringName in [&"icon_normal_color", &"icon_hover_color", &"icon_pressed_color", &"icon_hover_pressed_color", &"icon_focus_color"]:
+		button.add_theme_color_override(state, icon_color)
 	for state: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
 		button.add_theme_color_override(state, UiPalette.TEXT)
 
@@ -272,24 +290,13 @@ func _build_top_bar() -> void:
 	_paint_top_bar()
 	_top_bar.resized.connect(_fit_top_space)
 	_fit_top_space.call_deferred()
-	_avatar.add_theme_stylebox_override(&"panel", HudArt.box("avatar_frame", Vector4i(-1, -1, -1, -1)))
-	_name_plate.add_theme_stylebox_override(&"panel", HudArt.box("name_plate", Vector4i(-3, -5, -3, -5)))
-	_coin_chip.add_theme_stylebox_override(&"panel", HudArt.box("coin_pill", Vector4i(-6, -4, -4, -4)))
-	_coin_icon.texture = HudArt.texture("icon_coin", SMALL_ICON_TIMES)
-	HudArt.button(_settings_button, "square_button", Vector4i(-3, -3, -3, -3))
-	_settings_button.icon = HudArt.texture("icon_gear", SMALL_ICON_TIMES)
-	_settings_button.add_theme_constant_override(&"icon_max_width", HudArt.icon_width("icon_gear", SMALL_ICON_TIMES))
-	_xp_bar.add_theme_stylebox_override(&"background", HudArt.box("xp_slot"))
-	var fill := StyleBoxTexture.new()
-	fill.texture = HudArt.texture("xp_fill")
-	var inset := float(-2 * HudArt.SCALE)
-	fill.expand_margin_left = inset
-	fill.expand_margin_top = inset
-	fill.expand_margin_right = inset
-	fill.expand_margin_bottom = inset
-	_xp_bar.add_theme_stylebox_override(&"fill", fill)
-	_day_badge.texture_filter = TEXTURE_FILTER_NEAREST
-	_day_badge.add_theme_stylebox_override(&"panel", HudArt.box("day_pill", Vector4i(-5, -4, -5, -4)))
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = UiPalette.PRIMARY
+	frame.border_color = UiPalette.ACCENT
+	frame.set_border_width_all(AVATAR_BORDER)
+	frame.set_corner_radius_all(AVATAR_RADIUS)
+	frame.set_content_margin_all(AVATAR_BORDER)
+	_avatar.add_theme_stylebox_override(&"panel", frame)
 	_avatar_tamer.scale = Vector2.ONE * AVATAR_SCALE
 	_avatar_art.add_child(_avatar_tamer)
 	_avatar_art.resized.connect(_place_avatar_tamer)
@@ -305,7 +312,10 @@ func _square_avatar() -> void:
 ## somadas à área segura do aparelho.
 func _paint_top_bar() -> void:
 	var insets := SafeArea.screen_insets(get_viewport())
-	var bar := StyleBoxEmpty.new()
+	var bar := StyleBoxFlat.new()
+	bar.bg_color = UiPalette.HUB_TOP_BAR
+	bar.border_color = UiPalette.BORDER
+	bar.border_width_bottom = TAB_LINE
 	bar.content_margin_left = insets[0] + TOP_BAR_PADDING
 	bar.content_margin_top = insets[1] + TOP_BAR_PADDING
 	bar.content_margin_right = insets[2] + TOP_BAR_PADDING
@@ -326,26 +336,26 @@ func _place_avatar_tamer() -> void:
 
 
 func _build_shortcuts() -> void:
-	_shortcuts.texture_filter = TEXTURE_FILTER_NEAREST
-	var quests := _make_shortcut("icon_quests", "Missões", _open_quests)
+	var quests := _make_shortcut("quests", "Missões", &"quests", _open_quests)
 	_shortcuts.add_child(quests)
-	_shortcuts.add_child(_make_shortcut("icon_tab_bag", "Mochila", _select.bind(BAG)))
+	_shortcuts.add_child(_make_shortcut("bag", "Mochila", &"bag", _select.bind(BAG)))
 	_build_quest_dot()
 	quests.get_child(0).add_child(_quest_dot)
 	add_child(_quest_list)
 
 
-func _make_shortcut(icon: String, title: String, action: Callable) -> Control:
+func _make_shortcut(icon: String, title: String, color: StringName, action: Callable) -> Control:
 	var column := VBoxContainer.new()
 	column.mouse_filter = MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override(&"separation", 0)
 	var button := Button.new()
-	button.icon = HudArt.texture(icon, ICON_TIMES)
+	button.icon = load(ICON_PATH % icon) as Texture2D
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.custom_minimum_size = Vector2.ONE * SHORTCUT_SIZE
 	button.size_flags_horizontal = SIZE_SHRINK_CENTER
 	button.focus_mode = FOCUS_NONE
-	button.add_theme_constant_override(&"icon_max_width", HudArt.icon_width(icon, ICON_TIMES))
-	HudArt.button(button, "shortcut_button", Vector4i(-4, -4, -4, -4))
+	button.add_theme_constant_override(&"icon_max_width", SHORTCUT_ICON)
+	GameButtonStyle.apply(button, UiPalette.ACTION_COLORS[color][0], SHORTCUT_RADIUS, 0, SHORTCUT_LIP, SHORTCUT_PADDING)
 	button.pressed.connect(action)
 	column.add_child(button)
 	var label := Label.new()
@@ -361,14 +371,15 @@ func _make_shortcut(icon: String, title: String, action: Callable) -> Control:
 ## A bolinha vermelha com o número de missões prontas, no canto do atalho.
 func _build_quest_dot() -> void:
 	_quest_dot.mouse_filter = MOUSE_FILTER_IGNORE
-	var style := StyleBoxTexture.new()
-	style.texture = HudArt.texture("dot")
+	var style := StyleBoxFlat.new()
+	style.bg_color = UiPalette.DANGER
+	style.border_color = UiPalette.TEXT
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(DOT_SIZE)
 	_quest_dot.add_theme_stylebox_override(&"panel", style)
 	_quest_dot.custom_minimum_size = Vector2.ONE * DOT_SIZE
 	_quest_dot.size = Vector2.ONE * DOT_SIZE
-	var button_width := HudArt.texture("shortcut_button").get_width()
-	_quest_dot.position = Vector2(button_width - DOT_SIZE * 0.7, -DOT_SIZE * 0.3)
-	_outline(_quest_dot_label, OUTLINE)
+	_quest_dot.position = Vector2(SHORTCUT_SIZE - DOT_SIZE * 0.7, -DOT_SIZE * 0.3)
 	_quest_dot_label.theme_type_variation = &"BoldLabel"
 	_quest_dot_label.add_theme_font_size_override(&"font_size", DOT_FONT)
 	_quest_dot_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -417,14 +428,6 @@ func _vignette_texture() -> GradientTexture2D:
 	return texture
 
 
-## A etiqueta do Ecobeast em destaque: o pergaminho, com a tinta escura e sem contorno.
-func _build_plate() -> void:
-	_plate.texture_filter = TEXTURE_FILTER_NEAREST
-	_plate.add_theme_stylebox_override(&"panel", HudArt.box("label_plate", Vector4i(-2, -3, -2, -3)))
-	_featured_name.add_theme_color_override(&"font_color", UiPalette.HUD_INK)
-	_featured_level.add_theme_color_override(&"font_color", UiPalette.HUD_INK_SOFT)
-
-
 func _build_stage() -> void:
 	_island.set_tamer(_tamer)
 	_island.moved.connect(_place_plate)
@@ -445,9 +448,6 @@ func _build_party() -> void:
 		level.theme_type_variation = &"BoldLabel"
 		level.add_theme_font_size_override(&"font_size", PARTY_LEVEL_FONT)
 		level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		level.size_flags_horizontal = SIZE_SHRINK_CENTER
-		level.texture_filter = TEXTURE_FILTER_NEAREST
-		level.add_theme_stylebox_override(&"normal", HudArt.box("level_pill", Vector4i(0, -4, 0, -4)))
 		_outline(level, OUTLINE)
 		column.add_child(level)
 		_party_row.add_child(column)
@@ -489,25 +489,16 @@ func _place_plate() -> void:
 
 
 func _build_explore() -> void:
-	_action_button(_explore_button, "button_green", Vector4i(-8, -7, -8, -10), "icon_explore", &"explore")
+	_explore_button.icon = load(ICON_PATH % "explore") as Texture2D
+	GameButtonStyle.apply(_explore_button, UiPalette.ACTION_COLORS[&"explore"][0], EXPLORE_RADIUS, BIG_OUTLINE)
 	_explore_button.pressed.connect(_explore)
 	_explore_button.button_down.connect(_stop_bounce)
 	_explore_button.button_up.connect(_start_bounce)
 	_explore_button.resized.connect(func() -> void: _explore_button.pivot_offset = _explore_button.size / 2.0)
 	_start_bounce()
-	_action_button(_battle_button, "button_wood", Vector4i(-6, -10, -6, -10), "icon_battle", &"challenge")
+	_battle_button.icon = load(ICON_PATH % "challenge") as Texture2D
+	GameButtonStyle.apply(_battle_button, UiPalette.ACTION_COLORS[&"challenge"][0], EXPLORE_RADIUS, BIG_OUTLINE)
 	_battle_button.pressed.connect(_open_battle)
-
-
-## O Explorar e a Batalha: a peça, o ícone a 3 vezes e o contorno do texto na cor da ação.
-func _action_button(button: Button, slug: String, padding: Vector4i, icon: String, color: StringName) -> void:
-	HudArt.button(button, slug, padding)
-	button.icon = HudArt.texture(icon, ACTION_ICON_TIMES)
-	button.add_theme_constant_override(&"icon_max_width", HudArt.icon_width(icon, ACTION_ICON_TIMES))
-	for state: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color", &"font_hover_pressed_color"]:
-		button.add_theme_color_override(state, UiPalette.TEXT)
-	button.add_theme_constant_override(&"outline_size", BIG_OUTLINE)
-	button.add_theme_color_override(&"font_outline_color", (UiPalette.ACTION_COLORS[color][0] as Color).darkened(GameButtonStyle.TEXT_DARKEN))
 
 
 func _open_battle() -> void:
@@ -580,7 +571,6 @@ func _refresh() -> void:
 		var creature: CreatureInstance = player.party[index] if index < player.party.size() else null
 		_bubbles[index].set_creature(creature)
 		_party_levels[index].text = "Nv. %d" % creature.level if creature != null else " "
-		_party_levels[index].self_modulate.a = 1.0 if creature != null else 0.0
 	_explore_button.disabled = player.party.is_empty()
 	_battle_button.disabled = player.party.is_empty()
 	if _explore_button.disabled:
@@ -634,7 +624,7 @@ func _open_featured() -> void:
 
 
 func _hub_ui() -> Array[Control]:
-	return [_top_bar, _day_badge, _shortcuts, _party_row, _action_row, _tab_bar]
+	return [_top_bar, _day_badge, _shortcuts, _party_row, _explore_button, _tab_bar]
 
 
 func _begin_arrival() -> void:
