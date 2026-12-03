@@ -204,6 +204,7 @@ describe('Interiores (e2e)', () => {
         width: 8,
         height: 6,
         door: { x: 4, y: 5 },
+        field: null,
         tiles: [],
         objects: [],
         blocks: [],
