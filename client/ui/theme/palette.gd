@@ -91,8 +91,12 @@ const RANKED_VS_GLOW := Color("#3A2A10")
 const RANKED_ROW := Color("#FFFFFF12")
 const RANKED_ICON_BOX := Color("#0000004D")
 
-## A faixa do topo da Home (hub-start/09).
-const HUB_TOP_BAR := Color("#0A1A2BE6")
+## A tinta sobre o pergaminho da HUD da Home (hub-start/10): a Madeira do guia de estilo.
+const HUD_INK := Color("#3A2414")
+const HUD_INK_SOFT := Color("#7A4A26")
+## O botão da HUD apertado e desligado (hub-start/10).
+const HUD_PRESSED := Color("#D0D0D0")
+const HUD_DISABLED := Color("#FFFFFF80")
 
 const GENE_RANK_COLORS: Dictionary[String, Color] = {
 	"common": SURFACE_RAISED,
