@@ -1,10 +1,18 @@
+import { totalXpForLevel } from '../rules/xp-curve.js';
 import { splitXp, xpYield } from './xp.js';
 
 describe('xpYield', () => {
-  it('é floor(xp base · nível do inimigo ÷ 7)', () => {
-    expect(xpYield(62, 5)).toBe(44);
-    expect(xpYield(62, 15)).toBe(132);
-    expect(xpYield(142, 35)).toBe(710);
+  it('é floor(xp base · (nível do inimigo + 3) ÷ 7)', () => {
+    expect(xpYield(62, 5)).toBe(70);
+    expect(xpYield(62, 15)).toBe(159);
+    expect(xpYield(142, 35)).toBe(770);
+  });
+
+  it('3 selvagens de nível 2 e 3 sobem um nível 5 para o 6', () => {
+    const earned = xpYield(62, 2) + xpYield(62, 3) * 2;
+    expect(earned).toBeGreaterThanOrEqual(
+      totalXpForLevel(1, 6) - totalXpForLevel(1, 5),
+    );
   });
 });
 

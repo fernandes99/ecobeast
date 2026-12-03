@@ -120,12 +120,12 @@ describe('ações recusadas contra Domador', () => {
 });
 
 describe('recompensa contra Domador', () => {
-  // xpYield(50, nível 5) = floor(250 ÷ 7) = 35.
+  // xpYield(50, nível 5) = floor(50 × 8 ÷ 7) = 57.
   it('o XP é 1,5× o do selvagem, arredondado para baixo', () => {
     const fromWild = finishingBlow({});
     const fromTamer = finishingBlow(TAMER);
-    expect(eventsOf(fromWild.events, 'xp_gained')[0]!.amount).toBe(35);
-    expect(eventsOf(fromTamer.events, 'xp_gained')[0]!.amount).toBe(52);
+    expect(eventsOf(fromWild.events, 'xp_gained')[0]!.amount).toBe(57);
+    expect(eventsOf(fromTamer.events, 'xp_gained')[0]!.amount).toBe(85);
   });
 
   it('a vitória paga com base 60, e o selvagem com base 20', () => {

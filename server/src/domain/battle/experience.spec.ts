@@ -58,33 +58,33 @@ describe('XP ao derrubar o inimigo', () => {
     const { state, events } = defeat(makeState(fighter(), wild()));
     expect(events).toEqual([
       { type: 'fainted', side: 'enemy', position: 0 },
-      { type: 'xp_gained', team_index: 0, amount: 44 },
+      { type: 'xp_gained', team_index: 0, amount: 70 },
     ]);
-    expect(state.player.team[0]!.xpEarned).toBe(44);
+    expect(state.player.team[0]!.xpEarned).toBe(70);
   });
 
   it('dois que entraram em campo dividem', () => {
     const { state, events } = defeat(afterSwitch(fighter()));
     expect(eventsOf(events, 'xp_gained')).toEqual([
-      { type: 'xp_gained', team_index: 0, amount: 22 },
-      { type: 'xp_gained', team_index: 1, amount: 22 },
+      { type: 'xp_gained', team_index: 0, amount: 35 },
+      { type: 'xp_gained', team_index: 1, amount: 35 },
     ]);
     expect(state.player.team.map((creature) => creature.xpEarned)).toEqual([
-      22, 22,
+      35, 35,
     ]);
   });
 
   it('quem desmaiou fica de fora, e quem sobrou recebe tudo', () => {
     const { events } = defeat(afterSwitch(fighter({ currentHp: 0 })));
     expect(eventsOf(events, 'xp_gained')).toEqual([
-      { type: 'xp_gained', team_index: 1, amount: 44 },
+      { type: 'xp_gained', team_index: 1, amount: 70 },
     ]);
   });
 
   it('quem nunca entrou em campo não recebe', () => {
     const { state, events } = defeat(makeState([fighter(), fighter()], wild()));
     expect(eventsOf(events, 'xp_gained')).toEqual([
-      { type: 'xp_gained', team_index: 0, amount: 44 },
+      { type: 'xp_gained', team_index: 0, amount: 70 },
     ]);
     expect(state.player.team[1]!.xpEarned).toBe(0);
   });
@@ -92,7 +92,7 @@ describe('XP ao derrubar o inimigo', () => {
   it('quem está no nível 100 não recebe nem conta na divisão', () => {
     const { events } = defeat(afterSwitch(fighter({ level: 100 })));
     expect(eventsOf(events, 'xp_gained')).toEqual([
-      { type: 'xp_gained', team_index: 1, amount: 44 },
+      { type: 'xp_gained', team_index: 1, amount: 70 },
     ]);
   });
 
@@ -103,12 +103,12 @@ describe('XP ao derrubar o inimigo', () => {
 
   it('o XP bruto do inimigo soma mesmo sem ninguém para receber', () => {
     const turn = defeat(makeState(fighter({ level: 100 }), wild()));
-    expect(turn.state.rawEnemyXp).toBe(44);
+    expect(turn.state.rawEnemyXp).toBe(70);
   });
 
   it('o XP bruto não divide entre quem recebe', () => {
     const turn = defeat(afterSwitch(fighter()));
-    expect(turn.state.rawEnemyXp).toBe(44);
+    expect(turn.state.rawEnemyXp).toBe(70);
   });
 
   it('a luta sem recompensa não soma XP bruto', () => {
@@ -121,7 +121,7 @@ describe('XP ao derrubar o inimigo', () => {
     for (const enemy of turn.state.enemy.team) {
       awardXp(turn, { ...enemy, foughtBy: [0] });
     }
-    expect(turn.state.player.team[0]!.xpEarned).toBe(88);
+    expect(turn.state.player.team[0]!.xpEarned).toBe(140);
   });
 
   it('o do jogador que cai não dá XP', () => {

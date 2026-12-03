@@ -21,7 +21,7 @@ Ecobeasts ganham XP ao vencer, sobem de nível, aprendem Técnicas novas e evolu
 | Com as 4 vagas ocupadas, o jogador escolhe qual Técnica esquecer ou toca em "Não aprender" | Decisão do dono |
 | A evolução pode ser cancelada durante a animação. Quem cancelou recebe a mesma pergunta na próxima vez que subir de nível | Decisão do dono |
 | No jogo, o termo é "Evolução" e "evoluir". "Ascensão" sai do glossário, do catálogo e dos textos | Decisão do dono: "não utilize a palavra ascendeu, utilize evoluir mesmo" |
-| Fórmula do XP: `floor(xp_base × nível do inimigo ÷ 7)`, a do GDD sem o bônus de Domador nem de item | O GDD já define. O bônus de Domador chega com a `npc-tamers`, e o de item quando houver item. Os números são _a revisar_ |
+| Fórmula do XP: `floor(xp_base × (nível do inimigo + 3) ÷ 7)` (o +3 veio na [07](07-faster-xp.md), decisão do dono), a do GDD sem o bônus de Domador nem de item | O GDD já define. O bônus de Domador chega com a `npc-tamers`, e o de item quando houver item. Os números são _a revisar_ |
 | Um Ecobeast no nível 100 não entra na divisão | Escolha do planejamento: ele não pode usar o XP, e incluí-lo tiraria XP de quem pode. _A revisar_ |
 | As escolhas que ficam pendentes (Técnica com as vagas cheias e evolução) moram na memória do servidor, como a exploração | Escolha do planejamento: o XP e o nível já foram gravados. Se o jogo fechar no meio, a evolução volta no próximo nível, e uma Técnica não escolhida conta como "Não aprender". Mesmo aceite de "Abandonar batalha" do [roadmap](../roadmap.md) |
 | Vencer um selvagem dá moedas, e perder tira moedas: um sorteio de 50% a 150% de `BASE × (nível do selvagem ÷ nível de quem está em campo no fim)`, com base 20 na vitória e 5 na derrota. A linha "Você recebeu 🪙 X por derrotar {Ecobeast}." entra logo depois do XP | Decisão do dono, a partir da regra do `pokebattle`: a quantia é pequena porque quem vai pagar bem são os Domadores NPC. As bases são _a revisar_ |
@@ -53,5 +53,6 @@ Ecobeasts ganham XP ao vencer, sobem de nível, aprendem Técnicas novas e evolu
 | 4 | [04-evolution-and-skills-screens](04-evolution-and-skills-screens.md) | Jogo: tela da evolução com "Cancelar" e tela de escolher a Técnica | concluída |
 | 5 | [05-wild-coins](05-wild-coins.md) | Servidor e jogo: moedas ao vencer e ao perder para um selvagem, com a linha no log | concluída |
 | 6 | [06-xp-bar](06-xp-bar.md) | Jogo: a linha de XP no cartão da luta e no time do Hub, enchendo no fim da luta | concluída |
+| 7 | [07-faster-xp](07-faster-xp.md) | Servidor: o XP soma 3 ao nível do inimigo, e o começo sobe mais rápido | concluída |
 
 O desenho compartilhado está no [architecture.md](architecture.md).

@@ -8,7 +8,7 @@ O desenho que as quatro fases compartilham. As regras moram em funções puras e
 - Contra um Domador NPC, o XP de cada Ecobeast derrubado vale 1,5× antes da divisão, e as moedas usam as bases 60 e 15 no lugar de 20 e 5 ([npc-tamers/02](../npc-tamers/02-tamer-rules.md)).
 - Cada inimigo guarda `foughtBy: number[]`, os índices da equipe do jogador que estiveram em campo contra ele. Quando um inimigo entra, a lista começa com o Ecobeast do jogador que está em campo. Quando um Ecobeast do jogador entra, seja no começo, numa troca ou depois de um desmaio, o índice dele entra na lista do inimigo em campo. Não há repetição.
 - Quando o inimigo desmaia, recebem XP os índices de `foughtBy` com `currentHp > 0` e nível menor que 100. Quem desmaiou antes ou está no nível 100 fica de fora e não conta na divisão.
-- Total: `xpYield(xp_base, nível do inimigo) = floor(xp_base × nível ÷ 7)`, em que `xp_base` é o `species.base_xp_yield` do inimigo. A parte de cada um é `max(1, floor(total ÷ quantidade))`.
+- Total: `xpYield(xp_base, nível do inimigo) = floor(xp_base × (nível + 3) ÷ 7)` (o +3 veio na [07](07-faster-xp.md), para o começo subir mais rápido), em que `xp_base` é o `species.base_xp_yield` do inimigo. A parte de cada um é `max(1, floor(total ÷ quantidade))`.
 - Se ninguém puder receber, por exemplo se todos estiverem no nível 100, ninguém recebe, e não sai evento.
 - Captura, fuga e derrota não dão XP. Na captura e na fuga o inimigo não desmaia, então a regra já cobre os dois casos.
 
@@ -16,9 +16,9 @@ Os números são _a revisar_. Como referência, com as curvas atuais (Média = n
 
 | Passo | XP que falta | XP por vitória | Vitórias |
 | --- | --- | --- | --- |
-| Ruvo, do nível 5 para o 6, contra um base de nível 5 (xp_base 62) | 91 | 44 | 3 |
-| Do nível 15 para o 16, contra um base de nível 15 | 721 | 132 | 6 |
-| Ruvak, do nível 35 para o 36, contra um Ruvak de nível 35 (xp_base 142) | 3.781 | 710 | 6 |
+| Ruvo, do nível 5 para o 6, contra um base de nível 5 (xp_base 62) | 91 | 70 | 2 |
+| Do nível 15 para o 16, contra um base de nível 15 | 721 | 159 | 5 |
+| Ruvak, do nível 35 para o 36, contra um Ruvak de nível 35 (xp_base 142) | 3.781 | 770 | 5 |
 
 Com dois participantes, cada um recebe metade, e as vitórias dobram.
 

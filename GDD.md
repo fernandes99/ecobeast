@@ -220,7 +220,7 @@ Dano = \left( \frac{\left(\frac{2 \cdot Nivel}{5} + 2\right) \cdot Poder \cdot \
 **XP ganho**
 
 ```latex
-XP = \frac{baseXpYield \cdot NivelInimigo}{7} \cdot (1{,}5 \text{ se domador}) \cdot bonusItem
+XP = \frac{baseXpYield \cdot (NivelInimigo + 3)}{7} \cdot (1{,}5 \text{ se domador}) \cdot bonusItem
 ```
 
 Curvas de XP total por nível: Fast = 0,8·n³; Medium = n³; Slow = 1,25·n³.
