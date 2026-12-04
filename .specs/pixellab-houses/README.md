@@ -18,10 +18,10 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | Decisão | Motivo |
 | --- | --- |
-| Gerar pelo Pro Flash (`create_object_pro_flash`), uma direção, vista *low top-down* | Aceita a lista de cores exata e uma imagem de estilo; 5 gerações até 96 px |
-| Tela de 96×96 para a casa baixa e 128×128 para a de frontão | É o tamanho das casas do jogo (96 a 131 px de largura) |
+| A partir da fase 02, gerar pelo objeto de 1 direção (`create_1_direction_object`, o "normal" do site), vista `top-down`, no lugar do Pro Flash da fase 01 | O dono preferiu o resultado dele; 10 gerações até 128 px e 15 de 129 a 170, com 4 candidatos |
+| A tela segue o tamanho da construção: 96×96 para a casinha, 112 a 128 para a casa e os prédios comuns, 160 para o sobrado e a Arena | Dá artes de 84 a 150 px de largura, na escala das casas do jogo |
 | Só o texto vai ao PixelLab, sem a imagem do tileset | O tileset é pago, e a licença dele pode não permitir |
-| As casas de teste entram como peças soltas da categoria Casas, uma variante, com "(teste)" no nome | O dono confere no F2 antes de decidir o estilo |
+| As construções de teste entram como peças soltas, com os candidatos como variantes e "(teste)" no nome (as casas em Casas, o Refúgio, a Loja e a Arena em Prédios) | O dono confere no F2 antes de decidir o estilo |
 
 ## Fases
 
@@ -29,3 +29,4 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 2. [02-site-houses.md](02-site-houses.md): as 4 casas que o dono gerou no site (em andamento).
 3. [03-key-buildings.md](03-key-buildings.md): o Refúgio e a Loja, 4 variantes cada (em andamento).
 4. [04-arena.md](04-arena.md): a Arena, 2 variantes (em andamento).
+5. [05-house-sizes.md](05-house-sizes.md): a casa pequena, a cabana de pescador e o sobrado, 4 variantes cada (em andamento).
