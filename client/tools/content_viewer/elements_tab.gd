@@ -10,7 +10,7 @@ const STRONG_FILL := Color("#2E7D32")
 const WEAK_FILL := Color("#8E2A2A")
 const IMMUNE_FILL := Color("#3B4656")
 const LIGHT_LUMINANCE := 0.6
-const LIST_ICON_SIZE := ElementIcon.SMALL_SIZE
+const LIST_ICON_SIZE := 32
 const DETAIL_ICON_SIZE := 80
 const ROW_HEIGHT_WITH_ICON := 38
 
@@ -158,10 +158,10 @@ func _header_button(element: Element, label: String, width: float) -> Button:
 	button.tooltip_text = element.name
 	button.custom_minimum_size = Vector2(width, CELL_SIZE.y)
 	button.add_theme_font_size_override(&"font_size", ContentViewer.SMALL_SIZE)
-	button.icon = ElementIcon.texture_of(element.id, LIST_ICON_SIZE)
+	button.icon = ElementIcon.texture_of(element.id)
 	button.expand_icon = true
 	button.add_theme_constant_override(&"icon_max_width", LIST_ICON_SIZE)
-	button.texture_filter = ElementIcon.filter_for(LIST_ICON_SIZE)
+	button.texture_filter = ElementIcon.FILTER
 	if label.is_empty():
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var style := StyleBoxFlat.new()

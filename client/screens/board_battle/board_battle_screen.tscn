@@ -94,6 +94,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("99_pixel")
 side = 40.0
+snap = false
 
 [node name="Message" type="Label" parent="SafeArea/Edge/Column/Bottom/LogBox/LogRow"]
 unique_name_in_owner = true

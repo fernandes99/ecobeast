@@ -1,14 +1,11 @@
-"""Os ícones dos 15 Elementos em pixel art: 40x40 e a versão pequena de 32x32 (.specs/element-icons/).
+"""Os ícones dos 15 Elementos em alta, 96x96, com o anel na cor do Elemento mais escura (.specs/element-icons/04-hd-icons.md).
 
 python make_icons.py
 
 Lê as imagens do dono em source/: row_16.webp, com os 15 lado a lado (o Inseto repetido no fim), e
 large_4.webp, com a Luz, o Instinto, o Arcano e o Inseto maiores, que valem no lugar dos da fileira.
-Cada círculo é reduzido pela própria altura até 40 px, com cada pixel novo pegando a cor que mais
-cobre a área dele (o reduce do from_sheet.py), e vai centrado numa tela de 40x40 em <slug>/icon.png.
-
-A versão pequena vem pronta em small_15.png, 15 quadros de 32x32 na ordem dos ids; cada quadro vira
-<slug>/icon_small.png com o alfa só em 0 ou 255 (corte em 128), que a imagem trazia com meio-tom.
+Cada círculo é recortado, tem o anel quase preto de fora trocado pela cor do Elemento vezes DARKEN e
+é reduzido pelo Lanczos para <slug>/icon_hd.png. Depois, importe no Godot e confira os mipmaps ligados.
 """
 
 import sys
@@ -21,38 +18,54 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parents[1] / "items"))
 import from_sheet  # noqa: E402
 
-SIZE = 40
-SMALL = 32
+SIZE = 96
+DARKEN = 0.55
 ROW = ["fire", "water", "flora", "volt", "earth", "wind", "ice", "metal", "toxin", "mind", "shadow"]
 LARGE = ["light", "instinct", "arcane", "insect"]
+# elements.color_hex do catálogo; mude junto com o banco.
+COLORS = {
+    "fire": "F2603C", "water": "3A8FE0", "flora": "4CB050", "volt": "F5C518", "earth": "B07A43",
+    "wind": "7CC9B8", "ice": "6FCDEB", "metal": "8C99A6", "toxin": "9B4FC9", "mind": "E86AA8",
+    "shadow": "4A3F6B", "light": "F7E7A6", "instinct": "B08B6E", "arcane": "6C5CE7", "insect": "96B32E",
+}
+RING = {"row_16.webp": 0.17, "large_4.webp": 0.06}
+DARK_FROM, DARK_TO = 55, 20
+
+
+def recolor_ring(rgb: np.ndarray, mask: np.ndarray, ring: float, color: np.ndarray) -> np.ndarray:
+    h, w = mask.shape
+    yy, xx = np.mgrid[:h, :w]
+    radius = (w + h) / 4
+    inward = radius - np.hypot(xx - (w - 1) / 2, yy - (h - 1) / 2)
+    luminance = rgb @ [0.299, 0.587, 0.114]
+    weight = np.clip((DARK_FROM - luminance) / (DARK_FROM - DARK_TO), 0, 1) * (inward < ring * radius) * mask
+    return rgb * (1 - weight[..., None]) + color * DARKEN * weight[..., None]
 
 
 def icons(source: str, slugs: list[str]) -> dict[str, Image.Image]:
     rgba = np.asarray(Image.open(HERE / "source" / source).convert("RGBA")).astype(float)
     mask = from_sheet.opaque_mask(rgba)
-    found = from_sheet.boxes(mask)
     out = {}
-    for (x0, x1, y0, y1), slug in zip(found, slugs):
-        out[slug] = from_sheet.reduce(rgba[y0:y1, x0:x1, :3], mask[y0:y1, x0:x1], (y1 - y0) / SIZE)
+    for (x0, x1, y0, y1), slug in zip(from_sheet.boxes(mask), slugs):
+        color = np.array([int(COLORS[slug][i:i + 2], 16) for i in (0, 2, 4)], float)
+        part = mask[y0:y1, x0:x1]
+        rgb = recolor_ring(rgba[y0:y1, x0:x1, :3], part, RING[source], color)
+        h, w = part.shape
+        side = max(w, h)
+        square = np.zeros((side, side, 4))
+        ox, oy = (side - w) // 2, (side - h) // 2
+        square[oy:oy + h, ox:ox + w, :3] = rgb
+        square[oy:oy + h, ox:ox + w, 3] = part * 255
+        out[slug] = Image.fromarray(square.astype(np.uint8), "RGBA").resize((SIZE, SIZE), Image.LANCZOS)
     return out
 
 
 def main() -> None:
     made = icons("row_16.webp", ROW) | icons("large_4.webp", LARGE)
+    assert sorted(made) == sorted(COLORS), sorted(made)
     for slug, icon in made.items():
-        assert icon.width <= SIZE and icon.height <= SIZE, f"{slug}: {icon.size}"
-        canvas = Image.new("RGBA", (SIZE, SIZE))
-        canvas.alpha_composite(icon, ((SIZE - icon.width) // 2, (SIZE - icon.height) // 2))
-        (HERE / slug).mkdir(exist_ok=True)
-        canvas.save(HERE / slug / "icon.png", optimize=True)
+        icon.save(HERE / slug / "icon_hd.png", optimize=True)
         print(slug, icon.size)
-    small = np.asarray(Image.open(HERE / "source" / "small_15.png").convert("RGBA")).copy()
-    assert small.shape[:2] == (SMALL, SMALL * len(ROW + LARGE)), small.shape
-    small[:, :, 3] = np.where(small[:, :, 3] >= 128, 255, 0)
-    for index, slug in enumerate(ROW + LARGE):
-        tile = Image.fromarray(small[:, index * SMALL:(index + 1) * SMALL])
-        tile.save(HERE / slug / "icon_small.png", optimize=True)
-        print(slug, "small", tile.getbbox())
 
 
 if __name__ == "__main__":

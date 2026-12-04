@@ -62,9 +62,9 @@ func _build() -> void:
 		if _species_of(element.id).is_empty():
 			continue
 		var button := _filter_button(group, element.id)
-		button.icon = ElementIcon.texture_of(element.id, FILTER_ICON)
+		button.icon = ElementIcon.texture_of(element.id)
 		button.tooltip_text = element.name
-		button.texture_filter = ElementIcon.filter_for(FILTER_ICON)
+		button.texture_filter = ElementIcon.FILTER
 		filters.add_child(button)
 
 	var scroll := ScrollContainer.new()
