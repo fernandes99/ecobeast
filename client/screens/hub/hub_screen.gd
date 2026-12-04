@@ -3,9 +3,11 @@ extends Control
 ## O Hub, a primeira tela do jogo (.specs/hub-start/): a barra de abas embaixo, com a
 ## Home no meio, e as outras abas trocando a página dentro dele (03-tab-bar.md). A Home
 ## é o céu da parte do dia com a ilhota do Domador e do Ecobeast (04-game-look.md), com o
-## topo e os atalhos do lado (09-top-bar.md).
+## topo e os atalhos do lado (09-top-bar.md), e o perfil no topo desenhado por código
+## (11-hud-code.md), com os ícones pintados (12-hud-icons.md).
 
 const ICON_PATH := "res://ui/icons/%s.svg"
+const HUD_ICON_PATH := "res://assets/ui/hud_icons/%s.png"
 const HOME := &"home"
 const SHOP := &"shop"
 const BAG := &"bag"
@@ -38,23 +40,20 @@ const SHADE_FADE := 120.0
 const PLATE_GAP := 10.0
 const PARTY_LEVEL_FONT := 18
 
-## A mesma folga em volta do avatar: em cima, embaixo e à esquerda.
-const TOP_BAR_PADDING := 10
-const AVATAR_BORDER := 4
-const AVATAR_RADIUS := 10
-## O busto do Domador no avatar: o aumento e a folga entre o alto do quadro e a cabeça.
-const AVATAR_SCALE := 3.0
-const AVATAR_HEAD_GAP := 8.0
-const AVATAR_FIGURE_HEIGHT := 34.0
+## A folga do topo em volta do perfil, das moedas e da engrenagem.
+const TOP_BAR_PADDING := 12
 
-const SHORTCUT_SIZE := 76
-const SHORTCUT_ICON := 40
-const SHORTCUT_RADIUS := 16
-const SHORTCUT_LIP := 6
-const SHORTCUT_PADDING := 4
-const SHORTCUT_FONT := 18
-const DOT_SIZE := 28
-const DOT_FONT := 16
+## O canto direito do topo (11-hud-code.md, 12-hud-icons.md): a pílula das moedas, a
+## engrenagem e, logo abaixo dela, o pergaminho de Missões com o "!".
+const COIN_ICON := 40.0
+const COIN_FONT := 23
+const COIN_OUTLINE := 8
+const PRESSED_DARKEN := 0.25
+## A engrenagem fica pequena e apagada, para não disputar com Missões.
+const GEAR_TINT := Color(1.0, 1.0, 1.0, 0.8)
+const SHORTCUT_SIZE := 88.0
+const SHORTCUT_GAP := 14.0
+const ALERT_SIZE := 32.0
 
 const EXPLORE_RADIUS := 24
 const BOUNCE_SCALE := 1.04
@@ -72,9 +71,8 @@ var _tamer := TamerSprite.new()
 var _creature: Node = null
 var _party_levels: Array[Label] = []
 var _bubbles: Array[PartyBubble] = []
-var _avatar_tamer := TamerSprite.new()
-var _quest_dot := PanelContainer.new()
-var _quest_dot_label := Label.new()
+var _profile := HubProfile.new()
+var _quest_alert := HudIcon.make(HudIcon.Kind.ALERT, ALERT_SIZE)
 var _quest_list := QuestListPanel.new()
 ## A chegada (06-starter-island.md), enquanto falta ao Domador o nome ou o inicial.
 var _arrival: HubArrival = null
@@ -88,14 +86,10 @@ var _arrival: HubArrival = null
 @onready var _back_clouds: HubClouds = %BackClouds
 @onready var _front_clouds: HubClouds = %FrontClouds
 @onready var _top_bar: PanelContainer = %TopBar
-@onready var _avatar: PanelContainer = %Avatar
-@onready var _avatar_art: Control = %AvatarArt
-@onready var _name_label: Label = %NameLabel
-@onready var _level_row: Control = %LevelRow
-@onready var _level_label: Label = %LevelLabel
-@onready var _xp_bar: ProgressBar = %XpBar
 @onready var _coin_chip: PanelContainer = %CoinChip
 @onready var _coins_label: Label = %CoinsLabel
+@onready var _coin_row: HBoxContainer = %CoinRow
+@onready var _coin_plus: Button = %CoinPlus
 @onready var _settings_button: Button = %SettingsButton
 @onready var _stage: Control = %Stage
 @onready var _island: HubIsland = %Island
@@ -105,6 +99,7 @@ var _arrival: HubArrival = null
 @onready var _featured_level: Label = %FeaturedLevel
 @onready var _featured_hp: HpBar = %FeaturedHp
 @onready var _party_row: HBoxContainer = %PartyRow
+@onready var _action_row: HBoxContainer = %ActionRow
 @onready var _explore_button: Button = %ExploreButton
 @onready var _battle_button: Button = %BattleButton
 @onready var _tab_bar: Control = %TabBar
@@ -112,21 +107,18 @@ var _arrival: HubArrival = null
 @onready var _tabs: HBoxContainer = %Tabs
 @onready var _home_padding: MarginContainer = $Pages/HomePage/SafeArea/Padding
 @onready var _top_space: Control = %TopSpace
-@onready var _day_badge: Control = %DayPhaseBadge
+@onready var _day_badge: Control = %DayPhaseIcon
 @onready var _shortcuts: VBoxContainer = %Shortcuts
 
 
 func _ready() -> void:
 	_pages[HOME] = _home_page
 	_home_safe.bottom_override = RAISED_HEIGHT - BAR_HEIGHT
-	for area: Control in [_avatar, _name_label, _level_row]:
-		area.gui_input.connect(_on_player_input)
 	_coin_chip.gui_input.connect(_on_coins_input)
-	_settings_button.icon = load(ICON_PATH % "gear") as Texture2D
 	_settings_button.pressed.connect(Router.push.bind(&"settings"))
 	_build_top_bar()
 	_build_shortcuts()
-	for label: Label in [_name_label, _level_label, _coins_label, _featured_name, _featured_level]:
+	for label: Label in [_featured_name, _featured_level]:
 		_outline(label, OUTLINE)
 	_vignette.texture = _vignette_texture()
 	_build_stage()
@@ -290,32 +282,63 @@ func _build_top_bar() -> void:
 	_paint_top_bar()
 	_top_bar.resized.connect(_fit_top_space)
 	_fit_top_space.call_deferred()
-	var frame := StyleBoxFlat.new()
-	frame.bg_color = UiPalette.PRIMARY
-	frame.border_color = UiPalette.ACCENT
-	frame.set_border_width_all(AVATAR_BORDER)
-	frame.set_corner_radius_all(AVATAR_RADIUS)
-	frame.set_content_margin_all(AVATAR_BORDER)
-	_avatar.add_theme_stylebox_override(&"panel", frame)
-	_avatar_tamer.scale = Vector2.ONE * AVATAR_SCALE
-	_avatar_art.add_child(_avatar_tamer)
-	_avatar_art.resized.connect(_place_avatar_tamer)
-	_avatar.resized.connect(_square_avatar)
+	_profile.size_flags_vertical = SIZE_SHRINK_BEGIN
+	_profile.pressed.connect(Router.push.bind(&"profile"))
+	var row := _top_bar.get_node("Row")
+	row.add_child(_profile)
+	row.move_child(_profile, 0)
+	_build_coins()
+	_icon_button(_settings_button, "gear", GEAR_TINT)
 
 
-## O avatar ocupa a altura da faixa, então as folgas em volta dele ficam iguais.
-func _square_avatar() -> void:
-	_avatar.custom_minimum_size.x = _avatar.size.y
+## A pílula das moedas: a moeda, o número e o "+" verde, que ainda não faz nada.
+func _build_coins() -> void:
+	var pill := HubProfile.container_style(_coin_chip.custom_minimum_size.y / 2.0)
+	_coin_chip.add_theme_stylebox_override(&"panel", pill.with_margins(12.0, 8.0))
+	var coin := _hud_icon("coin")
+	coin.custom_minimum_size = Vector2.ONE * COIN_ICON
+	_coin_row.add_child(coin)
+	_coin_row.move_child(coin, 0)
+	HubProfile.style_label(_coins_label, HubProfile.BLACK, COIN_FONT, COIN_OUTLINE)
+	var green := HudStyleBox.make(UiPalette.HUD_GREEN, _coin_plus.custom_minimum_size.y / 2.0, 1.5)
+	green.outline_color = UiPalette.HUD_GREEN_EDGE
+	green.highlight_color = Color(1.0, 1.0, 1.0, 0.45)
+	green.highlight_width = 2.0
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
+		_coin_plus.add_theme_stylebox_override(state, green)
+	_coin_plus.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
+	var plus := HudIcon.make(HudIcon.Kind.PLUS, _coin_plus.custom_minimum_size.x)
+	plus.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_coin_plus.add_child(plus)
 
 
-## A faixa fica fora das margens da Home, de ponta a ponta, com as próprias folgas
-## somadas à área segura do aparelho.
+## Um ícone pintado da folha do dono (12-hud-icons.md): não é pixel art, e fica reduzido.
+static func _hud_icon(slug: String) -> TextureRect:
+	var icon := TextureRect.new()
+	icon.texture = load(HUD_ICON_PATH % slug) as Texture2D
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	icon.mouse_filter = MOUSE_FILTER_IGNORE
+	return icon
+
+
+## O botão é só o ícone, sem fundo; apertado, ele escurece um pouco.
+static func _icon_button(button: Button, slug: String, tint := Color.WHITE) -> void:
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"focus", &"disabled"]:
+		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	var icon := _hud_icon(slug)
+	icon.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	icon.modulate = tint
+	button.add_child(icon)
+	button.button_down.connect(func() -> void: icon.modulate = tint.darkened(PRESSED_DARKEN))
+	button.button_up.connect(func() -> void: icon.modulate = tint)
+
+
+## O topo não tem fundo: só as folgas, somadas à área segura do aparelho.
 func _paint_top_bar() -> void:
 	var insets := SafeArea.screen_insets(get_viewport())
-	var bar := StyleBoxFlat.new()
-	bar.bg_color = UiPalette.HUB_TOP_BAR
-	bar.border_color = UiPalette.BORDER
-	bar.border_width_bottom = TAB_LINE
+	var bar := StyleBoxEmpty.new()
 	bar.content_margin_left = insets[0] + TOP_BAR_PADDING
 	bar.content_margin_top = insets[1] + TOP_BAR_PADDING
 	bar.content_margin_right = insets[2] + TOP_BAR_PADDING
@@ -329,71 +352,42 @@ func _fit_top_space() -> void:
 	_top_space.custom_minimum_size.y = maxf(_top_bar.size.y - column_top, 0.0)
 
 
-## O busto: a cabeça perto do alto do quadro, cortado no peito.
-func _place_avatar_tamer() -> void:
-	var feet := AVATAR_HEAD_GAP + AVATAR_FIGURE_HEIGHT * AVATAR_SCALE
-	_avatar_tamer.position = Vector2(_avatar_art.size.x / 2.0, feet).round()
-
-
 func _build_shortcuts() -> void:
-	var quests := _make_shortcut("quests", "Missões", &"quests", _open_quests)
-	_shortcuts.add_child(quests)
-	_shortcuts.add_child(_make_shortcut("bag", "Mochila", &"bag", _select.bind(BAG)))
-	_build_quest_dot()
-	quests.get_child(0).add_child(_quest_dot)
+	_shortcuts.add_child(_make_shortcut("scroll", _open_quests))
 	add_child(_quest_list)
+	_top_bar.resized.connect(_place_shortcuts)
+	_stage.resized.connect(_place_shortcuts)
+	_place_shortcuts.call_deferred()
 
 
-func _make_shortcut(icon: String, title: String, color: StringName, action: Callable) -> Control:
-	var column := VBoxContainer.new()
-	column.mouse_filter = MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override(&"separation", 0)
+## O atalho é só o ícone (12-hud-icons.md), com o "!" no canto quando alguma missão está
+## pronta para entregar.
+func _make_shortcut(slug: String, action: Callable) -> Button:
 	var button := Button.new()
-	button.icon = load(ICON_PATH % icon) as Texture2D
-	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.custom_minimum_size = Vector2.ONE * SHORTCUT_SIZE
-	button.size_flags_horizontal = SIZE_SHRINK_CENTER
+	button.size_flags_horizontal = SIZE_SHRINK_END
 	button.focus_mode = FOCUS_NONE
-	button.add_theme_constant_override(&"icon_max_width", SHORTCUT_ICON)
-	GameButtonStyle.apply(button, UiPalette.ACTION_COLORS[color][0], SHORTCUT_RADIUS, 0, SHORTCUT_LIP, SHORTCUT_PADDING)
+	button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	_icon_button(button, slug)
 	button.pressed.connect(action)
-	column.add_child(button)
-	var label := Label.new()
-	label.text = title
-	label.theme_type_variation = &"BoldLabel"
-	label.add_theme_font_size_override(&"font_size", SHORTCUT_FONT)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_outline(label, OUTLINE)
-	column.add_child(label)
-	return column
+	_quest_alert.position = Vector2(SHORTCUT_SIZE - ALERT_SIZE * 0.8, -ALERT_SIZE * 0.2)
+	button.add_child(_quest_alert)
+	return button
 
 
-## A bolinha vermelha com o número de missões prontas, no canto do atalho.
-func _build_quest_dot() -> void:
-	_quest_dot.mouse_filter = MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = UiPalette.DANGER
-	style.border_color = UiPalette.TEXT
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(DOT_SIZE)
-	_quest_dot.add_theme_stylebox_override(&"panel", style)
-	_quest_dot.custom_minimum_size = Vector2.ONE * DOT_SIZE
-	_quest_dot.size = Vector2.ONE * DOT_SIZE
-	_quest_dot.position = Vector2(SHORTCUT_SIZE - DOT_SIZE * 0.7, -DOT_SIZE * 0.3)
-	_quest_dot_label.theme_type_variation = &"BoldLabel"
-	_quest_dot_label.add_theme_font_size_override(&"font_size", DOT_FONT)
-	_quest_dot_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_quest_dot_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_quest_dot.add_child(_quest_dot_label)
+## Os atalhos ficam logo abaixo da engrenagem, com a borda direita alinhada à dela.
+func _place_shortcuts() -> void:
+	var gear := _settings_button.get_global_rect()
+	var stage := _stage.get_global_rect()
+	_shortcuts.offset_top = gear.end.y + SHORTCUT_GAP - stage.position.y
+	_shortcuts.offset_right = gear.end.x - stage.end.x
 
 
 func _paint_quest_dot() -> void:
-	var count := 0
+	var any_done := false
 	for quest: ActiveQuest in Session.quests:
-		if quest.done:
-			count += 1
-	_quest_dot.visible = count > 0
-	_quest_dot_label.text = str(count)
+		any_done = any_done or quest.done
+	_quest_alert.visible = any_done
 
 
 func _open_quests() -> void:
@@ -489,14 +483,18 @@ func _place_plate() -> void:
 
 
 func _build_explore() -> void:
-	_explore_button.icon = load(ICON_PATH % "explore") as Texture2D
+	_explore_button.icon = load(HUD_ICON_PATH % "compass") as Texture2D
+	_explore_button.expand_icon = true
+	_explore_button.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	GameButtonStyle.apply(_explore_button, UiPalette.ACTION_COLORS[&"explore"][0], EXPLORE_RADIUS, BIG_OUTLINE)
 	_explore_button.pressed.connect(_explore)
 	_explore_button.button_down.connect(_stop_bounce)
 	_explore_button.button_up.connect(_start_bounce)
 	_explore_button.resized.connect(func() -> void: _explore_button.pivot_offset = _explore_button.size / 2.0)
 	_start_bounce()
-	_battle_button.icon = load(ICON_PATH % "challenge") as Texture2D
+	_battle_button.icon = load(HUD_ICON_PATH % "swords") as Texture2D
+	_battle_button.expand_icon = true
+	_battle_button.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	GameButtonStyle.apply(_battle_button, UiPalette.ACTION_COLORS[&"challenge"][0], EXPLORE_RADIUS, BIG_OUTLINE)
 	_battle_button.pressed.connect(_open_battle)
 
@@ -561,12 +559,9 @@ func _refresh() -> void:
 	# trocando para a tela de entrada.
 	if player == null:
 		return
-	_name_label.text = player.name
-	_level_label.text = "Nv. %d" % player.level
-	_xp_bar.value = player.level_ratio()
+	_profile.set_player(player)
 	_coins_label.text = NumberFormat.thousands(player.coins)
 	_tamer.set_appearance(player.appearance)
-	_avatar_tamer.set_appearance(player.appearance)
 	for index: int in Player.PARTY_SIZE:
 		var creature: CreatureInstance = player.party[index] if index < player.party.size() else null
 		_bubbles[index].set_creature(creature)
@@ -624,7 +619,7 @@ func _open_featured() -> void:
 
 
 func _hub_ui() -> Array[Control]:
-	return [_top_bar, _day_badge, _shortcuts, _party_row, _explore_button, _tab_bar]
+	return [_top_bar, _day_badge, _shortcuts, _party_row, _action_row, _tab_bar]
 
 
 func _begin_arrival() -> void:
@@ -658,11 +653,6 @@ func _end_arrival() -> void:
 func _explore() -> void:
 	if not Session.player.party.is_empty():
 		Router.push(&"explore_menu")
-
-
-func _on_player_input(event: InputEvent) -> void:
-	if _is_release(event):
-		Router.push(&"profile")
 
 
 func _on_coins_input(event: InputEvent) -> void:

@@ -91,8 +91,39 @@ const RANKED_VS_GLOW := Color("#3A2A10")
 const RANKED_ROW := Color("#FFFFFF12")
 const RANKED_ICON_BOX := Color("#0000004D")
 
-## A faixa do topo da Home (hub-start/09).
-const HUB_TOP_BAR := Color("#0A1A2BE6")
+## A HUD da Home desenhada por código (hub-start/11). O container: o contorno, o aro azul
+## vivo, o filete e o miolo (do alto para baixo) e a sombra; o contorno dos textos, o
+## fundo do avatar, a barra de XP e o brilho.
+const HUD_EDGE := Color("#00164A")
+const HUD_RIM: Array[Color] = [Color("#38B4FA"), Color("#0A8EF0"), Color("#0270DC")]
+const HUD_FILET := Color("#00468F")
+const HUD_BODY: Array[Color] = [Color("#054C96"), Color("#023C81"), Color("#02397C")]
+const HUD_DROP := Color("#000D318C")
+const HUD_OUTLINE := Color("#06153B")
+const HUD_AVATAR: Array[Color] = [Color("#62B8F2"), Color("#2E70C6"), Color("#1A4592")]
+const HUD_TRACK := Color("#011B45")
+const HUD_XP: Array[Color] = [Color("#A6ECFF"), Color("#36B9FA"), Color("#1A97F5"), Color("#0E66CC")]
+const HUD_GLARE := Color(1.0, 1.0, 1.0, 0.16)
+const HUD_SHADOW := Color(0.0, 0.0, 0.0, 0.35)
+## Os ícones desenhados (HudIcon): a moeda, o "+" verde, a engrenagem, a prancheta das
+## Missões e o "!" vermelho, cada um com a borda fina na própria cor.
+const HUD_COIN: Array[Color] = [Color("#FFE98F"), Color("#F7BE34"), Color("#D98A14")]
+const HUD_COIN_INNER: Array[Color] = [Color("#E39A1E"), Color("#F7BE34"), Color("#FFDB6A")]
+const HUD_COIN_EDGE := Color("#8A5208")
+const HUD_GREEN: Array[Color] = [Color("#A8F07A"), Color("#5BD14A"), Color("#2E9E2A")]
+const HUD_GREEN_EDGE := Color("#1E6B1C")
+const HUD_PLUS_SHADOW := Color(0.0, 0.25, 0.0, 0.35)
+const HUD_GEAR_TOP := Color("#E6EEF8")
+const HUD_GEAR_BOTTOM := Color("#9DB2D0")
+const HUD_GEAR_EDGE := Color("#6F86AB")
+const HUD_BOARD: Array[Color] = [Color("#D9975A"), Color("#B0703A")]
+const HUD_BOARD_EDGE := Color("#6E3F17")
+const HUD_PAPER: Array[Color] = [Color("#FFFFFF"), Color("#DCE8F7")]
+const HUD_PAPER_LINE := Color("#5B86C6")
+const HUD_CLIP: Array[Color] = [Color("#F1F5FA"), Color("#A9B9CE")]
+const HUD_CHECK := Color("#5BDD4F")
+const HUD_CHECK_EDGE := Color("#1E7A1E")
+const HUD_ALERT: Array[Color] = [Color("#FF7A70"), Color("#E5392F"), Color("#B8221B")]
 
 const GENE_RANK_COLORS: Dictionary[String, Color] = {
 	"common": SURFACE_RAISED,

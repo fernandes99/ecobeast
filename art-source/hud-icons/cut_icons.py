@@ -1,0 +1,69 @@
+"""Recorta os ícones da HUD da folha do dono (hub-start/12) para client/assets/ui/hud_icons/.
+
+Cada ícone é o pedaço conectado do alfa que passa pelo ponto dado, junto com os pedaços que ficam
+inteiros dentro da caixa dele (o lacre do pergaminho). Rode na raiz do repositório.
+"""
+
+import sys
+from collections import deque
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ICONS = {
+    "gear": (85, 55),
+    "scroll": (200, 55),
+    "compass": (315, 55),
+    "coin": (85, 155),
+    "swords": (645, 245),
+}
+ALPHA_MIN = 12
+
+
+def components(mask: np.ndarray) -> np.ndarray:
+    labels = np.zeros(mask.shape, int)
+    height, width = mask.shape
+    count = 0
+    for y, x in zip(*np.nonzero(mask)):
+        if labels[y, x]:
+            continue
+        count += 1
+        labels[y, x] = count
+        queue = deque([(y, x)])
+        while queue:
+            cy, cx = queue.popleft()
+            for ny in (cy - 1, cy, cy + 1):
+                for nx in (cx - 1, cx, cx + 1):
+                    if 0 <= ny < height and 0 <= nx < width and mask[ny, nx] and not labels[ny, nx]:
+                        labels[ny, nx] = count
+                        queue.append((ny, nx))
+    return labels
+
+
+def main() -> int:
+    root = Path(__file__).resolve().parents[2]
+    pixels = np.array(Image.open(Path(__file__).with_name("sheet.webp")).convert("RGBA"))
+    labels = components(pixels[:, :, 3] > ALPHA_MIN)
+    out = root / "client" / "assets" / "ui" / "hud_icons"
+    out.mkdir(parents=True, exist_ok=True)
+    for name, (x, y) in ICONS.items():
+        label = labels[y, x]
+        ys, xs = np.nonzero(labels == label)
+        y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+        box = labels[y0:y1, x0:x1]
+        keep = box == label
+        for other in np.unique(box):
+            if other and other != label:
+                oy, ox = np.nonzero(labels == other)
+                if oy.min() >= y0 and oy.max() < y1 and ox.min() >= x0 and ox.max() < x1:
+                    keep |= box == other
+        crop = pixels[y0:y1, x0:x1].copy()
+        crop[~keep] = 0
+        Image.fromarray(crop).save(out / f"{name}.png")
+        print(name, crop.shape[1], "x", crop.shape[0])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
