@@ -91,27 +91,14 @@ const RANKED_VS_GLOW := Color("#3A2A10")
 const RANKED_ROW := Color("#FFFFFF12")
 const RANKED_ICON_BOX := Color("#0000004D")
 
-## A HUD da Home desenhada por código (hub-start/11). O container: o contorno, o aro azul
-## vivo, o filete e o miolo (do alto para baixo) e a sombra; o contorno dos textos, o
-## fundo do avatar, a barra de XP e o brilho.
-const HUD_EDGE := Color("#00164A")
-const HUD_RIM: Array[Color] = [Color("#38B4FA"), Color("#0A8EF0"), Color("#0270DC")]
-const HUD_FILET := Color("#00468F")
+## O miolo e o contorno dos ícones desenhados e do texto da HUD da hub-start/11.
 const HUD_BODY: Array[Color] = [Color("#054C96"), Color("#023C81"), Color("#02397C")]
-const HUD_DROP := Color("#000D318C")
 const HUD_OUTLINE := Color("#06153B")
-const HUD_AVATAR: Array[Color] = [Color("#62B8F2"), Color("#2E70C6"), Color("#1A4592")]
-const HUD_TRACK := Color("#011B45")
-const HUD_XP: Array[Color] = [Color("#A6ECFF"), Color("#36B9FA"), Color("#1A97F5"), Color("#0E66CC")]
-const HUD_GLARE := Color(1.0, 1.0, 1.0, 0.16)
-const HUD_SHADOW := Color(0.0, 0.0, 0.0, 0.35)
 ## Os ícones desenhados (HudIcon): a moeda, o "+" verde, a engrenagem, a prancheta das
 ## Missões e o "!" vermelho, cada um com a borda fina na própria cor.
 const HUD_COIN: Array[Color] = [Color("#FFE98F"), Color("#F7BE34"), Color("#D98A14")]
 const HUD_COIN_INNER: Array[Color] = [Color("#E39A1E"), Color("#F7BE34"), Color("#FFDB6A")]
 const HUD_COIN_EDGE := Color("#8A5208")
-const HUD_GREEN: Array[Color] = [Color("#A8F07A"), Color("#5BD14A"), Color("#2E9E2A")]
-const HUD_GREEN_EDGE := Color("#1E6B1C")
 const HUD_PLUS_SHADOW := Color(0.0, 0.25, 0.0, 0.35)
 const HUD_GEAR_TOP := Color("#E6EEF8")
 const HUD_GEAR_BOTTOM := Color("#9DB2D0")
@@ -124,6 +111,22 @@ const HUD_CLIP: Array[Color] = [Color("#F1F5FA"), Color("#A9B9CE")]
 const HUD_CHECK := Color("#5BDD4F")
 const HUD_CHECK_EDGE := Color("#1E7A1E")
 const HUD_ALERT: Array[Color] = [Color("#FF7A70"), Color("#E5392F"), Color("#B8221B")]
+## A HUD do protótipo do Figma (hub-start/13): o dourado em 4 paradas, com o corte seco
+## no meio (as duas primeiras até a metade, as duas últimas dela até o fim), o contorno
+## marrom, o miolo do avatar, o miolo escuro e o creme do texto.
+const HUD_GOLD: Array[Color] = [Color("#FFB92D"), Color("#FFC95C"), Color("#FEB116"), Color("#EB9D00")]
+const HUD_BROWN := Color("#621A00")
+const HUD_AVATAR_FILL := Color("#542710")
+const HUD_DARK := Color("#3A332D")
+const HUD_CREAM := Color("#FFF7F0")
+const HUD_PLUS := Color("#FFC24A")
+## A vaga vazia da equipe, a barra de abas (o creme, o filete marrom com a linha do meio
+## e o painel) e o fundo da aba aberta.
+const HUD_SLOT := Color("#54271066")
+const HUD_BAR_LINE := Color("#451A00")
+const HUD_BAR_LINE_MID := Color("#8A4B22")
+const HUD_BAR_PANEL := Color("#F3E7D7")
+const HUD_TAB_ON := Color("#E2CBAA")
 
 const GENE_RANK_COLORS: Dictionary[String, Color] = {
 	"common": SURFACE_RAISED,

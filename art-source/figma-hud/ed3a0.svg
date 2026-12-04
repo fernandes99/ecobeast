@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="122" height="122" viewBox="0 0 122 122" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="avatar-bg">
+<circle id="Ellipse 6" cx="61" cy="61" r="60" fill="url(#paint0_linear_0_16)" stroke-width="2" stroke-linejoin="bevel" stroke="#621A00"/>
+<circle id="Ellipse 7" cx="61" cy="61" r="52" fill="#542710" stroke-width="2" stroke-linejoin="bevel" stroke="#621A00"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_16" x1="61" y1="2" x2="61" y2="120" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFB92D"/>
+<stop offset="0.5" stop-color="#FFC95C"/>
+<stop offset="0.5" stop-color="#FEB116"/>
+<stop offset="1" stop-color="#EB9D00"/>
+</linearGradient>
+</defs>
+</svg>

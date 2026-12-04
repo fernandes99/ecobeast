@@ -6,56 +6,53 @@ extends Control
 ## topo e os atalhos do lado (09-top-bar.md), e o perfil no topo desenhado por código
 ## (11-hud-code.md), com os ícones pintados (12-hud-icons.md).
 
-const ICON_PATH := "res://ui/icons/%s.svg"
 const HUD_ICON_PATH := "res://assets/ui/hud_icons/%s.png"
 const HOME := &"home"
 const SHOP := &"shop"
 const BAG := &"bag"
 ## As abas, da esquerda para a direita; o id é a tela do Router mostrada na aba.
 const TABS: Array[Dictionary] = [
-	{"id": SHOP, "title": "Loja", "icon": "shop"},
-	{"id": &"heal_station", "title": "Refúgio", "icon": "refuge"},
-	{"id": HOME, "title": "Home", "icon": "home"},
-	{"id": &"team", "title": "Ecobeasts", "icon": "team"},
-	{"id": BAG, "title": "Mochila", "icon": "bag"},
+	{"id": SHOP, "title": "Loja", "icon": "tab_shop"},
+	{"id": &"heal_station", "title": "Refúgio", "icon": "tab_refuge"},
+	{"id": HOME, "title": "Home", "icon": "tab_home"},
+	{"id": &"team", "title": "Ecobeasts", "icon": "tab_team"},
+	{"id": BAG, "title": "Mochila", "icon": "tab_bag"},
 ]
 
-const BAR_HEIGHT := 96
-const RAISED_HEIGHT := 124
-const RAISED_RATIO := 1.6
-const TAB_ICON := 40
-const RAISED_ICON := 52
-const TAB_FONT := 20
-const TAB_RADIUS := 20
-const TAB_BORDER := 3
+## A barra de abas do protótipo do Figma (13-figma-hud.md): o filete marrom em cima, o
+## creme e o painel de cantos redondos com os ícones do atlas, sem nome; a aba aberta tem
+## o fundo mais escuro e o ícone maior.
+const BAR_HEIGHT := 136
+const BAR_LINE := 10
+const BAR_LINE_MID := 4
+const PANEL_SIDE := 16
+const PANEL_GAP := 12
+const PANEL_RADIUS := 24
+const TAB_ICON := 64.0
+const TAB_ICON_ON := 80.0
+const TAB_ON_RADIUS := 18
+const TAB_ON_MARGIN := 6
 const TAB_SWITCH_SECONDS := 0.15
-const TAB_LINE := 2
 
 const OUTLINE := 8
-const BIG_OUTLINE := 12
 const SHADE_ALPHA := 0.55
 const SHADE_BOTTOM_ALPHA := 0.85
 const SHADE_FADE := 120.0
 
 const PLATE_GAP := 10.0
-const PARTY_LEVEL_FONT := 18
 
-## A folga do topo em volta do perfil, das moedas e da engrenagem.
-const TOP_BAR_PADDING := 12
+## A folga do topo em volta do perfil, das moedas e da engrenagem (13-figma-hud.md).
+const TOP_BAR_SIDE := 40
+const TOP_BAR_TOP := 16
+const TOP_BAR_BOTTOM := 12
 
-## O canto direito do topo (11-hud-code.md, 12-hud-icons.md): a pílula das moedas, a
-## engrenagem e, logo abaixo dela, o pergaminho de Missões com o "!".
-const COIN_ICON := 40.0
-const COIN_FONT := 23
-const COIN_OUTLINE := 8
+## O canto direito do topo: a pílula das moedas, a engrenagem e, logo abaixo dela, o
+## pergaminho de Missões com o "!".
 const PRESSED_DARKEN := 0.25
-## A engrenagem fica pequena e apagada, para não disputar com Missões.
-const GEAR_TINT := Color(1.0, 1.0, 1.0, 0.8)
-const SHORTCUT_SIZE := 88.0
+const SHORTCUT_SIZE := 96.0
 const SHORTCUT_GAP := 14.0
 const ALERT_SIZE := 32.0
 
-const EXPLORE_RADIUS := 24
 const BOUNCE_SCALE := 1.04
 const BOUNCE_SECONDS := 0.18
 const BOUNCE_EVERY := 3.0
@@ -65,13 +62,16 @@ var _featured_uid := ""
 var _current := HOME
 var _pages: Dictionary[StringName, Control] = {}
 var _tab_buttons: Dictionary[StringName, Button] = {}
+var _tab_panel := Panel.new()
+var _explore_button := HubActionButton.make("Explorar", HUD_ICON_PATH % "compass", UiPalette.ACTION_COLORS[&"explore"][0])
+var _battle_button := HubActionButton.make("Batalha", HUD_ICON_PATH % "swords", UiPalette.ACTION_COLORS[&"challenge"][0])
 var _tab_tween: Tween = null
 var _bounce: Tween = null
 var _tamer := TamerSprite.new()
 var _creature: Node = null
-var _party_levels: Array[Label] = []
 var _bubbles: Array[PartyBubble] = []
 var _profile := HubProfile.new()
+var _coins := HubCoins.new()
 var _quest_alert := HudIcon.make(HudIcon.Kind.ALERT, ALERT_SIZE)
 var _quest_list := QuestListPanel.new()
 ## A chegada (06-starter-island.md), enquanto falta ao Domador o nome ou o inicial.
@@ -86,10 +86,7 @@ var _arrival: HubArrival = null
 @onready var _back_clouds: HubClouds = %BackClouds
 @onready var _front_clouds: HubClouds = %FrontClouds
 @onready var _top_bar: PanelContainer = %TopBar
-@onready var _coin_chip: PanelContainer = %CoinChip
-@onready var _coins_label: Label = %CoinsLabel
-@onready var _coin_row: HBoxContainer = %CoinRow
-@onready var _coin_plus: Button = %CoinPlus
+@onready var _right_row: HBoxContainer = %RightRow
 @onready var _settings_button: Button = %SettingsButton
 @onready var _stage: Control = %Stage
 @onready var _island: HubIsland = %Island
@@ -100,8 +97,6 @@ var _arrival: HubArrival = null
 @onready var _featured_hp: HpBar = %FeaturedHp
 @onready var _party_row: HBoxContainer = %PartyRow
 @onready var _action_row: HBoxContainer = %ActionRow
-@onready var _explore_button: Button = %ExploreButton
-@onready var _battle_button: Button = %BattleButton
 @onready var _tab_bar: Control = %TabBar
 @onready var _tab_background: Panel = %TabBackground
 @onready var _tabs: HBoxContainer = %Tabs
@@ -113,8 +108,7 @@ var _arrival: HubArrival = null
 
 func _ready() -> void:
 	_pages[HOME] = _home_page
-	_home_safe.bottom_override = RAISED_HEIGHT - BAR_HEIGHT
-	_coin_chip.gui_input.connect(_on_coins_input)
+	_home_safe.bottom_override = 0
 	_settings_button.pressed.connect(Router.push.bind(&"settings"))
 	_build_top_bar()
 	_build_shortcuts()
@@ -169,35 +163,70 @@ static func _outline(label: Label, size: int) -> void:
 
 func _build_tab_bar() -> void:
 	var bar := StyleBoxFlat.new()
-	bar.bg_color = UiPalette.BACKGROUND_DEEP
-	bar.border_color = UiPalette.BORDER
-	bar.border_width_top = TAB_LINE
+	bar.bg_color = UiPalette.HUD_CREAM
+	bar.border_color = UiPalette.HUD_BAR_LINE
+	bar.border_width_top = BAR_LINE
 	_tab_background.add_theme_stylebox_override(&"panel", bar)
+	var mid := ColorRect.new()
+	mid.color = UiPalette.HUD_BAR_LINE_MID
+	mid.mouse_filter = MOUSE_FILTER_IGNORE
+	mid.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
+	mid.offset_top = (BAR_LINE - BAR_LINE_MID) / 2.0
+	mid.offset_bottom = mid.offset_top + BAR_LINE_MID
+	_tab_background.add_child(mid)
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = UiPalette.HUD_BAR_PANEL
+	panel.set_corner_radius_all(PANEL_RADIUS)
+	panel.anti_aliasing = true
+	_tab_panel.add_theme_stylebox_override(&"panel", panel)
+	_tab_panel.mouse_filter = MOUSE_FILTER_IGNORE
+	_tab_bar.add_child(_tab_panel)
+	_tab_bar.move_child(_tab_panel, _tabs.get_index())
 	for tab: Dictionary in TABS:
 		_tabs.add_child(_make_tab(tab))
 	_show_tabs(false)
 
 
+## O painel e as abas ficam dentro do creme, acima da área segura de baixo.
 func _place_tab_bar() -> void:
 	var bottom := SafeArea.screen_insets(get_viewport())[3]
 	_tab_bar.offset_top = -(BAR_HEIGHT + bottom)
-	_tabs.offset_top = -(RAISED_HEIGHT + bottom)
-	_tabs.offset_bottom = -bottom
+	for area: Control in [_tab_panel, _tabs]:
+		area.set_anchors_preset(PRESET_FULL_RECT)
+		area.offset_left = PANEL_SIDE
+		area.offset_right = -PANEL_SIDE
+		area.offset_top = BAR_LINE + PANEL_GAP
+		area.offset_bottom = -(PANEL_GAP + bottom)
 	_pages_host.offset_bottom = 0.0 if _arrival != null else float(-(BAR_HEIGHT + bottom))
 
 
+## A aba é o ícone do atlas, sem nome, sobre o fundo da aba aberta.
 func _make_tab(tab: Dictionary) -> Button:
 	var button := Button.new()
-	button.icon = load(ICON_PATH % tab["icon"]) as Texture2D
-	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	button.tooltip_text = tab["title"]
 	button.size_flags_horizontal = SIZE_EXPAND_FILL
-	button.size_flags_vertical = SIZE_SHRINK_END
 	button.focus_mode = FOCUS_NONE
-	button.add_theme_font_size_override(&"font_size", TAB_FONT)
-	button.add_theme_constant_override(&"outline_size", OUTLINE)
-	button.add_theme_color_override(&"font_outline_color", UiPalette.TEXT_OUTLINE)
-	button.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
+	button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"focus"]:
+		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	var on := Panel.new()
+	on.name = "On"
+	on.mouse_filter = MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = UiPalette.HUD_TAB_ON
+	style.set_corner_radius_all(TAB_ON_RADIUS)
+	style.anti_aliasing = true
+	on.add_theme_stylebox_override(&"panel", style)
+	on.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, TAB_ON_MARGIN)
+	button.add_child(on)
+	var icon := _hud_icon(tab["icon"])
+	icon.name = "Icon"
+	icon.set_anchors_preset(PRESET_CENTER)
+	icon.size = Vector2.ONE * TAB_ICON
+	icon.position = -icon.size / 2.0
+	icon.pivot_offset = icon.size / 2.0
+	button.add_child(icon)
+	button.resized.connect(func() -> void: icon.position = (button.size - icon.size) / 2.0)
 	button.pressed.connect(_select.bind(tab["id"]))
 	_tab_buttons[tab["id"]] = button
 	return button
@@ -223,7 +252,7 @@ func _open_page(id: StringName) -> void:
 		page.call(&"setup", {"in_tab": true})
 	var safe := page.get_node_or_null("SafeArea") as SafeArea
 	if safe != null:
-		safe.bottom_override = RAISED_HEIGHT - BAR_HEIGHT
+		safe.bottom_override = 0
 	page.hide()
 	_pages_host.add_child(page)
 	_pages[id] = page
@@ -235,43 +264,14 @@ func _show_tabs(animate: bool) -> void:
 	_tab_tween = create_tween().set_parallel() if animate else null
 	for tab: Dictionary in TABS:
 		var button := _tab_buttons[tab["id"]]
-		var raised: bool = tab["id"] == _current
-		button.text = tab["title"] if raised else ""
-		button.add_theme_constant_override(&"icon_max_width", RAISED_ICON if raised else TAB_ICON)
-		_paint_tab(button, raised)
-		var height := float(RAISED_HEIGHT if raised else BAR_HEIGHT)
-		var ratio := RAISED_RATIO if raised else 1.0
+		var opened: bool = tab["id"] == _current
+		(button.get_node("On") as Control).visible = opened
+		var icon := button.get_node("Icon") as Control
+		var wanted := Vector2.ONE * (TAB_ICON_ON / TAB_ICON if opened else 1.0)
 		if animate:
-			_tab_tween.tween_property(button, "custom_minimum_size:y", height, TAB_SWITCH_SECONDS)
-			_tab_tween.tween_property(button, "size_flags_stretch_ratio", ratio, TAB_SWITCH_SECONDS)
+			_tab_tween.tween_property(icon, "scale", wanted, TAB_SWITCH_SECONDS)
 		else:
-			button.custom_minimum_size.y = height
-			button.size_flags_stretch_ratio = ratio
-
-
-func _paint_tab(button: Button, raised: bool) -> void:
-	var style: StyleBox = StyleBoxEmpty.new()
-	if raised:
-		var flat := StyleBoxFlat.new()
-		flat.bg_color = UiPalette.SURFACE_RAISED
-		flat.border_color = UiPalette.ACCENT
-		flat.border_width_top = TAB_BORDER
-		flat.border_width_left = TAB_BORDER
-		flat.border_width_right = TAB_BORDER
-		flat.corner_radius_top_left = TAB_RADIUS
-		flat.corner_radius_top_right = TAB_RADIUS
-		flat.content_margin_top = 14
-		flat.content_margin_bottom = 10
-		style = flat
-	else:
-		style.content_margin_top = 26
-	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
-		button.add_theme_stylebox_override(state, style)
-	var icon_color := UiPalette.TEXT if raised else UiPalette.TEXT_SECONDARY
-	for state: StringName in [&"icon_normal_color", &"icon_hover_color", &"icon_pressed_color", &"icon_hover_pressed_color", &"icon_focus_color"]:
-		button.add_theme_color_override(state, icon_color)
-	for state: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
-		button.add_theme_color_override(state, UiPalette.TEXT)
+			icon.scale = wanted
 
 
 # --- A Home ---
@@ -284,32 +284,15 @@ func _build_top_bar() -> void:
 	_fit_top_space.call_deferred()
 	_profile.size_flags_vertical = SIZE_SHRINK_BEGIN
 	_profile.pressed.connect(Router.push.bind(&"profile"))
-	var row := _top_bar.get_node("Row")
-	row.add_child(_profile)
-	row.move_child(_profile, 0)
-	_build_coins()
-	_icon_button(_settings_button, "gear", GEAR_TINT)
-
-
-## A pílula das moedas: a moeda, o número e o "+" verde, que ainda não faz nada.
-func _build_coins() -> void:
-	var pill := HubProfile.container_style(_coin_chip.custom_minimum_size.y / 2.0)
-	_coin_chip.add_theme_stylebox_override(&"panel", pill.with_margins(12.0, 8.0))
-	var coin := _hud_icon("coin")
-	coin.custom_minimum_size = Vector2.ONE * COIN_ICON
-	_coin_row.add_child(coin)
-	_coin_row.move_child(coin, 0)
-	HubProfile.style_label(_coins_label, HubProfile.BLACK, COIN_FONT, COIN_OUTLINE)
-	var green := HudStyleBox.make(UiPalette.HUD_GREEN, _coin_plus.custom_minimum_size.y / 2.0, 1.5)
-	green.outline_color = UiPalette.HUD_GREEN_EDGE
-	green.highlight_color = Color(1.0, 1.0, 1.0, 0.45)
-	green.highlight_width = 2.0
-	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
-		_coin_plus.add_theme_stylebox_override(state, green)
-	_coin_plus.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
-	var plus := HudIcon.make(HudIcon.Kind.PLUS, _coin_plus.custom_minimum_size.x)
-	plus.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_coin_plus.add_child(plus)
+	_top_bar.add_child(_profile)
+	_top_bar.move_child(_profile, 0)
+	_coins.size_flags_vertical = SIZE_SHRINK_CENTER
+	_coins.pressed.connect(_select.bind(SHOP))
+	_right_row.add_child(_coins)
+	_right_row.move_child(_coins, 0)
+	var right_box := _right_row.get_parent() as Control
+	right_box.resized.connect(func() -> void: _profile.reserve_right(right_box.size.x))
+	_icon_button(_settings_button, "gear")
 
 
 ## Um ícone pintado da folha do dono (12-hud-icons.md): não é pixel art, e fica reduzido.
@@ -339,10 +322,10 @@ static func _icon_button(button: Button, slug: String, tint := Color.WHITE) -> v
 func _paint_top_bar() -> void:
 	var insets := SafeArea.screen_insets(get_viewport())
 	var bar := StyleBoxEmpty.new()
-	bar.content_margin_left = insets[0] + TOP_BAR_PADDING
-	bar.content_margin_top = insets[1] + TOP_BAR_PADDING
-	bar.content_margin_right = insets[2] + TOP_BAR_PADDING
-	bar.content_margin_bottom = TOP_BAR_PADDING
+	bar.content_margin_left = insets[0] + TOP_BAR_SIDE
+	bar.content_margin_top = insets[1] + TOP_BAR_TOP
+	bar.content_margin_right = insets[2] + TOP_BAR_SIDE
+	bar.content_margin_bottom = TOP_BAR_BOTTOM
 	_top_bar.add_theme_stylebox_override(&"panel", bar)
 
 
@@ -352,16 +335,20 @@ func _fit_top_space() -> void:
 	_top_space.custom_minimum_size.y = maxf(_top_bar.size.y - column_top, 0.0)
 
 
+## A coluna da direita (13-figma-hud.md): Missões e, embaixo, o baú das Recompensas.
 func _build_shortcuts() -> void:
-	_shortcuts.add_child(_make_shortcut("scroll", _open_quests))
+	var quests := _make_shortcut("scroll", _open_quests)
+	_quest_alert.position = Vector2(SHORTCUT_SIZE - ALERT_SIZE * 0.8, -ALERT_SIZE * 0.2)
+	quests.add_child(_quest_alert)
+	_shortcuts.add_child(quests)
+	_shortcuts.add_child(_make_shortcut("chest", Router.push.bind(&"placeholder", {"title": "Recompensas"})))
 	add_child(_quest_list)
 	_top_bar.resized.connect(_place_shortcuts)
 	_stage.resized.connect(_place_shortcuts)
 	_place_shortcuts.call_deferred()
 
 
-## O atalho é só o ícone (12-hud-icons.md), com o "!" no canto quando alguma missão está
-## pronta para entregar.
+## O atalho é só o ícone (12-hud-icons.md).
 func _make_shortcut(slug: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.custom_minimum_size = Vector2.ONE * SHORTCUT_SIZE
@@ -370,16 +357,15 @@ func _make_shortcut(slug: String, action: Callable) -> Button:
 	button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	_icon_button(button, slug)
 	button.pressed.connect(action)
-	_quest_alert.position = Vector2(SHORTCUT_SIZE - ALERT_SIZE * 0.8, -ALERT_SIZE * 0.2)
-	button.add_child(_quest_alert)
 	return button
 
 
-## Os atalhos ficam logo abaixo da engrenagem, com a borda direita alinhada à dela.
+## Os atalhos ficam abaixo do topo, para não cobrir a ponta da barra de XP, com a borda
+## direita alinhada à da engrenagem.
 func _place_shortcuts() -> void:
 	var gear := _settings_button.get_global_rect()
 	var stage := _stage.get_global_rect()
-	_shortcuts.offset_top = gear.end.y + SHORTCUT_GAP - stage.position.y
+	_shortcuts.offset_top = _top_bar.get_global_rect().end.y + SHORTCUT_GAP - stage.position.y
 	_shortcuts.offset_right = gear.end.x - stage.end.x
 
 
@@ -432,21 +418,10 @@ func _build_stage() -> void:
 
 func _build_party() -> void:
 	for index: int in Player.PARTY_SIZE:
-		var column := VBoxContainer.new()
-		column.mouse_filter = MOUSE_FILTER_IGNORE
-		column.add_theme_constant_override(&"separation", 2)
 		var bubble := PartyBubble.new()
 		bubble.pressed.connect(_feature.bind(index))
-		column.add_child(bubble)
-		var level := Label.new()
-		level.theme_type_variation = &"BoldLabel"
-		level.add_theme_font_size_override(&"font_size", PARTY_LEVEL_FONT)
-		level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_outline(level, OUTLINE)
-		column.add_child(level)
-		_party_row.add_child(column)
+		_party_row.add_child(bubble)
 		_bubbles.append(bubble)
-		_party_levels.append(level)
 
 
 func _show_creature(creature: CreatureInstance) -> void:
@@ -482,20 +457,16 @@ func _place_plate() -> void:
 	_creature_tap.size = Vector2(half_width * 2.0, feet.y - top)
 
 
+## O Explorar e a Batalha redondos, lado a lado e centralizados acima da equipe
+## (13-figma-hud.md); o Explorar dá um pulo leve a cada 3 s.
 func _build_explore() -> void:
-	_explore_button.icon = load(HUD_ICON_PATH % "compass") as Texture2D
-	_explore_button.expand_icon = true
-	_explore_button.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	GameButtonStyle.apply(_explore_button, UiPalette.ACTION_COLORS[&"explore"][0], EXPLORE_RADIUS, BIG_OUTLINE)
+	_action_row.add_child(_explore_button)
+	_action_row.add_child(_battle_button)
 	_explore_button.pressed.connect(_explore)
 	_explore_button.button_down.connect(_stop_bounce)
 	_explore_button.button_up.connect(_start_bounce)
 	_explore_button.resized.connect(func() -> void: _explore_button.pivot_offset = _explore_button.size / 2.0)
 	_start_bounce()
-	_battle_button.icon = load(HUD_ICON_PATH % "swords") as Texture2D
-	_battle_button.expand_icon = true
-	_battle_button.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	GameButtonStyle.apply(_battle_button, UiPalette.ACTION_COLORS[&"challenge"][0], EXPLORE_RADIUS, BIG_OUTLINE)
 	_battle_button.pressed.connect(_open_battle)
 
 
@@ -560,14 +531,13 @@ func _refresh() -> void:
 	if player == null:
 		return
 	_profile.set_player(player)
-	_coins_label.text = NumberFormat.thousands(player.coins)
+	_coins.set_coins(player.coins)
 	_tamer.set_appearance(player.appearance)
 	for index: int in Player.PARTY_SIZE:
 		var creature: CreatureInstance = player.party[index] if index < player.party.size() else null
 		_bubbles[index].set_creature(creature)
-		_party_levels[index].text = "Nv. %d" % creature.level if creature != null else " "
-	_explore_button.disabled = player.party.is_empty()
-	_battle_button.disabled = player.party.is_empty()
+	_explore_button.set_disabled_look(player.party.is_empty())
+	_battle_button.set_disabled_look(player.party.is_empty())
 	if _explore_button.disabled:
 		_stop_bounce()
 	_show_featured()
@@ -653,13 +623,3 @@ func _end_arrival() -> void:
 func _explore() -> void:
 	if not Session.player.party.is_empty():
 		Router.push(&"explore_menu")
-
-
-func _on_coins_input(event: InputEvent) -> void:
-	if _is_release(event):
-		_select(SHOP)
-
-
-static func _is_release(event: InputEvent) -> bool:
-	var button := event as InputEventMouseButton
-	return button != null and button.button_index == MOUSE_BUTTON_LEFT and not button.pressed

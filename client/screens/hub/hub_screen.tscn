@@ -209,33 +209,14 @@ unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 alignment = 1
-theme_override_constants/separation = 20
+theme_override_constants/separation = 10
 
 [node name="ActionRow" type="HBoxContainer" parent="Pages/HomePage/SafeArea/Padding/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="ExploreButton" type="Button" parent="Pages/HomePage/SafeArea/Padding/Column/ActionRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 108)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.2
-theme_override_constants/icon_max_width = 60
-theme_override_constants/h_separation = 10
-theme_override_font_sizes/font_size = 38
-text = "Explorar"
-
-[node name="BattleButton" type="Button" parent="Pages/HomePage/SafeArea/Padding/Column/ActionRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 108)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/icon_max_width = 56
-theme_override_constants/h_separation = 10
-theme_override_font_sizes/font_size = 38
-text = "Batalha"
+mouse_filter = 2
+theme_override_constants/separation = 56
+alignment = 1
 
 [node name="TopBar" type="PanelContainer" parent="Pages/HomePage" unique_id=1905581002]
 unique_name_in_owner = true
@@ -244,57 +225,22 @@ anchors_preset = 10
 anchor_right = 1.0
 grow_horizontal = 2
 
-[node name="Row" type="HBoxContainer" parent="Pages/HomePage/TopBar"]
+[node name="RightBox" type="MarginContainer" parent="Pages/HomePage/TopBar"]
 layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 12
-
-[node name="Spacer" type="Control" parent="Pages/HomePage/TopBar/Row"]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-
-[node name="RightBox" type="MarginContainer" parent="Pages/HomePage/TopBar/Row"]
-layout_mode = 2
+size_flags_horizontal = 8
 size_flags_vertical = 0
 mouse_filter = 2
-theme_override_constants/margin_top = 10
+theme_override_constants/margin_top = 1
 
-[node name="RightRow" type="HBoxContainer" parent="Pages/HomePage/TopBar/Row/RightBox"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 12
-
-[node name="CoinChip" type="PanelContainer" parent="Pages/HomePage/TopBar/Row/RightBox/RightRow" unique_id=571315394]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 62)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_default_cursor_shape = 2
-
-[node name="CoinRow" type="HBoxContainer" parent="Pages/HomePage/TopBar/Row/RightBox/RightRow/CoinChip" unique_id=1324597435]
+[node name="RightRow" type="HBoxContainer" parent="Pages/HomePage/TopBar/RightBox"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 13
 
-[node name="CoinsLabel" type="Label" parent="Pages/HomePage/TopBar/Row/RightBox/RightRow/CoinChip/CoinRow" unique_id=1582479085]
+[node name="SettingsButton" type="Button" parent="Pages/HomePage/TopBar/RightBox/RightRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(74, 0)
-layout_mode = 2
-size_flags_vertical = 4
-horizontal_alignment = 1
-
-[node name="CoinPlus" type="Button" parent="Pages/HomePage/TopBar/Row/RightBox/RightRow/CoinChip/CoinRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(36, 36)
-layout_mode = 2
-size_flags_vertical = 4
-focus_mode = 0
-
-[node name="SettingsButton" type="Button" parent="Pages/HomePage/TopBar/Row/RightBox/RightRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(44, 44)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0

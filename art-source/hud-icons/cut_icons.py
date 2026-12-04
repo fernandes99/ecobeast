@@ -1,5 +1,8 @@
 """Recorta os ícones da HUD da folha do dono (hub-start/12) para client/assets/ui/hud_icons/.
 
+Desde a hub-start/13, lê a mesma folha em 1536 × 1024 (`atlas.png`, tirada do protótipo do
+Figma), no lugar da `sheet.webp` de 1125 × 750.
+
 Cada ícone é o pedaço conectado do alfa que passa pelo ponto dado, junto com os pedaços que ficam
 inteiros dentro da caixa dele (o lacre do pergaminho). Rode na raiz do repositório.
 """
@@ -12,11 +15,17 @@ import numpy as np
 from PIL import Image
 
 ICONS = {
-    "gear": (85, 55),
-    "scroll": (200, 55),
-    "compass": (315, 55),
-    "coin": (85, 155),
-    "swords": (645, 245),
+    "gear": (116, 75),
+    "scroll": (273, 75),
+    "compass": (430, 75),
+    "chest": (744, 75),
+    "coin": (116, 212),
+    "swords": (881, 335),
+    "tab_shop": (409, 701),
+    "tab_refuge": (1137, 209),
+    "tab_home": (257, 705),
+    "tab_team": (429, 468),
+    "tab_bag": (583, 78),
 }
 ALPHA_MIN = 12
 
@@ -43,7 +52,7 @@ def components(mask: np.ndarray) -> np.ndarray:
 
 def main() -> int:
     root = Path(__file__).resolve().parents[2]
-    pixels = np.array(Image.open(Path(__file__).with_name("sheet.webp")).convert("RGBA"))
+    pixels = np.array(Image.open(Path(__file__).with_name("atlas.png")).convert("RGBA"))
     labels = components(pixels[:, :, 3] > ALPHA_MIN)
     out = root / "client" / "assets" / "ui" / "hud_icons"
     out.mkdir(parents=True, exist_ok=True)

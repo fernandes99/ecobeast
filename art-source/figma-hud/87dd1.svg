@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="23.3431" height="23.3431" viewBox="0 0 23.3431 23.3431" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="plus-field">
+<circle id="plus-bg" cx="11.6716" cy="11.6716" r="11.0231" fill="#3A332D" stroke-width="1.29684" stroke-linejoin="bevel" stroke="#621A00"/>
+<path id="icon-plus" d="M11.6738 5.18698C12.3898 5.18723 12.9696 5.76783 12.9697 6.48385V10.3745H16.8613C17.5774 10.3747 18.1582 10.9552 18.1582 11.6714C18.158 12.3874 17.5773 12.968 16.8613 12.9682H12.9697V16.8589C12.9696 17.5748 12.3898 18.1555 11.6738 18.1557C10.9576 18.1557 10.377 17.575 10.3769 16.8589V12.9682H6.48629C5.77014 12.9682 5.18954 12.3875 5.18942 11.6714C5.18942 10.9551 5.77007 10.3745 6.48629 10.3745H10.3769V6.48385C10.377 5.76768 10.9576 5.18698 11.6738 5.18698Z" fill="url(#paint0_linear_0_19)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_19" x1="11.6738" y1="3.8901" x2="11.6738" y2="19.4526" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFB92D"/>
+<stop offset="0.5" stop-color="#FFC95C"/>
+<stop offset="0.5" stop-color="#FEB116"/>
+<stop offset="1" stop-color="#EB9D00"/>
+</linearGradient>
+</defs>
+</svg>
