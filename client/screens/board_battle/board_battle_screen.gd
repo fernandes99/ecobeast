@@ -881,8 +881,8 @@ func _efficacy_element(type: String, event: Dictionary) -> int:
 
 func _set_log_icon(element_id: int) -> void:
 	var element_texture: Texture2D = ElementIcon.texture_of(element_id) if element_id >= 0 else null
+	%ChatIcon.snap = element_texture != null
 	%ChatIcon.texture = element_texture if element_texture != null else BattleTheme.icon("chat")
-	%ChatIcon.texture_filter = ElementIcon.filter_for(ElementIcon.ART_SIZE) if element_texture != null else TEXTURE_FILTER_PARENT_NODE
 
 
 ## Escreve a frase no log letra por letra; termina com ela inteira (board-battle/09).

@@ -55,8 +55,8 @@ func _ready() -> void:
 	elif Session.player != null:
 		appearance = Session.player.appearance
 		ask_name = _onboarding and not Session.player.has_name()
-	_preview.scale = Vector2.ONE * PREVIEW_SCALE
 	_preview_area.resized.connect(_place_preview)
+	get_viewport().size_changed.connect(_place_preview)
 	_turn_button.pressed.connect(_turn_preview)
 	_save_button.pressed.connect(_save)
 	_back_button.pressed.connect(_leave)
@@ -81,6 +81,7 @@ func _leave() -> void:
 
 
 func _place_preview() -> void:
+	_preview.scale = Vector2.ONE * PixelSnap.zoom(self, PREVIEW_SCALE)
 	_preview.position = Vector2(_preview_area.size.x / 2.0, _preview_area.size.y - PREVIEW_FOOT_GAP).round()
 
 

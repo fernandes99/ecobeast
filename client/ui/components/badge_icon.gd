@@ -2,7 +2,8 @@ class_name BadgeIcon
 extends Control
 
 ## A insígnia de uma Arena (arenas-league/01): o símbolo de 32×32 num círculo da cor
-## dela, em escala inteira. A que falta fica em silhueta, e a secreta (slug vazio), "???".
+## dela, em pixels reais inteiros (ui-pixel-scale/02). A que falta fica em silhueta, e a
+## secreta (slug vazio), "???".
 
 const PATH := "res://assets/ui/badges/%s.png"
 const RING := 3.0
@@ -18,6 +19,14 @@ func _init() -> void:
 	custom_minimum_size = Vector2(72, 72)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+func _enter_tree() -> void:
+	get_viewport().size_changed.connect(queue_redraw)
+
+
+func _exit_tree() -> void:
+	get_viewport().size_changed.disconnect(queue_redraw)
 
 
 func set_badge(slug: String, color: Color, is_won: bool) -> void:
@@ -42,7 +51,7 @@ func _draw() -> void:
 		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		draw_string(font, center + Vector2(-width / 2.0, font_size * 0.35), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, UiPalette.TEXT_MUTED)
 		return
-	var scale_by := maxi(1, floori((radius - RING) * 2.0 * 0.8 / _texture.get_width()))
-	var art := Vector2(_texture.get_size()) * scale_by
+	var zoom := PixelSnap.zoom(self, (radius - RING) * 2.0 * 0.8 / _texture.get_width())
+	var art := Vector2(_texture.get_size()) * zoom
 	var tint := Color.WHITE if won else Color(UiPalette.SILHOUETTE, MISSING_ALPHA)
-	draw_texture_rect(_texture, Rect2((center - art / 2.0).round(), art), false, tint)
+	draw_texture_rect(_texture, Rect2(center - art / 2.0, art), false, tint)

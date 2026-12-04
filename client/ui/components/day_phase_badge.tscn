@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/components/day_phase_badge.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://cn4qwl5tivuo8" path="res://ui/components/pixel_art_rect.gd" id="9_pixel"]
 
 [node name="DayPhaseBadge" type="PanelContainer"]
 visible = false
@@ -14,15 +15,14 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Icon" type="TextureRect" parent="Row"]
+[node name="Icon" type="Control" parent="Row"]
 unique_name_in_owner = true
-texture_filter = 1
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
+script = ExtResource("9_pixel")
+side = 32.0
 
 [node name="PhaseName" type="Label" parent="Row"]
 unique_name_in_owner = true

@@ -15,10 +15,10 @@ const PANEL_ALPHA := 0.88
 const PANEL_RADIUS := 18
 
 var _biome_plate := PanelContainer.new()
-var _biome_icon := TextureRect.new()
+var _biome_icon := PixelArtRect.new()
 var _biome_name := Label.new()
 var _time_plate := PanelContainer.new()
-var _phase_icon := TextureRect.new()
+var _phase_icon := PixelArtRect.new()
 var _clock := Label.new()
 var _phase_name := Label.new()
 var _timer := Timer.new()
@@ -119,13 +119,9 @@ func _plate(plate: PanelContainer) -> HBoxContainer:
 	return row
 
 
-func _icon_rect(rect: TextureRect) -> void:
-	rect.custom_minimum_size = Vector2(ICON_SIDE, ICON_SIDE)
-	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+func _icon_rect(rect: PixelArtRect) -> void:
+	rect.side = ICON_SIDE
 	rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func _text(label: Label, font_size: int, variation: StringName) -> void:

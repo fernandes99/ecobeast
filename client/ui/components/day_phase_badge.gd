@@ -5,7 +5,7 @@ extends PanelContainer
 
 const ICON_PATH := "res://assets/ui/day_phases/%s.png"
 
-@onready var _icon: TextureRect = %Icon
+@onready var _icon: PixelArtRect = %Icon
 @onready var _name: Label = %PhaseName
 
 

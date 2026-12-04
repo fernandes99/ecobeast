@@ -36,8 +36,8 @@ var _since_text := ""
 
 
 func _ready() -> void:
-	_preview.scale = Vector2.ONE * PREVIEW_SCALE
 	_preview_area.resized.connect(_place_preview)
+	get_viewport().size_changed.connect(_place_preview)
 	for title: String in ["Vitórias", "Capturas", "Jogadas"]:
 		_highlights.append(_add_highlight(title))
 	_build_tabs()
@@ -94,6 +94,7 @@ func _build_tabs() -> void:
 
 
 func _place_preview() -> void:
+	_preview.scale = Vector2.ONE * PixelSnap.zoom(self, PREVIEW_SCALE)
 	_preview.position = Vector2(_preview_area.size.x / 2.0, _preview_area.size.y - PREVIEW_FOOT_GAP).round()
 
 

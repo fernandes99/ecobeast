@@ -10,12 +10,13 @@ const PIXEL_ART_MAX_WIDTH := 64
 var _item: Item = null
 var _fill_color := Color.TRANSPARENT
 
-@onready var _sprite: TextureRect = %Sprite
+@onready var _sprite: PixelArtRect = %Sprite
 @onready var _initial: Label = %Initial
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(icon_size, icon_size)
+	_sprite.side = icon_size
+	_sprite.minimum_size_changed.connect(_fit_to_sprite)
 	_initial.add_theme_font_size_override(&"font_size", roundi(icon_size * INITIAL_SCALE))
 	_refresh()
 
@@ -39,12 +40,18 @@ func _refresh() -> void:
 		var path := SPRITE_PATH % _item.slug
 		if ResourceLoader.exists(path):
 			var texture := load(path) as Texture2D
+			_sprite.snap = texture.get_width() <= PIXEL_ART_MAX_WIDTH
 			_sprite.texture = texture
-			_sprite.texture_filter = TEXTURE_FILTER_NEAREST if texture.get_width() <= PIXEL_ART_MAX_WIDTH else TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			_sprite.visible = true
 		else:
 			_show_placeholder()
+	_fit_to_sprite()
 	queue_redraw()
+
+
+## O ícone tem o tamanho do desenho em pixels inteiros (ui-pixel-scale/02).
+func _fit_to_sprite() -> void:
+	custom_minimum_size = _sprite.custom_minimum_size if _sprite.visible else Vector2(icon_size, icon_size)
 
 
 func _show_placeholder() -> void:

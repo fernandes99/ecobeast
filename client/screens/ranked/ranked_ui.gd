@@ -181,12 +181,9 @@ static func glory_block() -> Dictionary:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 22)
 	parts[1].add_child(row)
-	var shield := TextureRect.new()
+	var shield := PixelArtRect.new()
+	shield.side = 128.0
 	shield.texture = load(BADGE_PATH) as Texture2D
-	shield.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	shield.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	shield.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	shield.custom_minimum_size = Vector2(128, 128)
 	row.add_child(shield)
 	var middle := VBoxContainer.new()
 	middle.alignment = BoxContainer.ALIGNMENT_CENTER

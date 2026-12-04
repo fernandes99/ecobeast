@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://screens/codex/codex_cell.gd" id="1_script"]
 [ext_resource type="Script" path="res://ui/components/creature_face.gd" id="2_portrait"]
+[ext_resource type="Script" uid="uid://cn4qwl5tivuo8" path="res://ui/components/pixel_art_rect.gd" id="9_pixel"]
 
 [node name="CodexCell" type="PanelContainer"]
 size_flags_horizontal = 3
@@ -26,15 +27,14 @@ size_flags_horizontal = 3
 theme_type_variation = &"SecondaryLabel"
 theme_override_font_sizes/font_size = 18
 
-[node name="CaughtMark" type="TextureRect" parent="Content/Head"]
+[node name="CaughtMark" type="Control" parent="Content/Head"]
 unique_name_in_owner = true
 visible = false
-texture_filter = 1
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
+script = ExtResource("9_pixel")
+side = 32.0
 
 [node name="Art" type="Control" parent="Content"]
 custom_minimum_size = Vector2(0, 104)

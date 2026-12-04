@@ -100,11 +100,12 @@ func _add_reward(icon: Control, text: String) -> void:
 
 
 func _animate(round_id: int) -> void:
-	_tamer.scale = Vector2.ONE * TAMER_SCALE * ENTER_SCALE
+	var full := Vector2.ONE * PixelSnap.zoom(self, TAMER_SCALE)
+	_tamer.scale = full * ENTER_SCALE
 	_glow.modulate.a = 0.0
 	var enter := create_tween().set_parallel()
 	enter.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	enter.tween_property(_tamer, "scale", Vector2.ONE * TAMER_SCALE, ENTER_TIME)
+	enter.tween_property(_tamer, "scale", full, ENTER_TIME)
 	enter.tween_property(_glow, "modulate:a", 1.0, ENTER_TIME)
 	await enter.finished
 	if round_id != _round or not visible:

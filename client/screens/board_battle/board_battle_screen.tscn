@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://screens/board_battle/capture_overlay.tscn" id="11_capture"]
 [ext_resource type="PackedScene" path="res://screens/codex/codex_registered_overlay.tscn" id="12_codex"]
 [ext_resource type="PackedScene" path="res://screens/board_battle/tamer_level_overlay.tscn" id="13_tamer_level"]
+[ext_resource type="Script" uid="uid://cn4qwl5tivuo8" path="res://ui/components/pixel_art_rect.gd" id="99_pixel"]
 
 [node name="BoardBattleScreen" type="Control"]
 layout_mode = 3
@@ -85,14 +86,14 @@ mouse_default_cursor_shape = 2
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="ChatIcon" type="TextureRect" parent="SafeArea/Edge/Column/Bottom/LogBox/LogRow"]
+[node name="ChatIcon" type="Control" parent="SafeArea/Edge/Column/Bottom/LogBox/LogRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
+script = ExtResource("99_pixel")
+side = 40.0
 
 [node name="Message" type="Label" parent="SafeArea/Edge/Column/Bottom/LogBox/LogRow"]
 unique_name_in_owner = true

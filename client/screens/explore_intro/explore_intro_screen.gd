@@ -42,7 +42,7 @@ var _snapshot := TextureRect.new()
 var _cover := ColorRect.new()
 var _loading := Label.new()
 var _plate := PanelContainer.new()
-var _plate_icon := TextureRect.new()
+var _plate_icon := PixelArtRect.new()
 var _plate_title := Label.new()
 var _skip := Button.new()
 var _greeting := TamerGreetingPanel.new()
@@ -136,12 +136,8 @@ func _build_plate(top_inset: int) -> void:
 	row.add_theme_constant_override(&"separation", 12)
 	row.mouse_filter = MOUSE_FILTER_IGNORE
 	_plate.add_child(row)
-	_plate_icon.custom_minimum_size = Vector2(PLATE_ICON, PLATE_ICON)
-	_plate_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_plate_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_plate_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_plate_icon.side = PLATE_ICON
 	_plate_icon.size_flags_vertical = SIZE_SHRINK_CENTER
-	_plate_icon.mouse_filter = MOUSE_FILTER_IGNORE
 	row.add_child(_plate_icon)
 	_plate_title.theme_type_variation = &"TitleLabel"
 	_plate_title.add_theme_font_size_override(&"font_size", PLATE_FONT)

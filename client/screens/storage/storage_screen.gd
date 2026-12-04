@@ -126,13 +126,15 @@ func _make_filter(text: String, element_id: int) -> Button:
 
 func _make_element_filter(element: Element) -> Button:
 	var button := _make_filter("", element.id)
-	button.icon = ElementIcon.texture_of(element.id)
-	if button.icon == null:
-		button.text = element.name
 	button.tooltip_text = element.name
-	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.texture_filter = TEXTURE_FILTER_NEAREST
 	button.custom_minimum_size.x = FILTER_HEIGHT
+	if ElementIcon.texture_of(element.id) == null:
+		button.text = element.name
+		return button
+	var icon := ElementIcon.new()
+	icon.set_element(element.id)
+	icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	button.add_child(icon)
 	return button
 
 
