@@ -1,0 +1,88 @@
+{
+  "ui_assets": [
+    {
+      "id": "f90fcbe4-42bb-4b66-b3d3-0cab6510f02b",
+      "name": null,
+      "prompt": "Cozy Fantasy 16-bit Pixel Art, vibrant colors, detailed pixel shading, bold dark outlines, soft lighting, cute cartoon aesthetics, rich textures, dimensional UI panels, beveled golden ornaments, wooden and metallic details, polished RPG game interface.",
+      "kind": "template",
+      "file": "Cozy_Fantasy_16-bit_Pixel_Art_vibrant_colors_detai/Cozy_Fantasy_16-bit_Pixel_Art_vibrant_colors_detai.png",
+      "size": {
+        "width": 256,
+        "height": 256
+      },
+      "group_id": "f90fcbe4-42bb-4b66-b3d3-0cab6510f02b"
+    },
+    {
+      "id": "ff35fa54-bfa6-4fa0-81fd-3afeb49908b2",
+      "name": "Button",
+      "prompt": "Cozy Fantasy 16-bit Pixel Art, vibrant colors, detailed pixel shading, bold dark outlines, soft lighting, cute cartoon aesthetics, rich textures, dimensional UI panels, beveled golden ornaments, wooden and metallic details, polished RPG game interface.",
+      "kind": "element",
+      "file": "Cozy_Fantasy_16-bit_Pixel_Art_vibrant_colors_detai/elements/Button.png",
+      "size": {
+        "width": 86,
+        "height": 38
+      },
+      "group_id": "f90fcbe4-42bb-4b66-b3d3-0cab6510f02b"
+    },
+    {
+      "id": "579fcf8c-0010-4ba4-a7d1-b035a883a1e1",
+      "name": "Icon button",
+      "prompt": "Cozy Fantasy 16-bit Pixel Art, vibrant colors, detailed pixel shading, bold dark outlines, soft lighting, cute cartoon aesthetics, rich textures, dimensional UI panels, beveled golden ornaments, wooden and metallic details, polished RPG game interface.",
+      "kind": "element",
+      "file": "Cozy_Fantasy_16-bit_Pixel_Art_vibrant_colors_detai/elements/Icon_button.png",
+      "size": {
+        "width": 38,
+        "height": 38
+      },
+      "group_id": "f90fcbe4-42bb-4b66-b3d3-0cab6510f02b"
+    },
+    {
+      "id": "8337484f-cfa0-4171-a922-61c8b063f95c",
+      "name": "Toolbar",
+      "prompt": "Cozy Fantasy 16-bit Pixel Art, vibrant colors, detailed pixel shading, bold dark outlines, soft lighting, cute cartoon aesthetics, rich textures, dimensional UI panels, beveled golden ornaments, wooden and metallic details, polished RPG game interface.",
+      "kind": "element",
+      "file": "Cozy_Fantasy_16-bit_Pixel_Art_vibrant_colors_detai/elements/Toolbar.png",
+      "size": {
+        "width": 230,
+        "height": 38
+      },
+      "group_id": "f90fcbe4-42bb-4b66-b3d3-0cab6510f02b"
+    },
+    {
+      "id": "eb522c8c-75d7-4362-a319-edd1b9efab46",
+      "name": "Tab",
+      "prompt": "Cozy Fantasy 16-bit Pixel Art, vibrant colors, detailed pixel shading, bold dark outlines, soft lighting, cute cartoon aesthetics, rich textures, dimensional UI panels, beveled golden ornaments, wooden and metallic details, polished RPG game interface.",
+      "kind": "element",
+      "file": "Cozy_Fantasy_16-bit_Pixel_Art_vibrant_colors_detai/elements/Tab.png",
+      "size": {
+        "width": 70,
+        "height": 30
+      },
+      "group_id": "f90fcbe4-42bb-4b66-b3d3-0cab6510f02b"
+    },
+    {
+      "id": "623ba4f5-c3b4-436f-9578-d1d8360a5c1e",
+      "name": "Panel",
+      "prompt": "Cozy Fantasy 16-bit Pixel Art, vibrant colors, detailed pixel shading, bold dark outlines, soft lighting, cute cartoon aesthetics, rich textures, dimensional UI panels, beveled golden ornaments, wooden and metallic details, polished RPG game interface.",
+      "kind": "element",
+      "file": "Cozy_Fantasy_16-bit_Pixel_Art_vibrant_colors_detai/elements/Panel.png",
+      "size": {
+        "width": 172,
+        "height": 92
+      },
+      "group_id": "f90fcbe4-42bb-4b66-b3d3-0cab6510f02b"
+    },
+    {
+      "id": "9123e079-73aa-4971-9a5b-69544ab8df60",
+      "name": "Avatar",
+      "prompt": "Cozy Fantasy 16-bit Pixel Art, vibrant colors, detailed pixel shading, bold dark outlines, soft lighting, cute cartoon aesthetics, rich textures, dimensional UI panels, beveled golden ornaments, wooden and metallic details, polished RPG game interface.",
+      "kind": "element",
+      "file": "Cozy_Fantasy_16-bit_Pixel_Art_vibrant_colors_detai/elements/Avatar.png",
+      "size": {
+        "width": 72,
+        "height": 72
+      },
+      "group_id": "f90fcbe4-42bb-4b66-b3d3-0cab6510f02b"
+    }
+  ]
+}
