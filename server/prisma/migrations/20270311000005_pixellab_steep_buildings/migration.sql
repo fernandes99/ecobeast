@@ -1,0 +1,77 @@
+-- As construções de teste na vista de cima aprovada pelo dono, geradas pelo PixelLab (.specs/pixellab-houses/06-steep-view.md):
+-- as casas de 3 tamanhos, 4 variantes cada, na categoria Casas, e o Refúgio e a Loja, 2 variantes cada, na categoria Prédios.
+
+INSERT INTO "ecobeasts"."prop_types" ("id", "slug", "name", "variants", "prop_category_id") VALUES
+    (203, 'pixellab_steep_house', 'Casa de telhado alto PixelLab (teste)', 4, 1),
+    (204, 'pixellab_steep_cottage', 'Casinha de telhado alto PixelLab (teste)', 4, 1),
+    (205, 'pixellab_steep_manor', 'Casarão de telhado alto PixelLab (teste)', 4, 1),
+    (206, 'pixellab_steep_refuge', 'Refúgio de telhado alto PixelLab (teste)', 2, 2),
+    (207, 'pixellab_steep_shop', 'Loja de telhado alto PixelLab (teste)', 2, 2);
+SELECT setval(pg_get_serial_sequence('"ecobeasts"."prop_types"', 'id'), (SELECT MAX("id") FROM "ecobeasts"."prop_types"));
+
+SELECT setval(pg_get_serial_sequence('"ecobeasts"."prop_type_blocks"', 'id'), (SELECT MAX("id") FROM "ecobeasts"."prop_type_blocks"));
+INSERT INTO "ecobeasts"."prop_type_blocks" ("prop_type_id", "variant", "position", "closed", "points") VALUES
+    (203, 1, 0, true, ARRAY[-37, -2, 37, -2, 37, -14, -37, -14]),
+    (203, 2, 0, true, ARRAY[-37, -2, 37, -2, 37, -14, -37, -14]),
+    (203, 3, 0, true, ARRAY[-46, -2, 46, -2, 46, -14, -46, -14]),
+    (203, 4, 0, true, ARRAY[-45, -2, 45, -2, 45, -14, -45, -14]),
+    (204, 1, 0, true, ARRAY[-33, -2, 33, -2, 33, -12, -33, -12]),
+    (204, 2, 0, true, ARRAY[-33, -2, 33, -2, 33, -12, -33, -12]),
+    (204, 3, 0, true, ARRAY[-33, -2, 33, -2, 33, -12, -33, -12]),
+    (204, 4, 0, true, ARRAY[-32, -2, 32, -2, 32, -12, -32, -12]),
+    (205, 1, 0, true, ARRAY[-54, -2, 54, -2, 54, -14, -54, -14]),
+    (205, 2, 0, true, ARRAY[-53, -2, 53, -2, 53, -14, -53, -14]),
+    (205, 3, 0, true, ARRAY[-52, -2, 52, -2, 52, -14, -52, -14]),
+    (205, 4, 0, true, ARRAY[-53, -2, 53, -2, 53, -14, -53, -14]),
+    (206, 1, 0, true, ARRAY[-34, -2, 34, -2, 34, -14, -34, -14]),
+    (206, 2, 0, true, ARRAY[-49, -2, 49, -2, 49, -14, -49, -14]),
+    (207, 1, 0, true, ARRAY[-34, -2, 34, -2, 34, -14, -34, -14]),
+    (207, 2, 0, true, ARRAY[-50, -2, 50, -2, 50, -14, -50, -14]);
+
+SELECT setval(pg_get_serial_sequence('"ecobeasts"."prop_type_lights"', 'id'), (SELECT MAX("id") FROM "ecobeasts"."prop_type_lights"));
+INSERT INTO "ecobeasts"."prop_type_lights" ("prop_type_id", "variant", "position", "x", "y", "radius", "color") VALUES
+    (203, 1, 0, -24, -18, 6, 'ffcf70'),
+    (203, 1, 1, 22, -18, 6, 'ffcf70'),
+    (203, 1, 2, -10, -38, 5, 'ffcf70'),
+    (203, 1, 3, 10, -38, 5, 'ffcf70'),
+    (203, 2, 0, -1, -44, 6, 'ffcf70'),
+    (203, 2, 1, -24, -18, 6, 'ffcf70'),
+    (203, 2, 2, 22, -18, 6, 'ffcf70'),
+    (203, 3, 0, 28, -32, 6, 'ffcf70'),
+    (203, 4, 0, 0, -46, 6, 'ffcf70'),
+    (203, 4, 1, -30, -22, 6, 'ffcf70'),
+    (203, 4, 2, 29, -21, 6, 'ffcf70'),
+    (204, 1, 0, 14, -18, 6, 'ffcf70'),
+    (204, 2, 0, 14, -20, 6, 'ffcf70'),
+    (204, 3, 0, -1, -42, 6, 'ffcf70'),
+    (204, 4, 0, 14, -20, 6, 'ffcf70'),
+    (205, 1, 0, -38, -52, 6, 'ffcf70'),
+    (205, 1, 1, 0, -52, 6, 'ffcf70'),
+    (205, 1, 2, 36, -52, 6, 'ffcf70'),
+    (205, 1, 3, -38, -22, 6, 'ffcf70'),
+    (205, 1, 4, 36, -22, 6, 'ffcf70'),
+    (205, 1, 5, -30, -79, 5, 'ffcf70'),
+    (205, 1, 6, 30, -79, 5, 'ffcf70'),
+    (205, 2, 0, 40, -30, 6, 'ffcf70'),
+    (205, 2, 1, -42, -22, 6, 'ffcf70'),
+    (205, 2, 2, 8, -22, 6, 'ffcf70'),
+    (205, 2, 3, 0, -60, 5, 'ffcf70'),
+    (205, 3, 0, -1, -56, 6, 'ffcf70'),
+    (205, 3, 1, -38, -55, 6, 'ffcf70'),
+    (205, 3, 2, 37, -55, 6, 'ffcf70'),
+    (205, 3, 3, -37, -22, 6, 'ffcf70'),
+    (205, 3, 4, 36, -22, 6, 'ffcf70'),
+    (205, 4, 0, -42, -51, 6, 'ffcf70'),
+    (205, 4, 1, -19, -51, 6, 'ffcf70'),
+    (205, 4, 2, 18, -51, 6, 'ffcf70'),
+    (205, 4, 3, 41, -51, 6, 'ffcf70'),
+    (205, 4, 4, -41, -22, 6, 'ffcf70'),
+    (205, 4, 5, 40, -22, 6, 'ffcf70'),
+    (206, 1, 0, -23, -26, 6, 'ffcf70'),
+    (206, 1, 1, 22, -26, 6, 'ffcf70'),
+    (206, 2, 0, -48, -26, 6, 'ffcf70'),
+    (206, 2, 1, -30, -26, 6, 'ffcf70'),
+    (206, 2, 2, 22, -26, 6, 'ffcf70'),
+    (206, 2, 3, 40, -26, 6, 'ffcf70'),
+    (207, 1, 0, 15, -22, 10, 'ffcf70'),
+    (207, 2, 0, 12, -24, 12, 'ffcf70');
