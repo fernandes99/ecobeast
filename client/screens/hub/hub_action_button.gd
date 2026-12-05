@@ -1,8 +1,8 @@
 class_name HubActionButton
 extends Button
-## O botão redondo de ação da Home (.specs/hub-start/15-figma-hud-v2.md): o disco dourado
-## com o contorno marrom, o miolo marrom e o ícone pintado, sem nome, por cima do filete
-## da barra de abas. Apertado, encolhe um pouco; desligado, fica cinza.
+## O botão redondo de ação da Home (.specs/hub-start/18-blue-hud.md): o aro azul com o
+## contorno quase preto, o miolo quase preto e o ícone pintado, sem nome, embaixo à
+## direita. Apertado, encolhe um pouco; desligado, fica cinza.
 
 const DISC := 126.0
 const EDGE := 4.0
@@ -33,9 +33,9 @@ func _build(title: String, icon_path: String) -> void:
 	_art.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_art.pivot_offset = Vector2(DISC, DISC) / 2.0
 	add_child(_art)
-	_art.add_child(HudShape.disc(Rect2(0, 0, DISC, DISC), UiPalette.HUD_GOLD, EDGE))
+	_art.add_child(HudShape.disc(Rect2(0, 0, DISC, DISC), UiPalette.HUD_BLUE_DISC, EDGE, UiPalette.HUD_NAVY_DEEP))
 	var inner := DISC - INNER_INSET * 2.0
-	_art.add_child(HudShape.disc(Rect2(INNER_INSET, INNER_INSET, inner, inner), UiPalette.HUD_BROWN))
+	_art.add_child(HudShape.disc(Rect2(INNER_INSET, INNER_INSET, inner, inner), UiPalette.HUD_NAVY_DEEP))
 	var icon := TextureRect.new()
 	icon.texture = load(icon_path) as Texture2D
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

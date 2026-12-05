@@ -5,9 +5,6 @@
 [ext_resource type="Script" path="res://ui/components/tap_panel.gd" id="4_tap_panel"]
 [ext_resource type="Script" path="res://screens/hub/hub_island.gd" id="5_island"]
 [ext_resource type="Script" path="res://screens/hub/hub_clouds.gd" id="8_clouds"]
-[ext_resource type="FontVariation" path="res://ui/theme/fonts/nunito_bold.tres" id="6_bold"]
-[ext_resource type="PackedScene" path="res://ui/components/hp_bar.tscn" id="7_hp_bar"]
-[ext_resource type="Script" path="res://ui/components/day_phase_icon.gd" id="90_day_phase"]
 
 [sub_resource type="StyleBoxEmpty" id="tap_area"]
 
@@ -120,12 +117,6 @@ min_speed = 9.0
 max_speed = 16.0
 cloud_alpha = 0.92
 
-[node name="DayPhaseIcon" type="TextureRect" parent="Pages/HomePage/SafeArea/Padding/Column/Stage"]
-unique_name_in_owner = true
-layout_mode = 0
-mouse_filter = 2
-script = ExtResource("90_day_phase")
-
 [node name="Shortcuts" type="VBoxContainer" parent="Pages/HomePage/SafeArea/Padding/Column/Stage"]
 unique_name_in_owner = true
 layout_mode = 1
@@ -142,42 +133,6 @@ layout_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/panel = SubResource("tap_area")
 script = ExtResource("4_tap_panel")
-
-[node name="Plate" type="PanelContainer" parent="Pages/HomePage/SafeArea/Padding/Column/Stage"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 0)
-layout_mode = 0
-mouse_filter = 2
-theme_type_variation = &"CoinChip"
-
-[node name="PlateColumn" type="VBoxContainer" parent="Pages/HomePage/SafeArea/Padding/Column/Stage/Plate"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 4
-
-[node name="PlateRow" type="HBoxContainer" parent="Pages/HomePage/SafeArea/Padding/Column/Stage/Plate/PlateColumn"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 10
-
-[node name="FeaturedName" type="Label" parent="Pages/HomePage/SafeArea/Padding/Column/Stage/Plate/PlateColumn/PlateRow"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"BoldLabel"
-theme_override_font_sizes/font_size = 22
-text_overrun_behavior = 3
-
-[node name="FeaturedLevel" type="Label" parent="Pages/HomePage/SafeArea/Padding/Column/Stage/Plate/PlateColumn/PlateRow"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"SecondaryLabel"
-theme_override_fonts/font = ExtResource("6_bold")
-theme_override_font_sizes/font_size = 18
-
-[node name="FeaturedHp" parent="Pages/HomePage/SafeArea/Padding/Column/Stage/Plate/PlateColumn" instance=ExtResource("7_hp_bar")]
-unique_name_in_owner = true
-layout_mode = 2
 
 [node name="PartyRow" type="Control" parent="Pages/HomePage/SafeArea/Padding/Column" unique_id=1522476882]
 unique_name_in_owner = true
@@ -202,7 +157,7 @@ mouse_filter = 2
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 13
+theme_override_constants/separation = 8
 
 [node name="SettingsButton" type="Button" parent="Pages/HomePage/TopBar/RightBox/RightRow"]
 unique_name_in_owner = true

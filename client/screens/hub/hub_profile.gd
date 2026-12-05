@@ -1,36 +1,37 @@
 class_name HubProfile
 extends Control
-## O perfil no topo da Home (.specs/hub-start/15-figma-hud-v2.md): o avatar redondo de aro
-## dourado com o busto do Domador e o selo do nível, e, ao lado, o nome escuro, a barra de
-## XP fina e o "atual / próximo" embaixo dela, sobre a faixa creme do topo. Tocar abre o
+## O perfil no topo da Home (.specs/hub-start/18-blue-hud.md): o avatar redondo de aro
+## azul com o busto do Domador e o selo do nível, e, ao lado, o nome claro, a barra de XP
+## fina e o "atual / próximo" embaixo dela, sobre o degradê escuro do topo. Tocar abre o
 ## Perfil.
 
 signal pressed
 
 const BLACK := preload("res://ui/theme/fonts/nunito_black.tres")
 
-## O perfil acaba no filete da faixa, e o avatar desce 23 px além dele.
-const HEIGHT := 110.0
+## O avatar começa 13 px abaixo do alto da pílula das moedas.
+const HEIGHT := 131.0
 const AVATAR := 118.0
-const AVATAR_TOP := 15.0
+const AVATAR_TOP := 13.0
 const AVATAR_EDGE := 2.0
 const AVATAR_INSET := 7.0
 const BADGE := 35.0
 const BADGE_AT := 83.0
-const BADGE_INSET := 4.0
+const BADGE_INSET := 2.4
 const TAMER_SCALE := 4.0
 const TAMER_TOP := 4.0
 const TAMER_FEET_ART := 34.0
 
 const TEXT_X := 142.0
-const NAME_Y := 15.0
+const NAME_Y := 33.0
 const NAME_HEIGHT := 44.0
 const NAME_FONT := 32
 const NAME_GAP := 12.0
-const BAR_Y := 68.0
-const BAR_HEIGHT := 12.0
-const BAR_END := 24.0
-const XP_Y := 83.0
+const BAR_Y := 78.0
+const BAR_HEIGHT := 8.0
+const BAR_END := 8.0
+const XP_Y := 89.0
+const BAR_TRACK := Color(1.0, 1.0, 1.0, 0.1)
 const XP_FONT := 14
 const LEVEL_FONT := 22
 const LEVEL_FONT_SMALL := 18
@@ -49,7 +50,7 @@ func _init() -> void:
 	var side := AVATAR - (AVATAR_INSET - 1.0) * 2.0
 	# O recorte dos filhos usa só o alfa da textura do pai, e não o do shader do HudShape.
 	var inner := TextureRect.new()
-	inner.texture = _disc_texture(int(side) * 2, UiPalette.HUD_BROWN)
+	inner.texture = _disc_texture(int(side) * 2, UiPalette.HUD_NAVY)
 	inner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	inner.mouse_filter = MOUSE_FILTER_IGNORE
 	inner.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
@@ -57,16 +58,16 @@ func _init() -> void:
 	_place(inner, Rect2(AVATAR_INSET - 1.0, AVATAR_TOP + AVATAR_INSET - 1.0, side, side))
 	_tamer.position.x = round(side / 2.0)
 	inner.add_child(_tamer)
-	add_child(HudShape.disc(Rect2(0, AVATAR_TOP, AVATAR, AVATAR), UiPalette.HUD_GOLD, AVATAR_EDGE).set_hole(AVATAR_INSET))
+	add_child(HudShape.disc(Rect2(0, AVATAR_TOP, AVATAR, AVATAR), UiPalette.HUD_BLUE, AVATAR_EDGE, UiPalette.HUD_NAVY).set_hole(AVATAR_INSET))
 	var badge_y := AVATAR_TOP + BADGE_AT
-	add_child(HudShape.disc(Rect2(BADGE_AT, badge_y, BADGE, BADGE), UiPalette.HUD_GOLD, AVATAR_EDGE))
+	add_child(HudShape.disc(Rect2(BADGE_AT, badge_y, BADGE, BADGE), UiPalette.HUD_BLUE, AVATAR_EDGE, UiPalette.HUD_NAVY))
 	var badge_inner := BADGE - BADGE_INSET * 2.0
-	add_child(HudShape.disc(Rect2(BADGE_AT + BADGE_INSET, badge_y + BADGE_INSET, badge_inner, badge_inner), UiPalette.HUD_DARK, 1.0))
-	_style(_level, LEVEL_FONT, UiPalette.HUD_CREAM)
+	add_child(HudShape.disc(Rect2(BADGE_AT + BADGE_INSET, badge_y + BADGE_INSET, badge_inner, badge_inner), UiPalette.HUD_NAVY))
+	_style(_level, LEVEL_FONT, UiPalette.HUD_ICE)
 	_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_level.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_place(_level, Rect2(BADGE_AT, badge_y - 1.0, BADGE, BADGE))
-	_style(_name, NAME_FONT, UiPalette.HUD_DARK)
+	_style(_name, NAME_FONT, UiPalette.HUD_ICE)
 	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_name.clip_text = true
 	_place(_name, Rect2(TEXT_X, NAME_Y, 0, NAME_HEIGHT))
@@ -74,10 +75,10 @@ func _init() -> void:
 	_bar.step = 0.0
 	_bar.show_percentage = false
 	_bar.mouse_filter = MOUSE_FILTER_IGNORE
-	_bar.add_theme_stylebox_override(&"background", _bar_style(UiPalette.HUD_BAR_PANEL))
-	_bar.add_theme_stylebox_override(&"fill", _bar_style(UiPalette.HUD_BROWN))
+	_bar.add_theme_stylebox_override(&"background", _bar_style(BAR_TRACK))
+	_bar.add_theme_stylebox_override(&"fill", _bar_style(UiPalette.HUD_BLUE_BRIGHT))
 	_place(_bar, Rect2(TEXT_X, BAR_Y, 0, BAR_HEIGHT))
-	_style(_xp, XP_FONT, UiPalette.HUD_BROWN)
+	_style(_xp, XP_FONT, UiPalette.HUD_BLUE_BRIGHT)
 	_place(_xp, Rect2(TEXT_X, XP_Y, 0, 0))
 	resized.connect(_layout)
 
@@ -114,7 +115,7 @@ func _layout() -> void:
 	_bar.size.x = maxf(size.x - TEXT_X - BAR_END, 0.0)
 
 
-## O avatar continua tocável na parte que passa do filete.
+## O avatar é tocável inteiro.
 func _has_point(point: Vector2) -> bool:
 	return Rect2(Vector2.ZERO, size).has_point(point) or Rect2(0, AVATAR_TOP, AVATAR, AVATAR).has_point(point)
 

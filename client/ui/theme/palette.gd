@@ -119,6 +119,15 @@ const HUD_BAR_PANEL := Color("#F3E7D7")
 ## Os textos e as pílulas da Loja do Figma (.specs/hub-start/16-figma-shop.md).
 const HUD_INK := Color("#6B5F4E")
 const HUD_PILL := Color("#DFCFB9")
+## A HUD azul da Home (.specs/hub-start/18-blue-hud.md).
+const HUD_NAVY_DEEP := Color("#000F24")
+const HUD_NAVY := Color("#00214C")
+const HUD_BLUE := Color("#004FBE")
+const HUD_BLUE_DISC := Color("#022A60")
+const HUD_BLUE_BRIGHT := Color("#1B7AFF")
+const HUD_ICE := Color("#E2EEFF")
+const HUD_GEAR := Color("#599EFF")
+const HUD_COIN_FILL := Color("#000A12E6")
 ## O botão de ação desligado nas abas do Hub (hub-start/14).
 const HUD_DISABLED := Color("#A39A91")
 

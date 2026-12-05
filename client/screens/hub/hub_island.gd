@@ -13,11 +13,14 @@ const ZOOM := 3
 const MAP_SEED := 4242
 const TAMER_START := Vector2i(0, 0)
 const CREATURE_START := Vector2i(1, 0)
-## A meia largura da ilha em cada linha, em pixels da arte, de r = -3 a 3.
-const HALF_WIDTHS: Array[int] = [96, 160, 192, 224, 192, 160, 96]
+## A meia largura da ilha em cada linha, em pixels da arte, de r = -3 a 11: embaixo ela
+## passa do pé da tela (18-blue-hud.md, RF-01).
+const HALF_WIDTHS: Array[int] = [96, 160, 192, 224, 224, 224, 224, 224, 224, 224, 224, 224, 224, 224, 192]
 const FIRST_ROW := -3
+## As 7 primeiras linhas são a ilha de antes, que a câmera centra; as outras são o pé.
+const CORE_ROWS := 7
 ## A altura de cada linha, de trás para a frente; alguns hexágonos sobem um nível.
-const ROW_HEIGHTS: Array[int] = [4, 3, 3, 2, 2, 1, 1]
+const ROW_HEIGHTS: Array[int] = [4, 3, 3, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
 const POND: Array[Vector2i] = [Vector2i(3, 0), Vector2i(2, 1)]
 const POND_BIOME := "wshallow"
 const LAND_BIOME := "temperate"
@@ -76,12 +79,15 @@ class StarterHalo extends Node2D:
 			draw_rect(Rect2(spark, Vector2.ONE), UiPalette.HUB_STARTER_SPARK)
 
 
-## O mapa da ilha, com os hexágonos dos iniciais bloqueados para o Domador.
+## O mapa da ilha, com os hexágonos dos iniciais bloqueados para o Domador; do pé da ilha,
+## escondido pela equipe e pela barra, ele não passa.
 class HubMap extends ExplorationMap:
+	const LAST_WALK_ROW := 5
+
 	var occupied: Dictionary[Vector2i, bool] = {}
 
 	func is_blocked_hex(coord: Vector2i) -> bool:
-		return occupied.has(coord) or super.is_blocked_hex(coord)
+		return coord.y > LAST_WALK_ROW or occupied.has(coord) or super.is_blocked_hex(coord)
 
 
 ## Quem anda pela ilha: o nó, o hexágono em que está ou para onde vai e os próximos.
@@ -544,7 +550,8 @@ func release_starters(chosen_id: int) -> void:
 
 
 ## A câmera põe o Domador no foco, sem mostrar além da borda da ilha onde ela é maior
-## que a tela; onde é menor, a ilha fica centrada no foco.
+## que a tela; onde é menor, a ilha fica centrada no foco. O pé da ilha não conta: a
+## câmera só desce por ele seguindo o Domador, até a ponta chegar ao pé da tela.
 func _follow_camera(delta: float, snap: bool) -> void:
 	if size.y <= 0.0:
 		return
@@ -552,9 +559,12 @@ func _follow_camera(delta: float, snap: bool) -> void:
 	var art_scale := _view.scale.x
 	var bounds := _view.map_bounds().grow_side(SIDE_TOP, TOP_ROOM)
 	var wanted := _view.surface_center(_tamer.coord) if _tamer.node == null else _tamer.node.position
+	var before := focus.y / art_scale
+	var after := (size.y - focus.y) / art_scale
+	var core_end := bounds.end.y - (HALF_WIDTHS.size() - CORE_ROWS) * HexMapView.STEP_Y
 	var target := Vector2(
 		_clamp_axis(wanted.x, bounds.position.x, bounds.end.x, focus.x / art_scale, (size.x - focus.x) / art_scale),
-		_clamp_axis(wanted.y, bounds.position.y, bounds.end.y, focus.y / art_scale, (size.y - focus.y) / art_scale))
+		maxf(_clamp_axis(wanted.y, bounds.position.y, core_end, before, after), minf(wanted.y, bounds.end.y - after)))
 	if snap or not _camera.is_finite():
 		_camera = target
 	else:
