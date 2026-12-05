@@ -1,48 +1,50 @@
 class_name PartyBubble
 extends TapPanel
-## Uma bolinha da equipe na Home do Hub (hub-start/13): o rosto do Ecobeast com o anel de
-## HP (creature-faces/02) e o selo azul do nível no canto, ou a vaga vazia azul translúcida
-## do protótipo do Figma (hub-start/18). Quem está na ilha fica maior, crescendo para cima, com uma sombra
-## embaixo, e os outros ficam apagados.
+## Um Ecobeast da pilha da equipe na Home do Hub (hub-start/19): o rosto com o anel de HP
+## (creature-faces/02), o selo azul do nível no canto, que só aparece com a pilha aberta, e o
+## aro azul vivo de quem está na ilha. O tom do rosto e o aro vêm da `PartyStack`.
 
 const BLACK := preload("res://ui/theme/fonts/nunito_black.tres")
 
 const SIZE := 96
-const EMPTY_ALPHA := 0.4
-const SELECTED_SCALE := 1.15
-const DIMMED := Color(0.6, 0.62, 0.7)
-const SWITCH_SECONDS := 0.12
-const SHADOW_ALPHA := 0.45
-const SHADOW_SIZE := Vector2(0.42, 0.1)
 const BADGE := 34.0
 const BADGE_INSET := 2.4
 const BADGE_EDGE := 2.0
 const BADGE_FONT := 17
+const BADGE_SECONDS := 0.22
+const RING_GAP := 3.0
+const RING_WIDTH := 4.0
+const RING_POINTS := 64
 
 var _creature: CreatureInstance = null
-var _selected: bool = false
+var _ring := false
 var _face := CreatureFace.new()
-var _empty := HudShape.disc(Rect2(0, 0, SIZE, SIZE), Color(UiPalette.HUD_BLUE_DISC, EMPTY_ALPHA))
 var _badge := Control.new()
+var _badge_art := Control.new()
 var _level := Label.new()
-var _tween: Tween = null
+var _tint_tween: Tween = null
+var _badge_tween: Tween = null
 
 
 func _init() -> void:
 	custom_minimum_size = Vector2(SIZE, SIZE)
-	size_flags_horizontal = SIZE_SHRINK_CENTER
-	size_flags_vertical = SIZE_SHRINK_CENTER
 	add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())
-	add_child(_empty)
+	mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	_face.face_size = SIZE
 	add_child(_face)
 	_badge.mouse_filter = MOUSE_FILTER_IGNORE
 	_badge.custom_minimum_size = Vector2(BADGE, BADGE)
 	_badge.size_flags_horizontal = SIZE_SHRINK_END
 	_badge.size_flags_vertical = SIZE_SHRINK_END
-	_badge.add_child(HudShape.disc(Rect2(0, 0, BADGE, BADGE), UiPalette.HUD_BLUE, BADGE_EDGE, UiPalette.HUD_NAVY))
+	# O container volta a escala do filho direto para 1: o pulinho do selo é no desenho de dentro.
+	_badge_art.mouse_filter = MOUSE_FILTER_IGNORE
+	_badge_art.size = Vector2(BADGE, BADGE)
+	_badge_art.pivot_offset = Vector2(BADGE, BADGE) / 2.0
+	_badge_art.scale = Vector2.ZERO
+	_badge.add_child(_badge_art)
+	_badge_art.add_child(HudShape.disc(Rect2(0, 0, BADGE, BADGE), UiPalette.HUD_BLUE, BADGE_EDGE, UiPalette.HUD_NAVY))
 	var inner := BADGE - BADGE_INSET * 2.0
-	_badge.add_child(HudShape.disc(Rect2(BADGE_INSET, BADGE_INSET, inner, inner), UiPalette.HUD_NAVY))
+	_badge_art.add_child(HudShape.disc(Rect2(BADGE_INSET, BADGE_INSET, inner, inner), UiPalette.HUD_NAVY))
 	_level.mouse_filter = MOUSE_FILTER_IGNORE
 	_level.add_theme_font_override(&"font", BLACK)
 	_level.add_theme_font_size_override(&"font_size", BADGE_FONT)
@@ -51,62 +53,44 @@ func _init() -> void:
 	_level.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_level.position = Vector2(0, -1)
 	_level.size = Vector2(BADGE, BADGE)
-	_badge.add_child(_level)
+	_badge_art.add_child(_level)
 	add_child(_badge)
 	resized.connect(func() -> void: pivot_offset = Vector2(size.x / 2.0, size.y))
 
 
-func _ready() -> void:
-	_refresh()
-
-
 func set_creature(creature: CreatureInstance) -> void:
 	_creature = creature
-	if is_node_ready():
-		_refresh()
+	_face.set_creature(creature)
+	if creature != null:
+		_level.text = str(creature.level)
 
 
-func set_selected(on: bool) -> void:
-	_selected = on
-	if is_node_ready():
-		_show_selection(true)
-
-
-func _refresh() -> void:
-	var empty := _creature == null
-	mouse_filter = MOUSE_FILTER_IGNORE if empty else MOUSE_FILTER_PASS
-	mouse_default_cursor_shape = CURSOR_ARROW if empty else CURSOR_POINTING_HAND
-	_empty.visible = empty
-	_face.visible = not empty
-	_badge.visible = not empty
-	_face.set_creature(_creature)
-	if not empty:
-		_level.text = str(_creature.level)
-	_show_selection(false)
-
-
-func _show_selection(animate: bool) -> void:
-	var wanted_scale := Vector2.ONE * (SELECTED_SCALE if _selected else 1.0)
-	var wanted_tint := Color.WHITE if _selected or _creature == null else DIMMED
-	if _tween != null:
-		_tween.kill()
-	if animate:
-		_tween = create_tween().set_parallel()
-		_tween.tween_property(self, "scale", wanted_scale, SWITCH_SECONDS)
-		_tween.tween_property(_face, "modulate", wanted_tint, SWITCH_SECONDS)
+func set_look(tint: Color, ring: bool, seconds: float) -> void:
+	_ring = ring
+	if _tint_tween != null:
+		_tint_tween.kill()
+	if seconds <= 0.0:
+		_face.modulate = tint
 	else:
-		scale = wanted_scale
-		_face.modulate = wanted_tint
-	z_index = 1 if _selected else 0
+		_tint_tween = create_tween()
+		_tint_tween.tween_property(_face, "modulate", tint, seconds)
 	queue_redraw()
 
 
-func _draw() -> void:
-	if not _selected:
+func show_badge(on: bool, delay: float, animate := true) -> void:
+	if _badge_tween != null:
+		_badge_tween.kill()
+	var wanted := Vector2.ONE if on else Vector2.ZERO
+	if not animate:
+		_badge_art.scale = wanted
 		return
-	var shadow := UiPalette.OVERLAY
-	shadow.a = SHADOW_ALPHA
-	var center := Vector2(size.x / 2.0, size.y)
-	draw_set_transform(center, 0.0, Vector2(1.0, SHADOW_SIZE.y / SHADOW_SIZE.x))
-	draw_circle(Vector2.ZERO, size.x * SHADOW_SIZE.x, shadow, true, -1.0, true)
-	draw_set_transform(Vector2.ZERO)
+	_badge_tween = create_tween()
+	if on:
+		_badge_tween.tween_property(_badge_art, "scale", wanted, BADGE_SECONDS).set_delay(delay).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:
+		_badge_tween.tween_property(_badge_art, "scale", wanted, BADGE_SECONDS / 2.0).set_delay(delay)
+
+
+func _draw() -> void:
+	if _ring and _creature != null:
+		draw_arc(size / 2.0, size.x / 2.0 + RING_GAP + RING_WIDTH / 2.0, 0.0, TAU, RING_POINTS, UiPalette.HUD_BLUE_BRIGHT, RING_WIDTH, true)

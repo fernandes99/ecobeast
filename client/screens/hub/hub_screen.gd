@@ -59,9 +59,7 @@ const EDGE_BLUR := preload("res://screens/hub/home_edge_blur.gdshader")
 
 ## A equipe em 2 linhas de 3, embaixo à esquerda, e o Explorar e a Batalha à direita, com
 ## o meio na linha de baixo da equipe.
-const PARTY_COLUMNS := 3
-const PARTY_STEP := Vector2(106.0, 109.0)
-const PARTY_LEFT := 48.0
+const PARTY_LEFT := PANEL_SIDE
 const PARTY_GAP := 32.0
 const ACTION_RIGHT := 44.0
 
@@ -89,7 +87,7 @@ var _tab_tween: Tween = null
 var _bounce: Tween = null
 var _tamer := TamerSprite.new()
 var _creature: Node = null
-var _bubbles: Array[PartyBubble] = []
+var _party_stack := PartyStack.new()
 var _profile := HubProfile.new()
 var _coins := HubCoinPill.new()
 var _top_shade := TextureRect.new()
@@ -249,6 +247,7 @@ func _select(id: StringName) -> void:
 		return
 	_open_page(id)
 	_card.close()
+	_party_stack.close()
 	_pages[_current].hide()
 	_current = id
 	_pages[id].show()
@@ -485,17 +484,15 @@ func _build_stage() -> void:
 	_creature_tap.pressed.connect(_toggle_card)
 
 
-## A equipe em 2 linhas de 3, embaixo à esquerda (18-blue-hud.md).
+## A equipe numa pilha embaixo à esquerda, que se abre ao toque (19-party-stack.md).
 func _build_party() -> void:
-	var rows := ceili(Player.PARTY_SIZE / float(PARTY_COLUMNS))
+	_party_stack.left_margin = PARTY_LEFT
+	_party_stack.featured.connect(_feature)
+	_party_stack.opened.connect(_card.close)
 	_party_row.size_flags_horizontal = SIZE_SHRINK_BEGIN
-	_party_row.custom_minimum_size = Vector2(PARTY_LEFT + PARTY_STEP.x * (PARTY_COLUMNS - 1) + PartyBubble.SIZE, PARTY_STEP.y * (rows - 1) + PartyBubble.SIZE)
-	for index: int in Player.PARTY_SIZE:
-		var bubble := PartyBubble.new()
-		bubble.pressed.connect(_feature.bind(index))
-		bubble.position = Vector2(PARTY_LEFT + PARTY_STEP.x * (index % PARTY_COLUMNS), PARTY_STEP.y * (index / PARTY_COLUMNS))
-		_party_row.add_child(bubble)
-		_bubbles.append(bubble)
+	_party_row.custom_minimum_size = _party_stack.custom_minimum_size
+	_party_row.add_child(_party_stack)
+	_party_stack.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 
 
 func _show_creature(creature: CreatureInstance) -> void:
@@ -583,9 +580,7 @@ func _refresh() -> void:
 	_profile.set_player(player)
 	_coins.set_coins(player.coins)
 	_tamer.set_appearance(player.appearance)
-	for index: int in Player.PARTY_SIZE:
-		var creature: CreatureInstance = player.party[index] if index < player.party.size() else null
-		_bubbles[index].set_creature(creature)
+	_party_stack.set_party(player.party, maxi(_featured_index(), 0))
 	_explore_button.set_disabled_look(player.party.is_empty())
 	_battle_button.set_disabled_look(player.party.is_empty())
 	if _explore_button.disabled:
@@ -604,14 +599,13 @@ func _featured_index() -> int:
 func _show_featured() -> void:
 	var index := _featured_index()
 	var party := Session.player.party
-	for slot: int in Player.PARTY_SIZE:
-		_bubbles[slot].set_selected(slot == index)
 	if index < 0:
 		_featured_uid = ""
 		_show_creature(null)
 		return
 	var creature := party[index]
 	_featured_uid = creature.uid
+	_party_stack.set_featured(index)
 	var species := GameData.get_species(creature.species_id)
 	_show_creature(creature)
 	_card.set_creature(creature, species)
@@ -628,6 +622,7 @@ func _feature(index: int) -> void:
 
 
 func _toggle_card() -> void:
+	_party_stack.close()
 	if _card.visible:
 		_card.close()
 		return
@@ -639,6 +634,7 @@ func _close_card_on_tap(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT and not button.pressed:
 		_card.close()
+		_party_stack.close()
 
 
 func _open_featured() -> void:
