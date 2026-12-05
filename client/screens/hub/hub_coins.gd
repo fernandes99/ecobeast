@@ -19,8 +19,11 @@ const VALUE_BACK := Rect2(42.0, 11.7, 75.1, 23.3)
 ## Os círculos que cortam o fundo do número: o da moeda e o do "+", um pouco maiores.
 const VALUE_CUT_LEFT := Vector3(-18.7, 11.7, 22.0)
 const VALUE_CUT_RIGHT := Vector3(86.0, 11.7, 16.6)
-const VALUE_TEXT := Rect2(42.0, 10.0, 73.0, 26.0)
+## Acima do meio da faixa escura, porque a Nunito deixa os algarismos baixos na linha.
+const VALUE_TEXT := Rect2(42.0, 5.0, 73.0, 26.0)
 const VALUE_FONT := 16
+const VALUE_FONT_MIN := 11
+const VALUE_MAX_WIDTH := 66.0
 const PLUS := Rect2(115.4, 11.7, 23.3, 23.3)
 const PLUS_EDGE := 1.3
 const PLUS_ARM := 6.5
@@ -68,6 +71,10 @@ func _init() -> void:
 
 func set_coins(coins: int) -> void:
 	_value.text = NumberFormat.thousands(coins)
+	var font_size := VALUE_FONT
+	while font_size > VALUE_FONT_MIN and BLACK.get_string_size(_value.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > VALUE_MAX_WIDTH:
+		font_size -= 1
+	_value.add_theme_font_size_override(&"font_size", font_size)
 
 
 func _gui_input(event: InputEvent) -> void:

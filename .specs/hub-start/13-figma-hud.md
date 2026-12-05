@@ -60,7 +60,7 @@ O dono aprovou a versão B da prévia (`art-source/figma-hud/preview_top_vs_figm
 
   Tocar abre o Perfil.
 - **RF-03 (o texto creme):** O nome, o XP e a barra ficam sempre em creme `#FFF7F0`, com o contorno marrom. Na prévia aprovada, isso valia só no céu escuro. Ao montar a coluna, a Home de verdade mostrou que o fundo do topo é a ilha verde, e não o céu do protótipo, e o nome marrom sumia de dia. O dono aprovou deixar o creme sempre.
-- **RF-04 (as moedas):** O `HubCoins` (`client/screens/hub/hub_coins.gd`, novo) mostra a pílula do Figma: a moeda no disco marrom, o número branco no fundo escuro e o "+" dourado no disco escuro. O "+" ainda não faz nada, e tocar em qualquer parte da pílula abre a aba Loja.
+- **RF-04 (as moedas):** O `HubCoins` (`client/screens/hub/hub_coins.gd`, novo) mostra a pílula do Figma: a moeda no disco marrom, o número branco centralizado no fundo escuro (em Nunito Black 16, que desce até 11 para um número longo caber antes do "+") e o "+" dourado no disco escuro. O "+" ainda não faz nada, e tocar em qualquer parte da pílula abre a aba Loja.
 - **RF-05 (a engrenagem):** A engrenagem tem 48 px, na cor cheia, sem o apagado da fase 12. Fica 13 px à direita das moedas, e as duas ficam por cima do canto de cima à direita do perfil.
 - **RF-06 (o topo):** O topo tem 40 px de folga dos lados e 16 px em cima, além da área segura. O pergaminho de Missões desce para baixo do topo, para não cobrir a ponta da barra de XP.
 - **RF-07 (os ícones):** O `cut_icons.py` passa a ler `art-source/hud-icons/atlas.png`, a folha em 1536 × 1024 do Figma, e recorta de novo os 5 ícones da fase 12, maiores.
