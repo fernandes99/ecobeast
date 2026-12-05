@@ -5,6 +5,7 @@ Uso: python check_battle.py <slug> [zip do PixelLab]
 Confere o canvas dos zips do PixelLab em art-source/<slug>/ (ou só o zip passado, antes de
 trazê-lo para o jogo) e as folhas de client/assets/creatures/<slug>/battle/. A altura vem do
 catálogo do servidor, em ECOBEAST_API_URL (padrão http://localhost:3100), que precisa estar no ar.
+Um "canvas" no art-source/<slug>/battle.json é o canvas que o dono aceitou no lugar do da regra.
 """
 import json
 import os
@@ -132,6 +133,11 @@ def main():
     height_m = catalog_height(slug)
     canvas = battle_canvas(height_m)
     print("%s: %.2f m, canvas %d no PixelLab" % (slug, height_m, canvas))
+    settings = ROOT / "art-source" / slug / "battle.json"
+    accepted = json.loads(settings.read_text(encoding="utf-8")).get("canvas") if settings.exists() else None
+    if accepted is not None:
+        canvas = accepted
+        print("canvas %d aceito pelo dono (battle.json)" % canvas)
     errors = []
     if len(sys.argv) > 2:
         check_zip(Path(sys.argv[2]), canvas, errors)

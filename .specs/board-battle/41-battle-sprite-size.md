@@ -57,6 +57,12 @@ O efeito conhecido: com modelos diferentes, uma evolução pode sair quase da al
 - [x] O `check_battle.py ruvak` passa: o zip do idle tem o canvas de 64, e o walk do boneco tem 61 px, na faixa de 38 a 64.
 - [x] O zip `Idle-spritesheet (1).zip` que o dono mandou em 2026-11-23, o Ruvak no canvas de 64 com 43 px, fica na regra (`check_battle.py ruvak <zip>`).
 
+## Exceções aceitas
+
+O dono pode aceitar um zip noutro canvas: o `art-source/<slug>/battle.json` guarda o canvas aceito (`"canvas"`), e o `check_battle.py` confere por ele.
+
+- **Kelpcoil, canvas 64** (2026-12-01): pela regra, seriam 80 (1,10 m), mas o zip veio em 64, com 62 px de altura. O dono aceitou ("Aceitar o 64").
+
 ## Desenho técnico
 
 **Criar:** `.claude/skills/creature-sprites/scripts/check_battle.py`, em Python sem bibliotecas de fora, com o `read_png` do `spritekit.py`; a regra do RF-01 é a `battle_canvas(height_m)` dele.
