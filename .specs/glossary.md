@@ -50,6 +50,7 @@ O jogador nunca vê a coluna "Referência": ela só existe para quem implementa 
 - **Estado do jogador:** tudo que é de um Domador (nome, moedas, criaturas). Ver [onboarding/architecture.md](onboarding/architecture.md).
 - **Hub:** a tela principal do jogo (TELAS.md chama de Home).
 - **Som do Ecobeast:** o som característico de cada espécie, no arquivo `call.wav` da pasta dela. Não se chama `cry`, o termo do Pokémon. Ver [creature-sounds](creature-sounds/).
+- **Tempo:** o tempo atmosférico do mundo (`weather`), que muda com o relógio e é igual para todos. Não confundir com o **clima** do mapa sorteado (Temperado, Frio, Quente ou Úmido), que decide os biomas. Ver [weather](weather/).
 - **Mapa de exploração:** a região hexagonal gerada a cada Explorar zona (`ExplorationMap`). Ver [wild-battle](wild-battle/).
 - **Bioma:** o tipo de terreno de um hexágono (`biome`), como `temperate` ou `boreal`. Mais tarde, ele decide o Campo.
 - **Bioma de encontro:** um dos 7 da tabela `biomes`, que recebem as taxas de `species_biomes`. São os 5 biomas de terreno, em hexágono plano, mais `hill` e `mountain`, que valem para qualquer colina ou montanha.
