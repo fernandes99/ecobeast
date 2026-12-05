@@ -57,12 +57,12 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | Na luta, vale o tempo que já passou da metade da força | O bônus nunca vale para uma chuva que o jogador mal viu |
 | O bônus de +5% entra no fator "outros" do dano e vale para os dois lados, selvagem e Domador NPC incluídos | É o lugar das regras que multiplicam o dano, e o tempo é do campo, não de um lado |
 | Os tempos, a escada e a tradução por bioma são tabelas do catálogo | São dados de design, editáveis pelo painel, como manda o [game-data/architecture.md](../game-data/architecture.md) |
-| O desenho: shader com ruído para as sombras das nuvens, a neblina e o tom do sol; partículas no tamanho do pixel da arte para a chuva, a neve, a areia e as folhas | O ruído cobre o mapa inteiro de graça; gotas e flocos precisam se mexer um a um |
+| O desenho é um shader só, que desenha as nuvens, as sombras, a neblina, o tom do sol e também a chuva, a neve, a areia e as folhas, no grid do pixel da arte | Sem nós de partícula, o mesmo desenho serve a Explorar, a Home e o tabuleiro, e cada gota cai no pixel da arte em qualquer zoom (mudou na fase 02, antes eram partículas) |
 | O tempo fica entre o mapa e o `DayLightLayer`, e o relâmpago depois dele | A noite escurece a chuva junto com o mapa, e o relâmpago clareia a noite |
-| Na luta, o mesmo desenho, mais leve, e um selo na barra de cima: "Chuva · Água +5%" | O jogador precisa saber do bônus sem ler o manual |
+| Na luta, o mesmo desenho, mais leve, e um selo no canto de cima à direita do tabuleiro: "Chuva · Água +5%" | O jogador precisa saber do bônus sem ler o manual. Fora da barra de cima, para não apertar o cartão do inimigo (mudou na fase 04) |
 | Na HUD de Explorar, o ícone do tempo vai no lugar do "brilho", ao lado da parte do dia | O protótipo já tinha esse espaço |
 | A ilha da Home mostra o tempo traduzido pela Planície | A Home é o mesmo mundo, e a ilha não tem um hexágono do Domador |
-| O F4 ganha forçar um tempo e a força dele, só na tela; o F3 ganha forçar o tempo da próxima luta | Para testar sem esperar até 20 minutos |
+| O F4 ganha forçar um tempo e a força dele; o tempo forçado vale também na próxima luta de Explorar, com as rotas de teste ligadas | Para testar sem esperar até 20 minutos. Um lugar só para forçar, no lugar do F3 (mudou na fase 04) |
 | O editor de ilhas (F2) fica sem tempo | Para editar, o dono precisa ver a arte como ela é, como no dia e na noite |
 
 ## Fora do escopo
@@ -84,9 +84,9 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | 01-world-weather | Os tempos no catálogo, a conta do tempo no servidor, a rota e o autoload `WorldWeather` no jogo, com o forçar do F4 | rascunho |
-| 2 | 02-sky-layers | As nuvens com a sombra, o sol e a neblina por cima de Explorar e da Home, e o ícone na HUD | rascunho |
-| 3 | 03-falling-weather | A chuva com as gotas, a tempestade com o relâmpago, a neve, a ventania e a tempestade de areia | rascunho |
-| 4 | 04-battle-weather | O tempo preso na luta de Explorar, o +5% no dano, o desenho leve no tabuleiro e o selo | rascunho |
+| 1 | [01-world-weather](01-world-weather.md) | Os tempos no catálogo, a conta do tempo no servidor, a rota e o autoload `WorldWeather` no jogo, com o forçar do F4 | concluída (falta o dono conferir) |
+| 2 | [02-sky-layers](02-sky-layers.md) | As nuvens com a sombra, o sol e a neblina por cima de Explorar e da Home, e o ícone na HUD | concluída (falta o dono conferir) |
+| 3 | [03-falling-weather](03-falling-weather.md) | A chuva com as gotas, a tempestade com o relâmpago, a neve, a ventania e a tempestade de areia | concluída (falta o dono conferir) |
+| 4 | [04-battle-weather](04-battle-weather.md) | O tempo preso na luta de Explorar, o +5% no dano, o desenho leve no tabuleiro e o selo | concluída (falta o dono conferir) |
 
 O desenho que as fases compartilham está no [architecture.md](architecture.md). As specs de cada fase são escritas quando a fase começa.

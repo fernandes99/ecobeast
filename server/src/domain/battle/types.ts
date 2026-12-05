@@ -96,6 +96,13 @@ export interface BattleItem extends UsableItem {
   captureBonus: number | null;
 }
 
+/** O tempo preso no começo de uma luta de Explorar (weather/04). */
+export interface BattleWeather {
+  id: number;
+  elementId: number | null;
+  bonusPercent: number;
+}
+
 export interface BattleCatalog {
   skills: Map<number, BattleSkill>;
   efficacy: Map<string, number>;
@@ -104,6 +111,8 @@ export interface BattleCatalog {
   captureRates: Map<number, number>;
   xpYields: Map<number, number>;
   groundEffects: Map<number, BattleGroundEffect>;
+  /** O tempo desta luta; ausente fora de Explorar. Fica com a luta até o fim. */
+  weather?: BattleWeather | null;
 }
 
 export type BattlePhase = 'choose_action' | 'choose_next' | 'ended';

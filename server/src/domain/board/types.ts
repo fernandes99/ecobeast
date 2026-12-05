@@ -1,5 +1,6 @@
 import type {
   BattleState,
+  BattleWeather,
   SideSlug,
   Spot,
   TurnContext,
@@ -41,6 +42,8 @@ export interface BoardState extends BattleState {
   freeSkills?: boolean;
   /** Luta de teste da Técnica: os inimigos só passam a vez. */
   idleEnemies?: boolean;
+  /** O tempo preso no começo (weather/04), o mesmo do `BattleCatalog.weather`. */
+  weather?: BattleWeather | null;
 }
 
 export interface BoardContext extends TurnContext {

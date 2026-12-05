@@ -82,6 +82,16 @@ export class StartWildBodyDto {
   @IsOptional()
   @IsBoolean({ message: INVALID_POSITION })
   god?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Depuração: o tempo da luta (`weathers`) no lugar do tempo do hexágono ' +
+      '(weather/04). Só vale com `ENABLE_TEST_BATTLE` ligada; sem ela, é ignorado.',
+    example: 4,
+  })
+  @IsOptional()
+  @IsInt({ message: INVALID_POSITION })
+  debug_weather_id?: number;
 }
 
 export class EnemyCreatureDto {

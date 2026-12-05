@@ -102,6 +102,35 @@ const TABLES := {
 		"key": ["id"],
 		"columns": {"id": ID, "slug": SLUG, "name": TEXT, "start_minute": {"type": "int", "unique": true, "min": 0, "max": 1439}},
 	},
+	"weathers": {
+		"key": ["id"],
+		"columns": {
+			"id": ID,
+			"slug": SLUG,
+			"name": TEXT,
+			"element_id": {"type": "int", "nullable": true, "fk": "elements"},
+			"bonus_percent": {"type": "int", "min": 0, "max": 100},
+			"night_weather_id": {"type": "int", "nullable": true, "fk": "weathers"},
+			"min_seconds": {"type": "int", "min": 120},
+			"max_seconds": {"type": "int", "min": 120},
+		},
+	},
+	"weather_transitions": {
+		"key": ["from_weather_id", "to_weather_id"],
+		"columns": {
+			"from_weather_id": {"type": "int", "fk": "weathers"},
+			"to_weather_id": {"type": "int", "fk": "weathers"},
+			"weight": {"type": "int", "min": 1},
+		},
+	},
+	"weather_biome_variants": {
+		"key": ["weather_id", "biome_id"],
+		"columns": {
+			"weather_id": {"type": "int", "fk": "weathers"},
+			"biome_id": {"type": "int", "fk": "biomes"},
+			"shown_weather_id": {"type": "int", "fk": "weathers"},
+		},
+	},
 	"counters": {
 		"key": ["id"],
 		"columns": {"id": ID, "slug": SLUG, "name": TEXT, "subject": {"type": "string", "values": COUNTER_SUBJECTS}},
@@ -437,7 +466,7 @@ const TABLES := {
 			"stages": {"type": "int", "nullable": true, "min": -6, "max": 6},
 			"percent": {"type": "int", "nullable": true, "min": 1, "max": 100},
 			"value": {"type": "int", "nullable": true, "min": 1},
-			"weather_id": {"type": "int", "nullable": true, "fk_future": "weathers"},
+			"weather_id": {"type": "int", "nullable": true, "fk": "weathers"},
 			"min_turns": {"type": "int", "nullable": true, "min": 1},
 		},
 	},

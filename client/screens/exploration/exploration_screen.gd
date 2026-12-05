@@ -148,6 +148,7 @@ var _followers: Array[NpcSprite] = []
 var _trail: Array[Vector2i] = []
 var _teleporting := false
 var _debug_panel := ExplorationDebugPanel.new()
+var _weather := WeatherLayer.new()
 var _quest_tracker := QuestTracker.new()
 var _quest_list := QuestListPanel.new()
 var _quest_timer := Timer.new()
@@ -210,6 +211,7 @@ func _ready() -> void:
 	_sync_timer.timeout.connect(Session.send_island_discoveries)
 	add_child(_sync_timer)
 	_build_debug_panel()
+	_build_weather()
 	_build_quests()
 	_greeting.tapped.connect(_on_greeting_tapped)
 	_build_story()
@@ -219,6 +221,7 @@ func _ready() -> void:
 	add_child(_gate)
 	visibility_changed.connect(_on_visibility_changed)
 	WorldClock.sync()
+	WorldWeather.sync()
 	_begin()
 
 
@@ -892,6 +895,9 @@ func _show_island() -> void:
 func _show_biome() -> void:
 	var tile := _map.tile_at(_player_coord) if _map != null else null
 	_plates.set_biome(tile.biome if tile != null else "")
+	if tile != null:
+		_weather.biome = tile.biome
+		_plates.set_weather_biome(tile.biome)
 
 
 func _open_island_map() -> void:
@@ -1407,6 +1413,15 @@ func _toggle_whole_map() -> void:
 	_fit_view()
 
 
+## O tempo entre o mapa e o filtro da hora, e o relâmpago depois dele (weather/02).
+func _build_weather() -> void:
+	_map_area.add_child(_weather)
+	_map_area.move_child(_weather, _day_light.get_index())
+	_map_area.add_child(_weather.flash)
+	_map_area.move_child(_weather.flash, _day_light.get_index() + 1)
+	_weather.snap()
+
+
 func _build_debug_panel() -> void:
 	_debug_panel.hide()
 	var column := _top_row.get_parent()
@@ -1620,6 +1635,8 @@ func _fit_view() -> void:
 func _sync_view_layers() -> void:
 	_building_names.set_view(_map_view.position, _map_view.pixel_scale())
 	_day_light.set_view(_map_view.position, _map_view.pixel_scale().x)
+	_weather.set_view(_map_view.position, _map_view.pixel_scale().x)
+	_weather.set_player(_player_art_point())
 	_fog.set_view(_map_view.position, _map_view.pixel_scale().x)
 	_refresh_lights()
 

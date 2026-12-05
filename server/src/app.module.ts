@@ -24,6 +24,7 @@ import { RankedModule } from './ranked/ranked.module.js';
 import { GroundItemsModule } from './ground-items/ground-items.module.js';
 import { StoryModule } from './story/story.module.js';
 import { TeamModule } from './team/team.module.js';
+import { WeatherModule } from './weather/weather.module.js';
 import { WorldClockModule } from './world-clock/world-clock.module.js';
 
 @Module({
@@ -56,6 +57,7 @@ import { WorldClockModule } from './world-clock/world-clock.module.js';
     IslandsModule,
     InteriorsModule,
     WorldClockModule,
+    WeatherModule,
     StoryModule,
     QuestsModule,
     GroundItemsModule,

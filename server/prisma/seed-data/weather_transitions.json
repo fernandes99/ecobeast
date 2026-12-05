@@ -1,0 +1,18 @@
+[
+	{ "from_weather_id": 1, "to_weather_id": 2, "weight": 40 },
+	{ "from_weather_id": 1, "to_weather_id": 3, "weight": 35 },
+	{ "from_weather_id": 1, "to_weather_id": 8, "weight": 15 },
+	{ "from_weather_id": 1, "to_weather_id": 7, "weight": 10 },
+	{ "from_weather_id": 2, "to_weather_id": 1, "weight": 35 },
+	{ "from_weather_id": 2, "to_weather_id": 4, "weight": 40 },
+	{ "from_weather_id": 2, "to_weather_id": 7, "weight": 15 },
+	{ "from_weather_id": 2, "to_weather_id": 8, "weight": 10 },
+	{ "from_weather_id": 3, "to_weather_id": 1, "weight": 100 },
+	{ "from_weather_id": 4, "to_weather_id": 2, "weight": 70 },
+	{ "from_weather_id": 4, "to_weather_id": 5, "weight": 30 },
+	{ "from_weather_id": 5, "to_weather_id": 4, "weight": 100 },
+	{ "from_weather_id": 7, "to_weather_id": 1, "weight": 50 },
+	{ "from_weather_id": 7, "to_weather_id": 2, "weight": 50 },
+	{ "from_weather_id": 8, "to_weather_id": 1, "weight": 60 },
+	{ "from_weather_id": 8, "to_weather_id": 2, "weight": 40 }
+]

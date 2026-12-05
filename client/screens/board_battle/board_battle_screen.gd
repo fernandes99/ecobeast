@@ -156,6 +156,7 @@ var _opening_tween: Tween
 @onready var _enemy_card: BoardCreatureCard = %EnemyCard
 @onready var _player_card: BoardCreatureCard = %PlayerCard
 @onready var _board_area: Control = %BoardArea
+var _weather_badge := WeatherBadge.new()
 @onready var _board_layer: Control = %BoardLayer
 @onready var _board: BoardView = %Board
 @onready var _message: Label = %Message
@@ -235,6 +236,9 @@ func _ready() -> void:
 	_pinch.pinch_started.connect(_on_pinch_started)
 	_pinch.pinched.connect(_on_pinched)
 	_board_area.item_rect_changed.connect(_fit_board)
+	_board_area.add_child(_weather_badge)
+	_weather_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_weather_badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_next_panel.chosen.connect(_on_creature_chosen)
 	_set_busy(true)
 	_begin()
@@ -394,6 +398,8 @@ func _begin() -> void:
 		if room.ok:
 			_board.set_room(room.data)
 	_board.set_board(turn.view.board_cells, _biome, _height, _zone)
+	_board.set_weather(turn.view.weather_id)
+	_weather_badge.set_weather(turn.view.weather_id, turn.view.weather_element_id, turn.view.weather_bonus)
 	_frame_cells(turn.view.player_cells.values())
 	_opening_pending = true
 	BattleIntro.reveal()

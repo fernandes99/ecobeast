@@ -38,10 +38,10 @@ describe('restrições do banco (e2e)', () => {
     expect(rows.map((row) => row.table_name)).toEqual([]);
   });
 
-  it('as 116 tabelas e o histórico de migrations ficam no schema ecobeasts', async () => {
+  it('as 119 tabelas e o histórico de migrations ficam no schema ecobeasts', async () => {
     const rows = await prisma.$queryRaw<{ n: number }[]>`
       SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema = 'ecobeasts'`;
-    expect(rows[0].n).toBe(116);
+    expect(rows[0].n).toBe(119);
   });
 
   it('recusa uma marca que muda um atributo em 0 estágio (puffcoo-line)', async () => {
@@ -81,6 +81,45 @@ describe('restrições do banco (e2e)', () => {
       });
     });
     expectRejected(result, 'player_counters_value_check');
+  });
+
+  it('recusa um tempo com bônus e sem Elemento (weather)', async () => {
+    const result = await attempt(prisma, async (tx) => {
+      await tx.weather.create({
+        data: {
+          slug: 'zz_teste',
+          name: 'Teste',
+          bonusPercent: 5,
+          minSeconds: 300,
+          maxSeconds: 600,
+        },
+      });
+    });
+    expectRejected(result, 'weathers_bonus_percent_check');
+  });
+
+  it('recusa um tempo que dura menos que a troca (weather)', async () => {
+    const result = await attempt(prisma, async (tx) => {
+      await tx.weather.create({
+        data: {
+          slug: 'zz_teste',
+          name: 'Teste',
+          bonusPercent: 0,
+          minSeconds: 60,
+          maxSeconds: 600,
+        },
+      });
+    });
+    expectRejected(result, 'weathers_min_seconds_check');
+  });
+
+  it('recusa uma transição de um tempo para ele mesmo (weather)', async () => {
+    const result = await attempt(prisma, async (tx) => {
+      await tx.weatherTransition.create({
+        data: { fromWeatherId: 1, toWeatherId: 1, weight: 1 },
+      });
+    });
+    expectRejected(result, 'weather_transitions_distinct_check');
   });
 
   it('recusa uma parte do dia que começa depois do minuto 1439 (day-night)', async () => {

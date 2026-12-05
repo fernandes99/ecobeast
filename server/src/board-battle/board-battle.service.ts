@@ -24,7 +24,13 @@ import {
 import { CodexService } from '../codex/codex.service.js';
 import { secureRandom } from '../common/secure-random.js';
 import { Env } from '../config/env.js';
-import type { BattleEvent, Opponent } from '../domain/battle/types.js';
+import type {
+  BattleEvent,
+  BattleWeather,
+  Opponent,
+} from '../domain/battle/types.js';
+import { dayPhaseAt, minuteOfDay } from '../domain/world-clock/world-clock.js';
+import { WeatherService } from '../weather/weather.service.js';
 import { enemySpeciesEntered } from '../domain/codex/codex.js';
 import {
   applyBoardVez,
@@ -139,6 +145,8 @@ interface BeginOptions {
   ranked?: { matchId: string } | null;
   /** A sala com campo de luta, que dá o tabuleiro fixo (arena-field/01). */
   room?: RoomPlace | null;
+  /** O tempo preso no começo, só nas lutas de Explorar (weather/04). */
+  weather?: BattleWeather | null;
 }
 
 interface RoomPlace {
@@ -186,6 +194,7 @@ export class BoardBattleService {
     private readonly config: ConfigService<Env, true>,
     private readonly islandTamers: IslandTamersService,
     private readonly ranked: RankedService,
+    private readonly weather: WeatherService,
   ) {}
 
   async start(
@@ -245,6 +254,7 @@ export class BoardBattleService {
     userId: string,
     position: HexCoord,
     god = false,
+    debugWeatherId: number | null = null,
   ): Promise<BoardBattleResponseDto> {
     const team = await this.records.loadTeam(userId);
     const spawn = this.records.takeSpawn(userId, position);
@@ -252,6 +262,7 @@ export class BoardBattleService {
     return {
       ...(await this.begin(userId, team, [enemy], {
         godMode: this.godMode(god),
+        weather: await this.exploreWeather(userId, debugWeatherId),
       })),
       spawn_id: spawn.id,
     };
@@ -261,6 +272,7 @@ export class BoardBattleService {
     userId: string,
     position: HexCoord,
     god = false,
+    debugWeatherId: number | null = null,
   ): Promise<BoardBattleResponseDto> {
     const team = await this.records.loadTeam(userId);
     const tamer = this.records.takeTamer(userId, position);
@@ -268,6 +280,7 @@ export class BoardBattleService {
     return {
       ...(await this.begin(userId, team, enemies, {
         godMode: this.godMode(god),
+        weather: await this.exploreWeather(userId, debugWeatherId),
         slots: tamer.size,
         opponent: 'tamer',
         tamer: { nameId: tamer.nameId, source: 'map' },
@@ -281,6 +294,7 @@ export class BoardBattleService {
     userId: string,
     npcId: number,
     god = false,
+    debugWeatherId: number | null = null,
   ): Promise<BoardBattleResponseDto> {
     const team = await this.records.loadTeam(userId);
     const islandId = this.records.currentIslandId(userId);
@@ -291,8 +305,10 @@ export class BoardBattleService {
     if (!tamer) throw new ConflictException(NO_ISLAND_TAMER);
     await this.checkLevelCap(team, tamer.arena?.levelCap ?? null);
     const enemies = await this.tamerTeam(tamer.team);
+    const room = await this.npcRoom(npcId);
     return this.begin(userId, team, enemies, {
       godMode: this.godMode(god),
+      weather: room ? null : await this.exploreWeather(userId, debugWeatherId),
       slots: tamer.size,
       opponent: 'tamer',
       tamer: {
@@ -306,7 +322,7 @@ export class BoardBattleService {
         },
       },
       arenaMarks: tamer.arena?.marks ?? [],
-      room: await this.npcRoom(npcId),
+      room,
     });
   }
 
@@ -556,6 +572,34 @@ export class BoardBattleService {
     }
   }
 
+  /**
+   * O tempo que aparece no hexágono do Domador agora (weather/04), ou o pedido pela
+   * depuração com `ENABLE_TEST_BATTLE` ligada. Fora de uma exploração, nenhum.
+   */
+  private async exploreWeather(
+    userId: string,
+    debugWeatherId: number | null,
+  ): Promise<BattleWeather | null> {
+    const biome = this.records.weatherBiomeAt(userId);
+    if (biome === null) return null;
+    const now = Date.now();
+    let row;
+    if (debugWeatherId !== null && this.godMode(true)) {
+      row = (await this.weather.table()).weathers.get(debugWeatherId) ?? null;
+    } else {
+      const phases = await this.prisma.dayPhase.findMany();
+      const phase = dayPhaseAt(minuteOfDay(now), phases);
+      row = await this.weather.shownAt(now, biome, phase.slug);
+    }
+    return (
+      row && {
+        id: row.id,
+        elementId: row.elementId,
+        bonusPercent: row.bonusPercent,
+      }
+    );
+  }
+
   private godMode(requested: boolean): boolean {
     return requested && this.config.get('ENABLE_TEST_BATTLE', { infer: true });
   }
@@ -621,6 +665,7 @@ export class BoardBattleService {
       arenaMarks = [],
       ranked = null,
       room = null,
+      weather = null,
     }: BeginOptions = {},
   ): Promise<BoardBattleResponseDto> {
     if (!sandbox && tamer?.source !== 'league') {
@@ -628,7 +673,7 @@ export class BoardBattleService {
         where: { playerId: userId },
       });
     }
-    const catalog = await loadBattleCatalog(this.prisma);
+    const catalog = { ...(await loadBattleCatalog(this.prisma)), weather };
     const board = room
       ? fieldBoard(room.field, room.interiorId)
       : rollBoard(slots, secureRandom);
@@ -655,6 +700,7 @@ export class BoardBattleService {
         marks: arenaMarkCells(board, arenaMarks, secureRandom, sides),
       },
     );
+    state.weather = weather;
     const wilds = enemies.flatMap(({ creature, statIds }) =>
       creature && statIds ? [{ creature, statIds }] : [],
     );

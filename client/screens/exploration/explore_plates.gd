@@ -7,6 +7,7 @@ extends VBoxContainer
 const ICON_SIDE := 32
 const BIOME_ICON := "res://assets/ui/biomes/%s.png"
 const PHASE_ICON := "res://assets/ui/day_phases/%s.png"
+const WEATHER_ICON := "res://assets/weather/%s.png"
 const SEPARATOR := "|"
 const NAME_FONT := 26
 const TIME_FONT := 20
@@ -21,6 +22,11 @@ var _time_plate := PanelContainer.new()
 var _phase_icon := PixelArtRect.new()
 var _clock := Label.new()
 var _phase_name := Label.new()
+var _weather_separator := Label.new()
+var _weather_icon := PixelArtRect.new()
+var _weather_name := Label.new()
+var _weather_biome := "temperate"
+var _weather_id := 0
 var _timer := Timer.new()
 var _biome := ""
 static var _names: Dictionary[String, String] = {}
@@ -47,14 +53,23 @@ func _init() -> void:
 	time_row.add_child(separator)
 	_text(_phase_name, TIME_FONT, &"BoldLabel")
 	time_row.add_child(_phase_name)
+	_weather_separator.text = SEPARATOR
+	_text(_weather_separator, TIME_FONT, &"SecondaryLabel")
+	time_row.add_child(_weather_separator)
+	_icon_rect(_weather_icon)
+	time_row.add_child(_weather_icon)
+	_text(_weather_name, TIME_FONT, &"BoldLabel")
+	time_row.add_child(_weather_name)
 	_timer.wait_time = 1.0
 	_timer.timeout.connect(_show_clock)
+	_timer.timeout.connect(_show_weather)
 	add_child(_timer)
 
 
 func _ready() -> void:
 	WorldClock.phase_changed.connect(_show_phase)
 	_show_phase(WorldClock.phase())
+	_show_weather()
 	_timer.start()
 
 
@@ -82,6 +97,28 @@ func set_biome(slug: String) -> void:
 	_biome_icon.texture = load(path) as Texture2D if ResourceLoader.exists(path) else null
 	_biome_icon.visible = _biome_icon.texture != null
 	_biome_name.text = biome_name(slug)
+
+
+## O bioma do hexágono do Domador, que traduz o tempo (weather/02).
+func set_weather_biome(slug: String) -> void:
+	_weather_biome = slug
+	_show_weather()
+
+
+## O tempo mais forte que aparece agora, no lugar do "brilho" do protótipo.
+func _show_weather() -> void:
+	var weather := GameData.get_weather(WorldWeather.shown_id(_weather_biome))
+	var id := weather.id if weather != null else 0
+	if id == _weather_id:
+		return
+	_weather_id = id
+	for node: Control in [_weather_separator, _weather_icon, _weather_name] as Array[Control]:
+		node.visible = weather != null
+	if weather == null:
+		return
+	var path := WEATHER_ICON % weather.slug
+	_weather_icon.texture = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	_weather_name.text = weather.name
 
 
 static func biome_name(slug: String) -> String:

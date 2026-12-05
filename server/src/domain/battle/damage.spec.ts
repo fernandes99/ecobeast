@@ -221,3 +221,54 @@ describe('Encharcado (field-effects/01)', () => {
     ).toBe(damage({ attacker: big, defender: big }));
   });
 });
+
+describe('o tempo da luta (weather/04)', () => {
+  const big = {
+    stats: { hp: 200, atk: 100, def: 50, sp_atk: 100, sp_def: 50, spd: 50 },
+    level: 50,
+    elementIds: [INSTINCT],
+  };
+  const water = { elementId: WATER, elementSlug: 'water', power: 80 };
+  const rain = {
+    ...makeCatalog(),
+    weather: { id: 4, elementId: WATER, bonusPercent: 5 },
+  };
+
+  it('a Técnica do Elemento do tempo tira 5% a mais', () => {
+    const dry = damage({
+      skill: water,
+      attacker: big,
+      defender: big,
+      randomFactor: 1,
+    });
+    const wet = damage({
+      skill: water,
+      attacker: big,
+      defender: big,
+      catalog: rain,
+      randomFactor: 1,
+    });
+    expect(wet).toBeGreaterThan(dry);
+    expect(Math.abs(wet - dry * 1.05)).toBeLessThan(1);
+  });
+
+  it('as Técnicas de outro Elemento e sem Elemento não mudam', () => {
+    expect(damage({ attacker: big, defender: big, catalog: rain })).toBe(
+      damage({ attacker: big, defender: big }),
+    );
+    const plain = { elementId: null, elementSlug: null, power: 80 };
+    expect(
+      damage({ skill: plain, attacker: big, defender: big, catalog: rain }),
+    ).toBe(damage({ skill: plain, attacker: big, defender: big }));
+  });
+
+  it('sem tempo, ou com tempo sem Elemento, vale 1', () => {
+    const cloudy = {
+      ...makeCatalog(),
+      weather: { id: 2, elementId: null, bonusPercent: 0 },
+    };
+    expect(
+      damage({ skill: water, attacker: big, defender: big, catalog: cloudy }),
+    ).toBe(damage({ skill: water, attacker: big, defender: big }));
+  });
+});

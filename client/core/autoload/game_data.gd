@@ -112,6 +112,14 @@ func get_day_phases() -> Array[DayPhase]:
 	return catalog.get_day_phases()
 
 
+func get_weather(id: int) -> Weather:
+	return catalog.get_weather(id)
+
+
+func weather_variant(weather_id: int, biome_slug: String) -> int:
+	return catalog.weather_variant(weather_id, biome_slug)
+
+
 func counter_id(slug: String) -> int:
 	return catalog.get_counter_id(slug)
 

@@ -457,6 +457,35 @@ export class StartIslandTamerBodyDto {
   @IsOptional()
   @IsBoolean({ message: INVALID_ISLAND_TAMER })
   god?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Depuração: o tempo da luta (`weathers`) no lugar do tempo do hexágono ' +
+      '(weather/04). Só vale com `ENABLE_TEST_BATTLE` ligada; sem ela, é ignorado.',
+    example: 4,
+  })
+  @IsOptional()
+  @IsInt({ message: INVALID_ISLAND_TAMER })
+  debug_weather_id?: number;
+}
+
+export class BattleWeatherDto {
+  @ApiProperty({ description: 'O tempo (`weathers`).', example: 4 })
+  id: number;
+
+  @ApiProperty({
+    description: 'O Elemento que ganha o bônus, ou nulo.',
+    example: 2,
+    nullable: true,
+    type: Number,
+  })
+  element_id: number | null;
+
+  @ApiProperty({
+    description: 'O bônus no dano das Técnicas do Elemento, em %.',
+    example: 5,
+  })
+  bonus_percent: number;
 }
 
 export class BoardBattleDto extends BattleDto {
@@ -488,6 +517,15 @@ export class BoardBattleDto extends BattleDto {
     nullable: true,
   })
   tamer: BattleTamerDto | null;
+
+  @ApiProperty({
+    description:
+      'O tempo preso no começo da luta (weather/04): só nas lutas de Explorar fora das ' +
+      'salas; nulo nas outras.',
+    type: () => BattleWeatherDto,
+    nullable: true,
+  })
+  weather: BattleWeatherDto | null;
 }
 
 export class BoardBattleResponseDto {

@@ -19,6 +19,8 @@ export interface StoredExploration {
   /** Os biomas do mapa e o último crédito de hexágonos andados (player-stats/02). */
   biomeIds: Set<number>;
   hexesCreditedAt: number;
+  /** O bioma dos hexágonos que traduzem o tempo, pela chave `q,r` (weather/01). */
+  weatherBiomes?: Map<string, string>;
   /** Os itens do chão que voltam, já pegos nesta entrada (auralis/09). */
   pickedItemKeys?: Set<number>;
 }

@@ -25,6 +25,8 @@ var _ground_effects: Dictionary = {}  # id -> GroundEffect
 var _item_list: Array[Item] = []
 var _item_categories: Array[ItemCategory] = []
 var _day_phases: Array[DayPhase] = []
+var _weathers: Dictionary = {}          # id -> Weather
+var _weather_variants: Dictionary = {}  # "id:bioma" -> id do tempo que aparece
 var _counter_ids: Dictionary[String, int] = {}
 
 
@@ -174,6 +176,16 @@ func get_day_phases() -> Array[DayPhase]:
 	return _day_phases
 
 
+## O tempo pelo id, ou null (weather/01).
+func get_weather(id: int) -> Weather:
+	return _weathers.get(id)
+
+
+## O tempo que aparece no bioma de `biomes` no lugar de `weather_id`, ou o próprio.
+func weather_variant(weather_id: int, biome_slug: String) -> int:
+	return _weather_variants.get("%d:%s" % [weather_id, biome_slug], weather_id)
+
+
 func get_counter_id(slug: String) -> int:
 	return _counter_ids.get(slug, 0)
 
@@ -287,6 +299,8 @@ func _clear() -> void:
 	_item_list.clear()
 	_item_categories.clear()
 	_day_phases.clear()
+	_weathers.clear()
+	_weather_variants.clear()
 	_counter_ids.clear()
 
 
@@ -333,6 +347,11 @@ func _build() -> void:
 		_item_categories.append(ItemCategory.from_row(row))
 	for row: Dictionary in _sorted(_rows("day_phases"), "start_minute"):
 		_day_phases.append(DayPhase.from_row(row))
+	for row: Dictionary in _rows("weathers"):
+		_weathers[row["id"]] = Weather.from_row(row)
+	for row: Dictionary in _rows("weather_biome_variants"):
+		var biome: Dictionary = _rows_by_id["biomes"].get(row["biome_id"], {})
+		_weather_variants["%d:%s" % [row["weather_id"], biome.get("slug", "")]] = row["shown_weather_id"]
 	for row: Dictionary in _rows("counters"):
 		var counter := Counter.from_row(row)
 		_counter_ids[counter.slug] = counter.id

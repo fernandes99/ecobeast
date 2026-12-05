@@ -133,9 +133,9 @@ O jogo nunca recebe uma hora do celular nem a manda. Ele recebe quanto do tempo 
 
 ## O desenho
 
-> **Partícula** é um ponto que o Godot cria, move e apaga sozinho, aos milhares, como gotas de chuva. O `GPUParticles2D` faz isso na placa de vídeo; o `CPUParticles2D` faz no processador. A fase escolhe o que roda melhor no renderizador `mobile`.
+> **Shader** é um programinha que roda na placa de vídeo para cada pixel do retângulo. Aqui ele calcula, pixel a pixel, se ali passa uma nuvem, uma gota ou um floco, sem criar um nó para cada gota.
 
-Cada tempo é uma receita de ingredientes, cada um de 0 a 1, numa tabela do jogo, `WeatherLook.PRESETS`. Ela não fica no catálogo porque é ajuste de visual, sem regra de jogo, como as `KEYFRAMES` da luz. O desenho de agora é a soma das receitas, cada uma multiplicada pela força do seu tempo:
+Tudo é desenhado por um shader só (`ui/components/weather.gdshader`), num `ColorRect`, o `WeatherLayer`. Cada tempo é uma receita de ingredientes, cada um de 0 a 1, numa tabela do jogo, `WeatherLayer.PRESETS`. Ela não fica no catálogo porque é ajuste de visual, sem regra de jogo, como as `KEYFRAMES` da luz. O desenho de agora é a soma das receitas, cada uma multiplicada pela força do seu tempo:
 
 | Ingrediente | Como aparece |
 | --- | --- |
@@ -157,17 +157,18 @@ Como as receitas se somam, Nublado → Chuva não apaga as nuvens para depois ac
 
 ```
 MapView (o mapa)
-WeatherLayer      ← sombras das nuvens, névoa, tom do sol e da areia (shader)
-                  ← chuva, respingos, neve, folhas, areia (partículas)
-                  ← nuvens translúcidas (shader)
+WeatherLayer      ← um shader, de baixo para cima: o tom do sol e da areia, as sombras das
+                    nuvens, os respingos e a chuva, a neve, as folhas, a areia, as nuvens e a névoa
 DayLightLayer     (a noite escurece tudo acima, inclusive a chuva)
-WeatherFlash      ← o clarão do relâmpago
+flash             ← o clarão do relâmpago, um ColorRect que soma luz
 BuildingNames e a UI
 ```
 
 - O shader segue o pixel da arte como o `DayLightLayer` (`art_origin`, `art_scale`), para as nuvens e a névoa andarem em degraus de pixel em qualquer zoom.
 - As nuvens e a sombra andam devagar com o vento, presas ao mapa e não à tela, para não parecerem coladas na câmera.
 - Com todos os ingredientes em 0, o `WeatherLayer` fica `visible = false`.
+- O shader só mistura por cima, sem ler a tela, porque o `DayLightLayer` lê a tela e precisa vir depois.
+- O ruído usa um hash sem seno: o seno de números grandes perde precisão na placa de vídeo e desenha as nuvens em blocos.
 - **Na Home:** as mesmas camadas por cima da ilha, traduzidas pela Planície.
 - **Na luta:** as mesmas camadas por cima do tabuleiro, antes do filtro da hora e da UI do tabuleiro, com os ingredientes pela metade e sem a névoa grossa (`fog` no máximo 0,3). A barra de HP, os chips e os números de dano ficam por cima, como na noite.
 
@@ -177,8 +178,8 @@ BuildingNames e a UI
 - As outras lutas (Arena, Liga, Glória, Desafiar, teste, Testar técnica) guardam `weather_id = null`.
 - A resposta da luta traz `weather`: `{ "id", "element_id", "bonus_percent" }` ou `null`.
 - **O dano:** em `calculateDamage`, o fator `others` ganha `weatherMultiplier`: `1 + bonus_percent / 100` quando o Elemento da Técnica é o `element_id` do tempo, e 1 nos outros casos. Vale para qualquer lado.
-- **O F3** força o tempo da próxima luta, com a mesma chave de ambiente das rotas de teste (`ENABLE_TEST_BATTLE`).
-- **O selo** fica na barra de cima da luta: o ícone, o nome e o bônus ("Chuva · Água +5%"). Sem tempo ou com Limpo e Nublado, o selo some.
+- **Forçar:** o tempo forçado no F4 vai no corpo da luta (`debug_weather_id`), e o servidor só o aceita com a mesma chave de ambiente das rotas de teste (`ENABLE_TEST_BATTLE`).
+- **O selo** fica no canto de cima à direita do tabuleiro, logo abaixo do cartão do inimigo: o ícone, o nome e o bônus na cor do Elemento ("Chuva · Água +5%"). Sem tempo ou com Limpo e Nublado, o selo some.
 
 ## Os ícones
 

@@ -147,6 +147,7 @@ export class BoardBattleController {
       userId,
       { q: body.q, r: body.r },
       body.god === true,
+      body.debug_weather_id ?? null,
     );
   }
 
@@ -178,6 +179,7 @@ export class BoardBattleController {
       userId,
       { q: body.q, r: body.r },
       body.god === true,
+      body.debug_weather_id ?? null,
     );
   }
 
@@ -211,6 +213,7 @@ export class BoardBattleController {
       userId,
       body.npc_id,
       body.god === true,
+      body.debug_weather_id ?? null,
     );
   }
 

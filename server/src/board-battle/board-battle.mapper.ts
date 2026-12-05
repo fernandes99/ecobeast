@@ -43,6 +43,13 @@ export function toBoardBattleDto(
       source: tamer.source,
       name: tamer.name ?? null,
     },
+    weather: state.weather
+      ? {
+          id: state.weather.id,
+          element_id: state.weather.elementId,
+          bonus_percent: state.weather.bonusPercent,
+        }
+      : null,
   };
 }
 

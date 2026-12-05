@@ -28,7 +28,7 @@ import type {
   BattleState,
   Combatant,
 } from '../domain/battle/types.js';
-import type { HexCoord } from '../domain/exploration/hex.js';
+import { type HexCoord, hexKey } from '../domain/exploration/hex.js';
 import type { MapSpawn } from '../domain/exploration/spawns.js';
 import type { MapTamer } from '../domain/tamers/tamers.js';
 import {
@@ -75,6 +75,8 @@ import {
   toEnemyCombatant,
 } from './battle.mapper.js';
 import type { BattleTamer, WildCreature } from './battle.store.js';
+
+const DEFAULT_WEATHER_BIOME = 'temperate';
 
 const NO_PLAYER = 'Crie seu Domador primeiro.';
 const NO_HEALTHY_CREATURE = 'Cure sua equipe no Refúgio.';
@@ -316,6 +318,19 @@ export class BattleRecordsService {
       milestones,
       league,
     };
+  }
+
+  /**
+   * O bioma do mapa no hexágono do Domador que traduz o tempo (weather/04): a Planície
+   * quando o hexágono não muda o tempo, ou nulo sem exploração.
+   */
+  weatherBiomeAt(userId: string): string | null {
+    const exploration = this.explorations.get(userId);
+    if (!exploration) return null;
+    return (
+      exploration.weatherBiomes?.get(hexKey(exploration.position)) ??
+      DEFAULT_WEATHER_BIOME
+    );
   }
 
   /** A ilha da exploração guardada; nula no mapa sorteado ou sem exploração. */

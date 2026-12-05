@@ -106,6 +106,8 @@ class Walker:
 
 
 var _view := HexMapView.new()
+## O tempo do mundo por cima da ilha, traduzido pela Planície (weather/02).
+var _weather := WeatherLayer.new()
 var _map := HubMap.new()
 var _tamer := Walker.new()
 var _creature := Walker.new()
@@ -127,6 +129,10 @@ func _ready() -> void:
 	_view.zoom_level = ZOOM
 	_view.set_map(_map)
 	_view.build_all_rows()
+	_weather.biome = LAND_BIOME
+	add_child(_weather)
+	add_child(_weather.flash)
+	_weather.snap()
 	_tamer.coord = TAMER_START
 	_creature.coord = CREATURE_START
 	_build_spot()
@@ -573,6 +579,7 @@ func _follow_camera(delta: float, snap: bool) -> void:
 	if placed != _view.position:
 		_view.position = placed
 		moved.emit()
+	_weather.set_view(_view.position, art_scale)
 
 
 ## `before` e `after` são quanto da tela fica antes e depois do foco, em pixels da arte.

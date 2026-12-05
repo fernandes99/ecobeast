@@ -4,6 +4,7 @@ import { CountersModule } from '../counters/counters.module.js';
 import { GroundItemsModule } from '../ground-items/ground-items.module.js';
 import { IslandsModule } from '../islands/islands.module.js';
 import { QuestsModule } from '../quests/quests.module.js';
+import { WeatherModule } from '../weather/weather.module.js';
 import { ExplorationController } from './exploration.controller.js';
 import { ExplorationService } from './exploration.service.js';
 import { ExplorationStoreModule } from './exploration-store.module.js';
@@ -18,6 +19,7 @@ import { ExploreIntroService } from './explore-intro.service.js';
     ExplorationStoreModule,
     QuestsModule,
     GroundItemsModule,
+    WeatherModule,
   ],
   controllers: [ExplorationController, ExploreIntroController],
   providers: [ExplorationService, ExploreIntroService],

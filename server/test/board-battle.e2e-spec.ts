@@ -31,6 +31,11 @@ interface Cell {
 
 interface BoardBody {
   battle: {
+    weather: {
+      id: number;
+      element_id: number | null;
+      bonus_percent: number;
+    } | null;
     phase: string;
     result: string | null;
     round: number;
@@ -556,6 +561,40 @@ describe('Rotas da luta no tabuleiro (e2e)', () => {
     expect(app.get(ExplorationStore).get(user.id)!.spawns.has(1)).toBe(false);
   });
 
+  it('o encontro de Explorar prende o tempo do hexágono na luta (weather/04)', async () => {
+    const user = await strongUser();
+    placeWild(app, user.id);
+    const res = await user.wild().expect(201);
+    const weather = (res.body as BoardBody).battle.weather;
+    expect(weather).not.toBeNull();
+    expect(Object.keys(weather!)).toEqual([
+      'id',
+      'element_id',
+      'bonus_percent',
+    ]);
+    expect([6, 9]).not.toContain(weather!.id);
+  });
+
+  it('a depuração força o tempo da luta e a Neve na Neve (weather/04)', async () => {
+    const user = await strongUser();
+    const store = placeWild(app, user.id);
+    store.get(user.id)!.weatherBiomes = new Map([['0,0', 'glacier']]);
+    const res = await user.wild({ ...HERE, debug_weather_id: 6 }).expect(201);
+    expect((res.body as BoardBody).battle.weather).toEqual({
+      id: 6,
+      element_id: 7,
+      bonus_percent: 5,
+    });
+  });
+
+  it('a luta de teste fora de Explorar não tem tempo (weather/04)', async () => {
+    const user = await strongUser();
+    const res = await user
+      .start({ enemies: [{ species_id: RUVO, level: 5 }] })
+      .expect(201);
+    expect((res.body as BoardBody).battle.weather).toBeNull();
+  });
+
   it('o encontro sem Ecobeast no hexágono dá 409', async () => {
     const user = await strongUser();
     placeWild(app, user.id, [{ q: 3, r: 3 }]);
@@ -602,9 +641,7 @@ describe('Rotas da luta no tabuleiro (e2e)', () => {
         scratch.maxPp,
       );
       expect(last.progression).toEqual([]);
-      expect(last.events.map((event) => event.type)).not.toContain(
-        'xp_gained',
-      );
+      expect(last.events.map((event) => event.type)).not.toContain('xp_gained');
       expect(await team(user)).toEqual(before);
       expect(await coinsOf(user)).toBe(coins);
       expect(

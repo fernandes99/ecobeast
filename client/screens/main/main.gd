@@ -122,6 +122,7 @@ func _boot() -> void:
 			return
 		_catalog_loaded = true
 		WorldClock.sync()
+		WorldWeather.sync()
 
 	if Session.has_auth_session():
 		_load_player()

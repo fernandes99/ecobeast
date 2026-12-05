@@ -307,6 +307,7 @@ func start_board_wild_battle(coord: Vector2i, god: bool = false) -> Result:
 	var body := {"q": coord.x, "r": coord.y}
 	if god:
 		body["god"] = true
+	_force_weather(body)
 	return _board_result(await Api.request(HTTPClient.METHOD_POST, BOARD_WILD_PATH, body, true))
 
 
@@ -314,6 +315,7 @@ func start_board_tamer_battle(coord: Vector2i, god: bool = false) -> Result:
 	var body := {"q": coord.x, "r": coord.y}
 	if god:
 		body["god"] = true
+	_force_weather(body)
 	return _board_result(await Api.request(HTTPClient.METHOD_POST, BOARD_TAMER_PATH, body, true))
 
 
@@ -321,7 +323,14 @@ func start_board_island_tamer(npc_id: int, god: bool = false) -> Result:
 	var body := {"npc_id": npc_id}
 	if god:
 		body["god"] = true
+	_force_weather(body)
 	return _board_result(await Api.request(HTTPClient.METHOD_POST, BOARD_ISLAND_TAMER_PATH, body, true))
+
+
+## O tempo forçado no F4 vale para a luta; o servidor só o aceita com as lutas de teste ligadas.
+func _force_weather(body: Dictionary) -> void:
+	if WorldWeather.debug_weather_id > 0:
+		body["debug_weather_id"] = WorldWeather.debug_weather_id
 
 
 func start_league_battle(god: bool) -> Result:

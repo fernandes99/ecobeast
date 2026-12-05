@@ -17,7 +17,7 @@ const table = (
 });
 
 /**
- * As 54 tabelas do catálogo em ordem de dependência: cada FK aponta para uma
+ * As 58 tabelas do catálogo em ordem de dependência: cada FK aponta para uma
  * tabela que vem antes (a autorreferência de species é tratada no seed).
  * Usada pelo seed e pelo catálogo inteiro (GET /v1/catalog).
  */
@@ -29,6 +29,15 @@ export const CATALOG_TABLES: readonly CatalogTable[] = [
   table('biomes', 'biome'),
   table('biome_zones', 'biomeZone'),
   table('day_phases', 'dayPhase'),
+  table('weathers', 'weather'),
+  table('weather_transitions', 'weatherTransition', [
+    'from_weather_id',
+    'to_weather_id',
+  ]),
+  table('weather_biome_variants', 'weatherBiomeVariant', [
+    'weather_id',
+    'biome_id',
+  ]),
   table('counters', 'counter'),
   table('skill_categories', 'skillCategory'),
   table('skill_targets', 'skillTarget'),

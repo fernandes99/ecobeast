@@ -48,6 +48,9 @@ var _shadows := CheckButton.new()
 var _tint := CheckButton.new()
 var _time_label := Label.new()
 var _time_slider := HSlider.new()
+var _weather_label := Label.new()
+var _weather_pick := OptionButton.new()
+var _weather_strength := HSlider.new()
 
 
 func _init() -> void:
@@ -63,6 +66,7 @@ func _init() -> void:
 	_build_battle(_tabs.add_page("Luta"))
 	_build_visual(_tabs.add_page("Visual"))
 	_build_time(_tabs.add_page("Hora"))
+	_build_weather(_tabs.add_page("Tempo"))
 	_tabs.show_page(_last_tab)
 	_tabs.tab_changed.connect(func(index: int) -> void: _last_tab = index)
 	refresh_toggles()
@@ -170,6 +174,39 @@ func _build_time(page: VBoxContainer) -> void:
 	var real_time := _button("Hora real")
 	real_time.pressed.connect(real_time_pressed.emit)
 	buttons.add_child(real_time)
+
+
+func _build_weather(page: VBoxContainer) -> void:
+	_weather_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(_weather_label)
+	page.add_child(_section("Forçar, só neste aparelho"))
+	_weather_pick.focus_mode = Control.FOCUS_NONE
+	_weather_pick.custom_minimum_size.y = BUTTON_HEIGHT
+	_weather_pick.add_item("O do mundo", 0)
+	for row: Dictionary in GameData.catalog.get_rows("weathers"):
+		_weather_pick.add_item(row["name"], row["id"])
+	_weather_pick.select(_weather_pick.get_item_index(WorldWeather.debug_weather_id))
+	_weather_pick.item_selected.connect(func(index: int) -> void:
+		WorldWeather.debug_weather_id = _weather_pick.get_item_id(index))
+	page.add_child(_weather_pick)
+	var row := _row(page)
+	var label := Label.new()
+	label.text = "Força"
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(label)
+	_weather_strength.max_value = 1.0
+	_weather_strength.step = 0.05
+	_weather_strength.value = WorldWeather.debug_strength
+	_weather_strength.custom_minimum_size.y = BUTTON_HEIGHT
+	_weather_strength.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_weather_strength.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_weather_strength.value_changed.connect(func(value: float) -> void: WorldWeather.debug_strength = value)
+	row.add_child(_weather_strength)
+
+
+func _process(_delta: float) -> void:
+	if is_visible_in_tree():
+		_weather_label.text = "Mundo: %s" % WorldWeather.status_text()
 
 
 func fill_species() -> void:

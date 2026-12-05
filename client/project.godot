@@ -26,6 +26,7 @@ Story="*res://core/autoload/story.gd"
 Music="*res://core/autoload/music.gd"
 BattleIntro="*res://core/autoload/battle_intro.tscn"
 WorldClock="*res://core/autoload/world_clock.gd"
+WorldWeather="*res://core/autoload/world_weather.gd"
 
 [debug]
 

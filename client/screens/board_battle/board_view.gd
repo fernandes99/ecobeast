@@ -192,6 +192,7 @@ var _ground_effects := GroundEffects.new()
 const DAY_LIGHT_MARGIN := 4096.0
 
 var _day_light := DayLightLayer.new()
+var _weather := WeatherLayer.new()
 var _marks: Dictionary[Vector2i, Color] = {}
 var _lit: Dictionary[Vector2i, Color] = {}
 var _tokens: Dictionary[String, Token] = {}
@@ -213,8 +214,14 @@ func _init() -> void:
 	add_child(_overlay)
 	_ground_effects.board = self
 	add_child(_ground_effects)
+	_weather.margin = DAY_LIGHT_MARGIN
+	_weather.strength_scale = 0.5
+	_weather.fog_cap = 0.3
+	_weather.process_mode = Node.PROCESS_MODE_DISABLED
+	add_child(_weather)
 	_day_light.margin = DAY_LIGHT_MARGIN
 	add_child(_day_light)
+	add_child(_weather.flash)
 
 
 func _ready() -> void:
@@ -229,6 +236,7 @@ func set_room(interior: Interior) -> void:
 	_ground.visible = false
 	_day_light.visible = false
 	_day_light.process_mode = Node.PROCESS_MODE_DISABLED
+	set_weather(0)
 	_room_view = InteriorView.new()
 	_room_view.scale = Vector2.ONE * ROOM_SCALE
 	_room_view.show_interior(interior)
@@ -241,6 +249,18 @@ func set_room(interior: Interior) -> void:
 	_slabs.draw.connect(_draw_slabs)
 	add_child(_slabs)
 	move_child(_slabs, 1)
+
+
+## O tempo preso no começo da luta (weather/04), na metade da força; 0 tira o tempo. Na sala
+## com campo não há tempo.
+func set_weather(weather_id: int) -> void:
+	var on := weather_id > 0 and _room == null
+	_weather.fixed_weather_id = weather_id if on else 0
+	_weather.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+	_weather.visible = false
+	_weather.flash.visible = false
+	if on:
+		_weather.snap()
 
 
 func set_board(cells: Array[Vector2i], biome: String = DEFAULT_BIOME, height: int = DEFAULT_HEIGHT, zone: String = "") -> void:
@@ -301,6 +321,7 @@ func cover(area: Rect2) -> void:
 	# O mapa sobe cada hexágono pela altura do nível: aqui ele desce o mesmo tanto,
 	# para a superfície cair na grade do tabuleiro.
 	_ground.position = _origin + Vector2(0.0, HexMapView.LEVEL_HEIGHTS[_height] * GROUND_SCALE)
+	_weather.set_view(_ground.position, GROUND_SCALE)
 	_ground.set_map(map)
 	_ground.build_all_rows()
 	_redraw()
@@ -391,7 +412,7 @@ func place(key: String, side: String, species_id: int, hp: int, max_hp: int, cel
 
 	_tokens[key] = token
 	add_child(token)
-	move_child(token, _day_light.get_index())
+	move_child(token, _weather.get_index())
 	add_child(token.hud)
 	var follow := RemoteTransform2D.new()
 	follow.update_rotation = false

@@ -25,6 +25,10 @@ var enemies: Dictionary[int, BattleCreature] = {}
 var enemy_team_size: int = 0
 var pending_positions: Array[int] = []
 var entry_cells: Array[Vector2i] = []
+## O tempo preso no começo da luta (weather/04); 0 sem tempo.
+var weather_id: int = 0
+var weather_element_id: int = 0
+var weather_bonus: int = 0
 
 
 func current() -> BoardSpot:
@@ -94,6 +98,11 @@ static func from_dict(d: Dictionary) -> BoardBattleView:
 			view.enemies[position] = BattleCreature.from_dict(actives[position])
 	view.enemy_cells = _cells_by_slot(DictFields.get_array(enemy, "cells"))
 	view.enemy_team_size = DictFields.get_int(enemy, "team_size")
+
+	var weather := DictFields.get_dict(d, "weather")
+	view.weather_id = DictFields.get_int(weather, "id")
+	view.weather_element_id = DictFields.get_int(weather, "element_id")
+	view.weather_bonus = DictFields.get_int(weather, "bonus_percent")
 	return view
 
 

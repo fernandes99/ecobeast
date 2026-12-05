@@ -74,7 +74,8 @@ export function calculateDamage(input: DamageInput): number {
   const others =
     burnMultiplier(attacker, isPhysical) *
     furyMultiplier(attacker, skill) *
-    soakedMultiplier(defender, skill);
+    soakedMultiplier(defender, skill) *
+    weatherMultiplier(skill, catalog);
   const damage = base * stab * type * critical * randomFactor * others;
   return Math.max(1, Math.floor(damage));
 }
@@ -114,6 +115,16 @@ const SOAKED: Record<string, number> = { volt: 1.5, fire: 0.5 };
 function soakedMultiplier(defender: Combatant, skill: BattleSkill): number {
   if ((defender.soakedTurns ?? 0) <= 0 || skill.elementSlug === null) return 1;
   return SOAKED[skill.elementSlug] ?? 1;
+}
+
+/** O tempo da luta dá o bônus dele às Técnicas do seu Elemento, de qualquer lado (weather/04). */
+function weatherMultiplier(skill: BattleSkill, catalog: BattleCatalog): number {
+  const weather = catalog.weather;
+  if (!weather || weather.elementId === null || skill.elementId === null)
+    return 1;
+  return skill.elementId === weather.elementId
+    ? 1 + weather.bonusPercent / 100
+    : 1;
 }
 
 function furyMultiplier(attacker: Combatant, skill: BattleSkill): number {

@@ -5,9 +5,9 @@ import { CATALOG_TABLES, SEED_DATA_DIR } from './catalog-tables.js';
 describe('CATALOG_TABLES', () => {
   const names = CATALOG_TABLES.map((table) => table.name);
 
-  it('tem as 55 tabelas, sem repetição', () => {
-    expect(names).toHaveLength(55);
-    expect(new Set(names).size).toBe(55);
+  it('tem as 58 tabelas, sem repetição', () => {
+    expect(names).toHaveLength(58);
+    expect(new Set(names).size).toBe(58);
   });
 
   it('casa com os arquivos .json da pasta de dados do seed', () => {

@@ -30,6 +30,7 @@ server/
   src/ranked/            o competitivo (competitive): a Glória e o time de batalha (GET /v1/me/ranked e PUT /v1/me/ranked/team), a busca com o Domador sombra (POST /v1/me/ranked/match), o Desistir (POST /v1/me/ranked/forfeit) e o histórico (GET /v1/me/ranked/history), no RankedService, que a luta competitiva (POST /v1/me/board-battle/ranked) usa para montar os lados e gravar o fim; a soma dos níveis do time, que a busca usa, é refeita pelo refreshTeamLevelSum (team-level.ts) em todo caminho que muda o nível de um Ecobeast; as regras moram em src/domain/ranked/glory.ts
   src/story/             os Marcos da história do usuário logado (/v1/me/story/marks), guardados sem significado: o roteiro mora no jogo
   src/world-clock/       a hora do mundo (GET /v1/world-clock, sem login); a conta mora em src/domain/world-clock/
+  src/weather/           o tempo do mundo (GET /v1/world-weather, sem login) e o WeatherService, que a luta de Explorar usa para prender o tempo no começo; a conta e a tradução pelo bioma e pela noite moram em src/domain/weather/
   src/common/            peças compartilhadas pelas rotas
   src/catalog/           um módulo por recurso do catálogo
   src/domain/            regras puras de jogo (sem Nest nem Prisma)

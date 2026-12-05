@@ -39,6 +39,7 @@ model Element {
   statusImmunities StatusConditionImmunity[]
   species          SpeciesElement[]
   skills           Skill[]
+  weathers         Weather[]
 
   @@map("elements")
   @@schema("ecobeasts")
@@ -117,6 +118,7 @@ model Biome {
   islandTiles IslandTile[]
   zones       BiomeZone[]
   unlockedBy  IslandUnlockBiome[]
+  weathers    WeatherBiomeVariant[]
 
   @@map("biomes")
   @@schema("ecobeasts")
@@ -155,6 +157,70 @@ model DayPhase {
   species SpeciesDayPhase[]
 
   @@map("day_phases")
+  @@schema("ecobeasts")
+}
+
+/// O tempo do mundo (.specs/weather/architecture.md).
+model Weather {
+  id             Int    @id @default(autoincrement())
+  /// CHECK ^[a-z0-9_]+$ (migration weathers)
+  slug           String @unique
+  name           String
+  elementId      Int?   @map("element_id")
+  /// CHECK 0 a 100, e 0 sem Elemento (migration weathers)
+  bonusPercent   Int    @map("bonus_percent")
+  nightWeatherId Int?   @map("night_weather_id")
+  /// CHECK ≥ 120 (migration weathers)
+  minSeconds     Int    @map("min_seconds")
+  /// CHECK ≥ min_seconds (migration weathers)
+  maxSeconds     Int    @map("max_seconds")
+
+  element       Element?              @relation(fields: [elementId], references: [id], onDelete: Restrict)
+  nightWeather  Weather?              @relation("WeatherNight", fields: [nightWeatherId], references: [id], onDelete: Restrict)
+  dayWeathers   Weather[]             @relation("WeatherNight")
+  transitionsTo WeatherTransition[]   @relation("WeatherTransitionFrom")
+  transitionsIn WeatherTransition[]   @relation("WeatherTransitionTo")
+  variants      WeatherBiomeVariant[] @relation("WeatherVariantOf")
+  shownIn       WeatherBiomeVariant[] @relation("WeatherVariantShown")
+  skillEffects  SkillEffect[]
+
+  @@index([elementId])
+  @@index([nightWeatherId])
+  @@map("weathers")
+  @@schema("ecobeasts")
+}
+
+/// A escada do tempo do mundo: ao fim de um tempo, o próximo sai pelo peso (weather/01).
+model WeatherTransition {
+  fromWeatherId Int @map("from_weather_id")
+  /// CHECK diferente de from_weather_id (migration weathers)
+  toWeatherId   Int @map("to_weather_id")
+  /// CHECK ≥ 1 (migration weathers)
+  weight        Int
+
+  from Weather @relation("WeatherTransitionFrom", fields: [fromWeatherId], references: [id], onDelete: Restrict)
+  to   Weather @relation("WeatherTransitionTo", fields: [toWeatherId], references: [id], onDelete: Restrict)
+
+  @@id([fromWeatherId, toWeatherId])
+  @@index([toWeatherId])
+  @@map("weather_transitions")
+  @@schema("ecobeasts")
+}
+
+/// O tempo que aparece num bioma no lugar do tempo do mundo (weather/01).
+model WeatherBiomeVariant {
+  weatherId      Int @map("weather_id")
+  biomeId        Int @map("biome_id")
+  shownWeatherId Int @map("shown_weather_id")
+
+  weather Weather @relation("WeatherVariantOf", fields: [weatherId], references: [id], onDelete: Restrict)
+  biome   Biome   @relation(fields: [biomeId], references: [id], onDelete: Restrict)
+  shown   Weather @relation("WeatherVariantShown", fields: [shownWeatherId], references: [id], onDelete: Restrict)
+
+  @@id([weatherId, biomeId])
+  @@index([biomeId])
+  @@index([shownWeatherId])
+  @@map("weather_biome_variants")
   @@schema("ecobeasts")
 }
 
@@ -891,7 +957,7 @@ model SkillEffect {
   percent           Int?
   /// CHECK ≥ 1 (migration init)
   value             Int?
-  /// FK futura: weathers. CHECK IS NULL até a tabela existir (migration init)
+  /// CHECK IS NULL enquanto as Técnicas não mudam o tempo (migration init)
   weatherId         Int? @map("weather_id")
   /// CHECK ≥ 1 (migration init)
   minTurns          Int? @map("min_turns")
@@ -901,12 +967,14 @@ model SkillEffect {
   skillTarget     SkillTarget?     @relation(fields: [skillTargetId], references: [id], onDelete: Restrict)
   statusCondition StatusCondition? @relation(fields: [statusConditionId], references: [id], onDelete: Restrict)
   stat            Stat?            @relation(fields: [statId], references: [id], onDelete: Restrict)
+  weather         Weather?         @relation(fields: [weatherId], references: [id], onDelete: Restrict)
 
   @@unique([skillId, sortOrder])
   @@index([effectTypeId])
   @@index([skillTargetId])
   @@index([statusConditionId])
   @@index([statId])
+  @@index([weatherId])
   @@map("skill_effects")
   @@schema("ecobeasts")
 }
@@ -1747,26 +1815,26 @@ model PlayerStoryMark {
 
 /// O lado de dentro de um prédio, uma sala de quadrados de 16 px (interiors/01).
 model Interior {
-  id        Int      @id @default(autoincrement())
+  id           Int      @id @default(autoincrement())
   /// CHECK de 1 a 40 caracteres (migration interiors)
-  name      String
+  name         String
   /// CHECK de 4 a 64 (migration interiors)
-  width     Int      @db.SmallInt
+  width        Int      @db.SmallInt
   /// CHECK de 4 a 64 (migration interiors)
-  height    Int      @db.SmallInt
+  height       Int      @db.SmallInt
   /// O quadrado onde o Domador nasce e por onde sai. CHECK dentro da sala (migration interiors)
-  doorX     Int      @map("door_x") @db.SmallInt
-  doorY     Int      @map("door_y") @db.SmallInt
-  updatedAt DateTime @map("updated_at") @db.Timestamptz(3)
+  doorX        Int      @map("door_x") @db.SmallInt
+  doorY        Int      @map("door_y") @db.SmallInt
+  updatedAt    DateTime @map("updated_at") @db.Timestamptz(3)
   /// O campo de luta: o tabuleiro fixo de uma luta na sala (arena-field/01). As cinco nulas
   /// ou as cinco preenchidas, de 4 a 16, dentro da sala (CHECK interiors_field_check)
-  fieldColumns Int?    @map("field_columns") @db.SmallInt
-  fieldRows    Int?    @map("field_rows") @db.SmallInt
+  fieldColumns Int?     @map("field_columns") @db.SmallInt
+  fieldRows    Int?     @map("field_rows") @db.SmallInt
   /// O canto de cima à esquerda do tabuleiro, em pixels da sala
-  fieldX       Int?    @map("field_x") @db.SmallInt
-  fieldY       Int?    @map("field_y") @db.SmallInt
+  fieldX       Int?     @map("field_x") @db.SmallInt
+  fieldY       Int?     @map("field_y") @db.SmallInt
   /// A laje, client/assets/interiors/slabs/<slug>.png. CHECK ^[a-z0-9_]{1,40}$
-  fieldSlab    String? @map("field_slab")
+  fieldSlab    String?  @map("field_slab")
 
   tiles   InteriorTile[]
   objects InteriorObject[]

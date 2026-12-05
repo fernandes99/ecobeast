@@ -21,6 +21,8 @@ import {
 } from '../domain/islands/area-spawns.js';
 import { musicOfTiles } from '../domain/islands/area-music.js';
 import { minuteOfDay } from '../domain/world-clock/world-clock.js';
+import { weatherBiomeHexes } from '../domain/weather/weather.js';
+import { WeatherService } from '../weather/weather.service.js';
 import { type HexCoord, hexKey } from '../domain/exploration/hex.js';
 import { rockHexes } from '../domain/exploration/map-rocks.js';
 import type { TamerSize } from '../domain/tamers/tamer-config.js';
@@ -95,6 +97,7 @@ export class ExplorationService {
     private readonly islandTamers: IslandTamersService,
     private readonly quests: QuestsService,
     private readonly groundItems: GroundItemsService,
+    private readonly weather: WeatherService,
   ) {}
 
   async start(
@@ -170,6 +173,7 @@ export class ExplorationService {
       position: map.start,
       positionAt: Date.now(),
       biomeIds: await this.biomeIdsOf(map.tiles),
+      weatherBiomes: await this.weatherBiomesOf(map.tiles),
       hexesCreditedAt: Date.now(),
     });
     await this.countExplore(userId);
@@ -191,6 +195,12 @@ export class ExplorationService {
       quest_places: [],
       ground_items: [],
     };
+  }
+
+  private async weatherBiomesOf(
+    tiles: { q: number; r: number; biome: string }[],
+  ): Promise<Map<string, string>> {
+    return weatherBiomeHexes(tiles, await this.weather.table(), hexKey);
   }
 
   private async biomeIdsOf(tiles: { biome: string }[]): Promise<Set<number>> {
@@ -251,6 +261,7 @@ export class ExplorationService {
       positionAt: Date.now(),
       islandId: island.id,
       biomeIds: await this.biomeIdsOf(draft.tiles),
+      weatherBiomes: await this.weatherBiomesOf(draft.tiles),
       hexesCreditedAt: Date.now(),
     });
     await this.countExplore(userId);
