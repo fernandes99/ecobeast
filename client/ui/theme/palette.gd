@@ -127,6 +127,8 @@ const HUD_BAR_LINE := Color("#451A00")
 const HUD_BAR_LINE_MID := Color("#8A4B22")
 const HUD_BAR_PANEL := Color("#F3E7D7")
 const HUD_TAB_ON := Color("#E2CBAA")
+## O botão de ação desligado nas abas do Hub (hub-start/14).
+const HUD_DISABLED := Color("#A39A91")
 
 const GENE_RANK_COLORS: Dictionary[String, Color] = {
 	"common": SURFACE_RAISED,

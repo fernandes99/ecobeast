@@ -3,6 +3,7 @@ extends Control
 const CardScene := preload("res://screens/shop/shop_item_card.tscn")
 
 const TAB_HEIGHT := 64.0
+const TAB_FONT := 24
 const PURCHASED_MESSAGE := "Item comprado!"
 
 var _categories: Array[ItemCategory] = []
@@ -10,8 +11,11 @@ var _buying: bool = false
 
 ## Numa aba do Hub, a tela fica sem o Voltar (hub-start/03).
 var _in_tab: bool = false
+var _coins := HubCoins.new()
 
-@onready var _coins_label: Label = %CoinsLabel
+@onready var _top_bar: HBoxContainer = %TopBar
+@onready var _title_space: Control = %TitleSpace
+@onready var _title: Label = %Title
 @onready var _tab_row: HBoxContainer = %TabRow
 @onready var _scroll: ScrollContainer = %Scroll
 @onready var _item_list: VBoxContainer = %ItemList
@@ -24,6 +28,13 @@ func setup(params: Dictionary) -> void:
 
 
 func _ready() -> void:
+	HudPage.add_background(self)
+	HudPage.style_title(_title)
+	_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_coins.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_top_bar.add_child(_coins)
+	_title_space.custom_minimum_size.x = HubCoins.SIZE.x
+	HudPage.style_tab(_back_button, false)
 	_back_button.visible = not _in_tab
 	_back_button.pressed.connect(Router.back)
 	for category: ItemCategory in GameData.get_item_categories():
@@ -43,6 +54,7 @@ func _make_tab(category: ItemCategory, index: int) -> Button:
 	tab.text = category.name
 	tab.custom_minimum_size = Vector2(0.0, TAB_HEIGHT)
 	tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tab.add_theme_font_size_override(&"font_size", TAB_FONT)
 	tab.pressed.connect(_show_tab.bind(index))
 	return tab
 
@@ -60,7 +72,7 @@ func _show_tab(index: int) -> void:
 		return
 	for tab_index: int in _tab_row.get_child_count():
 		var tab := _tab_row.get_child(tab_index) as Button
-		tab.theme_type_variation = &"" if tab_index == index else &"OutlineButton"
+		HudPage.style_tab(tab, tab_index == index)
 	for card: Node in _item_list.get_children():
 		_item_list.remove_child(card)
 		card.queue_free()
@@ -84,9 +96,9 @@ func _buy(item_id: int) -> void:
 	_back_button.disabled = false
 	_refresh()
 	if result.ok:
-		_show_message(PURCHASED_MESSAGE, &"BoldLabel")
+		_show_message(PURCHASED_MESSAGE, false)
 	else:
-		_show_message(result.error, &"DangerLabel")
+		_show_message(result.error, true)
 
 
 func _refresh() -> void:
@@ -94,12 +106,12 @@ func _refresh() -> void:
 	# Sem jogador só se o progresso foi apagado em outro aparelho.
 	if player == null:
 		return
-	_coins_label.text = str(player.coins)
+	_coins.set_coins(player.coins)
 	for card: ShopItemCard in _item_list.get_children():
 		card.set_state(player.quantity_of(card.item.id), not _buying and player.coins >= card.item.price)
 
 
-func _show_message(text: String, variation: StringName) -> void:
+func _show_message(text: String, failed: bool) -> void:
 	_message.text = text
-	_message.theme_type_variation = variation
+	HudPage.style_message(_message, failed)
 	_message.show()

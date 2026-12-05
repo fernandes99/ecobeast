@@ -7,6 +7,7 @@ const HEALING_TEXT := "Curando..."
 const ALREADY_HEALED_TEXT := "Equipe já curada"
 const HEALED_MESSAGE := "Equipe curada!"
 const NO_STATUS := -1
+const HEAL_FONT := 30
 
 var _healing: bool = false
 
@@ -17,6 +18,7 @@ var _in_tab: bool = false
 @onready var _message: Label = %Message
 @onready var _heal_button: Button = %HealButton
 @onready var _back_button: Button = %BackButton
+@onready var _title: Label = %Title
 
 
 func setup(params: Dictionary) -> void:
@@ -24,6 +26,11 @@ func setup(params: Dictionary) -> void:
 
 
 func _ready() -> void:
+	HudPage.add_background(self)
+	HudPage.style_title(_title)
+	HudPage.style_action(_heal_button, UiPalette.ACTION_COLORS[&"heal"][0])
+	_heal_button.add_theme_font_size_override(&"font_size", HEAL_FONT)
+	HudPage.style_tab(_back_button, false)
 	_heal_button.pressed.connect(_heal)
 	_back_button.visible = not _in_tab
 	_back_button.pressed.connect(Router.back)
@@ -47,9 +54,9 @@ func _heal() -> void:
 	_back_button.disabled = false
 	_refresh()
 	if result.ok:
-		_show_message(HEALED_MESSAGE, &"BoldLabel")
+		_show_message(HEALED_MESSAGE, false)
 	else:
-		_show_message(result.error, &"DangerLabel")
+		_show_message(result.error, true)
 
 
 func _refresh() -> void:
@@ -69,9 +76,9 @@ func _refresh() -> void:
 	_heal_button.disabled = not needs_healing
 
 
-func _show_message(text: String, variation: StringName) -> void:
+func _show_message(text: String, failed: bool) -> void:
 	_message.text = text
-	_message.theme_type_variation = variation
+	HudPage.style_message(_message, failed)
 	_message.show()
 
 

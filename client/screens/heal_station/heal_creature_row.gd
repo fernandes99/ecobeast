@@ -2,8 +2,12 @@ class_name HealCreatureRow
 extends PanelContainer
 
 const NO_STATUS := -1
+const NAME_FONT := 26
+const DETAIL_FONT := 19
+const BADGE := 36.0
 
 var _creature: CreatureInstance = null
+var _level: Label = null
 
 @onready var _portrait: CreatureFace = %Portrait
 @onready var _name_label: Label = %NameLabel
@@ -13,6 +17,13 @@ var _creature: CreatureInstance = null
 
 
 func _ready() -> void:
+	HudPage.style_card(self)
+	HudPage.style_text(_name_label, NAME_FONT, UiPalette.HUD_BROWN)
+	HudPage.style_text(_detail_label, DETAIL_FONT, UiPalette.HUD_DARK, 0, false)
+	HudPage.style_hp_bar(_hp_bar)
+	_level_label.hide()
+	var corner := _portrait.face_size - BADGE + 4.0
+	_level = HudPage.add_level_badge(_portrait, Vector2(corner, corner), BADGE, 0)
 	_refresh()
 
 
@@ -28,7 +39,7 @@ func _refresh() -> void:
 	var species := GameData.get_species(_creature.species_id)
 	_portrait.set_creature(_creature)
 	_name_label.text = _creature.display_name(species)
-	_level_label.text = "Nv. %d" % _creature.level
+	_level.text = str(_creature.level)
 	_hp_bar.set_hp(_creature.current_hp, _creature.stats.hp)
 	_detail_label.text = _detail_text()
 
