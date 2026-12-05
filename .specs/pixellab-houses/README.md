@@ -32,3 +32,4 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 4. [04-arena.md](04-arena.md): a Arena, 2 variantes (em andamento).
 5. [05-house-sizes.md](05-house-sizes.md): a casa pequena, a cabana de pescador e o sobrado, 4 variantes cada (em andamento).
 6. [06-steep-view.md](06-steep-view.md): a vista de cima, com as casas de 3 tamanhos e o Refúgio e a Loja (em andamento).
+7. [07-steep-arena.md](07-steep-arena.md): a Arena na vista de cima, 4 variantes (em andamento).
