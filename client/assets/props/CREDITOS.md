@@ -14,6 +14,6 @@ As pastas `village_*` vêm do tileset **Village** (`FDR_Village.png`) do pacote 
 
 As pastas `arena_fortress` e `arena_coliseum` vêm dos tilesets **Castle** e **Dungeon** do mesmo pacote **Fantasy Dreamland Reborn**, pela mesma licença, montadas pelo `make_arena.py`: a fortaleza com a muralha de ameias, as janelas, os estandartes, a placa do escudo, a grade levadiça e o braseiro do Castle; o coliseu com o anel octogonal, a areia, os estandartes e a placa do Dungeon, os degraus, as lajes, a grade levadiça e o braseiro do Castle. A parede de fora da frente do coliseu é o tijolo da parede norte do Dungeon, coluna por coluna, sem pixel novo (arena-buildings/01).
 
-As pastas `pixellab_cottage`, `pixellab_house_*`, `pixellab_refuge`, `pixellab_shop`, `pixellab_arena`, `pixellab_cottage_small`, `pixellab_fisher_hut`, `pixellab_townhouse` e `pixellab_steep_*` foram geradas pelo **PixelLab** (pixellab.ai), pela assinatura do dono (pixellab-houses/01 a 07).
+As pastas `pixellab_cottage`, `pixellab_house_*`, `pixellab_refuge`, `pixellab_shop`, `pixellab_arena`, `pixellab_cottage_small`, `pixellab_fisher_hut`, `pixellab_townhouse` e `pixellab_steep_*` foram geradas pelo **PixelLab** (pixellab.ai), pela assinatura do dono (pixellab-houses/01 a 08).
 
 O resto das pastas tem arte do projeto.
