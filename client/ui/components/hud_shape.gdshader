@@ -7,12 +7,7 @@ uniform int shape = 0;
 uniform vec2 box = vec2(100.0);
 uniform float outline = 0.0;
 uniform vec4 outline_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
-uniform bool gold = false;
 uniform vec4 fill : source_color = vec4(1.0);
-uniform vec4 gold_a : source_color = vec4(1.0);
-uniform vec4 gold_b : source_color = vec4(1.0);
-uniform vec4 gold_c : source_color = vec4(1.0);
-uniform vec4 gold_d : source_color = vec4(1.0);
 uniform float capsule_top = 0.0;
 uniform float capsule_height = 0.0;
 uniform vec3 cut_left = vec3(0.0);
@@ -49,16 +44,6 @@ float sdf(vec2 p) {
 	return max(d, -circle(p, cut_right.xy, cut_right.z));
 }
 
-vec4 body_color(float t) {
-	if (!gold) {
-		return fill;
-	}
-	if (t < 0.5) {
-		return mix(gold_a, gold_b, t * 2.0);
-	}
-	return mix(gold_c, gold_d, (t - 0.5) * 2.0);
-}
-
 void fragment() {
 	vec2 p = UV * box;
 	float d = sdf(p);
@@ -72,6 +57,6 @@ void fragment() {
 			ring = max(ring, smoothstep(-outline - aa * 0.5, -outline + aa * 0.5, h));
 		}
 	}
-	vec4 color = mix(body_color(UV.y), outline_color, ring);
+	vec4 color = mix(fill, outline_color, ring);
 	COLOR = vec4(color.rgb, color.a * inside);
 }

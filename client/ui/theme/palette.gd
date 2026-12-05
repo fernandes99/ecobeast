@@ -35,8 +35,6 @@ const HUB_CLOUD_TINT: Dictionary[String, Color] = {
 	"dusk": Color("#F2C2B0"),
 	"night": Color("#4A5A86"),
 }
-## A vinheta das bordas da Home.
-const HUB_VIGNETTE := Color("#06111F99")
 ## O anel de luz no chão de um inicial e os brilhos dele, no foco de luz (hub-start/08).
 const HUB_STARTER_HALO := Color("#FFEE8C")
 const HUB_STARTER_SPARK := Color("#FFF8C0")
@@ -111,22 +109,16 @@ const HUD_CLIP: Array[Color] = [Color("#F1F5FA"), Color("#A9B9CE")]
 const HUD_CHECK := Color("#5BDD4F")
 const HUD_CHECK_EDGE := Color("#1E7A1E")
 const HUD_ALERT: Array[Color] = [Color("#FF7A70"), Color("#E5392F"), Color("#B8221B")]
-## A HUD do protótipo do Figma (hub-start/13): o dourado em 4 paradas, com o corte seco
-## no meio (as duas primeiras até a metade, as duas últimas dela até o fim), o contorno
-## marrom, o miolo do avatar, o miolo escuro e o creme do texto.
-const HUD_GOLD: Array[Color] = [Color("#FFB92D"), Color("#FFC95C"), Color("#FEB116"), Color("#EB9D00")]
-const HUD_BROWN := Color("#621A00")
-const HUD_AVATAR_FILL := Color("#542710")
-const HUD_DARK := Color("#3A332D")
+## A HUD do protótipo do Figma, na paleta curta da hub-start/15: o dourado liso, o marrom
+## dos contornos e dos miolos, o escuro do nome, o creme dos fundos e o painel das abas.
+const HUD_GOLD := Color("#FFBA31")
+const HUD_BROWN := Color("#542710")
+const HUD_DARK := Color("#382F2A")
 const HUD_CREAM := Color("#FFF7F0")
-const HUD_PLUS := Color("#FFC24A")
-## A vaga vazia da equipe, a barra de abas (o creme, o filete marrom com a linha do meio
-## e o painel) e o fundo da aba aberta.
-const HUD_SLOT := Color("#54271066")
-const HUD_BAR_LINE := Color("#451A00")
-const HUD_BAR_LINE_MID := Color("#8A4B22")
 const HUD_BAR_PANEL := Color("#F3E7D7")
-const HUD_TAB_ON := Color("#E2CBAA")
+## Os textos e as pílulas da Loja do Figma (.specs/hub-start/16-figma-shop.md).
+const HUD_INK := Color("#6B5F4E")
+const HUD_PILL := Color("#DFCFB9")
 ## O botão de ação desligado nas abas do Hub (hub-start/14).
 const HUD_DISABLED := Color("#A39A91")
 

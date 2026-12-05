@@ -64,7 +64,7 @@ static func style_card(panel: PanelContainer) -> void:
 
 ## A pílula de aba: dourada quando aberta, creme quando não.
 static func style_tab(button: Button, on: bool) -> void:
-	var fill := UiPalette.HUD_GOLD[2] if on else UiPalette.HUD_BAR_PANEL
+	var fill := UiPalette.HUD_GOLD if on else UiPalette.HUD_BAR_PANEL
 	var text := UiPalette.HUD_CREAM if on else UiPalette.HUD_BROWN
 	_style_button(button, fill, fill, text, BUTTON_OUTLINE if on else 0)
 
@@ -79,7 +79,7 @@ static func add_icon_disc(icon: Control, side: float, extra := 8.0) -> void:
 	var outer := side + extra * 2.0
 	var ring := HudShape.disc(Rect2(-extra, -extra, outer, outer), UiPalette.HUD_GOLD, ICON_RING)
 	var inner_side := outer - ICON_INSET * 2.0
-	var inner := HudShape.disc(Rect2(-extra + ICON_INSET, -extra + ICON_INSET, inner_side, inner_side), UiPalette.HUD_TAB_ON, ICON_RING)
+	var inner := HudShape.disc(Rect2(-extra + ICON_INSET, -extra + ICON_INSET, inner_side, inner_side), UiPalette.HUD_BAR_PANEL, ICON_RING)
 	icon.add_child(ring)
 	icon.move_child(ring, 0)
 	icon.add_child(inner)
@@ -109,8 +109,8 @@ static func add_level_badge(parent: Control, at: Vector2, side: float, level: in
 ## A barra de HP no creme: o trilho claro de borda marrom e os números escuros.
 static func style_hp_bar(bar: HpBar) -> void:
 	var track := StyleBoxFlat.new()
-	track.bg_color = UiPalette.HUD_TAB_ON
-	track.border_color = UiPalette.HUD_BAR_LINE
+	track.bg_color = UiPalette.HUD_BAR_PANEL
+	track.border_color = UiPalette.HUD_BROWN
 	track.set_border_width_all(2)
 	track.set_corner_radius_all(BAR_RADIUS)
 	track.anti_aliasing = true
@@ -143,7 +143,7 @@ static func _style_button(button: Button, fill: Color, disabled_fill: Color, tex
 static func _box(fill: Color, radius: int, bottom: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = fill
-	style.border_color = UiPalette.HUD_BAR_LINE
+	style.border_color = UiPalette.HUD_BROWN
 	style.set_border_width_all(BORDER)
 	style.border_width_bottom = bottom
 	style.set_corner_radius_all(radius)

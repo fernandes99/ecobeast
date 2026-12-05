@@ -17,7 +17,7 @@ from PIL import Image
 ICONS = {
     "gear": (116, 75),
     "scroll": (273, 75),
-    "compass": (430, 75),
+    "map": (430, 340),
     "chest": (744, 75),
     "coin": (116, 212),
     "swords": (881, 335),
@@ -26,6 +26,10 @@ ICONS = {
     "tab_home": (257, 705),
     "tab_team": (429, 468),
     "tab_bag": (583, 78),
+    "phase_morning": (249, 582),
+    "phase_afternoon": (95, 580),
+    "phase_dusk": (415, 580),
+    "phase_night": (577, 580),
 }
 ALPHA_MIN = 12
 

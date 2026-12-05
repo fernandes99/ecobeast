@@ -4,53 +4,64 @@ extends Control
 ## Home no meio, e as outras abas trocando a página dentro dele (03-tab-bar.md). A Home
 ## é o céu da parte do dia com a ilhota do Domador e do Ecobeast (04-game-look.md), com o
 ## topo e os atalhos do lado (09-top-bar.md), e o perfil no topo desenhado por código
-## (11-hud-code.md), com os ícones pintados (12-hud-icons.md).
+## (11-hud-code.md), com os ícones pintados (12-hud-icons.md), na segunda versão do
+## protótipo do Figma (15-figma-hud-v2.md).
 
 const HUD_ICON_PATH := "res://assets/ui/hud_icons/%s.png"
 const HOME := &"home"
 const SHOP := &"shop"
 const BAG := &"bag"
-## As abas, da esquerda para a direita; o id é a tela do Router mostrada na aba.
+## As abas, da esquerda para a direita; o id é a tela do Router mostrada na aba. A aba
+## `sheet` é uma folha por cima da Home, que fica atrás sem o topo e a equipe, e desce
+## até o painel da barra, sem o filete (16-figma-shop.md).
 const TABS: Array[Dictionary] = [
-	{"id": SHOP, "title": "Loja", "icon": "tab_shop"},
+	{"id": SHOP, "title": "Loja", "icon": "tab_shop", "sheet": true},
 	{"id": &"heal_station", "title": "Refúgio", "icon": "tab_refuge"},
 	{"id": HOME, "title": "Home", "icon": "tab_home"},
 	{"id": &"team", "title": "Ecobeasts", "icon": "tab_team"},
 	{"id": BAG, "title": "Mochila", "icon": "tab_bag"},
 ]
 
-## A barra de abas do protótipo do Figma (13-figma-hud.md): o filete marrom em cima, o
-## creme e o painel de cantos redondos com os ícones do atlas, sem nome; a aba aberta tem
-## o fundo mais escuro e o ícone maior.
-const BAR_HEIGHT := 136
-const BAR_LINE := 10
-const BAR_LINE_MID := 4
-const PANEL_SIDE := 16
-const PANEL_GAP := 12
+## A barra de abas do protótipo do Figma (15-figma-hud-v2.md): o filete marrom em cima, o
+## creme, a faixa do Explorar e da Batalha e o painel de cantos redondos com os ícones do
+## atlas, sem nome; a aba aberta tem o fundo creme e o ícone maior.
+const BAR_HEIGHT := 263
+const BAR_LINE := 8
+const PANEL_SIDE := 24
+const PANEL_TOP := 95
+const PANEL_BOTTOM := 24
 const PANEL_RADIUS := 24
-const TAB_ICON := 64.0
-const TAB_ICON_ON := 80.0
+const TAB_ICON := 96.0
+const TAB_ICON_ON := 106.0
 const TAB_ON_RADIUS := 18
 const TAB_ON_MARGIN := 6
 const TAB_SWITCH_SECONDS := 0.15
+## A folha termina acima do painel da barra.
+const SHEET_GAP := 32
 
 const OUTLINE := 8
-const SHADE_ALPHA := 0.55
-const SHADE_BOTTOM_ALPHA := 0.85
-const SHADE_FADE := 120.0
 
 const PLATE_GAP := 10.0
 
-## A folga do topo em volta do perfil, das moedas e da engrenagem (13-figma-hud.md).
-const TOP_BAR_SIDE := 40
-const TOP_BAR_TOP := 16
-const TOP_BAR_BOTTOM := 12
+## A faixa creme do topo, com o filete marrom embaixo, e a folga em volta do perfil, das
+## moedas e da engrenagem (15-figma-hud-v2.md). O avatar passa do filete para baixo.
+const TOP_BAR_SIDE := 48
+const TOP_BAR_TOP := 23
+const TOP_BAR_BOTTOM := 0
+const TOP_BAR_LINE := 4
+
+## O ícone da parte do dia, embaixo do topo à esquerda.
+const DAY_ICON := Rect2(24.0, 10.0, 64.0, 47.0)
+
+## A equipe em arco: o quanto cada disco desce em relação aos dois do meio.
+const PARTY_ARC: Array[float] = [48.0, 21.0, 0.0, 0.0, 21.0, 48.0]
+const PARTY_STEP := 106.0
 
 ## O canto direito do topo: a pílula das moedas, a engrenagem e, logo abaixo dela, o
 ## pergaminho de Missões com o "!".
 const PRESSED_DARKEN := 0.25
 const SHORTCUT_SIZE := 96.0
-const SHORTCUT_GAP := 14.0
+const SHORTCUT_GAP := 24.0
 const ALERT_SIZE := 32.0
 
 const BOUNCE_SCALE := 1.04
@@ -63,8 +74,8 @@ var _current := HOME
 var _pages: Dictionary[StringName, Control] = {}
 var _tab_buttons: Dictionary[StringName, Button] = {}
 var _tab_panel := Panel.new()
-var _explore_button := HubActionButton.make("Explorar", HUD_ICON_PATH % "compass", UiPalette.ACTION_COLORS[&"explore"][0])
-var _battle_button := HubActionButton.make("Batalha", HUD_ICON_PATH % "swords", UiPalette.ACTION_COLORS[&"challenge"][0])
+var _explore_button := HubActionButton.make("Explorar", HUD_ICON_PATH % "map")
+var _battle_button := HubActionButton.make("Batalha", HUD_ICON_PATH % "swords")
 var _tab_tween: Tween = null
 var _bounce: Tween = null
 var _tamer := TamerSprite.new()
@@ -81,8 +92,6 @@ var _arrival: HubArrival = null
 @onready var _home_page: Control = %HomePage
 @onready var _home_safe: SafeArea = %SafeArea
 @onready var _sky: TextureRect = %Sky
-@onready var _scene_shade: TextureRect = %SceneShade
-@onready var _vignette: TextureRect = %Vignette
 @onready var _back_clouds: HubClouds = %BackClouds
 @onready var _front_clouds: HubClouds = %FrontClouds
 @onready var _top_bar: PanelContainer = %TopBar
@@ -95,7 +104,7 @@ var _arrival: HubArrival = null
 @onready var _featured_name: Label = %FeaturedName
 @onready var _featured_level: Label = %FeaturedLevel
 @onready var _featured_hp: HpBar = %FeaturedHp
-@onready var _party_row: HBoxContainer = %PartyRow
+@onready var _party_row: Control = %PartyRow
 @onready var _action_row: HBoxContainer = %ActionRow
 @onready var _tab_bar: Control = %TabBar
 @onready var _tab_background: Panel = %TabBackground
@@ -114,16 +123,12 @@ func _ready() -> void:
 	_build_shortcuts()
 	for label: Label in [_featured_name, _featured_level]:
 		_outline(label, OUTLINE)
-	_vignette.texture = _vignette_texture()
 	_build_stage()
 	_build_party()
 	_build_explore()
 	_build_tab_bar()
 	get_viewport().size_changed.connect(_place_tab_bar)
 	_place_tab_bar()
-	resized.connect(_layout_scene)
-	_party_row.item_rect_changed.connect(_layout_scene)
-	_layout_scene.call_deferred()
 	WorldClock.phase_changed.connect(_paint_sky.unbind(1))
 	WorldClock.synced.connect(_paint_sky)
 	_paint_sky()
@@ -164,16 +169,9 @@ static func _outline(label: Label, size: int) -> void:
 func _build_tab_bar() -> void:
 	var bar := StyleBoxFlat.new()
 	bar.bg_color = UiPalette.HUD_CREAM
-	bar.border_color = UiPalette.HUD_BAR_LINE
+	bar.border_color = UiPalette.HUD_BROWN
 	bar.border_width_top = BAR_LINE
 	_tab_background.add_theme_stylebox_override(&"panel", bar)
-	var mid := ColorRect.new()
-	mid.color = UiPalette.HUD_BAR_LINE_MID
-	mid.mouse_filter = MOUSE_FILTER_IGNORE
-	mid.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
-	mid.offset_top = (BAR_LINE - BAR_LINE_MID) / 2.0
-	mid.offset_bottom = mid.offset_top + BAR_LINE_MID
-	_tab_background.add_child(mid)
 	var panel := StyleBoxFlat.new()
 	panel.bg_color = UiPalette.HUD_BAR_PANEL
 	panel.set_corner_radius_all(PANEL_RADIUS)
@@ -187,7 +185,8 @@ func _build_tab_bar() -> void:
 	_show_tabs(false)
 
 
-## O painel e as abas ficam dentro do creme, acima da área segura de baixo.
+## O painel e as abas ficam dentro do creme, acima da área segura de baixo; o Explorar e a
+## Batalha ficam com o meio no meio do filete.
 func _place_tab_bar() -> void:
 	var bottom := SafeArea.screen_insets(get_viewport())[3]
 	_tab_bar.offset_top = -(BAR_HEIGHT + bottom)
@@ -195,9 +194,18 @@ func _place_tab_bar() -> void:
 		area.set_anchors_preset(PRESET_FULL_RECT)
 		area.offset_left = PANEL_SIDE
 		area.offset_right = -PANEL_SIDE
-		area.offset_top = BAR_LINE + PANEL_GAP
-		area.offset_bottom = -(PANEL_GAP + bottom)
-	_pages_host.offset_bottom = 0.0 if _arrival != null else float(-(BAR_HEIGHT + bottom))
+		area.offset_top = PANEL_TOP
+		area.offset_bottom = -(PANEL_BOTTOM + bottom)
+	_action_row.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
+	_action_row.offset_top = (BAR_LINE - HubActionButton.DISC) / 2.0
+	_action_row.offset_bottom = _action_row.offset_top + HubActionButton.DISC
+	var page_bottom := BAR_HEIGHT + bottom
+	if _arrival != null:
+		page_bottom = 0
+	elif _is_sheet(_current):
+		page_bottom = PANEL_BOTTOM + bottom + SHEET_GAP + (BAR_HEIGHT - PANEL_TOP - PANEL_BOTTOM)
+	_pages_host.offset_bottom = -page_bottom
+	_tab_background.visible = not _is_sheet(_current)
 
 
 ## A aba é o ícone do atlas, sem nome, sobre o fundo da aba aberta.
@@ -213,7 +221,7 @@ func _make_tab(tab: Dictionary) -> Button:
 	on.name = "On"
 	on.mouse_filter = MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
-	style.bg_color = UiPalette.HUD_TAB_ON
+	style.bg_color = UiPalette.HUD_CREAM
 	style.set_corner_radius_all(TAB_ON_RADIUS)
 	style.anti_aliasing = true
 	on.add_theme_stylebox_override(&"panel", style)
@@ -239,7 +247,19 @@ func _select(id: StringName) -> void:
 	_pages[_current].hide()
 	_current = id
 	_pages[id].show()
+	_home_page.visible = id == HOME or _is_sheet(id)
+	_home_safe.visible = id == HOME
+	_top_bar.visible = id == HOME
+	_action_row.visible = id == HOME
+	_place_tab_bar()
 	_show_tabs(true)
+
+
+func _is_sheet(id: StringName) -> bool:
+	for tab: Dictionary in TABS:
+		if tab["id"] == id:
+			return tab.get("sheet", false)
+	return false
 
 
 ## A tela da aba, criada na primeira vez e guardada até sair do Hub.
@@ -318,10 +338,13 @@ static func _icon_button(button: Button, slug: String, tint := Color.WHITE) -> v
 	button.button_up.connect(func() -> void: icon.modulate = tint)
 
 
-## O topo não tem fundo: só as folgas, somadas à área segura do aparelho.
+## A faixa creme do topo, com as folgas somadas à área segura do aparelho.
 func _paint_top_bar() -> void:
 	var insets := SafeArea.screen_insets(get_viewport())
-	var bar := StyleBoxEmpty.new()
+	var bar := StyleBoxFlat.new()
+	bar.bg_color = UiPalette.HUD_CREAM
+	bar.border_color = UiPalette.HUD_BROWN
+	bar.border_width_bottom = TOP_BAR_LINE
 	bar.content_margin_left = insets[0] + TOP_BAR_SIDE
 	bar.content_margin_top = insets[1] + TOP_BAR_TOP
 	bar.content_margin_right = insets[2] + TOP_BAR_SIDE
@@ -360,13 +383,17 @@ func _make_shortcut(slug: String, action: Callable) -> Button:
 	return button
 
 
-## Os atalhos ficam abaixo do topo, para não cobrir a ponta da barra de XP, com a borda
-## direita alinhada à da engrenagem.
+## Os atalhos ficam abaixo do topo, com a borda direita alinhada à da engrenagem, e a
+## parte do dia na mesma altura, à esquerda.
 func _place_shortcuts() -> void:
 	var gear := _settings_button.get_global_rect()
 	var stage := _stage.get_global_rect()
-	_shortcuts.offset_top = _top_bar.get_global_rect().end.y + SHORTCUT_GAP - stage.position.y
+	var top := _top_bar.get_global_rect().end.y - stage.position.y
+	_shortcuts.offset_top = top + SHORTCUT_GAP
 	_shortcuts.offset_right = gear.end.x - stage.end.x
+	var left := SafeArea.screen_insets(get_viewport())[0] - stage.position.x
+	_day_badge.position = Vector2(left, top) + DAY_ICON.position
+	_day_badge.size = DAY_ICON.size
 
 
 func _paint_quest_dot() -> void:
@@ -393,21 +420,6 @@ func _paint_sky() -> void:
 			(cloud as CanvasItem).self_modulate = tint
 
 
-## As bordas da Home escurecem de leve, por baixo da interface.
-func _vignette_texture() -> GradientTexture2D:
-	var clear := UiPalette.HUB_VIGNETTE
-	clear.a = 0.0
-	var gradient := Gradient.new()
-	gradient.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
-	gradient.colors = PackedColorArray([clear, clear, UiPalette.HUB_VIGNETTE])
-	var texture := GradientTexture2D.new()
-	texture.gradient = gradient
-	texture.fill = GradientTexture2D.FILL_RADIAL
-	texture.fill_from = Vector2(0.5, 0.5)
-	texture.fill_to = Vector2(1.1, 0.5)
-	return texture
-
-
 func _build_stage() -> void:
 	_island.set_tamer(_tamer)
 	_island.moved.connect(_place_plate)
@@ -416,10 +428,13 @@ func _build_stage() -> void:
 	_creature_tap.pressed.connect(_open_featured)
 
 
+## A equipe em arco, com os dois do meio mais altos (15-figma-hud-v2.md).
 func _build_party() -> void:
+	_party_row.custom_minimum_size = Vector2(PARTY_STEP * (Player.PARTY_SIZE - 1) + PartyBubble.SIZE, PartyBubble.SIZE + PARTY_ARC.max())
 	for index: int in Player.PARTY_SIZE:
 		var bubble := PartyBubble.new()
 		bubble.pressed.connect(_feature.bind(index))
+		bubble.position = Vector2(PARTY_STEP * index, PARTY_ARC[index])
 		_party_row.add_child(bubble)
 		_bubbles.append(bubble)
 
@@ -457,15 +472,15 @@ func _place_plate() -> void:
 	_creature_tap.size = Vector2(half_width * 2.0, feet.y - top)
 
 
-## O Explorar e a Batalha redondos, lado a lado e centralizados acima da equipe
-## (13-figma-hud.md); o Explorar dá um pulo leve a cada 3 s.
+## O Explorar e a Batalha redondos, lado a lado e centralizados por cima do filete da barra
+## de abas (15-figma-hud-v2.md); o Explorar dá um pulo leve a cada 3 s.
 func _build_explore() -> void:
 	_action_row.add_child(_explore_button)
 	_action_row.add_child(_battle_button)
 	_explore_button.pressed.connect(_explore)
 	_explore_button.button_down.connect(_stop_bounce)
 	_explore_button.button_up.connect(_start_bounce)
-	_explore_button.resized.connect(func() -> void: _explore_button.pivot_offset = _explore_button.size / 2.0)
+	_explore_button.pivot_offset = _explore_button.custom_minimum_size / 2.0
 	_start_bounce()
 	_battle_button.pressed.connect(_open_battle)
 
@@ -490,30 +505,6 @@ func _stop_bounce() -> void:
 		_bounce.kill()
 		_bounce = null
 	_explore_button.scale = Vector2.ONE
-
-
-func _layout_scene() -> void:
-	var page := _home_page.size
-	if page.y <= 0.0:
-		return
-	var origin := _home_page.get_global_rect().position
-	var party_top := _party_row.get_global_rect().position.y - origin.y
-	var dim_at := clampf(party_top / page.y, 0.0, 1.0)
-	_scene_shade.texture = _shade_gradient(clampf((party_top - SHADE_FADE) / page.y, 0.0, dim_at), dim_at)
-
-
-## O céu fica limpo atrás da ilhota e escurece da fileira para baixo.
-func _shade_gradient(fade_start: float, dim_at: float) -> GradientTexture2D:
-	var clear := UiPalette.BACKGROUND
-	clear.a = 0.0
-	var dim := UiPalette.BACKGROUND
-	dim.a = SHADE_ALPHA
-	var solid := UiPalette.BACKGROUND_DEEP
-	solid.a = SHADE_BOTTOM_ALPHA
-	var gradient := Gradient.new()
-	gradient.offsets = PackedFloat32Array([0.0, fade_start, dim_at, 1.0])
-	gradient.colors = PackedColorArray([clear, clear, dim, solid])
-	return _vertical(gradient)
 
 
 static func _vertical(gradient: Gradient) -> GradientTexture2D:
@@ -598,7 +589,6 @@ func _begin_arrival() -> void:
 	_arrival = HubArrival.new()
 	add_child(_arrival)
 	_arrival.focus_changed.connect(_focus_island.bind(true))
-	_scene_shade.hide()
 	_arrival.finished.connect(_end_arrival)
 	_place_tab_bar()
 	_place_plate()
@@ -609,7 +599,6 @@ func _begin_arrival() -> void:
 func _end_arrival() -> void:
 	_arrival.queue_free()
 	_arrival = null
-	_scene_shade.show()
 	var tween := create_tween().set_parallel()
 	for control: Control in _hub_ui():
 		control.modulate.a = 0.0

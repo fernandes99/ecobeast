@@ -1,70 +1,52 @@
 class_name HubActionButton
 extends Button
-## O botão redondo de ação da Home (hub-start/13): o aro dourado do protótipo do Figma, o
-## miolo na cor da ação, o ícone pintado e o nome embaixo, em creme com o contorno marrom.
-## Apertado, encolhe um pouco; desligado, fica cinza.
+## O botão redondo de ação da Home (.specs/hub-start/15-figma-hud-v2.md): o disco dourado
+## com o contorno marrom, o miolo marrom e o ícone pintado, sem nome, por cima do filete
+## da barra de abas. Apertado, encolhe um pouco; desligado, fica cinza.
 
-const BLACK := preload("res://ui/theme/fonts/nunito_black.tres")
-
-const DISC := 124.0
-const EDGE := 2.0
-const RING := 8.0
-const ICON := 76.0
-const LABEL_HEIGHT := 40.0
-const LABEL_GAP := 2.0
-const FONT := 26
-const OUTLINE := 8
+const DISC := 126.0
+const EDGE := 4.0
+const INNER_INSET := 9.0
+const ICON := Vector2(88.0, 80.0)
 const PRESSED_SCALE := 0.94
 const DISABLED_TINT := Color(0.55, 0.55, 0.55)
 
 var _art := Control.new()
 
 
-static func make(title: String, icon_path: String, color: Color) -> HubActionButton:
+static func make(title: String, icon_path: String) -> HubActionButton:
 	var button := HubActionButton.new()
-	button._build(title, icon_path, color)
+	button._build(title, icon_path)
 	return button
 
 
-func _build(title: String, icon_path: String, color: Color) -> void:
+func _build(title: String, icon_path: String) -> void:
 	text = ""
+	tooltip_text = title
 	focus_mode = FOCUS_NONE
 	mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	custom_minimum_size = Vector2(DISC + 24.0, DISC + LABEL_GAP + LABEL_HEIGHT)
+	custom_minimum_size = Vector2(DISC, DISC)
 	size_flags_horizontal = SIZE_SHRINK_CENTER
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"focus", &"disabled"]:
 		add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	_art.mouse_filter = MOUSE_FILTER_IGNORE
 	_art.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_art.pivot_offset = Vector2(DISC, DISC) / 2.0
 	add_child(_art)
-	var left := (custom_minimum_size.x - DISC) / 2.0
-	_art.add_child(HudShape.disc(Rect2(left, 0, DISC, DISC), UiPalette.HUD_GOLD, EDGE))
-	var inner := DISC - RING * 2.0
-	_art.add_child(HudShape.disc(Rect2(left + RING, RING, inner, inner), color, EDGE))
+	_art.add_child(HudShape.disc(Rect2(0, 0, DISC, DISC), UiPalette.HUD_GOLD, EDGE))
+	var inner := DISC - INNER_INSET * 2.0
+	_art.add_child(HudShape.disc(Rect2(INNER_INSET, INNER_INSET, inner, inner), UiPalette.HUD_BROWN))
 	var icon := TextureRect.new()
 	icon.texture = load(icon_path) as Texture2D
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	icon.mouse_filter = MOUSE_FILTER_IGNORE
-	icon.position = Vector2(left + (DISC - ICON) / 2.0, (DISC - ICON) / 2.0)
-	icon.size = Vector2(ICON, ICON)
+	icon.position = (Vector2(DISC, DISC) - ICON) / 2.0
+	icon.size = ICON
 	_art.add_child(icon)
-	var label := Label.new()
-	label.text = title
-	label.mouse_filter = MOUSE_FILTER_IGNORE
-	label.add_theme_font_override(&"font", BLACK)
-	label.add_theme_font_size_override(&"font_size", FONT)
-	label.add_theme_color_override(&"font_color", UiPalette.HUD_CREAM)
-	label.add_theme_constant_override(&"outline_size", OUTLINE)
-	label.add_theme_color_override(&"font_outline_color", UiPalette.HUD_BROWN)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.position = Vector2(0, DISC + LABEL_GAP)
-	label.size = Vector2(custom_minimum_size.x, LABEL_HEIGHT)
-	_art.add_child(label)
 	button_down.connect(func() -> void: _art.scale = Vector2.ONE * PRESSED_SCALE)
 	button_up.connect(func() -> void: _art.scale = Vector2.ONE)
-	resized.connect(func() -> void: _art.pivot_offset = Vector2(size.x / 2.0, DISC / 2.0))
 
 
 func _notification(what: int) -> void:

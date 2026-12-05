@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://demtnpq6huj88"
-path="res://.godot/imported/compass.png-c5c72ce5879a827d1a4f2f2eac39fea0.ctex"
+uid="uid://db47hgg41rn5p"
+path="res://.godot/imported/phase_morning.png-607c6ca1406bd799b822ccb42810c5a5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/hud_icons/compass.png"
-dest_files=["res://.godot/imported/compass.png-c5c72ce5879a827d1a4f2f2eac39fea0.ctex"]
+source_file="res://assets/ui/hud_icons/phase_morning.png"
+dest_files=["res://.godot/imported/phase_morning.png-607c6ca1406bd799b822ccb42810c5a5.ctex"]
 
 [params]
 

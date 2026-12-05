@@ -1,13 +1,14 @@
 class_name PartyBubble
 extends TapPanel
 ## Uma bolinha da equipe na Home do Hub (hub-start/13): o rosto do Ecobeast com o anel de
-## HP (creature-faces/02) e o selo dourado do nível no canto, ou a vaga vazia marrom do
-## protótipo do Figma. Quem está na ilha fica maior, crescendo para cima, com uma sombra
+## HP (creature-faces/02) e o selo dourado do nível no canto, ou a vaga vazia marrom clara
+## do protótipo do Figma (hub-start/15). Quem está na ilha fica maior, crescendo para cima, com uma sombra
 ## embaixo, e os outros ficam apagados.
 
 const BLACK := preload("res://ui/theme/fonts/nunito_black.tres")
 
 const SIZE := 96
+const EMPTY_ALPHA := 0.15
 const SELECTED_SCALE := 1.15
 const DIMMED := Color(0.6, 0.62, 0.7)
 const SWITCH_SECONDS := 0.12
@@ -21,7 +22,7 @@ const BADGE_FONT := 17
 var _creature: CreatureInstance = null
 var _selected: bool = false
 var _face := CreatureFace.new()
-var _empty := HudShape.disc(Rect2(0, 0, SIZE, SIZE), UiPalette.HUD_SLOT)
+var _empty := HudShape.disc(Rect2(0, 0, SIZE, SIZE), Color(UiPalette.HUD_BROWN, EMPTY_ALPHA))
 var _badge := Control.new()
 var _level := Label.new()
 var _tween: Tween = null
@@ -45,7 +46,7 @@ func _init() -> void:
 	_level.mouse_filter = MOUSE_FILTER_IGNORE
 	_level.add_theme_font_override(&"font", BLACK)
 	_level.add_theme_font_size_override(&"font_size", BADGE_FONT)
-	_level.add_theme_color_override(&"font_color", Color.WHITE)
+	_level.add_theme_color_override(&"font_color", UiPalette.HUD_CREAM)
 	_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_level.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_level.position = Vector2(0, -1)
