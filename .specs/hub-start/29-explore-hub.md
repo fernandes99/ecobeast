@@ -1,6 +1,6 @@
 # 29. O Explorar como um hub de destinos
 
-- **Status:** concluída; falta o dono conferir no jogo e trazer as ilustrações
+- **Status:** concluída (aprovada pelo dono em 2026-12-06); falta o dono trazer as ilustrações
 - **Depende de:** [23-blue-footer](23-blue-footer.md) (o rodapé) e [28-quest-screen](28-quest-screen.md) (o fundo e o título das telas azuis)
 - **Substitui:** a tela de escolha escura da [auralis/03](../auralis/03-archipelago-screen.md) (`explore_menu`)
 - **Prévia:** [mockups/explore-hub.png](mockups/explore-hub.png) (com recortes do fundo da Home no lugar das ilustrações)
@@ -61,7 +61,7 @@ O dono gera as duas numa IA de imagem, anexando o `client/assets/backgrounds/hub
 
 - [x] A tela fica como a prévia (conferido na captura).
 - [x] O jogo abre sem erro de script.
-- [ ] O dono confere no jogo.
+- [x] O dono confere no jogo ("ta tudo conferido, pode dar o OK").
 - [ ] O dono troca os recortes pelas ilustrações.
 
 ## Arquivos
