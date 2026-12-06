@@ -5,16 +5,12 @@ extends Control
 
 const RowScene := preload("res://screens/team/team_row.tscn")
 const BLACK := preload("res://ui/theme/fonts/nunito_black.tres")
-const BACK_ICON := preload("res://ui/icons/back.svg")
-const HOME_ICON := preload("res://ui/icons/home.svg")
-const CODEX_ICON := preload("res://ui/icons/codex.svg")
 
 const LAST_CREATURE_TEXT := "A equipe precisa de ao menos 1 Ecobeast."
 
 const SIDE := 8
 const TOP_GAP := 24.0
 const BAR := 76.0
-const BAR_RADIUS := 22.0
 const TITLE_FONT := 44
 const PILL := Vector2(142.0, 52.0)
 const PILL_FONT := 26
@@ -23,11 +19,7 @@ const SHOWCASE_GAP := 22.0
 const LIST_GAP := 18.0
 const ROW_GAP := 12
 const MIN_ROW := 88.0
-const FOOTER := 84.0
-const FOOTER_GAP := 20
-const FOOTER_FONT := 28
-const FOOTER_ICON := 34
-const BOTTOM_GAP := 40.0
+const FOOTER_GAP := 16.0
 const MESSAGE_FONT := 20
 
 var _selected_uid := ""
@@ -43,19 +35,19 @@ var _count := Label.new()
 @onready var _showcase: TeamShowcase = %Showcase
 @onready var _list: VBoxContainer = %List
 @onready var _message: Label = %Message
-@onready var _back_button: Button = %BackButton
-@onready var _storage_button: Button = %StorageButton
-@onready var _codex_button: Button = %CodexButton
+@onready var _footer_space: Control = %FooterSpace
+
+var _footer := HudFooter.new()
 
 
 func _ready() -> void:
 	_build_background()
 	_build_top_bar()
-	_style_bar_button(_storage_button, HOME_ICON)
-	_style_bar_button(_codex_button, CODEX_ICON)
-	_back_button.pressed.connect(Router.back)
-	_storage_button.pressed.connect(_open_link.bind(&"storage"))
-	_codex_button.pressed.connect(_open_link.bind(&"codex"))
+	_footer_space.custom_minimum_size.y = HudFooter.BAR_HEIGHT + FOOTER_GAP
+	_footer.back.pressed.connect(Router.back)
+	_footer.add_button("Santuário").pressed.connect(_open_link.bind(&"storage"))
+	_footer.add_button("Bestiário").pressed.connect(_open_link.bind(&"codex"))
+	add_child(_footer)
 	_showcase.store_pressed.connect(_store)
 	_showcase.details_pressed.connect(_open_details)
 	_message.add_theme_font_override(&"font", BLACK)
@@ -119,9 +111,6 @@ func _build_background() -> void:
 
 func _build_top_bar() -> void:
 	_top_bar.custom_minimum_size = Vector2(0, BAR)
-	_back_button.text = ""
-	_style_bar_button(_back_button, BACK_ICON)
-	_back_button.custom_minimum_size = Vector2(BAR, BAR)
 	var title := Label.new()
 	TeamRow._text(title, TITLE_FONT, UiPalette.HUD_ICE)
 	title.text = "Ecobeasts"
@@ -166,55 +155,10 @@ func _build_top_bar() -> void:
 	pill.minimum_size_changed.connect(place)
 
 
-## O quadrado azul do Voltar e dos botões do rodapé: o contorno escuro, o aro azul e o miolo,
-## com o ícone e o nome juntos no meio.
-func _style_bar_button(button: Button, icon: Texture2D) -> void:
-	var content := HBoxContainer.new()
-	content.mouse_filter = MOUSE_FILTER_IGNORE
-	content.alignment = BoxContainer.ALIGNMENT_CENTER
-	content.add_theme_constant_override(&"separation", 14)
-	var picture := TextureRect.new()
-	picture.texture = icon
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	picture.custom_minimum_size = Vector2(FOOTER_ICON, FOOTER_ICON)
-	picture.size_flags_vertical = SIZE_SHRINK_CENTER
-	picture.modulate = UiPalette.HUD_ICE
-	picture.mouse_filter = MOUSE_FILTER_IGNORE
-	content.add_child(picture)
-	if not button.text.is_empty():
-		var label := Label.new()
-		TeamRow._text(label, FOOTER_FONT, UiPalette.HUD_ICE)
-		label.text = button.text
-		content.add_child(label)
-	button.text = ""
-	button.add_child(content)
-	content.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	button.focus_mode = FOCUS_NONE
-	button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	var normal := _bar_box(UiPalette.HUD_BLUE_DISC)
-	var pressed := _bar_box(UiPalette.HUD_NAVY)
-	pressed.shift = Vector2(0, 2)
-	for state: StringName in [&"normal", &"hover", &"focus", &"disabled"]:
-		button.add_theme_stylebox_override(state, normal)
-	button.add_theme_stylebox_override(&"pressed", pressed)
-	button.add_theme_stylebox_override(&"hover_pressed", pressed)
-
-
-static func _bar_box(body: Color) -> HudStyleBox:
-	var box := HudStyleBox.make([body], BAR_RADIUS, 2.0)
-	box.outline_color = UiPalette.HUD_NAVY_DEEP
-	box.ring = [UiPalette.HUD_BLUE]
-	box.ring_width = 3.0
-	box.shadow_color = UiPalette.HUD_NAVY_DEEP
-	box.shadow_offset = Vector2(0, 5)
-	return box.with_margins(18, 8)
-
-
 ## O destaque encolhe nas telas baixas, até o mínimo; abaixo disso, os cartões encolhem.
 func _fit() -> void:
 	var rows := Player.PARTY_SIZE
-	var fixed := TOP_GAP + BAR + SHOWCASE_GAP + LIST_GAP + FOOTER + BOTTOM_GAP + ROW_GAP * (rows - 1)
+	var fixed := TOP_GAP + BAR + SHOWCASE_GAP + LIST_GAP + HudFooter.BAR_HEIGHT + FOOTER_GAP + ROW_GAP * (rows - 1)
 	if _message.visible:
 		fixed += _message.get_combined_minimum_size().y
 	var safe := _column.get_parent().get_parent() as SafeArea

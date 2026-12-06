@@ -1,47 +1,79 @@
 class_name ShopItemPanel
 extends Control
-## O detalhe do item da Loja (.specs/hub-start/16-figma-shop.md), por cima da grade: o ícone,
-## o nome, a descrição, o "Você tem N" e o Fechar e o Comprar com o preço. Continua aberto
-## depois da compra, para comprar de novo.
+## O detalhe do item da Loja azul (.specs/hub-start/22-shop-screen.md), por cima da tela: o
+## ícone num quadro com o brilho da categoria, a etiqueta da categoria, o nome, a descrição,
+## o "Você tem N", o contador e o Fechar e o Comprar com o preço total. Segurar o "−" ou o
+## "+" repete o toque. Continua aberto depois da compra, para comprar de novo.
 
-signal buy_pressed(item_id: int)
+signal buy_pressed(item_id: int, quantity: int)
 
 const ICON_SCENE := preload("res://ui/components/item_icon.tscn")
-const REGULAR := preload("res://ui/theme/fonts/nunito_regular.tres")
-const COIN := preload("res://assets/ui/hud_icons/coin.png")
 
-const DIM := 0.6
-const WIDTH := 560.0
-const RADIUS := 24
-const MARGIN := 32
-const FRAME_HEIGHT := 150.0
-const FRAME_RADIUS := 16
-const ICON := 96
-const NAME_FONT := 30
-const TEXT_FONT := 22
-const OWNED_FONT := 20
-const OWNED_ALPHA := 0.7
-const BUTTON_HEIGHT := 64.0
-const BUTTON_FONT := 24
-const COIN_SIZE := 30.0
+const MAX_QUANTITY := 99
+const DIM_ALPHA := 0.72
+const MAX_WIDTH := 656.0
+const SIDE := 32.0
+const RADIUS := 32.0
+const STEP := 10.0
+const PADDING := 34.0
+const GAP := 12
+const FRAME := Vector2(220.0, 200.0)
+const FRAME_RADIUS := 26
+const ICON := 160
+const TAG_FONT := 18
+const TAG_RADIUS := 14
+const TAG_ALPHA := 0.3
+const TAG_LIGHTEN := 0.5
+const NAME_FONT := 44
+const TEXT_FONT := 24
+const OWNED_FONT := 22
+const OWNED_ALPHA := 0.8
 const OWNED_TEXT := "Você tem %d"
+const STEPPER := 64.0
+const STEPPER_RADIUS := 20.0
+const STEPPER_MARK := Vector2(22.0, 4.0)
+const VALUE_WIDTH := 90.0
+const VALUE_FONT := 40
+const BUTTON_HEIGHT := 76.0
+const BUTTON_RADIUS := 24.0
+const BUTTON_FONT := 28
+const BUY_FONT := 30
+const CLOSE_WIDTH := 200.0
+const COIN_SIZE := 40.0
+const MESSAGE_FONT := 22
+const REPEAT_DELAY := 0.45
+const REPEAT_EVERY := 0.08
+const DISABLED_ALPHA := 0.4
 
 var item: Item = null
+var quantity := 1
 
+var _card := PanelContainer.new()
+var _frame_glow := TextureRect.new()
 var _icon: ItemIcon = ICON_SCENE.instantiate()
+var _tag := PanelContainer.new()
+var _tag_label := Label.new()
 var _name := Label.new()
 var _description := Label.new()
 var _owned := Label.new()
-var _message := Label.new()
-var _buy := Button.new()
+var _minus := Button.new()
+var _plus := Button.new()
+var _value := Label.new()
 var _close := Button.new()
+var _buy := Button.new()
 var _price := Label.new()
+var _message := Label.new()
+var _repeat := Timer.new()
+var _repeat_step := 0
+var _max_quantity := 1
+var _coins := 0
+var _busy := false
 
 
 func _init() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var dim := ColorRect.new()
-	dim.color = Color(UiPalette.HUD_DARK, DIM)
+	dim.color = Color(UiPalette.HUD_NAVY_DEEP, DIM_ALPHA)
 	dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	dim.gui_input.connect(_on_dim_input)
 	add_child(dim)
@@ -49,114 +81,228 @@ func _init() -> void:
 	center.mouse_filter = MOUSE_FILTER_IGNORE
 	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(center)
-	var card := PanelContainer.new()
-	card.custom_minimum_size.x = WIDTH
-	var style := ShopItemCard.flat(UiPalette.HUD_CREAM, RADIUS)
-	style.set_content_margin_all(MARGIN)
-	card.add_theme_stylebox_override(&"panel", style)
-	center.add_child(card)
+	center.add_child(_card)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override(&"separation", 16)
-	card.add_child(column)
-	var frame := PanelContainer.new()
-	frame.custom_minimum_size.y = FRAME_HEIGHT
-	frame.add_theme_stylebox_override(&"panel", ShopItemCard.flat(UiPalette.HUD_BAR_PANEL, FRAME_RADIUS))
-	column.add_child(frame)
-	var frame_center := CenterContainer.new()
-	frame.add_child(frame_center)
-	_icon.icon_size = ICON
-	frame_center.add_child(_icon)
-	for label: Label in [_name, _description, _owned, _message]:
+	column.add_theme_constant_override(&"separation", GAP)
+	_card.add_child(column)
+	column.add_child(_build_frame())
+	_build_tag()
+	column.add_child(_tag)
+	for label: Label in [_name, _description, _owned]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		column.add_child(label)
-	ShopItemCard.ink(_name, NAME_FONT)
-	ShopItemCard.ink(_description, TEXT_FONT)
-	_description.add_theme_font_override(&"font", REGULAR)
-	ShopItemCard.ink(_owned, OWNED_FONT, Color(UiPalette.HUD_INK, OWNED_ALPHA))
+	ShopStyle.text(_name, NAME_FONT, Color.WHITE)
+	ShopStyle.text(_description, TEXT_FONT, UiPalette.HUD_DIM, true)
+	ShopStyle.text(_owned, OWNED_FONT, Color(UiPalette.HUD_ICE, OWNED_ALPHA))
+	column.add_child(_build_counter())
+	column.add_child(_build_buttons())
+	ShopStyle.text(_message, MESSAGE_FONT, UiPalette.HUD_UP)
+	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_message.hide()
-	var buttons := HBoxContainer.new()
-	buttons.add_theme_constant_override(&"separation", 16)
-	column.add_child(buttons)
-	pill(_close, UiPalette.HUD_PILL, UiPalette.HUD_INK)
-	_close.text = "Fechar"
-	_close.pressed.connect(close)
-	buttons.add_child(_close)
-	pill(_buy, UiPalette.HUD_GOLD, UiPalette.HUD_BROWN)
-	_buy.pressed.connect(func() -> void: buy_pressed.emit(item.id))
-	buttons.add_child(_buy)
-	var buy_row := HBoxContainer.new()
-	buy_row.mouse_filter = MOUSE_FILTER_IGNORE
-	buy_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	buy_row.add_theme_constant_override(&"separation", 8)
-	buy_row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_buy.add_child(buy_row)
-	var buy_text := Label.new()
-	ShopItemCard.ink(buy_text, BUTTON_FONT, UiPalette.HUD_BROWN)
-	buy_text.text = "Comprar"
-	buy_row.add_child(buy_text)
-	var coin := TextureRect.new()
-	coin.texture = COIN
-	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	coin.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	coin.custom_minimum_size = Vector2(COIN_SIZE, COIN_SIZE)
-	coin.size_flags_vertical = SIZE_SHRINK_CENTER
-	coin.mouse_filter = MOUSE_FILTER_IGNORE
-	buy_row.add_child(coin)
-	ShopItemCard.ink(_price, BUTTON_FONT, UiPalette.HUD_BROWN)
-	buy_row.add_child(_price)
+	column.add_child(_message)
+	_repeat.one_shot = true
+	_repeat.timeout.connect(_on_repeat)
+	add_child(_repeat)
+	resized.connect(_fit_width)
 	hide()
 
 
 func open(shop_item: Item) -> void:
 	item = shop_item
+	quantity = 1
+	var color := ShopStyle.category_color(item.item_category_id)
+	var body: Array[Color] = [UiPalette.HUD_SHOWCASE, UiPalette.HUD_NAVY]
+	var style := ShopStyle.card_box(color, body, RADIUS, STEP)
+	_card.add_theme_stylebox_override(&"panel", style.with_margins(PADDING, PADDING))
+	_frame_glow.texture = TeamShowcase._radial(color)
 	_icon.set_item(item)
+	(_tag.get_theme_stylebox(&"panel") as StyleBoxFlat).bg_color = Color(color, TAG_ALPHA)
+	_tag_label.add_theme_color_override(&"font_color", color.lightened(TAG_LIGHTEN))
+	_tag_label.text = ShopStyle.category_name(item.item_category_id).to_upper()
+	_tag.visible = not _tag_label.text.is_empty()
 	_name.text = item.name
 	_description.text = item.description
-	_price.text = NumberFormat.thousands(item.price)
 	_message.hide()
+	_fit_width()
 	show()
 
 
 func close() -> void:
+	_repeat.stop()
 	hide()
 
 
-func set_state(owned: int, can_buy: bool, busy: bool) -> void:
+## O contador vai de 1 até 99 ou até o que as moedas pagam, o que vier antes.
+func set_state(owned: int, coins: int, busy: bool) -> void:
 	_owned.text = OWNED_TEXT % owned
-	_buy.disabled = not can_buy or busy
-	_close.disabled = busy
+	_coins = coins
+	_busy = busy
+	@warning_ignore("integer_division")
+	_max_quantity = clampi(coins / maxi(item.price, 1), 1, MAX_QUANTITY)
+	_show_quantity()
+
+
+func reset_quantity() -> void:
+	quantity = 1
+
+
+func _show_quantity() -> void:
+	quantity = clampi(quantity, 1, _max_quantity)
+	_value.text = str(quantity)
+	_price.text = NumberFormat.thousands(item.price * quantity)
+	_set_enabled(_minus, quantity > 1 and not _busy)
+	_set_enabled(_plus, quantity < _max_quantity and not _busy)
+	_buy.disabled = _coins < item.price * quantity or _busy
+	_close.disabled = _busy
 
 
 func show_message(text: String, failed: bool) -> void:
 	_message.text = text
-	ShopItemCard.ink(_message, OWNED_FONT, UiPalette.DANGER if failed else UiPalette.HUD_BROWN)
+	_message.add_theme_color_override(&"font_color", UiPalette.HUD_DOWN if failed else UiPalette.HUD_UP)
 	_message.show()
+
+
+func _fit_width() -> void:
+	_card.custom_minimum_size.x = minf(MAX_WIDTH, size.x - SIDE * 2.0)
+
+
+# --- Montagem ---
+
+
+func _build_frame() -> PanelContainer:
+	var frame := PanelContainer.new()
+	frame.custom_minimum_size = FRAME
+	frame.size_flags_horizontal = SIZE_SHRINK_CENTER
+	var style := StyleBoxFlat.new()
+	style.bg_color = UiPalette.HUD_TRACK
+	style.set_corner_radius_all(FRAME_RADIUS)
+	style.anti_aliasing = true
+	frame.add_theme_stylebox_override(&"panel", style)
+	TeamShowcase._stretch(_frame_glow)
+	frame.add_child(_frame_glow)
+	var center := CenterContainer.new()
+	center.mouse_filter = MOUSE_FILTER_IGNORE
+	frame.add_child(center)
+	_icon.icon_size = ICON
+	_icon.mouse_filter = MOUSE_FILTER_IGNORE
+	center.add_child(_icon)
+	return frame
+
+
+func _build_tag() -> void:
+	_tag.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_tag.mouse_filter = MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.set_corner_radius_all(TAG_RADIUS)
+	style.content_margin_left = 16
+	style.content_margin_right = 16
+	style.content_margin_top = 4
+	style.content_margin_bottom = 4
+	style.anti_aliasing = true
+	_tag.add_theme_stylebox_override(&"panel", style)
+	ShopStyle.text(_tag_label, TAG_FONT, Color.WHITE)
+	_tag.add_child(_tag_label)
+
+
+func _build_counter() -> HBoxContainer:
+	var counter := ShopStyle.row(18)
+	counter.mouse_filter = MOUSE_FILTER_PASS
+	_style_stepper(_minus, false)
+	_minus.button_down.connect(_start_repeat.bind(-1))
+	counter.add_child(_minus)
+	ShopStyle.text(_value, VALUE_FONT, Color.WHITE)
+	_value.custom_minimum_size.x = VALUE_WIDTH
+	_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	counter.add_child(_value)
+	_style_stepper(_plus, true)
+	_plus.button_down.connect(_start_repeat.bind(1))
+	counter.add_child(_plus)
+	for button: Button in [_minus, _plus]:
+		button.button_up.connect(_repeat.stop)
+	return counter
+
+
+## O "−" e o "+" são desenhados: a Nunito não tem o sinal de menos.
+func _style_stepper(button: Button, plus: bool) -> void:
+	button.custom_minimum_size = Vector2(STEPPER, STEPPER)
+	ShopStyle.bar_button(button, STEPPER_RADIUS)
+	var mark := Control.new()
+	mark.mouse_filter = MOUSE_FILTER_IGNORE
+	mark.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mark.draw.connect(func() -> void:
+		var center := mark.size / 2.0 - Vector2(0.0, ShopStyle.SHADOW / 2.0)
+		mark.draw_rect(Rect2(center - STEPPER_MARK / 2.0, STEPPER_MARK), UiPalette.HUD_ICE)
+		if plus:
+			var upright := Vector2(STEPPER_MARK.y, STEPPER_MARK.x)
+			mark.draw_rect(Rect2(center - upright / 2.0, upright), UiPalette.HUD_ICE))
+	button.add_child(mark)
+
+
+func _build_buttons() -> HBoxContainer:
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override(&"separation", 16)
+	_close.text = "Fechar"
+	_close.custom_minimum_size = Vector2(CLOSE_WIDTH, BUTTON_HEIGHT)
+	ShopStyle.bar_button(_close, BUTTON_RADIUS)
+	_close.add_theme_font_override(&"font", ShopStyle.BLACK)
+	_close.add_theme_font_size_override(&"font_size", BUTTON_FONT)
+	for state: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color", &"font_disabled_color"]:
+		_close.add_theme_color_override(state, UiPalette.HUD_ICE)
+	_close.pressed.connect(close)
+	buttons.add_child(_close)
+	_buy.custom_minimum_size.y = BUTTON_HEIGHT
+	_buy.size_flags_horizontal = SIZE_EXPAND_FILL
+	ShopStyle.gold_button(_buy, BUTTON_RADIUS)
+	var buy_row := ShopStyle.row(12)
+	var buy_text := Label.new()
+	ShopStyle.text(buy_text, BUY_FONT, UiPalette.HUD_BROWN)
+	buy_text.text = "Comprar"
+	buy_row.add_child(buy_text)
+	buy_row.add_child(ShopStyle.coin(COIN_SIZE))
+	ShopStyle.text(_price, BUY_FONT, UiPalette.HUD_BROWN)
+	buy_row.add_child(_price)
+	_buy.add_child(buy_row)
+	buy_row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_buy.pressed.connect(func() -> void: buy_pressed.emit(item.id, quantity))
+	buttons.add_child(_buy)
+	return buttons
+
+
+# --- O contador ---
+
+
+func _start_repeat(step: int) -> void:
+	if _busy:
+		return
+	_repeat_step = step
+	_change(step)
+	_repeat.start(REPEAT_DELAY)
+
+
+func _on_repeat() -> void:
+	var before := quantity
+	_change(_repeat_step)
+	if quantity != before:
+		_repeat.start(REPEAT_EVERY)
+
+
+func _change(step: int) -> void:
+	var wanted := clampi(quantity + step, 1, _max_quantity)
+	if wanted == quantity:
+		return
+	quantity = wanted
+	_message.hide()
+	_show_quantity()
+
+
+func _set_enabled(button: Button, enabled: bool) -> void:
+	button.disabled = not enabled
+	button.modulate.a = 1.0 if enabled else DISABLED_ALPHA
 
 
 func _on_dim_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null and button.button_index == MOUSE_BUTTON_LEFT and not button.pressed and not _close.disabled:
 		close()
-
-
-## O botão em pílula lisa, como as do filtro; desligado, cinza.
-static func pill(button: Button, fill: Color, text: Color) -> void:
-	button.custom_minimum_size.y = BUTTON_HEIGHT
-	button.size_flags_horizontal = SIZE_EXPAND_FILL
-	button.focus_mode = FOCUS_NONE
-	button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	var radius := roundi(BUTTON_HEIGHT / 2.0)
-	var normal := ShopItemCard.flat(fill, radius)
-	var pressed := ShopItemCard.flat(fill.darkened(0.08), radius)
-	var disabled := ShopItemCard.flat(UiPalette.HUD_DISABLED, radius)
-	for state: StringName in [&"normal", &"hover", &"focus"]:
-		button.add_theme_stylebox_override(state, normal)
-	button.add_theme_stylebox_override(&"pressed", pressed)
-	button.add_theme_stylebox_override(&"hover_pressed", pressed)
-	button.add_theme_stylebox_override(&"disabled", disabled)
-	button.add_theme_font_override(&"font", ShopItemCard.BOLD)
-	button.add_theme_font_size_override(&"font_size", BUTTON_FONT)
-	for state: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color", &"font_disabled_color"]:
-		button.add_theme_color_override(state, text)

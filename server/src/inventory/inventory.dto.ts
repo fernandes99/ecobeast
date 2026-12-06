@@ -1,12 +1,30 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsInt } from 'class-validator';
+import { IsIn, IsInt, IsOptional } from 'class-validator';
 
 export const INVALID_ITEM = 'Esse item não existe.';
+export const MAX_BUY_QUANTITY = 99;
+export const INVALID_QUANTITY = `A quantidade vai de 1 a ${MAX_BUY_QUANTITY}.`;
+const BUY_QUANTITIES = Array.from(
+  { length: MAX_BUY_QUANTITY },
+  (_, index) => index + 1,
+);
 
 export class BuyItemBodyDto {
   @ApiProperty({ description: 'Id do item.', example: 4 })
   @IsInt({ message: INVALID_ITEM })
   item_id: number;
+}
+
+export class ShopBuyBodyDto extends BuyItemBodyDto {
+  @ApiProperty({
+    description: `Quantas unidades, de 1 a ${MAX_BUY_QUANTITY}. Sem ela, 1.`,
+    example: 3,
+    required: false,
+  })
+  @IsOptional()
+  // Uma regra só, para a mensagem não sair repetida.
+  @IsIn(BUY_QUANTITIES, { message: INVALID_QUANTITY })
+  quantity?: number;
 }
 
 export class UseItemBodyDto extends BuyItemBodyDto {

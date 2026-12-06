@@ -12,11 +12,10 @@ const HOME := &"home"
 const SHOP := &"shop"
 const BAG := &"bag"
 ## As abas, da esquerda para a direita; o id é a tela do Router mostrada na aba. A aba
-## `sheet` é uma folha por cima da Home, que fica atrás sem o topo e a equipe, e desce
-## até o painel da barra, sem o filete (16-figma-shop.md). A aba `push` não troca a página:
-## abre a tela por cima do Hub, com o Voltar, e a Home continua marcada (20-ecobeasts-screen.md).
+## `push` não troca a página: abre a tela por cima do Hub, com o Voltar, e a Home continua
+## marcada (20-ecobeasts-screen.md e 22-shop-screen.md).
 const TABS: Array[Dictionary] = [
-	{"id": SHOP, "title": "Loja", "icon": "tab_shop", "sheet": true},
+	{"id": SHOP, "title": "Loja", "icon": "tab_shop", "push": true},
 	{"id": &"heal_station", "title": "Refúgio", "icon": "tab_refuge"},
 	{"id": HOME, "title": "Home", "icon": "tab_home"},
 	{"id": &"team", "title": "Ecobeasts", "icon": "tab_team", "push": true},
@@ -39,7 +38,6 @@ const TAB_ON_RADIUS := 18
 const TAB_ON_MARGIN := 6
 const TAB_SWITCH_SECONDS := 0.15
 ## A folha termina acima do painel da barra.
-const SHEET_GAP := 32
 
 const CARD_GAP := 6.0
 
@@ -203,12 +201,10 @@ func _place_tab_bar() -> void:
 	var page_bottom := BAR_HEIGHT + bottom
 	if _arrival != null or _current == HOME:
 		page_bottom = 0
-	elif _is_sheet(_current):
-		page_bottom = PANEL_BOTTOM + bottom + SHEET_GAP + PANEL_HEIGHT
 	_pages_host.offset_bottom = -page_bottom
 	var party_bottom := 0.0 if _arrival != null else BAR_HEIGHT + bottom + PARTY_GAP
 	_home_padding.add_theme_constant_override(&"margin_bottom", int(party_bottom))
-	_tab_background.visible = _current != HOME and not _is_sheet(_current)
+	_tab_background.visible = _current != HOME
 
 
 ## A aba é o ícone do atlas, sem nome, sobre o fundo da aba aberta.
@@ -255,19 +251,12 @@ func _select(id: StringName) -> void:
 	_pages[_current].hide()
 	_current = id
 	_pages[id].show()
-	_home_page.visible = id == HOME or _is_sheet(id)
+	_home_page.visible = id == HOME
 	_home_safe.visible = id == HOME
 	_top_bar.visible = id == HOME
 	_action_row.visible = id == HOME
 	_place_tab_bar()
 	_show_tabs(true)
-
-
-func _is_sheet(id: StringName) -> bool:
-	for tab: Dictionary in TABS:
-		if tab["id"] == id:
-			return tab.get("sheet", false)
-	return false
 
 
 ## A tela da aba, criada na primeira vez e guardada até sair do Hub.
@@ -315,7 +304,7 @@ func _build_top_bar() -> void:
 	_top_bar.add_child(_profile)
 	_top_bar.move_child(_profile, 0)
 	_coins.size_flags_vertical = SIZE_SHRINK_CENTER
-	_coins.pressed.connect(_select.bind(SHOP))
+	_coins.pressed.connect(Router.push.bind(SHOP))
 	_right_row.add_child(_coins)
 	_right_row.move_child(_coins, 0)
 	var right_box := _right_row.get_parent() as Control

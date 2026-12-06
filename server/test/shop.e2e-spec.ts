@@ -16,6 +16,7 @@ const NO_PLAYER = 'Crie seu Domador primeiro.';
 const NOT_ENOUGH_COINS = 'Moedas insuficientes.';
 const INVALID_ITEM = 'Esse item não existe.';
 const NOT_FOR_SALE = 'Esse item não está à venda.';
+const INVALID_QUANTITY = 'A quantidade vai de 1 a 99.';
 
 describe('Rota de compra (e2e)', () => {
   let app: INestApplication<App>;
@@ -122,6 +123,41 @@ describe('Rota de compra (e2e)', () => {
     await user.buy().expect(200);
     await user.buy().expect(200);
     expect(await stateOf(user)).toEqual({ coins: 0, quantities: [2] });
+  });
+
+  it('com quantity, compra N de uma vez e cobra N vezes o preço', async () => {
+    const user = await userWithCoins(item.price * 3 + 5);
+    const res = await user.buy({ item_id: item.id, quantity: 3 }).expect(200);
+    expect(res.body.player.coins).toBe(5);
+    expect(res.body.player.inventory).toEqual([
+      { item_id: item.id, quantity: 3 },
+    ]);
+  });
+
+  it('com quantity e moedas para menos que o total, dá 409 e nada muda', async () => {
+    const user = await userWithCoins(item.price * 3 - 1);
+    const res = await user.buy({ item_id: item.id, quantity: 3 }).expect(409);
+    expect(res.body.message).toBe(NOT_ENOUGH_COINS);
+    expect(await stateOf(user)).toEqual({
+      coins: item.price * 3 - 1,
+      quantities: [],
+    });
+  });
+
+  it.each([
+    ['zero', 0],
+    ['negativa', -2],
+    ['acima de 99', 100],
+    ['quebrada', 1.5],
+    ['em texto', 'dois'],
+  ])('com quantity %s, dá 400 e nada muda', async (_name, quantity) => {
+    const user = await userWithCoins(item.price * 2);
+    const res = await user.buy({ item_id: item.id, quantity }).expect(400);
+    expect(res.body.message).toBe(INVALID_QUANTITY);
+    expect(await stateOf(user)).toEqual({
+      coins: item.price * 2,
+      quantities: [],
+    });
   });
 
   it('com uma moeda a menos que o preço, dá 409 e nada muda', async () => {

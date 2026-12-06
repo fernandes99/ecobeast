@@ -41,7 +41,7 @@ A tela de hoje (`screens/team/team_screen.gd`) mostra os 6 da equipe em linhas n
 
 ### O topo
 
-- **RF-04:** o Voltar é um quadrado de 76 px com cantos de 22, a 32 px da esquerda: o miolo `HUD_BLUE_DISC`, o contorno `HUD_NAVY_DEEP` e o aro `HUD_BLUE`, com a seta `HUD_ICE`.
+- **RF-04:** o Voltar ficou no rodapé desde a [23-blue-footer](23-blue-footer.md). Antes, era um quadrado de 76 px com cantos de 22, a 32 px da esquerda: o miolo `HUD_BLUE_DISC`, o contorno `HUD_NAVY_DEEP` e o aro `HUD_BLUE`, com a seta `HUD_ICE`.
 - **RF-05:** o título "Ecobeasts" fica no meio, em Nunito Black 44 `HUD_ICE`.
 - **RF-06:** a pílula da direita mostra "N / 6", com quantos da equipe estão ocupados. Ela tem a borda `HUD_BLUE_BRIGHT` e o miolo `HUD_COIN_FILL`, no estilo da pílula das moedas.
 - **RF-07:** o fundo da tela é um degradê de `HUD_NAVY_DEEP`, no alto, para `HUD_NAVY`, embaixo.
@@ -78,7 +78,7 @@ A tela de hoje (`screens/team/team_screen.gd`) mostra os 6 da equipe em linhas n
 
 ### O rodapé
 
-- **RF-23:** dois botões lado a lado, Santuário e Bestiário, com 84 px de altura, a 40 px do pé (mais a área segura), no estilo do Voltar.
+- **RF-23:** desde a [23-blue-footer](23-blue-footer.md), o rodapé com o Voltar, o Santuário e o Bestiário. Antes, eram dois botões lado a lado, Santuário e Bestiário, com 84 px de altura, a 40 px do pé (mais a área segura), no estilo do Voltar.
 
 ### Peças
 

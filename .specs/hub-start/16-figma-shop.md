@@ -1,6 +1,6 @@
 # 16. A Loja do Figma
 
-- **Status:** em andamento (prévia para o dono)
+- **Status:** substituída pela [22-shop-screen](22-shop-screen.md) (a Loja azul)
 - **Depende de:** [14-tab-pages](14-tab-pages.md), [15-figma-hud-v2](15-figma-hud-v2.md)
 
 ## Contexto

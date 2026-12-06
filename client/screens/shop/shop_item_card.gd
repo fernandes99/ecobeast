@@ -1,27 +1,41 @@
 class_name ShopItemCard
 extends Button
-## O cartão do item na grade da Loja do Figma (.specs/hub-start/16-figma-shop.md): o quadro
-## com o ícone, o nome em até 2 linhas e o preço com a moeda. Tocar abre o detalhe.
+## O cartão do item na grade da Loja azul (.specs/hub-start/22-shop-screen.md): o contorno e
+## o degradê na cor da categoria, o ícone grande sobre um brilho, o nome em até 2 linhas, o
+## preço na pílula escura e o "×N" de quantos o Domador tem. Tocar abre o detalhe.
 
 const ICON_SCENE := preload("res://ui/components/item_icon.tscn")
-const BOLD := preload("res://ui/theme/fonts/nunito_bold.tres")
-const COIN := preload("res://assets/ui/hud_icons/coin.png")
 
-const SIZE := Vector2(148.0, 218.0)
-const RADIUS := 24
-const FRAME := Rect2(16.0, 16.0, 116.0, 94.0)
-const FRAME_RADIUS := 16
-const ICON := 64
-const NAME := Rect2(8.0, 114.0, 132.0, 56.0)
-const PRICE_TOP := 176.0
-const PRICE_HEIGHT := 26.0
-const COIN_SIZE := 24.0
-const FONT := 18
-const PRESSED_DARKEN := 0.05
+const HEIGHT := 320.0
+const RADIUS := 26.0
+const STEP := 7.0
+const TINT := 0.42
+const ICON := 128
+const ICON_CENTER := 96.0
+const GLOW := 160.0
+const NAME_TOP := 166.0
+const NAME_HEIGHT := 58.0
+const NAME_SIDE := 10.0
+const NAME_FONT := 24
+const PRICE_HEIGHT := 50.0
+const PRICE_SIDE := 18.0
+const PRICE_BOTTOM := 22.0
+const PRICE_FONT := 26
+const COIN_SIZE := 32.0
+const OWNED_FONT := 17
+const OWNED_HEIGHT := 30.0
+const OWNED_INSET := 12.0
+const OWNED_TEXT := "×%d"
 
 var item: Item = null
 
+var _glow := TextureRect.new()
+var _icon_box := CenterContainer.new()
+var _name := Label.new()
+var _price_pill := PanelContainer.new()
 var _price := Label.new()
+var _owned_pill := PanelContainer.new()
+var _owned := Label.new()
 
 
 static func make(shop_item: Item) -> ShopItemCard:
@@ -31,76 +45,82 @@ static func make(shop_item: Item) -> ShopItemCard:
 	return card
 
 
-static func flat(color: Color, radius: int) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	style.set_corner_radius_all(radius)
-	style.anti_aliasing = true
-	return style
-
-
-static func ink(label: Label, font_size: int, color := UiPalette.HUD_INK) -> void:
-	label.add_theme_font_override(&"font", BOLD)
-	label.add_theme_font_size_override(&"font_size", font_size)
-	label.add_theme_color_override(&"font_color", color)
-	label.mouse_filter = MOUSE_FILTER_IGNORE
-
-
 func _build() -> void:
-	custom_minimum_size = SIZE
-	focus_mode = FOCUS_NONE
-	mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	var normal := flat(UiPalette.HUD_CREAM, RADIUS)
-	var pressed := flat(UiPalette.HUD_CREAM.darkened(PRESSED_DARKEN), RADIUS)
-	for state: StringName in [&"normal", &"hover", &"focus", &"disabled"]:
-		add_theme_stylebox_override(state, normal)
-	add_theme_stylebox_override(&"pressed", pressed)
-	add_theme_stylebox_override(&"hover_pressed", pressed)
-	var frame := Panel.new()
-	frame.mouse_filter = MOUSE_FILTER_IGNORE
-	frame.add_theme_stylebox_override(&"panel", flat(UiPalette.HUD_BAR_PANEL, FRAME_RADIUS))
-	frame.position = FRAME.position
-	frame.size = FRAME.size
-	add_child(frame)
-	var center := CenterContainer.new()
-	center.mouse_filter = MOUSE_FILTER_IGNORE
-	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	frame.add_child(center)
-	var icon: ItemIcon = ICON_SCENE.instantiate()
-	icon.icon_size = ICON
-	icon.mouse_filter = MOUSE_FILTER_IGNORE
-	center.add_child(icon)
-	icon.set_item(item)
-	var name_label := Label.new()
-	ink(name_label, FONT)
-	name_label.text = item.name
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	name_label.max_lines_visible = 2
-	name_label.position = NAME.position
-	name_label.size = NAME.size
-	add_child(name_label)
-	var price_row := HBoxContainer.new()
-	price_row.mouse_filter = MOUSE_FILTER_IGNORE
-	price_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	price_row.add_theme_constant_override(&"separation", 3)
-	price_row.position = Vector2(0.0, PRICE_TOP)
-	price_row.size = Vector2(SIZE.x, PRICE_HEIGHT)
-	add_child(price_row)
-	var coin := TextureRect.new()
-	coin.texture = COIN
-	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	coin.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	coin.custom_minimum_size = Vector2(COIN_SIZE, COIN_SIZE)
-	coin.size_flags_vertical = SIZE_SHRINK_CENTER
-	coin.mouse_filter = MOUSE_FILTER_IGNORE
-	price_row.add_child(coin)
-	ink(_price, FONT)
+	custom_minimum_size.y = HEIGHT
+	size_flags_horizontal = SIZE_EXPAND_FILL
+	var color := ShopStyle.category_color(item.item_category_id)
+	var body: Array[Color] = [UiPalette.HUD_NAVY.lerp(color, TINT), UiPalette.HUD_NAVY, UiPalette.HUD_NAVY]
+	var normal := ShopStyle.card_box(color, body, RADIUS, STEP)
+	var down := ShopStyle.card_box(color, body, RADIUS, STEP)
+	down.shift = Vector2(0, 2)
+	ShopStyle.style_button(self, normal, down)
+	_glow.texture = TeamShowcase._radial(color)
+	_glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_glow.stretch_mode = TextureRect.STRETCH_SCALE
+	_glow.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_glow)
+	_icon_box.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_icon_box)
+	var picture: ItemIcon = ICON_SCENE.instantiate()
+	picture.icon_size = ICON
+	picture.mouse_filter = MOUSE_FILTER_IGNORE
+	_icon_box.add_child(picture)
+	picture.set_item(item)
+	ShopStyle.text(_name, NAME_FONT, Color.WHITE)
+	_name.text = item.name
+	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_name.max_lines_visible = 2
+	add_child(_name)
+	_price_pill.mouse_filter = MOUSE_FILTER_IGNORE
+	_price_pill.add_theme_stylebox_override(&"panel", _pill_style(UiPalette.HUD_TRACK, PRICE_HEIGHT))
+	var price_row := ShopStyle.row(8)
+	price_row.add_child(ShopStyle.coin(COIN_SIZE))
+	ShopStyle.text(_price, PRICE_FONT, Color.WHITE)
 	_price.text = NumberFormat.thousands(item.price)
 	price_row.add_child(_price)
+	_price_pill.add_child(price_row)
+	add_child(_price_pill)
+	_owned_pill.mouse_filter = MOUSE_FILTER_IGNORE
+	var owned_style := _pill_style(UiPalette.HUD_COIN_FILL, OWNED_HEIGHT)
+	owned_style.content_margin_left = 9
+	owned_style.content_margin_right = 9
+	_owned_pill.add_theme_stylebox_override(&"panel", owned_style)
+	ShopStyle.text(_owned, OWNED_FONT, UiPalette.HUD_ICE)
+	_owned.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_owned_pill.add_child(_owned)
+	_owned_pill.hide()
+	add_child(_owned_pill)
+	resized.connect(_layout)
 
 
-## Sem moedas para o item, o preço fica vermelho.
-func set_affordable(affordable: bool) -> void:
-	_price.add_theme_color_override(&"font_color", UiPalette.HUD_INK if affordable else UiPalette.DANGER)
+## O "×N" some sem nenhum; sem moedas para o item, o preço fica vermelho.
+func set_state(owned: int, affordable: bool) -> void:
+	_owned.text = OWNED_TEXT % owned
+	_owned_pill.visible = owned > 0
+	_price.add_theme_color_override(&"font_color", Color.WHITE if affordable else UiPalette.HUD_DOWN)
+	_layout()
+
+
+func _layout() -> void:
+	var width := size.x
+	_glow.size = Vector2(GLOW, GLOW)
+	_glow.position = Vector2(width / 2.0, ICON_CENTER) - _glow.size / 2.0
+	_icon_box.position = Vector2(0.0, ICON_CENTER - ICON / 2.0)
+	_icon_box.size = Vector2(width, ICON)
+	_name.position = Vector2(NAME_SIDE, NAME_TOP)
+	_name.size = Vector2(width - NAME_SIDE * 2.0, NAME_HEIGHT)
+	_price_pill.position = Vector2(PRICE_SIDE, size.y - PRICE_BOTTOM - PRICE_HEIGHT)
+	_price_pill.size = Vector2(width - PRICE_SIDE * 2.0, PRICE_HEIGHT)
+	var owned := _owned_pill.get_combined_minimum_size()
+	_owned_pill.size = Vector2(owned.x, OWNED_HEIGHT)
+	_owned_pill.position = Vector2(width - OWNED_INSET - _owned_pill.size.x, OWNED_INSET)
+
+
+static func _pill_style(color: Color, height: float) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.set_corner_radius_all(roundi(height / 2.0))
+	style.anti_aliasing = true
+	return style

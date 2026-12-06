@@ -145,6 +145,16 @@ const ROLE_COLORS: Dictionary[String, Color] = {
 	"attacker": Color("#FF9A4D"),
 	"fighter": Color("#FF6B5B"),
 }
+## O rodapé das telas azuis (HudFooter): a faixa, o botão, o aro escuro por fora e a seta.
+const HUD_FOOTER := Color("#042A56")
+const HUD_BUTTON := Color("#104BAB")
+const HUD_BUTTON_EDGE := Color("#04173F")
+const HUD_ARROW := Color("#C4E8FB")
+## A cor de cada categoria da Loja, pelo slug (22-shop-screen.md); sem cor, `HUD_BLUE_BRIGHT`.
+const SHOP_CATEGORY_COLORS: Dictionary[String, Color] = {
+	"capture": Color("#2FC4D8"),
+	"heal": Color("#E5545A"),
+}
 ## Quantas das 5 estrelas cada faixa dos Genes acende, pelo slug.
 const GENE_RANK_STARS: Dictionary[String, int] = {
 	"common": 1,

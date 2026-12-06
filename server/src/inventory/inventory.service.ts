@@ -34,10 +34,11 @@ export class InventoryService {
     private readonly counters: CountersService,
   ) {}
 
-  async buy(userId: string, itemId: number): Promise<PlayerDto> {
+  async buy(userId: string, itemId: number, quantity = 1): Promise<PlayerDto> {
     await this.requireTeam(userId);
-    const { price, requiredBadges } = await this.findItem(itemId);
-    if (price === null) throw new ConflictException(NOT_FOR_SALE);
+    const { price: unitPrice, requiredBadges } = await this.findItem(itemId);
+    if (unitPrice === null) throw new ConflictException(NOT_FOR_SALE);
+    const price = unitPrice * quantity;
     if (
       requiredBadges !== null &&
       (await this.prisma.playerArena.count({ where: { playerId: userId } })) <
@@ -54,10 +55,10 @@ export class InventoryService {
       if (count === 0) throw new ConflictException(NOT_ENOUGH_COINS);
       await tx.inventoryItem.upsert({
         where: { playerId_itemId: { playerId: userId, itemId } },
-        create: { playerId: userId, itemId, quantity: 1 },
-        update: { quantity: { increment: 1 } },
+        create: { playerId: userId, itemId, quantity },
+        update: { quantity: { increment: quantity } },
       });
-      await itemQuestWrite(tx, userId, itemId, 1);
+      await itemQuestWrite(tx, userId, itemId, quantity);
       await Promise.all(
         this.counters.increments(
           userId,
