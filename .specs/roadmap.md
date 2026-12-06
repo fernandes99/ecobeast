@@ -125,6 +125,7 @@ O que vem depois do MVP de estrutura (entrada, escolha do inicial e Hub). Cada l
 | 109 | `ranked-ladder` | O ranking dos melhores em Glória, as divisões (Bronze, Prata...) e as temporadas | competitive | planejada |
 | 110 | `ranked-rewards` | As recompensas do competitivo (moedas, XP de Domador) e, se preciso, o limite ou o escudo das defesas perdidas | competitive | planejada |
 | 111 | `live-pvp` | A luta em tempo real entre dois jogadores | competitive | planejada |
+| 112 | [`release-flow`](release-flow/) | Versões do app: a `main` como produção (Render, banco de produção e o APK), cada versão nova numa branch `release/X.Y.Z` testada no PC contra um segundo projeto Supabase de dev, o conteúdo dos editores indo para a produção como migration gerada por script, as tags `vX.Y.Z` e o passo a passo de lançamento e de correção urgente | — | planejada (desenho fechado com o dono em 2026-12-06) |
 
 ## Pós-lançamento (do GDD)
 

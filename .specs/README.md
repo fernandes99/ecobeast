@@ -150,6 +150,7 @@ O Ecobeast é um jogo mobile (Android/iOS, retrato): o cliente em **Godot 4.7 co
 | [joystick-movement](joystick-movement/) | O Domador andando por um joystick no canto de baixo à direita de Explorar e da sala, com o botão de ação para falar e entrar, e o toque de antes como opção nas Configurações |
 | [ui-pixel-scale](ui-pixel-scale/) | As imagens da interface sem borrão nem serrilhado: mipmaps nas ilustrações reduzidas e a pixel art em pixels reais inteiros |
 | [weather](weather/) | O tempo do mundo (Limpo, Nublado, Ensolarado, Chuva, Tempestade, Neve, Neblina, Ventania e Tempestade de areia) mudando devagar com o relógio, desenhado por cima de Explorar e da Home, e dando +5% ao Elemento dele nas lutas de Explorar |
+| [release-flow](release-flow/) | Versões do app (planejada): a `main` como produção, as branches `release/X.Y.Z` com um banco de dev e o conteúdo dos editores indo para a produção por migration |
 
 As próximas iniciativas estão no [roadmap.md](roadmap.md).
 
