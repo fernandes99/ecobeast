@@ -11,15 +11,15 @@ const HUD_ICON_PATH := "res://assets/ui/hud_icons/%s.png"
 const HOME := &"home"
 const SHOP := &"shop"
 const BAG := &"bag"
-## As abas, da esquerda para a direita; o id é a tela do Router mostrada na aba. A aba
-## `push` não troca a página: abre a tela por cima do Hub, com o Voltar, e a Home continua
-## marcada (20-ecobeasts-screen.md, 22-shop-screen.md e 25-bag-screen.md).
+## As abas, da esquerda para a direita; o id é a tela do Router. Fora a Home, cada aba abre a
+## tela por cima do Hub, com o Voltar, e a Home continua marcada (20-ecobeasts-screen.md,
+## 22-shop-screen.md, 25-bag-screen.md e 26-refuge-screen.md).
 const TABS: Array[Dictionary] = [
-	{"id": SHOP, "title": "Loja", "icon": "tab_shop", "push": true},
+	{"id": SHOP, "title": "Loja", "icon": "tab_shop"},
 	{"id": &"heal_station", "title": "Refúgio", "icon": "tab_refuge"},
 	{"id": HOME, "title": "Home", "icon": "tab_home"},
-	{"id": &"team", "title": "Ecobeasts", "icon": "tab_team", "push": true},
-	{"id": BAG, "title": "Mochila", "icon": "tab_bag", "push": true},
+	{"id": &"team", "title": "Ecobeasts", "icon": "tab_team"},
+	{"id": BAG, "title": "Mochila", "icon": "tab_bag"},
 ]
 
 ## A barra de abas azul (18-blue-hud.md): só o painel translúcido de cantos redondos com
@@ -36,7 +36,6 @@ const TAB_ICON := 96.0
 const TAB_ICON_ON := 106.0
 const TAB_ON_RADIUS := 18
 const TAB_ON_MARGIN := 6
-const TAB_SWITCH_SECONDS := 0.15
 ## A folha termina acima do painel da barra.
 
 const CARD_GAP := 6.0
@@ -76,13 +75,9 @@ const ARRIVAL_FADE_SECONDS := 0.4
 
 var _featured_uid := ""
 var _card := HubCreatureCard.new()
-var _current := HOME
-var _pages: Dictionary[StringName, Control] = {}
-var _tab_buttons: Dictionary[StringName, Button] = {}
 var _tab_panel := Panel.new()
 var _explore_button := HubActionButton.make("Explorar", HUD_ICON_PATH % "map")
 var _battle_button := HubActionButton.make("Batalha", HUD_ICON_PATH % "swords")
-var _tab_tween: Tween = null
 var _bounce: Tween = null
 var _tamer := TamerSprite.new()
 var _creature: Node = null
@@ -97,7 +92,6 @@ var _quest_list := QuestListPanel.new()
 ## A chegada (06-starter-island.md), enquanto falta ao Domador o nome ou o inicial.
 var _arrival: HubArrival = null
 
-@onready var _pages_host: Control = %Pages
 @onready var _home_page: Control = %HomePage
 @onready var _home_safe: SafeArea = %SafeArea
 @onready var _sky: TextureRect = %Sky
@@ -112,7 +106,6 @@ var _arrival: HubArrival = null
 @onready var _party_row: Control = %PartyRow
 @onready var _action_row: HBoxContainer = %ActionRow
 @onready var _tab_bar: Control = %TabBar
-@onready var _tab_background: Panel = %TabBackground
 @onready var _tabs: HBoxContainer = %Tabs
 @onready var _home_padding: MarginContainer = $Pages/HomePage/SafeArea/Padding
 @onready var _top_space: Control = %TopSpace
@@ -120,7 +113,6 @@ var _arrival: HubArrival = null
 
 
 func _ready() -> void:
-	_pages[HOME] = _home_page
 	_home_safe.bottom_override = 0
 	_settings_button.pressed.connect(Router.push.bind(&"settings"))
 	_build_shades()
@@ -145,29 +137,19 @@ func _ready() -> void:
 		_begin_arrival()
 
 
-## Numa aba, a tela dela fecha o que tem aberto; sem nada, o Voltar leva à Home.
 func handle_back() -> bool:
 	if _arrival != null:
 		return _arrival.handle_back()
 	if _quest_list.visible:
 		_quest_list.close_panel()
 		return true
-	if _current == HOME:
-		return false
-	var page := _pages[_current]
-	if page.has_method(&"handle_back") and page.call(&"handle_back"):
-		return true
-	_select(HOME)
-	return true
+	return false
 
 
 # --- A barra de abas ---
 
 
 func _build_tab_bar() -> void:
-	var bar := StyleBoxFlat.new()
-	bar.bg_color = UiPalette.HUD_NAVY_DEEP
-	_tab_background.add_theme_stylebox_override(&"panel", bar)
 	var panel := StyleBoxFlat.new()
 	panel.bg_color = Color(UiPalette.HUD_BLUE_DISC, PANEL_ALPHA)
 	panel.set_corner_radius_all(PANEL_RADIUS)
@@ -178,12 +160,11 @@ func _build_tab_bar() -> void:
 	_tab_bar.move_child(_tab_panel, _tabs.get_index())
 	for tab: Dictionary in TABS:
 		_tabs.add_child(_make_tab(tab))
-	_show_tabs(false)
 
 
 ## O painel e as abas ficam acima da área segura de baixo; o Explorar e a Batalha ficam
-## à direita, acima do painel, com o meio na linha de baixo da equipe. Na Home, a página
-## desce até o pé, e a equipe termina acima do painel.
+## à direita, acima do painel, com o meio na linha de baixo da equipe. A página desce até o
+## pé, e a equipe termina acima do painel.
 func _place_tab_bar() -> void:
 	var bottom := SafeArea.screen_insets(get_viewport())[3]
 	_tab_bar.offset_top = -(BAR_HEIGHT + bottom)
@@ -198,16 +179,11 @@ func _place_tab_bar() -> void:
 	_action_row.offset_top = -PARTY_GAP - PartyBubble.SIZE / 2.0 - HubActionButton.DISC / 2.0
 	_action_row.offset_bottom = _action_row.offset_top + HubActionButton.DISC
 	_action_row.offset_left = _action_row.offset_right - _action_row.get_combined_minimum_size().x
-	var page_bottom := BAR_HEIGHT + bottom
-	if _arrival != null or _current == HOME:
-		page_bottom = 0
-	_pages_host.offset_bottom = -page_bottom
 	var party_bottom := 0.0 if _arrival != null else BAR_HEIGHT + bottom + PARTY_GAP
 	_home_padding.add_theme_constant_override(&"margin_bottom", int(party_bottom))
-	_tab_background.visible = _current != HOME
 
 
-## A aba é o ícone do atlas, sem nome, sobre o fundo da aba aberta.
+## A aba é o ícone do atlas, sem nome; a Home, sempre marcada, tem o fundo e o ícone maior.
 func _make_tab(tab: Dictionary) -> Button:
 	var button := Button.new()
 	button.tooltip_text = tab["title"]
@@ -234,61 +210,13 @@ func _make_tab(tab: Dictionary) -> Button:
 	icon.pivot_offset = icon.size / 2.0
 	button.add_child(icon)
 	button.resized.connect(func() -> void: icon.position = (button.size - icon.size) / 2.0)
-	if tab.get("push", false):
-		button.pressed.connect(Router.push.bind(tab["id"]))
+	var home: bool = tab["id"] == HOME
+	on.visible = home
+	if home:
+		icon.scale = Vector2.ONE * TAB_ICON_ON / TAB_ICON
 	else:
-		button.pressed.connect(_select.bind(tab["id"]))
-	_tab_buttons[tab["id"]] = button
+		button.pressed.connect(Router.push.bind(tab["id"]))
 	return button
-
-
-func _select(id: StringName) -> void:
-	if id == _current:
-		return
-	_open_page(id)
-	_card.close()
-	_party_stack.close()
-	_pages[_current].hide()
-	_current = id
-	_pages[id].show()
-	_home_page.visible = id == HOME
-	_home_safe.visible = id == HOME
-	_top_bar.visible = id == HOME
-	_action_row.visible = id == HOME
-	_place_tab_bar()
-	_show_tabs(true)
-
-
-## A tela da aba, criada na primeira vez e guardada até sair do Hub.
-func _open_page(id: StringName) -> void:
-	if _pages.has(id):
-		return
-	var page: Control = (load(Router.SCREENS[id]) as PackedScene).instantiate()
-	page.set_meta(Router.SCREEN_ID_META, id)
-	if page.has_method(&"setup"):
-		page.call(&"setup", {"in_tab": true})
-	var safe := page.get_node_or_null("SafeArea") as SafeArea
-	if safe != null:
-		safe.bottom_override = 0
-	page.hide()
-	_pages_host.add_child(page)
-	_pages[id] = page
-
-
-func _show_tabs(animate: bool) -> void:
-	if _tab_tween != null:
-		_tab_tween.kill()
-	_tab_tween = create_tween().set_parallel() if animate else null
-	for tab: Dictionary in TABS:
-		var button := _tab_buttons[tab["id"]]
-		var opened: bool = tab["id"] == _current
-		(button.get_node("On") as Control).visible = opened
-		var icon := button.get_node("Icon") as Control
-		var wanted := Vector2.ONE * (TAB_ICON_ON / TAB_ICON if opened else 1.0)
-		if animate:
-			_tab_tween.tween_property(icon, "scale", wanted, TAB_SWITCH_SECONDS)
-		else:
-			icon.scale = wanted
 
 
 # --- A Home ---

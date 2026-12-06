@@ -1,6 +1,6 @@
 # 14. As abas do Hub na linguagem do protótipo do Figma
 
-- **Status:** em andamento (a Loja e o Refúgio aplicados; a tela Ecobeasts e a Mochila depois, quando o dono voltar)
+- **Status:** substituída pelas telas azuis: a [20-ecobeasts-screen](20-ecobeasts-screen.md), a [22-shop-screen](22-shop-screen.md), a [25-bag-screen](25-bag-screen.md) e a [26-refuge-screen](26-refuge-screen.md)
 - **Depende de:** [13-figma-hud](13-figma-hud.md)
 - **Cores:** desde a [15-figma-hud-v2](15-figma-hud-v2.md), na paleta curta dela (o marrom `#542710`, o escuro `#382F2A` e o dourado liso `#FFBA31`)
 
