@@ -1,6 +1,6 @@
 # 01. Os dados, as regras e o time de batalha no servidor
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [README](README.md), [architecture.md](architecture.md)
 
 ## Contexto

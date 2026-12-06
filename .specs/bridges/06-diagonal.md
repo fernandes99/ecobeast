@@ -1,6 +1,6 @@
 # 06. A ponte na diagonal
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [05-width-and-cuts](05-width-and-cuts.md)
 
 ## Contexto

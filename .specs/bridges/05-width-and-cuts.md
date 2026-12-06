@@ -1,6 +1,6 @@
 # 05. Madeira e corda, a largura e o desenho sem cortes
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [04-water-walking](04-water-walking.md)
 
 ## Contexto

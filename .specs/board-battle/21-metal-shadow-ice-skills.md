@@ -1,6 +1,6 @@
 # 21. Ícone, efeito e som de seis Técnicas de Sombra, Metal, Instinto e Gelo
 
-- **Status:** concluída (falta o dono ver e ouvir no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [20](20-instinct-wind-skills.md) (o mesmo caminho: ícones da imagem do dono, efeitos do kit e sons por síntese)
 
 ## Contexto

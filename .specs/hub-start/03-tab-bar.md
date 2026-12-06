@@ -1,6 +1,6 @@
 # 03. A barra de abas e o palco do campo
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-hub](01-hub.md) e [02-ecobeasts-profile-settings](02-ecobeasts-profile-settings.md)
 
 ## Contexto

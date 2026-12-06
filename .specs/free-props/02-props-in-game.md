@@ -1,6 +1,6 @@
 # 02. As peças soltas no jogo
 
-- **Status:** concluída (o dono vê depois da fase 3)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-prop-records.md) e [wild-battle/15](../wild-battle/15-free-walk.md)
 
 ## Contexto

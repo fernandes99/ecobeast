@@ -70,5 +70,5 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
 | 1 | [01-board-size-rules](01-board-size-rules.md) | No servidor: o sorteio do tamanho, o tabuleiro e as zonas no tamanho sorteado e os lados começando perto do meio | concluída |
-| 2 | [02-board-size-screen](02-board-size-screen.md) | No jogo: a abertura da câmera pelos dois times e o zoom pelo tamanho do hexágono, com o campo de qualquer tamanho | concluída (falta o dono conferir no celular) |
-| 3 | [03-board-bites](03-board-bites.md) | No servidor: as mordidas na borda, para o campo não ser um retângulo cheio | concluída (falta o dono conferir no jogo) |
+| 2 | [02-board-size-screen](02-board-size-screen.md) | No jogo: a abertura da câmera pelos dois times e o zoom pelo tamanho do hexágono, com o campo de qualquer tamanho | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-board-bites](03-board-bites.md) | No servidor: as mordidas na borda, para o campo não ser um retângulo cheio | concluída (aprovada pelo dono em 2026-12-05) |

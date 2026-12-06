@@ -1,6 +1,6 @@
 # 01. O "!" de missão para oferecer
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [auralis/06](../auralis/06-island-quests.md), [auralis/10](../auralis/10-quest-dialogues.md), [explore-hud/01](../explore-hud/)
 
 ## Contexto

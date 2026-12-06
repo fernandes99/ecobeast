@@ -86,6 +86,6 @@ Em 2026-11-20, o dono mandou seguir ("vamos continuar daqui, pode seguir"), e Cl
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-snekit-line](01-snekit-line.md) | As duas espécies, os `front.png` e as folhas do mapa | concluída (falta o dono conferir no jogo) |
-| 2 | [02-serpent-skills](02-serpent-skills.md) | Quatro Técnicas de serpente nos learnsets | concluída (falta o dono conferir no jogo) |
-| 3 | [03-snekit-morning](03-snekit-morning.md) | O Snekit nasce também de Manhã; o Venomaw segue de Tarde e no Final de tarde | concluída (falta o dono conferir no jogo) |
+| 1 | [01-snekit-line](01-snekit-line.md) | As duas espécies, os `front.png` e as folhas do mapa | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-serpent-skills](02-serpent-skills.md) | Quatro Técnicas de serpente nos learnsets | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-snekit-morning](03-snekit-morning.md) | O Snekit nasce também de Manhã; o Venomaw segue de Tarde e no Final de tarde | concluída (aprovada pelo dono em 2026-12-05) |

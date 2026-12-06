@@ -63,6 +63,6 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-veilmoth-line](01-veilmoth-line.md) | As duas espécies, os `front.png` e as folhas do mapa | concluída (falta o dono conferir no jogo) |
-| 2 | [02-arcane-skills](02-arcane-skills.md) | Três Técnicas de Arcano com as regras de hoje | concluída (falta o dono conferir no jogo) |
-| 3 | [03-teleport](03-teleport.md) | O Teleporte: o alvo, o efeito, a ação com destino, a tela, a IA e o F1 | concluída (falta o dono conferir no jogo) |
+| 1 | [01-veilmoth-line](01-veilmoth-line.md) | As duas espécies, os `front.png` e as folhas do mapa | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-arcane-skills](02-arcane-skills.md) | Três Técnicas de Arcano com as regras de hoje | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-teleport](03-teleport.md) | O Teleporte: o alvo, o efeito, a ação com destino, a tela, a IA e o F1 | concluída (aprovada pelo dono em 2026-12-05) |

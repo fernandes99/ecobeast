@@ -1,6 +1,6 @@
 # 01. Os vagalumes
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [day-night/03](../day-night/03-night-lights.md)
 
 ## Contexto

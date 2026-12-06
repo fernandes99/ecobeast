@@ -1,6 +1,6 @@
 # 03. O que cai do céu
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02](02-sky-layers.md)
 
 ## Contexto

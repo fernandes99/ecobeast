@@ -48,6 +48,6 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-big-house](01-big-house.md) | A casa grande como peça 95, com a fumaça animada | concluída (falta o dono conferir) |
-| 2 | [02-picket-fence](02-picket-fence.md) | A cerca de estacas como parede 4 | concluída (falta o dono conferir) |
-| 3 | [03-house-shapes](03-house-shapes.md) | As 8 cores das casas, a Casa pequena (96) e o Sobrado pequeno (97) | concluída (falta o dono conferir) |
+| 1 | [01-big-house](01-big-house.md) | A casa grande como peça 95, com a fumaça animada | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-picket-fence](02-picket-fence.md) | A cerca de estacas como parede 4 | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-house-shapes](03-house-shapes.md) | As 8 cores das casas, a Casa pequena (96) e o Sobrado pequeno (97) | concluída (aprovada pelo dono em 2026-12-05) |

@@ -1,6 +1,6 @@
 # 04. O bioma e a hora no topo
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02-hud-layout](02-hud-layout.md), [03-quest-tracker](03-quest-tracker.md)
 
 ## Contexto

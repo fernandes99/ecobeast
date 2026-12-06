@@ -20,4 +20,4 @@ Os 11 estados (`status_conditions`) tinham só o nome e se duram depois da luta;
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-status-text](01-status-text.md) | A coluna `description`, os 11 textos e a descrição no F1 | concluída (falta o dono conferir) |
+| 1 | [01-status-text](01-status-text.md) | A coluna `description`, os 11 textos e a descrição no F1 | concluída (aprovada pelo dono em 2026-12-05) |

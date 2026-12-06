@@ -1,6 +1,6 @@
 # 02. As Técnicas da cabra do cume
 
-- **Status:** concluída (falta o dono conferir no Testar técnica)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-kidzen-line](01-kidzen-line.md)
 
 ## Contexto

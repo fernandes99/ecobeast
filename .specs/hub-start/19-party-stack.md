@@ -1,6 +1,6 @@
 # 19. A equipe empilhada da Home
 
-- **Status:** em andamento (falta o dono conferir no celular)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [18-blue-hud](18-blue-hud.md)
 
 ## Contexto

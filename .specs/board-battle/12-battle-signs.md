@@ -1,6 +1,6 @@
 # 12. Sinais de stat e de estado sobre o Ecobeast
 
-- **Status:** concluída (falta o dono ver no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [11-support-skill-effects](11-support-skill-effects.md)
 
 ## Contexto

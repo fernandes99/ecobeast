@@ -48,4 +48,4 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-editor-speed](01-editor-speed.md) | As pontes sem repetição, as peças e os bloqueios refeitos por hexágono, a Borracha numa passada, o desfazer só nas ferramentas de peça e o botão Animações | concluída (falta o dono conferir) |
+| 1 | [01-editor-speed](01-editor-speed.md) | As pontes sem repetição, as peças e os bloqueios refeitos por hexágono, a Borracha numa passada, o desfazer só nas ferramentas de peça e o botão Animações | concluída (aprovada pelo dono em 2026-12-05) |

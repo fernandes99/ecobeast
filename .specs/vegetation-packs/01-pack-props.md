@@ -1,6 +1,6 @@
 # 01. As peças dos pacotes
 
-- **Status:** concluída (falta o dono usar)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [free-objects/04](../free-objects/04-objects-to-props.md) e [vegetation-brush/02](../vegetation-brush/02-vegetation-tool.md)
 
 ## Contexto

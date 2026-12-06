@@ -1,6 +1,6 @@
 # 02. As pedras grandes de gelo
 
-- **Status:** concluída (falta o dono conferir no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-glacier-art.md) (o chão da prévia e o grupo do pincel) e [giant-rocks/01](../giant-rocks/01-rock-props.md) (o caminho das pedras)
 
 ## Contexto

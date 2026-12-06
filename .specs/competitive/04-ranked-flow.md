@@ -1,6 +1,6 @@
 # 04. O cartão do adversário e a luta competitiva no jogo
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02-ranked-battle](02-ranked-battle.md), [03-battle-screen](03-battle-screen.md)
 
 ## Contexto

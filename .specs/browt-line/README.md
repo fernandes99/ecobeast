@@ -69,4 +69,4 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-browt-line](01-browt-line.md) | Dados e arte: as três espécies, as 4 Técnicas, o Espinheiro, os learnsets, as partes do dia e os `front.png` | concluída (falta o dono conferir no jogo) |
+| 1 | [01-browt-line](01-browt-line.md) | Dados e arte: as três espécies, as 4 Técnicas, o Espinheiro, os learnsets, as partes do dia e os `front.png` | concluída (aprovada pelo dono em 2026-12-05) |

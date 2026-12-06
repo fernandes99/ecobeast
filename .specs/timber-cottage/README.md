@@ -40,4 +40,4 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-timber-cottage](01-timber-cottage.md) | A casa como peça 100, em 8 cores, com o bloqueio no pé e a luz da janela | concluída (falta o dono conferir) |
+| 1 | [01-timber-cottage](01-timber-cottage.md) | A casa como peça 100, em 8 cores, com o bloqueio no pé e a luz da janela | concluída (aprovada pelo dono em 2026-12-05) |

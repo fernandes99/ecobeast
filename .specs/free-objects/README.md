@@ -60,8 +60,8 @@ Do planejamento, a revisar pelo dono:
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
 | 1 | [01-prop-blocks](01-prop-blocks.md) | O bloqueio das peças: o catálogo e a ilha guardam as linhas, o servidor conta os hexágonos bloqueados por elas e pelas paredes, e o Domador esbarra nelas | concluída |
-| 2 | [02-block-editing](02-block-editing.md) | No editor: a camada Bloqueios e a edição dos pontos de cada peça, além do "Usar o do tipo" e do "Salvar como do tipo" | concluída (falta o dono conferir no editor) |
-| 3 | [03-prop-actions](03-prop-actions.md) | A ação da peça: escolhida no editor; no jogo, tocar na arte leva o Domador até o bloqueio, e a ação acontece ao encostar | concluída (falta o dono conferir no jogo) |
-| 4 | [04-objects-to-props](04-objects-to-props.md) | Os objetos de grade viram peças soltas, com o bloqueio e a ação, e as tabelas, o código e a arte deles saem | concluída (falta o dono conferir no jogo e no editor) |
+| 2 | [02-block-editing](02-block-editing.md) | No editor: a camada Bloqueios e a edição dos pontos de cada peça, além do "Usar o do tipo" e do "Salvar como do tipo" | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-prop-actions](03-prop-actions.md) | A ação da peça: escolhida no editor; no jogo, tocar na arte leva o Domador até o bloqueio, e a ação acontece ao encostar | concluída (aprovada pelo dono em 2026-12-05) |
+| 4 | [04-objects-to-props](04-objects-to-props.md) | Os objetos de grade viram peças soltas, com o bloqueio e a ação, e as tabelas, o código e a arte deles saem | concluída (aprovada pelo dono em 2026-12-05) |
 
 O desenho comum está na [arquitetura](architecture.md).

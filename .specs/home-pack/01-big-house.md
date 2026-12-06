@@ -1,6 +1,6 @@
 # 01. A casa grande com a fumaça
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [free-objects/04](../free-objects/04-objects-to-props.md), [prop-depth-blocks/01](../prop-depth-blocks/01-depth-order.md)
 
 ## Contexto

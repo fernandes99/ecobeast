@@ -1,6 +1,6 @@
 # 02. O botão de ação em Explorar
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-explore-joystick.md)
 
 ## Contexto

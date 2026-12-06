@@ -37,4 +37,4 @@ Só que tudo isso se edita pelo painel do Supabase. Nem o jogo nem o F2 leem ess
 
 | Fase | Entrega | Status |
 | --- | --- | --- |
-| [01-editor-tamers](01-editor-tamers.md) | As rotas `/v1/editor/tamers` e a janela Domador da ferramenta NPC do F2 | concluída (falta o dono conferir no F2) |
+| [01-editor-tamers](01-editor-tamers.md) | As rotas `/v1/editor/tamers` e a janela Domador da ferramenta NPC do F2 | concluída (aprovada pelo dono em 2026-12-05) |

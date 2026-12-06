@@ -1,6 +1,6 @@
 # 01. A pinça ao explorar
 
-- **Status:** concluída (falta o dono conferir a pinça no celular)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [wild-battle](../wild-battle/) e [islands](../islands/)
 
 ## Contexto

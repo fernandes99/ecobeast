@@ -1,6 +1,6 @@
 # 02. A ferramenta Vegetação
 
-- **Status:** concluída (falta o dono usar)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-object-cleanup.md) e [map-editor/06](../map-editor/06-tool-groups.md)
 
 ## Contexto

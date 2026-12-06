@@ -2,7 +2,7 @@
 
 Os prédios ganham o lado de dentro. O Domador entra no Refúgio, anda pela sala e fala com quem estiver lá: com o NPC do balcão, a conversa termina no menu de cura de hoje. O interior é uma sala de quadrados de 16 px, montada com o tileset do pacote Main Characters Home, e o dono monta cada sala no F2, como monta as ilhas.
 
-- **Status:** concluída (falta o dono conferir no F2 e no F5)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [island-npcs](../island-npcs/), [free-objects](../free-objects/), [home-island](../home-island/), [dialogue-voices](../dialogue-voices/)
 
 ## Contexto
@@ -82,8 +82,8 @@ Tomadas no planejamento (corrigíveis; ao mudar uma, atualize aqui e nas specs a
 | Fase | Entrega | Status |
 | --- | --- | --- |
 | [01](01-interior-data.md) | As salas no banco: as tabelas, a sala na peça, as rotas do jogo e do editor, e o Refúgio convertido do `Interior1.tmx` | concluída |
-| [02](02-interior-screen.md) | A tela do interior: entrar pela peça, desenhar a sala, andar, falar com os NPCs, curar no balcão e sair pela porta | concluída (falta o dono conferir no F5) |
-| [03](03-interior-editor.md) | O modo Interiores do F2: criar, pintar, pôr objetos, bloqueios, NPCs e a porta, salvar e ligar a sala à peça | concluída (falta o dono conferir no F2 e no F5) |
-| [04](04-refuge-hospital.md) | O hospital do Refúgio: a folha `refuge` do Fantasy Dreamland Reborn, a sala 1 refeita como hospital e a máquina de cura, um objeto com a ação `refuge` que cura na hora | concluída (falta o dono conferir no F5 e no F2) |
+| [02](02-interior-screen.md) | A tela do interior: entrar pela peça, desenhar a sala, andar, falar com os NPCs, curar no balcão e sair pela porta | concluída (aprovada pelo dono em 2026-12-05) |
+| [03](03-interior-editor.md) | O modo Interiores do F2: criar, pintar, pôr objetos, bloqueios, NPCs e a porta, salvar e ligar a sala à peça | concluída (aprovada pelo dono em 2026-12-05) |
+| [04](04-refuge-hospital.md) | O hospital do Refúgio: a folha `refuge` do Fantasy Dreamland Reborn, a sala 1 refeita como hospital e a máquina de cura, um objeto com a ação `refuge` que cura na hora | concluída (aprovada pelo dono em 2026-12-05) |
 
 O desenho que as fases compartilham está em [architecture.md](architecture.md).

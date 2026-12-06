@@ -1,6 +1,6 @@
 # 04. A Home com cara de jogo
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [03-tab-bar](03-tab-bar.md)
 
 ## Contexto

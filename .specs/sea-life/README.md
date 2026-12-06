@@ -68,13 +68,13 @@ Escolhas de Claude (_a revisar_):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-sea-art](01-sea-art.md) | A arte dos 13 tipos e a prévia | concluída (falta o dono aprovar a prévia) |
-| 2 | [02-sea-zones](02-sea-zones.md) | As receitas, as zonas e quem nasce nelas | concluída (falta o dono conferir no jogo) |
-| 3 | [03-sea-props](03-sea-props.md) | Os tipos de peça, a categoria Mar e o grupo do pincel | concluída (falta o dono conferir no F2) |
-| 4 | [04-trash-and-density](04-trash-and-density.md) | O lixo reconhecível (garrafa PET, lata, sacola, bota, pneu e galão) e a água com bem menos decoração | concluída (falta o dono conferir no jogo) |
-| 5 | [05-less-water-detail](05-less-water-detail.md) | Metade das decorações de novo, e a alga boiando e a pedra submersa fora do jogo | concluída (falta o dono conferir no jogo) |
-| 6 | [06-trash-patches](06-trash-patches.md) | O lixo numa mancha pequena perto da costa, rara nos lagos e nos rios | concluída (falta o dono conferir no jogo) |
-| 7 | [07-lakes-and-trash](07-lakes-and-trash.md) | Os lagos e os rios na zona Lago, sem algas, e o lixo em todo mar, quase todo fundo e com mais peças | concluída (falta o dono conferir no jogo) |
+| 1 | [01-sea-art](01-sea-art.md) | A arte dos 13 tipos e a prévia | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-sea-zones](02-sea-zones.md) | As receitas, as zonas e quem nasce nelas | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-sea-props](03-sea-props.md) | Os tipos de peça, a categoria Mar e o grupo do pincel | concluída (aprovada pelo dono em 2026-12-05) |
+| 4 | [04-trash-and-density](04-trash-and-density.md) | O lixo reconhecível (garrafa PET, lata, sacola, bota, pneu e galão) e a água com bem menos decoração | concluída (aprovada pelo dono em 2026-12-05) |
+| 5 | [05-less-water-detail](05-less-water-detail.md) | Metade das decorações de novo, e a alga boiando e a pedra submersa fora do jogo | concluída (aprovada pelo dono em 2026-12-05) |
+| 6 | [06-trash-patches](06-trash-patches.md) | O lixo numa mancha pequena perto da costa, rara nos lagos e nos rios | concluída (aprovada pelo dono em 2026-12-05) |
+| 7 | [07-lakes-and-trash](07-lakes-and-trash.md) | Os lagos e os rios na zona Lago, sem algas, e o lixo em todo mar, quase todo fundo e com mais peças | concluída (aprovada pelo dono em 2026-12-05) |
 
 ## Resultado da verificação
 

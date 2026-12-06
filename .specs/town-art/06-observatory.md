@@ -1,6 +1,6 @@
 # 06. Observatório
 
-- **Status:** concluída (falta o dono conferir numa ilha)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-key-buildings](01-key-buildings.md)
 
 ## Contexto

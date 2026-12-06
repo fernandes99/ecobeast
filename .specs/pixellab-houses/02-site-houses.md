@@ -1,6 +1,6 @@
 # 02. As casas do site
 
-- **Status:** em andamento (falta o dono conferir no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-test-cottage.md](01-test-cottage.md)
 
 ## Contexto

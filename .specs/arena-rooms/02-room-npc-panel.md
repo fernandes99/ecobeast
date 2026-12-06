@@ -1,6 +1,6 @@
 # 02. O painel dos NPCs da sala
 
-- **Status:** concluída (falta o dono conferir no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-arena-rooms](01-arena-rooms.md), [npc-fixed-teams](../npc-fixed-teams/), [arena-editor](../arena-editor/)
 
 ## Contexto

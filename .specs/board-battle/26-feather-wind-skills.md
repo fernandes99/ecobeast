@@ -1,6 +1,6 @@
 # 26. Ícone, efeito e som de seis Técnicas de Vento
 
-- **Status:** concluída (falta o dono ver e ouvir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [25](25-shadow-metal-ice-mind-skills.md) (o mesmo caminho)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 02. A arte nova e a animação do altar
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-portal-altar](01-portal-altar.md) e a fumaça da [home-pack](../home-pack/01-big-house.md) (os quadros trocados no shader)
 
 ## Contexto

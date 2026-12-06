@@ -1,6 +1,6 @@
 # 04. Os ícones em alta e a pílula nova
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [03-small-icons](03-small-icons.md)
 
 ## Contexto

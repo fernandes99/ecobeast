@@ -1,6 +1,6 @@
 # 01. O Hub
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [home-island](../home-island/) e [liora-intro](../liora-intro/)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 02. A cerca de estacas
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [fence-art/01](../fence-art/01-sunnyside-fences.md)
 
 ## Contexto

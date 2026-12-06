@@ -78,7 +78,7 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-village-houses](01-village-houses.md) | A prévia dos formatos e as 10 casas, em 8 cores, com luzes, fumaça e bloqueio | concluída (falta o dono conferir) |
-| 2 | [02-village-objects](02-village-objects.md) | Os 17 objetos do pacote como peças soltas, com bloqueio e a lanterna acesa | concluída (falta o dono conferir) |
-| 3 | [03-village-fences](03-village-fences.md) | A cerca de madeira e o muro de pedra como paredes 5 e 6 | concluída (falta o dono conferir) |
-| 4 | [04-service-signs](04-service-signs.md) | A Placa do Refúgio (o + em 4 cores) e a Placa da Loja, peças 129 e 130 | concluída (falta o dono conferir) |
+| 1 | [01-village-houses](01-village-houses.md) | A prévia dos formatos e as 10 casas, em 8 cores, com luzes, fumaça e bloqueio | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-village-objects](02-village-objects.md) | Os 17 objetos do pacote como peças soltas, com bloqueio e a lanterna acesa | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-village-fences](03-village-fences.md) | A cerca de madeira e o muro de pedra como paredes 5 e 6 | concluída (aprovada pelo dono em 2026-12-05) |
+| 4 | [04-service-signs](04-service-signs.md) | A Placa do Refúgio (o + em 4 cores) e a Placa da Loja, peças 129 e 130 | concluída (aprovada pelo dono em 2026-12-05) |

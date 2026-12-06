@@ -1,6 +1,6 @@
 # 05. Mais 15 músicas
 
-- **Status:** concluída (falta o dono ouvir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [04](04-new-tracks.md)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 03. O som de todos os Ecobeasts
 
-- **Status:** concluída (falta o dono ouvir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02-ruvo-call](02-ruvo-call.md)
 
 ## Contexto

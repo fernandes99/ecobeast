@@ -1,6 +1,6 @@
 # 03. A ferramenta Cerca
 
-- **Status:** concluída (falta o dono usar no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-wall-records.md) e [02](02-wall-blocking.md)
 
 ## Contexto

@@ -91,9 +91,9 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-sea-and-beach](01-sea-and-beach.md) | O mar num lado do mapa e a Praia, no gerador, no catálogo, no editor e na arte | concluída (falta o dono conferir) |
-| 2 | [02-lakes-and-rivers](02-lakes-and-rivers.md) | Os lagos e os rios que nascem dentro da terra | concluída (falta o dono conferir) |
-| 3 | [03-crossings](03-crossings.md) | Os rios que atravessam, o vau e as pontes automáticas | concluída (falta o dono conferir) |
-| 4 | [04-wide-rivers](04-wide-rivers.md) | Sem ilhotas, a Praia de 2 a 4 sem areia na foz, os rios de 2 a 4 de largura e os lagos redondos | concluída (falta o dono conferir) |
+| 1 | [01-sea-and-beach](01-sea-and-beach.md) | O mar num lado do mapa e a Praia, no gerador, no catálogo, no editor e na arte | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-lakes-and-rivers](02-lakes-and-rivers.md) | Os lagos e os rios que nascem dentro da terra | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-crossings](03-crossings.md) | Os rios que atravessam, o vau e as pontes automáticas | concluída (aprovada pelo dono em 2026-12-05) |
+| 4 | [04-wide-rivers](04-wide-rivers.md) | Sem ilhotas, a Praia de 2 a 4 sem areia na foz, os rios de 2 a 4 de largura e os lagos redondos | concluída (aprovada pelo dono em 2026-12-05) |
 
 O desenho compartilhado está no [architecture.md](architecture.md).

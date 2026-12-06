@@ -1,6 +1,6 @@
 # 43. A linha do Seedlet do PixelLab, no modelo Custom
 
-- **Status:** concluída (falta o dono ver no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [07](07-battle-sprites.md), [41](41-battle-sprite-size.md), [42](42-ruvo-line-pixellab.md)
 
 ## Contexto

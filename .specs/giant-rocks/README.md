@@ -43,5 +43,5 @@ Escolhas de Claude (_a revisar_):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-rock-props](01-rock-props.md) | A arte, os 8 tipos com o bloqueio e o grupo do pincel | concluída (falta o dono conferir no F2) |
-| 2 | [02-generated-rocks](02-generated-rocks.md) | As pedras no mapa sorteado e na ilha nova pelo gerador | concluída (falta o dono conferir no jogo) |
+| 1 | [01-rock-props](01-rock-props.md) | A arte, os 8 tipos com o bloqueio e o grupo do pincel | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-generated-rocks](02-generated-rocks.md) | As pedras no mapa sorteado e na ilha nova pelo gerador | concluída (aprovada pelo dono em 2026-12-05) |

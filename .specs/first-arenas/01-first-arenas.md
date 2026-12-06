@@ -1,6 +1,6 @@
 # 01. A Arena Garra, a Arena Colmeia e o Mestre por último
 
-- **Status:** concluída (falta o dono pôr os prédios em Liora e conferir no jogo)
+- **Status:** concluída (falta o dono pôr os prédios em Liora)
 - **Depende de:** [auralis/05](../auralis/05-arenas.md), [arena-rooms](../arena-rooms/)
 
 ## Contexto

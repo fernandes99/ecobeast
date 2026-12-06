@@ -53,4 +53,4 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-sunnyside-fences](01-sunnyside-fences.md) | A folha nova das duas paredes e o `HexWalls` com a travessa vista de cima | concluída (falta o dono conferir) |
+| 1 | [01-sunnyside-fences](01-sunnyside-fences.md) | A folha nova das duas paredes e o `HexWalls` com a travessa vista de cima | concluída (aprovada pelo dono em 2026-12-05) |

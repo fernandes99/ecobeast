@@ -1,6 +1,6 @@
 # 01. As paredes no banco e no desenho
 
-- **Status:** concluída (falta o dono ver no editor e no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [free-trails/03](../free-trails/03-trail-records.md) (concluída), que esta fase repete para as paredes
 
 ## Contexto

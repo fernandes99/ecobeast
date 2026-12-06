@@ -88,7 +88,7 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-scale-rule](01-scale-rule.md) | A regra nova no `spritekit.py` e no `check_sheets.py`, as alturas lidas do catálogo, as regras de desenho da skill e os documentos | concluída (falta o dono conferir no jogo) |
-| 2 | [02-small-sheets](02-small-sheets.md) | As folhas da Nilu, do Puffcoo, do Hushling, do Seedlet, do Tidebud e do Ruvo (de 8 a 11 pixels) | concluída (falta o dono conferir no jogo) |
-| 3 | [03-medium-sheets](03-medium-sheets.md) | As folhas do Nilgar, do Ruvak, do Grovequill e do Kelpcoil (de 17 a 20 pixels) | concluída (falta o dono conferir no jogo) |
-| 4 | [04-large-sheets](04-large-sheets.md) | As folhas do Nilgorr, do Galecrest, do Ruvaroth, do Echofrost, do Arbornix e do Tempestide (de 26 a 32 pixels) | concluída (falta o dono conferir no jogo) |
+| 1 | [01-scale-rule](01-scale-rule.md) | A regra nova no `spritekit.py` e no `check_sheets.py`, as alturas lidas do catálogo, as regras de desenho da skill e os documentos | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-small-sheets](02-small-sheets.md) | As folhas da Nilu, do Puffcoo, do Hushling, do Seedlet, do Tidebud e do Ruvo (de 8 a 11 pixels) | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-medium-sheets](03-medium-sheets.md) | As folhas do Nilgar, do Ruvak, do Grovequill e do Kelpcoil (de 17 a 20 pixels) | concluída (aprovada pelo dono em 2026-12-05) |
+| 4 | [04-large-sheets](04-large-sheets.md) | As folhas do Nilgorr, do Galecrest, do Ruvaroth, do Echofrost, do Arbornix e do Tempestide (de 26 a 32 pixels) | concluída (aprovada pelo dono em 2026-12-05) |

@@ -1,6 +1,6 @@
 # 09. Os olhos coloridos, o Bravo, a Piscadinha e os Óculos
 
-- **Status:** concluída (falta o dono conferir na Aparência)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [08](08-face-color.md)
 
 ## Contexto

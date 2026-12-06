@@ -1,6 +1,6 @@
 # 03. O alvo "Meu time"
 
-- **Status:** concluída (falta o dono jogar)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-skill-routes.md), [02](02-skill-form.md), [board-battle](../board-battle/README.md)
 
 ## Contexto

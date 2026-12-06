@@ -43,4 +43,4 @@ Escolhas de Claude (_a revisar_):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-tabbed-panels](01-tabbed-panels.md) | Jogo: o Debug de Explorar e o F3 da luta em abas | concluída (falta o dono conferir no jogo) |
+| 1 | [01-tabbed-panels](01-tabbed-panels.md) | Jogo: o Debug de Explorar e o F3 da luta em abas | concluída (aprovada pelo dono em 2026-12-05) |

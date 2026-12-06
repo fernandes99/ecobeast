@@ -1,6 +1,6 @@
 # 02. As Técnicas de Sombra da coruja
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-lume-line](01-lume-line.md)
 
 ## Contexto

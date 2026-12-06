@@ -1,6 +1,6 @@
 # 01. Clima, relevo e vizinhanças
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [coast-rivers](../coast-rivers/), [desert-snow](../desert-snow/)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 05. Mochila, Esfera, troca e fuga no tabuleiro
 
-- **Status:** concluída (falta o dono jogar no editor: ver Verificação)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [04](04-board-screen.md)
 
 ## Contexto

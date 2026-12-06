@@ -1,6 +1,6 @@
 # 01. Os estilos, o catálogo e o contrato
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [free-fences/01](../free-fences/01-wall-records.md)
 
 ## Contexto

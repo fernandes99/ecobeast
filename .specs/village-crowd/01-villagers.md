@@ -1,6 +1,6 @@
 # 01. Os moradores da vila
 
-- **Status:** concluída (falta o dono conferir no F2 e no F5)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [island-npcs](../island-npcs/), [liora-intro/02](../liora-intro/02-person-npcs.md), [dialogue-voices](../dialogue-voices/), [interiors/03](../interiors/03-interior-editor.md)
 
 ## Contexto

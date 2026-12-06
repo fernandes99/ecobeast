@@ -82,5 +82,5 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
 | 1 | [01-discovery-store](01-discovery-store.md) | A tabela `island_discoveries`, os descobertos na entrada da ilha e as rotas para guardar e esquecer | concluída |
-| 2 | [02-fog-layer](02-fog-layer.md) | A névoa no mapa de Explorar, com o raio de 4 hexágonos, a borda irregular e as luzes escondidas | concluída (falta o dono conferir no celular) |
-| 3 | [03-island-memory](03-island-memory.md) | A ilha começando do que já foi descoberto, os lotes para o servidor e o "Esquecer ilha" | concluída (falta o dono conferir) |
+| 2 | [02-fog-layer](02-fog-layer.md) | A névoa no mapa de Explorar, com o raio de 4 hexágonos, a borda irregular e as luzes escondidas | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-island-memory](03-island-memory.md) | A ilha começando do que já foi descoberto, os lotes para o servidor e o "Esquecer ilha" | concluída (aprovada pelo dono em 2026-12-05) |

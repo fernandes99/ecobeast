@@ -1,6 +1,6 @@
 # 06. As missões das ilhas
 
-- **Status:** concluída (falta o dono conferir no jogo e criar as missões das ilhas)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05; falta o dono criar as missões das ilhas)
 - **Depende de:** [04-island-tamers](04-island-tamers.md), [05-arenas](05-arenas.md), [player-stats](../player-stats/), [fog-of-war](../fog-of-war/)
 
 ## Contexto

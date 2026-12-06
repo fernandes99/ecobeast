@@ -1,6 +1,6 @@
 # 05. O projétil da Técnica no visualizador
 
-- **Status:** concluída (falta o dono ver no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02-skills-and-elements](02-skills-and-elements.md) (a aba Técnicas com os arquivos) e [board-battle/15](../board-battle/15-projectile-effects.md) (o projétil das Técnicas)
 
 ## Contexto

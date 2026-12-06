@@ -19,4 +19,4 @@ Em 2026-11-30, o dono pediu os 2 primeiros Mestres, com 2 Domadores na primeira 
 
 | #   | Fase                                    | Status    |
 | --- | --------------------------------------- | --------- |
-| 1   | [01-first-arenas](01-first-arenas.md)   | concluída (falta o dono pôr os prédios em Liora e conferir no jogo) |
+| 1   | [01-first-arenas](01-first-arenas.md)   | concluída (falta o dono pôr os prédios em Liora) |

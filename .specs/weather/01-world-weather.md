@@ -1,6 +1,6 @@
 # 01. O tempo do mundo
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [day-night/01](../day-night/01-world-clock.md)
 
 ## Contexto

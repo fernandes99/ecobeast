@@ -1,6 +1,6 @@
 # 01. A primeira casa de teste
 
-- **Status:** em andamento (falta o dono conferir no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [free-props](../free-props/) (as peças soltas) e [day-night](../day-night/) (as luzes das peças)
 
 ## Escopo

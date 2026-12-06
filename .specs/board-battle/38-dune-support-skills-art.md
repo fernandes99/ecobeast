@@ -1,6 +1,6 @@
 # 38. Ícone, efeito e som de três Técnicas do Sandlurk e três do Hopling
 
-- **Status:** concluída (falta o dono ver e ouvir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [37](37-trail-pincer-skills-art.md) (o mesmo caminho) e [28](28-skill-projectiles.md) (a regra do projétil)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 03. As luzes da noite
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02](02-day-light.md), [prop-depth-blocks/02](../prop-depth-blocks/)
 
 ## Contexto

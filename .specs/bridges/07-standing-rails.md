@@ -1,6 +1,6 @@
 # 07. Os corrimãos em pé em qualquer ângulo
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [06-diagonal](06-diagonal.md)
 
 ## Contexto

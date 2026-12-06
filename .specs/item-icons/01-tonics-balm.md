@@ -1,6 +1,6 @@
 # 01. Os Tônicos e o Bálsamo Puro no padrão
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [inventory-shop](../inventory-shop/) (o `ItemIcon`)
 
 ## Requisitos

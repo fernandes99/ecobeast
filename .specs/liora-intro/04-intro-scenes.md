@@ -1,6 +1,6 @@
 # 04. As cenas da introdução
 
-- **Status:** concluída (falta o dono pôr no mapa os NPCs, o Refúgio e a casa, e conferir)
+- **Status:** concluída (falta o dono pôr no mapa os NPCs, o Refúgio e a casa)
 - **Depende de:** [02](02-person-npcs.md), [03](03-intro-steps.md), o mapa de Liora desenhado pelo dono
 
 ## Contexto

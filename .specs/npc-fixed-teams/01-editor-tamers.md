@@ -1,6 +1,6 @@
 # 01. O Domador pelo F2
 
-- **Status:** concluída (falta o dono conferir no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [auralis/04](../auralis/04-island-tamers.md), [island-npcs](../island-npcs/), [dialogue-voices](../dialogue-voices/)
 
 ## Contexto

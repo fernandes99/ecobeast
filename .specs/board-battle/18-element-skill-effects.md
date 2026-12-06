@@ -1,6 +1,6 @@
 # 18. O efeito de toda Técnica com ícone, na cor do Elemento
 
-- **Status:** concluída (falta o dono ver no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [09](09-hit-feedback.md), [11](11-support-skill-effects.md) e [15](15-projectile-effects.md) (o efeito, o efeito sem dano e o projétil, que entram por arquivo)
 
 ## Contexto

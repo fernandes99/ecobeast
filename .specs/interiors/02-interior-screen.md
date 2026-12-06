@@ -1,6 +1,6 @@
 # 02. A tela do interior
 
-- **Status:** concluída (falta o dono conferir no F5)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-interior-data.md)
 
 ## Contexto

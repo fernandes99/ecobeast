@@ -1,6 +1,6 @@
 # 04. O lixo reconhecível e a água mais limpa
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-sea-art.md), [02](02-sea-zones.md), [03](03-sea-props.md)
 
 ## Contexto

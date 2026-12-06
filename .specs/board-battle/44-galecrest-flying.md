@@ -1,6 +1,6 @@
 # 44. O Galecrest voando, do PixelLab
 
-- **Status:** concluída (falta o dono ver no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [07](07-battle-sprites.md), [41](41-battle-sprite-size.md), [43](43-custom-pixellab.md)
 
 ## Contexto

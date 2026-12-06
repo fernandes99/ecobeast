@@ -1,6 +1,6 @@
 # 03. A escolha do Explorar e a tela do Arquipélago
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-unlock-config](01-unlock-config.md), [hub-start](../hub-start/)
 
 ## Contexto

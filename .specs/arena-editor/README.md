@@ -2,7 +2,7 @@
 
 O dono monta as Arenas e a Liga pelo F2, sem abrir o painel do Supabase: escolhe no mapa o prédio com sala, diz se ele é uma Arena ou a Liga, preenche a insígnia e a regra da casa ou os 5 da Liga, e monta a equipe de cada NPC da sala.
 
-- **Status:** concluída (falta o dono conferir no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 
 ## Contexto
 
@@ -76,4 +76,4 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | Fase | Entrega | Status |
 | --- | --- | --- |
 | [01-venue-api](01-venue-api.md) | As rotas do editor que leem e gravam a Arena ou a Liga de uma sala, e a janela Domador aceitando o Mestre e os 5 da Liga | concluída |
-| [02-venue-window](02-venue-window.md) | O botão Arena / Liga no painel da peça e a janela | concluída (falta o dono conferir no F2) |
+| [02-venue-window](02-venue-window.md) | O botão Arena / Liga no painel da peça e a janela | concluída (aprovada pelo dono em 2026-12-05) |

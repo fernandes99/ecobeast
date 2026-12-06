@@ -1,6 +1,6 @@
 # 01. Os tipos novos de chão
 
-- **Status:** concluída (falta o dono ver no editor e no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [island-villages/02](../island-villages/02-grounds.md)
 
 ## Contexto

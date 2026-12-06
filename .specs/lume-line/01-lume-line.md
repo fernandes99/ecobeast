@@ -1,6 +1,6 @@
 # 01. Linha do Lume
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [day-phase-spawns](../day-phase-spawns/) (`species_day_phases`) e [creature-scale](../creature-scale/) (a altura das folhas)
 
 ## Contexto

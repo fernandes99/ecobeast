@@ -1,6 +1,6 @@
 # 04. A Liga no prédio
 
-- **Status:** concluída (falta o dono montar a Liga e conferir)
+- **Status:** concluída (falta o dono montar a Liga)
 - **Depende de:** [03-milestones](03-milestones.md), [npc-fixed-teams](../npc-fixed-teams/)
 
 ## Contexto

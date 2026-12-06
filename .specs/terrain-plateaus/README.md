@@ -67,5 +67,5 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-cliff-rule](01-cliff-rule.md) | A regra do paredão no jogo e no servidor, a garantia de alcance do mapa sorteado e os paredões na camada Bloqueios do F2 | concluída (falta o dono conferir em Liora e no F2) |
-| 2 | [02-plateaus-water](02-plateaus-water.md) | Os patamares, as escadarias, a Montanha de 8 a 10 e a água no 0 | concluída (falta o dono conferir no jogo) |
+| 1 | [01-cliff-rule](01-cliff-rule.md) | A regra do paredão no jogo e no servidor, a garantia de alcance do mapa sorteado e os paredões na camada Bloqueios do F2 | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-plateaus-water](02-plateaus-water.md) | Os patamares, as escadarias, a Montanha de 8 a 10 e a água no 0 | concluída (aprovada pelo dono em 2026-12-05) |

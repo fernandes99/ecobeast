@@ -1,6 +1,6 @@
 # 02. Sem o Vau
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [coast-rivers/03](../coast-rivers/03-crossings.md)
 
 ## Contexto

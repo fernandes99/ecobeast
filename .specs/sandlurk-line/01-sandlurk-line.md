@@ -1,6 +1,6 @@
 # 01. Linha do Sandlurk
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [snekit-line/01](../snekit-line/01-snekit-line.md) (o mesmo caminho), [creature-scale](../creature-scale/) (a altura das folhas), [day-phase-spawns](../day-phase-spawns/) (`species_day_phases`) e [biome-zones](../biome-zones/) (`species_biome_zones`)
 
 ## Contexto

@@ -32,4 +32,4 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-smoke-toggle](01-smoke-toggle.md) | A marca "sem fumaça" no banco, nas rotas, no editor e no mapa | concluída (falta o dono conferir) |
+| 1 | [01-smoke-toggle](01-smoke-toggle.md) | A marca "sem fumaça" no banco, nas rotas, no editor e no mapa | concluída (aprovada pelo dono em 2026-12-05) |

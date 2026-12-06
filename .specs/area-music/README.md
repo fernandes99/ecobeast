@@ -32,7 +32,7 @@ Hoje Explorar toca uma música só, a `explore.ogg`, que se repete sem parar, pe
 | Fase | Entrega | Status |
 | --- | --- | --- |
 | [01-music-data](01-music-data.md) | O catálogo `music_tracks`, as listas nas áreas de Ecobeasts, as áreas de música no rascunho e na ilha publicada, e a lista de cada hexágono no mapa de Explorar | concluída |
-| [02-editor](02-editor.md) | No F2, as músicas no painel da área de Ecobeasts e a ferramenta Música, que pinta as áreas de música | concluída (falta o dono conferir) |
-| [03-playback](03-playback.md) | Explorar toca a lista do hexágono do Domador, sorteando, e troca suavemente entre listas | concluída (falta o dono ouvir no jogo) |
-| [04-new-tracks](04-new-tracks.md) | As 6 músicas novas, 2 de Cidade, 2 de Campo e 2 de Perigo | concluída (falta o dono ouvir) |
-| [05-more-tracks](05-more-tracks.md) | Mais 15 músicas, cada uma com o seu jeito, 2 delas bem calmas (a Brisa e o Lago) | concluída (falta o dono ouvir) |
+| [02-editor](02-editor.md) | No F2, as músicas no painel da área de Ecobeasts e a ferramenta Música, que pinta as áreas de música | concluída (aprovada pelo dono em 2026-12-05) |
+| [03-playback](03-playback.md) | Explorar toca a lista do hexágono do Domador, sorteando, e troca suavemente entre listas | concluída (aprovada pelo dono em 2026-12-05) |
+| [04-new-tracks](04-new-tracks.md) | As 6 músicas novas, 2 de Cidade, 2 de Campo e 2 de Perigo | concluída (aprovada pelo dono em 2026-12-05) |
+| [05-more-tracks](05-more-tracks.md) | Mais 15 músicas, cada uma com o seu jeito, 2 delas bem calmas (a Brisa e o Lago) | concluída (aprovada pelo dono em 2026-12-05) |

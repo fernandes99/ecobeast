@@ -1,6 +1,6 @@
 # 02. As Técnicas de Arcano
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-veilmoth-line](01-veilmoth-line.md) e o estado Atordoado da [puffcoo-line](../puffcoo-line/)
 
 ## Contexto

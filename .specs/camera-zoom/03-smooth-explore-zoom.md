@@ -1,6 +1,6 @@
 # 03. O zoom suave ao explorar
 
-- **Status:** concluída (falta o dono conferir no celular)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-explore-zoom.md), [story/07](../story/07-camera-zoom.md)
 
 ## Contexto

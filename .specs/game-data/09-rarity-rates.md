@@ -1,6 +1,6 @@
 # 09. As taxas pela raridade
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [08-clod-rarity](08-clod-rarity.md), [lume-line/03](../lume-line/03-noclume-rarity.md), [glimshell-line/03](../glimshell-line/03-glimshell-rarity.md), [fuzzap-line/03](../fuzzap-line/03-fuzzap-rarity.md), [budflit-line/03](../budflit-line/03-galafly-rarity.md), [bumbit-line/03](../bumbit-line/03-bloomarch-rarity.md)
 
 ## Contexto

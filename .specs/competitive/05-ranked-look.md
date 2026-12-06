@@ -1,6 +1,6 @@
 # 05. O visual novo do competitivo
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [03-battle-screen](03-battle-screen.md), [04-ranked-flow](04-ranked-flow.md)
 
 ## Contexto

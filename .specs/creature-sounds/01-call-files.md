@@ -1,6 +1,6 @@
 # 01. O arquivo do som e o visualizador
 
-- **Status:** concluída (falta o dono ver no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [content-viewer/04](../content-viewer/04-balance-and-general.md) (a seção Arquivos e o Resumo do visualizador)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 07. O Domador do PixelLab
 
-- **Status:** concluída (falta o dono conferir no jogo e no F6)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [06](06-fewer-parts.md)
 
 ## Contexto

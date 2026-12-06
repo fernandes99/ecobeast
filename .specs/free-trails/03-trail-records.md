@@ -1,6 +1,6 @@
 # 03. Os traços no banco e no jogo
 
-- **Status:** concluída (falta o dono ver numa ilha publicada)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02](02-ground-mask.md)
 
 ## Contexto

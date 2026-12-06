@@ -1,6 +1,6 @@
 # 03. A janela Arena / Liga refeita
 
-- **Status:** concluída (falta o dono conferir no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02-room-npc-panel](02-room-npc-panel.md), [arena-editor/02](../arena-editor/02-venue-window.md)
 
 ## Contexto

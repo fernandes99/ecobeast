@@ -1,6 +1,6 @@
 # 02. Os patamares e as escadarias
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-cliff-rule](01-cliff-rule.md), [map-realism](../map-realism/), [coast-rivers](../coast-rivers/)
 
 ## Contexto

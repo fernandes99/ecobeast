@@ -1,6 +1,6 @@
 # 03. As zonas nas ilhas e a ferramenta Zona do F2
 
-- **Status:** concluída (falta o dono conferir no F2 e no F5)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-zone-records](01-zone-records.md), [02-zone-plants](02-zone-plants.md), [map-editor](../map-editor/), [islands](../islands/)
 
 ## Contexto

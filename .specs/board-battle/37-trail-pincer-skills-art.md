@@ -1,6 +1,6 @@
 # 37. Ícone, efeito e som de cinco Técnicas de rastro e da Pinça Firme
 
-- **Status:** concluída (falta o dono ver e ouvir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [36](36-light-trail-skills-art.md) (o mesmo caminho), [28](28-skill-projectiles.md) (a regra do projétil) e [34](34-trail-skills.md) (as Técnicas de rastro)
 
 ## Contexto

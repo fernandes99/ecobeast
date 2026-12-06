@@ -57,4 +57,4 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-arena-props](01-arena-props.md) | A Arena fortaleza (190) e a Arena coliseu (191, aberta e fechada), com os braseiros animados, as luzes e o bloqueio no pé | concluída (falta o dono conferir) |
+| 1 | [01-arena-props](01-arena-props.md) | A Arena fortaleza (190) e a Arena coliseu (191, aberta e fechada), com os braseiros animados, as luzes e o bloqueio no pé | concluída (aprovada pelo dono em 2026-12-05) |

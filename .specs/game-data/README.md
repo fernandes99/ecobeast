@@ -65,7 +65,7 @@ Tomadas no planejamento (corrigíveis; ao mudar uma, atualize aqui e nas specs a
 | [05-insect-element](05-insect-element.md)     | O Elemento Inseto e a eficácia dele                                        | concluída |
 | [06-clod-line](06-clod-line.md)               | Clod, Crag e Ingot, com as primeiras Técnicas de Terra                     | concluída |
 | [07-psychic-element](07-psychic-element.md)   | O Elemento Mente passa a se chamar Psíquico                                | concluída |
-| [08-clod-rarity](08-clod-rarity.md)           | O Clod vira Comum e o Ingot Raro                                           | concluída (falta o dono conferir no F1) |
-| [09-rarity-rates](09-rarity-rates.md)         | A escala de nascimento e captura por raridade, nos 10 que mudaram de raridade | concluída (falta o dono conferir no jogo) |
+| [08-clod-rarity](08-clod-rarity.md)           | O Clod vira Comum e o Ingot Raro                                           | concluída (aprovada pelo dono em 2026-12-05) |
+| [09-rarity-rates](09-rarity-rates.md)         | A escala de nascimento e captura por raridade, nos 10 que mudaram de raridade | concluída (aprovada pelo dono em 2026-12-05) |
 
 O schema completo está em [architecture.md](architecture.md).

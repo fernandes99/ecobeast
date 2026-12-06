@@ -1,6 +1,6 @@
 # 01. A regra do paredão
 
-- **Status:** concluída (falta o dono conferir no jogo e no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [terrain-height](../terrain-height/), [bridges](../bridges/), [giant-rocks](../giant-rocks/)
 
 ## Contexto

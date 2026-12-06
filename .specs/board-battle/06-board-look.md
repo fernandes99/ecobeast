@@ -1,6 +1,6 @@
 # 06. Tabuleiro menor e a tela no estilo do print
 
-- **Status:** concluída (falta o dono jogar no editor: ver Verificação)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [05](05-board-actions.md)
 
 ## Contexto

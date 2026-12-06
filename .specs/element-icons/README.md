@@ -29,7 +29,7 @@ Antes, só o Fogo, a Água e a Flora tinham `assets/ui/elements/<slug>/icon.png`
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-icons](01-icons.md) | Os 15 ícones em 40×40 e o `make_icons.py` | concluída (falta o dono conferir) |
-| 2 | [02-use](02-use.md) | Os ícones na pílula de Elemento, nas Técnicas da luta, no filtro do Santuário, no "Muito eficaz!" e no F1 | concluída (falta o dono conferir no jogo) |
-| 3 | [03-small-icons](03-small-icons.md) | A versão pequena de 32×32 do dono, na pílula e no F1 | concluída (falta o dono conferir no jogo) |
-| 4 | [04-hd-icons](04-hd-icons.md) | Os ícones em alta (96×96, filtro suave), com o anel na cor escura do Elemento, e a pílula com a borda nessa cor e o ícone maior que ela | concluída (falta o dono conferir no jogo) |
+| 1 | [01-icons](01-icons.md) | Os 15 ícones em 40×40 e o `make_icons.py` | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-use](02-use.md) | Os ícones na pílula de Elemento, nas Técnicas da luta, no filtro do Santuário, no "Muito eficaz!" e no F1 | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-small-icons](03-small-icons.md) | A versão pequena de 32×32 do dono, na pílula e no F1 | concluída (aprovada pelo dono em 2026-12-05) |
+| 4 | [04-hd-icons](04-hd-icons.md) | Os ícones em alta (96×96, filtro suave), com o anel na cor escura do Elemento, e a pílula com a borda nessa cor e o ícone maior que ela | concluída (aprovada pelo dono em 2026-12-05) |

@@ -1,6 +1,6 @@
 # 03. A linha do Fuzzap rara
 
-- **Status:** concluída (falta o dono conferir no F1)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-fuzzap-line](01-fuzzap-line.md)
 
 ## Contexto

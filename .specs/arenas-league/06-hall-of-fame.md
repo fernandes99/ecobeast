@@ -1,6 +1,6 @@
 # 06. Hall da Fama
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [05-league-hub](05-league-hub.md)
 
 ## Requisitos

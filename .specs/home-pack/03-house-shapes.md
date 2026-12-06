@@ -1,6 +1,6 @@
 # 03. As cores e os formatos das casas
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-big-house](01-big-house.md)
 
 ## Contexto

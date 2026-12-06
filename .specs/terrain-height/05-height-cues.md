@@ -1,6 +1,6 @@
 # 05. A leitura da altura
 
-- **Status:** concluída (falta o dono ver no jogo e no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [04-rounded-corners](04-rounded-corners.md)
 
 ## Contexto

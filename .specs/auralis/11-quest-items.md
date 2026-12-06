@@ -1,6 +1,6 @@
 # 11. Os itens de missão
 
-- **Status:** concluída (falta o dono conferir no F2 e no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [09-ground-items](09-ground-items.md), [inventory-shop](../inventory-shop/), [item-icons](../item-icons/)
 
 ## Contexto

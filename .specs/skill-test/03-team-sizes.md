@@ -1,6 +1,6 @@
 # 03. O teste de Técnica em 2×2 e 3×3
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02-test-button](02-test-button.md)
 
 ## Contexto

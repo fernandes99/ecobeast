@@ -71,6 +71,6 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e no `architecture
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-pack-props](01-pack-props.md) | A arte, os 33 tipos no catálogo e os 6 grupos do pincel | concluída (falta o dono usar) |
+| 1 | [01-pack-props](01-pack-props.md) | A arte, os 33 tipos no catálogo e os 6 grupos do pincel | concluída (aprovada pelo dono em 2026-12-05) |
 
 O desenho compartilhado está no [architecture.md](architecture.md).

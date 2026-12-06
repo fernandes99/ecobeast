@@ -1,6 +1,6 @@
 # 01. Linha do Seedlet
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [browt-line](../browt-line/) (as regras da linha, que não mudam)
 
 ## Contexto

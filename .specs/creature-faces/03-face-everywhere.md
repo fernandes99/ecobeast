@@ -1,6 +1,6 @@
 # 03. O rosto nas outras telas
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02-face-component](02-face-component.md)
 
 ## Contexto

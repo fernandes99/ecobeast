@@ -1,6 +1,6 @@
 # 05. A Liga no Hub
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [04-league](04-league.md)
 
 ## Requisitos

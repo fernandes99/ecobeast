@@ -1,6 +1,6 @@
 # 03. O teleporte do mapa grande, só para depurar
 
-- **Status:** concluída (falta o dono conferir no F5)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02](02-island-map.md)
 
 ## Contexto

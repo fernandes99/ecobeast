@@ -1,6 +1,6 @@
 # 11. Efeito e som das Técnicas sem dano: a Rugido Feroz
 
-- **Status:** concluída (falta o dono ver e ouvir no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [09-hit-feedback](09-hit-feedback.md) (o efeito e o som da Técnica no golpe)
 
 ## Contexto

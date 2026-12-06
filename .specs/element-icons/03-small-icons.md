@@ -1,6 +1,6 @@
 # 03. A versão pequena de 32×32
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02-use](02-use.md)
 
 ## Contexto

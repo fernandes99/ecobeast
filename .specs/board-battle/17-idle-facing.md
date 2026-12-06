@@ -1,6 +1,6 @@
 # 17. Parado, olhando para onde andou
 
-- **Status:** concluída (falta o dono ver no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [07-battle-sprites](07-battle-sprites.md)
 
 ## Contexto

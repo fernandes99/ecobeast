@@ -1,6 +1,6 @@
 # 03. O Snekit de manhã
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-snekit-line](01-snekit-line.md), [day-phase-spawns](../day-phase-spawns/)
 
 ## Contexto

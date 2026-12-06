@@ -1,6 +1,6 @@
 # 02. O campo na tela: o Atordoado, as marcas novas e os golpes seguidos
 
-- **Status:** concluída (falta o dono ver no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-field-rules](01-field-rules.md)
 
 ## Contexto

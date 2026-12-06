@@ -1,6 +1,6 @@
 # 08. O foco nos iniciais
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [06-starter-island](06-starter-island.md)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 02. O botão Testar técnica no F1
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-test-route](01-test-route.md)
 
 ## Contexto

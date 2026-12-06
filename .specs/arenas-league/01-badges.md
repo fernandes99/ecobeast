@@ -1,6 +1,6 @@
 # 01. Insígnias e Estojo
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [auralis/05](../auralis/05-arenas.md), [player-stats](../player-stats/), [item-icons](../item-icons/)
 
 ## Contexto

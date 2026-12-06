@@ -67,5 +67,5 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
 | 1 | [01-test-route](01-test-route.md) | Servidor: a rota da luta de teste da Técnica, as três opções do motor e a luta que não grava | concluída |
-| 2 | [02-test-button](02-test-button.md) | Jogo: o botão e o painel no F1, a luta de teste e o **Testar de novo** | concluída (falta o dono conferir no jogo) |
-| 3 | [03-team-sizes](03-team-sizes.md) | Servidor e jogo: o teste em 2×2 e 3×3, com todos do jogador com a Técnica | concluída (falta o dono conferir no jogo) |
+| 2 | [02-test-button](02-test-button.md) | Jogo: o botão e o painel no F1, a luta de teste e o **Testar de novo** | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-team-sizes](03-team-sizes.md) | Servidor e jogo: o teste em 2×2 e 3×3, com todos do jogador com a Técnica | concluída (aprovada pelo dono em 2026-12-05) |

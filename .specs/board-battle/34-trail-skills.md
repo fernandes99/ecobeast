@@ -1,6 +1,6 @@
 # 34. As Técnicas de rastro
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-skill-areas.md) e [02](02-board-engine.md) (as áreas e a luta no tabuleiro), e as marcas da [field-effects](../field-effects/README.md)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 02. A parede bloqueia
 
-- **Status:** concluída (falta o dono jogar numa ilha com cercas)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-wall-records.md)
 
 ## Contexto

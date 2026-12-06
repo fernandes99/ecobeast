@@ -59,5 +59,5 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-sandlurk-line](01-sandlurk-line.md) | As duas espécies, os `front.png` e as folhas do mapa | concluída (falta o dono conferir no jogo) |
-| 2 | [02-dune-skills](02-dune-skills.md) | Quatro Técnicas de escorpião nos learnsets | concluída (falta o dono conferir no jogo) |
+| 1 | [01-sandlurk-line](01-sandlurk-line.md) | As duas espécies, os `front.png` e as folhas do mapa | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-dune-skills](02-dune-skills.md) | Quatro Técnicas de escorpião nos learnsets | concluída (aprovada pelo dono em 2026-12-05) |

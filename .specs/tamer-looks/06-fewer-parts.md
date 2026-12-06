@@ -1,6 +1,6 @@
 # 06. Menos peças
 
-- **Status:** concluída (falta aplicar a migration e o dono conferir)
+- **Status:** concluída (falta aplicar a migration)
 - **Depende de:** [05](05-wardrobe-editor.md)
 
 ## Contexto

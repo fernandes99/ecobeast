@@ -31,5 +31,5 @@ Os 6 ícones de antes (`client/assets/items/<slug>.png`) eram pinturas de 256×2
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-tonics-balm](01-tonics-balm.md) | O padrão no `ItemIcon` e os ícones novos dos Tônicos e do Bálsamo Puro | concluída (falta o dono conferir) |
-| 2 | [02-spheres](02-spheres.md) | As 3 Esferas em pixel art de 32×32 | concluída (falta o dono conferir) |
+| 1 | [01-tonics-balm](01-tonics-balm.md) | O padrão no `ItemIcon` e os ícones novos dos Tônicos e do Bálsamo Puro | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-spheres](02-spheres.md) | As 3 Esferas em pixel art de 32×32 | concluída (aprovada pelo dono em 2026-12-05) |

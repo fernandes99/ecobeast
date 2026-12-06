@@ -1,6 +1,6 @@
 # 01. Linha do Browt
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [puffcoo-line](../puffcoo-line/) (o Vento a Favor e as marcas pela linha reta)
 
 ## Contexto

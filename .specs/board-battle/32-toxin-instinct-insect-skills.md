@@ -1,6 +1,6 @@
 # 32. Ícone, efeito e som de seis Técnicas de Toxina, Instinto e Inseto
 
-- **Status:** concluída (falta o dono ver e ouvir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [31](31-shadow-toxin-instinct-skills.md) (o mesmo caminho) e [28](28-skill-projectiles.md) (a regra do projétil)
 
 ## Contexto

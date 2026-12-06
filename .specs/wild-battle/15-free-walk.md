@@ -1,6 +1,6 @@
 # 15. Andar livre por cima da grade
 
-- **Status:** concluída (falta o dono andar com F5)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [14-tap-to-walk](14-tap-to-walk.md)
 
 ## Contexto

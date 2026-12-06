@@ -1,6 +1,6 @@
 # 01. Linha do Veilmoth
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [glimshell-line/01](../glimshell-line/01-glimshell-line.md) (o mesmo caminho), [creature-scale](../creature-scale/), [day-phase-spawns](../day-phase-spawns/) e [biome-zones](../biome-zones/)
 
 ## Contexto

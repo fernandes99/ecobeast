@@ -1,6 +1,6 @@
 # 03. As terras clara e escura
 
-- **Status:** concluída (falta o dono conferir no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02](02-stone-trails.md)
 
 ## Contexto

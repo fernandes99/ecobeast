@@ -1,6 +1,6 @@
 # 18. A HUD azul da Home
 
-- **Status:** em andamento (falta o dono conferir no celular)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [15-figma-hud-v2](15-figma-hud-v2.md)
 
 ## Contexto

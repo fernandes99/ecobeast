@@ -84,9 +84,9 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-world-weather](01-world-weather.md) | Os tempos no catálogo, a conta do tempo no servidor, a rota e o autoload `WorldWeather` no jogo, com o forçar do F4 | concluída (falta o dono conferir) |
-| 2 | [02-sky-layers](02-sky-layers.md) | As nuvens com a sombra, o sol e a neblina por cima de Explorar e da Home, e o ícone na HUD | concluída (falta o dono conferir) |
-| 3 | [03-falling-weather](03-falling-weather.md) | A chuva com as gotas, a tempestade com o relâmpago, a neve, a ventania e a tempestade de areia | concluída (falta o dono conferir) |
-| 4 | [04-battle-weather](04-battle-weather.md) | O tempo preso na luta de Explorar, o +5% no dano, o desenho leve no tabuleiro e o selo | concluída (falta o dono conferir) |
+| 1 | [01-world-weather](01-world-weather.md) | Os tempos no catálogo, a conta do tempo no servidor, a rota e o autoload `WorldWeather` no jogo, com o forçar do F4 | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-sky-layers](02-sky-layers.md) | As nuvens com a sombra, o sol e a neblina por cima de Explorar e da Home, e o ícone na HUD | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-falling-weather](03-falling-weather.md) | A chuva com as gotas, a tempestade com o relâmpago, a neve, a ventania e a tempestade de areia | concluída (aprovada pelo dono em 2026-12-05) |
+| 4 | [04-battle-weather](04-battle-weather.md) | O tempo preso na luta de Explorar, o +5% no dano, o desenho leve no tabuleiro e o selo | concluída (aprovada pelo dono em 2026-12-05) |
 
 O desenho que as fases compartilham está no [architecture.md](architecture.md). As specs de cada fase são escritas quando a fase começa.

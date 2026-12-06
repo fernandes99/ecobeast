@@ -1,6 +1,6 @@
 # 11. O topo da Home desenhado por código
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [09-top-bar](09-top-bar.md)
 
 ## Contexto

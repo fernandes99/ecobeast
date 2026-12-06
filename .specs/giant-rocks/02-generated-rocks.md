@@ -1,6 +1,6 @@
 # 02. As pedras no mapa sorteado
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-rock-props](01-rock-props.md), [map-realism](../map-realism/)
 
 ## Escopo

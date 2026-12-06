@@ -1,6 +1,6 @@
 # 02. As trilhas de pedra
 
-- **Status:** concluída (falta o dono conferir no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-ground-types.md)
 
 ## Contexto

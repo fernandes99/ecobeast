@@ -1,6 +1,6 @@
 # 04. As placas do Refúgio e da Loja
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02](02-village-objects.md)
 
 ## Contexto

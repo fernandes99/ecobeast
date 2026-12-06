@@ -1,6 +1,6 @@
 # 02. O bloqueio por variante
 
-- **Status:** concluída (falta o dono conferir no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-depth-order.md) e [free-objects/02](../free-objects/02-block-editing.md)
 
 ## Contexto

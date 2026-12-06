@@ -25,5 +25,5 @@ Claude conferiu o `client/`:
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-mipmaps](01-mipmaps.md) | Os mipmaps nos fronts, nos rostos e nos ícones de Técnica, o `mipmaps.py` e o filtro do botão de Técnica | concluída (falta o dono conferir no celular) |
-| 2 | [02-pixel-snap](02-pixel-snap.md) | O `PixelSnap` e o `PixelArtRect`, nos ícones de item, de Elemento, de insígnia, de bioma e da parte do dia e no Domador das telas | concluída (falta o dono conferir no celular) |
+| 1 | [01-mipmaps](01-mipmaps.md) | Os mipmaps nos fronts, nos rostos e nos ícones de Técnica, o `mipmaps.py` e o filtro do botão de Técnica | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-pixel-snap](02-pixel-snap.md) | O `PixelSnap` e o `PixelArtRect`, nos ícones de item, de Elemento, de insígnia, de bioma e da parte do dia e no Domador das telas | concluída (aprovada pelo dono em 2026-12-05) |

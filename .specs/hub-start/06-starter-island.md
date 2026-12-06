@@ -1,6 +1,6 @@
 # 06. A chegada na ilha do Hub
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [05-island-walk](05-island-walk.md)
 
 ## Contexto

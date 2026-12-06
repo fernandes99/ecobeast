@@ -1,6 +1,6 @@
 # 01. O relógio do mundo
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [backend-api](../backend-api/)
 
 ## Contexto

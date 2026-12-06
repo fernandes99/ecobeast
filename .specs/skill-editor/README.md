@@ -68,7 +68,7 @@ Escolhas de Claude, apresentadas ao dono (corrigíveis; ao mudar uma, atualize a
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
 | 1 | [01-skill-routes](01-skill-routes.md) | Servidor: criar e salvar uma Técnica inteira, com as conferências e o catálogo novo | concluída |
-| 2 | [02-skill-form](02-skill-form.md) | Jogo: o botão Editar, o formulário, Nova Técnica e o F1 com os dados novos | concluída (falta o dono usar) |
-| 3 | [03-team-target](03-team-target.md) | Servidor e jogo: o alvo "Meu time", com o alcance, e o Banho de Sol nele | concluída (falta o dono jogar) |
+| 2 | [02-skill-form](02-skill-form.md) | Jogo: o botão Editar, o formulário, Nova Técnica e o F1 com os dados novos | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-team-target](03-team-target.md) | Servidor e jogo: o alvo "Meu time", com o alcance, e o Banho de Sol nele | concluída (aprovada pelo dono em 2026-12-05) |
 
 O desenho compartilhado está no [architecture.md](architecture.md).

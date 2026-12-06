@@ -1,6 +1,6 @@
 # 02. Pixel art da interface em pixels inteiros
 
-- **Status:** concluída (falta o dono conferir no celular)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-mipmaps](01-mipmaps.md), item-icons, element-icons, arenas-league, explore-hud, hub-start/11
 
 ## Contexto

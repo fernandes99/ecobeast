@@ -1,6 +1,6 @@
 # 04. Sem ilhotas, a Praia larga, os rios largos e os lagos redondos
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [03](03-crossings.md)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 04. Os objetos de grade viram peças
 
-- **Status:** concluída (falta o dono conferir no jogo e no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-prop-blocks.md), [02](02-block-editing.md) e [03](03-prop-actions.md)
 
 ## Contexto

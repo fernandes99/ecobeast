@@ -2,7 +2,7 @@
 
 O Perfil passa a mostrar os números do Domador: vitórias e derrotas, capturas, distância andada, biomas pisados, horas jogadas e outros. O objetivo é dar mais vontade de jogar. O servidor conta cada número no momento em que o evento acontece. Os contadores ficam guardados de um jeito que serve, depois, para as conquistas e para um ranking.
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [hub-start](../hub-start/) (a tela Perfil), [board-battle](../board-battle/), [inventory-shop](../inventory-shop/), [heal-station](../heal-station/), [wild-battle](../wild-battle/) e [day-night](../day-night/)
 
 ## Contexto

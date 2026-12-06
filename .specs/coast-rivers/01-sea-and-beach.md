@@ -1,6 +1,6 @@
 # 01. O mar e a Praia
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [desert-snow](../desert-snow/), [nature-variety](../nature-variety/)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 04. Os Domadores da ilha
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-unlock-config](01-unlock-config.md), [03-archipelago-screen](03-archipelago-screen.md), [island-npcs](../island-npcs/), [npc-tamers](../npc-tamers/), [tamer-level](../tamer-level/)
 
 ## Contexto

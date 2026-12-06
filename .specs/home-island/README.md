@@ -2,7 +2,7 @@
 
 Liora vira a casa do jogador. O app abre em Explorar, na ilha marcada como casa; o Hub deixa de ser a primeira tela e vira o menu do Domador, aberto por um botão no mapa; e as viagens (as outras ilhas, a zona sorteada, o Desafiar e as Arenas) saem de um lugar da ilha, a ação Viagem, que o dono põe onde quiser no F2. Voltar de qualquer viagem leva de novo a Liora.
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [islands](../islands/), [island-villages](../island-villages/), [free-objects](../free-objects/), [hub](../hub/), [map-editor](../map-editor/)
 
 ## Contexto

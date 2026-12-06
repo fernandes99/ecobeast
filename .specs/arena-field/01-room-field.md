@@ -1,6 +1,6 @@
 # 01. O campo de lajes nas salas de Arena
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [arena-rooms/01](../arena-rooms/01-arena-rooms.md), [first-arenas/01](../first-arenas/01-first-arenas.md)
 
 ## Contexto

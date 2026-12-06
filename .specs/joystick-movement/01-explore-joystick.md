@@ -1,6 +1,6 @@
 # 01. O joystick em Explorar
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [explore-hud/02](../explore-hud/02-hud-layout.md), [wild-battle/15](../wild-battle/15-free-walk.md), [hub-start](../hub-start/) (as Configurações)
 
 ## Contexto

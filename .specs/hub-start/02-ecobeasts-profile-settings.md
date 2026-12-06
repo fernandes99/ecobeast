@@ -1,6 +1,6 @@
 # 02. Ecobeasts, Perfil e Configurações
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-hub](01-hub.md), [team-and-storage](../team-and-storage/), [codex](../codex/) e [tamer-appearance](../tamer-appearance/)
 
 ## Contexto

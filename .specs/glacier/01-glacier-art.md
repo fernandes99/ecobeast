@@ -1,6 +1,6 @@
 # 01. A arte da Geleira
 
-- **Status:** concluída (falta o dono conferir a categoria e o grupo no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [desert-snow/02](../desert-snow/02-biome-art.md) (o caminho do chão), [sea-life/01](../sea-life/01-sea-art.md) e [sea-life/03](../sea-life/03-sea-props.md) (as decorações que viram peças)
 
 ## Contexto

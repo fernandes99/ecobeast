@@ -1,6 +1,6 @@
 # 25. Ícone, efeito e som de seis Técnicas de Sombra, Metal, Gelo e Psíquico
 
-- **Status:** concluída (falta o dono ver e ouvir no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [22](22-earth-ice-mind-skills.md) (o mesmo caminho)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 02. O mapa na tela inteira e os controles nos cantos
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [hub-start/04](../hub-start/04-game-look.md), [creature-faces](../creature-faces/)
 
 ## Contexto

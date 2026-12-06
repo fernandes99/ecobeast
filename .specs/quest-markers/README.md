@@ -30,4 +30,4 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | #   | Fase                                  | Status    |
 | --- | ------------------------------------- | --------- |
-| 1   | [01-offer-mark](01-offer-mark.md)     | concluída (falta o dono conferir no jogo) |
+| 1   | [01-offer-mark](01-offer-mark.md)     | concluída (aprovada pelo dono em 2026-12-05) |

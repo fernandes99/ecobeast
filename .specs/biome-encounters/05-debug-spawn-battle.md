@@ -1,6 +1,6 @@
 # 05. Spawn de depuração que dá para enfrentar
 
-- **Status:** concluída (falta o dono testar no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [04-map-creatures](04-map-creatures.md) e [wild-battle/13](../wild-battle/13-debug-menu.md)
 
 ## Contexto

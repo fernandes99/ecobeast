@@ -1,6 +1,6 @@
 # 01. As folhas da ElvGames e as salas das Arenas
 
-- **Status:** concluída (falta o dono conferir no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [interiors](../interiors/), [arena-editor](../arena-editor/)
 
 ## Contexto

@@ -21,4 +21,4 @@ Só Liora usava algumas delas: 12 Postes de luz e 2 Placas, no rascunho e na ver
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-remove-town-props](01-remove-town-props.md) | Saem o Poste de luz, a Placa, o prédio da Loja, as 3 casas da cidade e o Observatório | concluída (falta o dono conferir) |
+| 1 | [01-remove-town-props](01-remove-town-props.md) | Saem o Poste de luz, a Placa, o prédio da Loja, as 3 casas da cidade e o Observatório | concluída (aprovada pelo dono em 2026-12-05) |

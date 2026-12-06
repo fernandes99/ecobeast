@@ -76,12 +76,12 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e no `architecture
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-bridge-records](01-bridge-records.md) | A arte dos estilos, o catálogo `bridge_types`, a tabela `island_bridges` e o contrato | concluída (falta o dono conferir) |
-| 2 | [02-bridge-drawing](02-bridge-drawing.md) | A ponte desenhada no mapa, na altura das margens, na ordem do pé | concluída (falta o dono conferir) |
-| 3 | [03-bridge-tool](03-bridge-tool.md) | A ferramenta Ponte do editor | concluída (falta o dono conferir) |
-| 4 | [04-water-walking](04-water-walking.md) | A água bloqueia, o corredor da ponte, o Domador na altura do piso e o Procurar na água vizinha | concluída (falta o dono conferir) |
-| 5 | [05-width-and-cuts](05-width-and-cuts.md) | Só a ponte de madeira e a de corda, a largura escolhida e o desenho sem cortes | concluída (falta o dono conferir) |
-| 6 | [06-diagonal](06-diagonal.md) | A ponte na diagonal girada, sem ficar puxada, e o bioma sem grama embaixo dela | concluída (falta o dono conferir) |
-| 7 | [07-standing-rails](07-standing-rails.md) | Os corrimãos em pé, como a cerca, em qualquer ângulo até 75° | concluída (falta o dono conferir) |
+| 1 | [01-bridge-records](01-bridge-records.md) | A arte dos estilos, o catálogo `bridge_types`, a tabela `island_bridges` e o contrato | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-bridge-drawing](02-bridge-drawing.md) | A ponte desenhada no mapa, na altura das margens, na ordem do pé | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-bridge-tool](03-bridge-tool.md) | A ferramenta Ponte do editor | concluída (aprovada pelo dono em 2026-12-05) |
+| 4 | [04-water-walking](04-water-walking.md) | A água bloqueia, o corredor da ponte, o Domador na altura do piso e o Procurar na água vizinha | concluída (aprovada pelo dono em 2026-12-05) |
+| 5 | [05-width-and-cuts](05-width-and-cuts.md) | Só a ponte de madeira e a de corda, a largura escolhida e o desenho sem cortes | concluída (aprovada pelo dono em 2026-12-05) |
+| 6 | [06-diagonal](06-diagonal.md) | A ponte na diagonal girada, sem ficar puxada, e o bioma sem grama embaixo dela | concluída (aprovada pelo dono em 2026-12-05) |
+| 7 | [07-standing-rails](07-standing-rails.md) | Os corrimãos em pé, como a cerca, em qualquer ângulo até 75° | concluída (aprovada pelo dono em 2026-12-05) |
 
 O desenho compartilhado está no [architecture.md](architecture.md).

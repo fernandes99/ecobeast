@@ -1,6 +1,6 @@
 # 08. O chão do mapa na tela inteira, com o tabuleiro parado
 
-- **Status:** concluída (falta o dono testar no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [06](06-board-look.md) e [07](07-battle-sprites.md)
 
 ## Contexto

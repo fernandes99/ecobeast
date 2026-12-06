@@ -1,6 +1,6 @@
 # 02. O som do Ruvo
 
-- **Status:** concluída (falta o dono ouvir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-call-files](01-call-files.md)
 
 ## Contexto

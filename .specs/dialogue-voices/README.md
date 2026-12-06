@@ -2,7 +2,7 @@
 
 As falas ganham voz: enquanto a caixa de fala escreve o texto, toca um bipe curto de videogame antigo, e cada personagem tem a sua voz. O avô é grave e fala devagar, a Mira é aguda e rápida, a narração é suave, e os Ecobeasts piam. A voz é escolhida no NPC, pelo F2.
 
-- **Status:** concluída (falta o dono ouvir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [island-npcs](../island-npcs/), [story](../story/), [liora-intro](../liora-intro/)
 
 ## Contexto

@@ -76,5 +76,5 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-nectoad-line](01-nectoad-line.md) | As duas espécies, os `front.png`, os `face.png` e as folhas do mapa | concluída (falta o dono conferir no jogo) |
-| 2 | [02-toxin-guard-skills](02-toxin-guard-skills.md) | Três Técnicas novas nos learnsets | concluída (falta o dono conferir no Testar técnica) |
+| 1 | [01-nectoad-line](01-nectoad-line.md) | As duas espécies, os `front.png`, os `face.png` e as folhas do mapa | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-toxin-guard-skills](02-toxin-guard-skills.md) | Três Técnicas novas nos learnsets | concluída (aprovada pelo dono em 2026-12-05) |

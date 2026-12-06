@@ -1,6 +1,6 @@
 # 01. O editor sem travar
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [map-editor](../map-editor/), [vegetation-brush](../vegetation-brush/) (o `refresh_props_at`), [prop-depth-blocks](../prop-depth-blocks/) (os bloqueios no editor), [bridges](../bridges/) e [water-motion](../water-motion/) (a água no shader)
 
 ## Contexto

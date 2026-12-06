@@ -1,6 +1,6 @@
 # 03. As bordas irregulares
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-board-size-rules.md)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 05. As decorações naturais de volta
 
-- **Status:** concluída (falta o dono usar no editor e no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [04](04-stamps.md) e [terrain-height/03](../terrain-height/03-height-visibility.md)
 
 ## Contexto

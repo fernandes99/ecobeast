@@ -58,5 +58,5 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-nature-art](01-nature-art.md) | A arte, os tipos e as receitas | concluída (falta o dono conferir no jogo) |
-| 2 | [02-nature-props](02-nature-props.md) | Os tipos de peça no catálogo e os grupos do pincel | concluída (falta o dono usar) |
+| 1 | [01-nature-art](01-nature-art.md) | A arte, os tipos e as receitas | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-nature-props](02-nature-props.md) | Os tipos de peça no catálogo e os grupos do pincel | concluída (aprovada pelo dono em 2026-12-05) |

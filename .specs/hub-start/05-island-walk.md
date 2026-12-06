@@ -1,6 +1,6 @@
 # 05. Andar na ilhota, mais campo e as nuvens
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [04-game-look](04-game-look.md)
 
 ## Contexto

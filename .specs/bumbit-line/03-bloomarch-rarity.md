@@ -1,6 +1,6 @@
 # 03. O Bloomarch incomum
 
-- **Status:** concluída (falta o dono conferir no F1)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-bumbit-line](01-bumbit-line.md)
 
 ## Contexto

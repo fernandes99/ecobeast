@@ -1,6 +1,6 @@
 # 04. As folhas dos grandes
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [03-medium-sheets](03-medium-sheets.md)
 
 ## Contexto

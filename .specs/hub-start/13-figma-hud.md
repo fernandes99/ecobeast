@@ -1,6 +1,6 @@
 # 13. A HUD da Home do protótipo do Figma
 
-- **Status:** concluída (falta o dono conferir no celular)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [12-hud-icons](12-hud-icons.md)
 
 ## Contexto

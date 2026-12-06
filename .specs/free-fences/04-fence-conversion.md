@@ -1,6 +1,6 @@
 # 04. A conversão das cercas de grade
 
-- **Status:** concluída (falta o dono ver a ilha 1199 no editor e no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-wall-records.md), [02](02-wall-blocking.md) e [03](03-fence-tool.md)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 02. Os picos de basalto
 
-- **Status:** concluída (falta o dono conferir no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-volcano-art.md) (o chão da prévia, a categoria e o grupo do pincel) e [glacier/02](../glacier/02-ice-rocks.md) (o caminho das pedras de gelo)
 
 ## Contexto

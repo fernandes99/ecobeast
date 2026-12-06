@@ -1,6 +1,6 @@
 # 02. A pinça na luta
 
-- **Status:** concluída (falta o dono conferir a pinça no celular)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-explore-zoom.md) e [board-battle](../board-battle/)
 
 ## Contexto

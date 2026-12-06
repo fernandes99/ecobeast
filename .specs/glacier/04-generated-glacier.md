@@ -1,6 +1,6 @@
 # 04. A Geleira no mapa sorteado
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02](02-ice-rocks.md), [03](03-glacier-records.md) e [giant-rocks/02](../giant-rocks/02-generated-rocks.md)
 
 ## Contexto

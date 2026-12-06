@@ -65,5 +65,5 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-climate-relief](01-climate-relief.md) | Clima por mapa, relevo único, vizinhanças proibidas, costa fria e mapa sem buracos | concluída (falta o dono conferir no jogo) |
-| 2 | [02-no-ford](02-no-ford.md) | O Vau sai do servidor, do banco e do cliente; as travessias são só pontes | concluída (falta o dono conferir no jogo) |
+| 1 | [01-climate-relief](01-climate-relief.md) | Clima por mapa, relevo único, vizinhanças proibidas, costa fria e mapa sem buracos | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-no-ford](02-no-ford.md) | O Vau sai do servidor, do banco e do cliente; as travessias são só pontes | concluída (aprovada pelo dono em 2026-12-05) |

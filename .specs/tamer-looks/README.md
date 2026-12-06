@@ -34,12 +34,12 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-faces](01-faces.md) | Os rostos 3 a 7 | concluída (falta o dono conferir na tela Aparência) |
+| 1 | [01-faces](01-faces.md) | Os rostos 3 a 7 | concluída (aprovada pelo dono em 2026-12-05) |
 | 2 | [02-bottoms](02-bottoms.md) | A Saia longa, a Calça capri e a Calça boca de sino | concluída; as 3 saíram na fase 6 |
-| 3 | [03-shoes](03-shoes.md) | O Tênis e a Bota sem o pixel faltando, a Galocha e o Sapato | concluída (falta aplicar a migration e o dono conferir) |
-| 4 | [04-pants-run](04-pants-run.md) | A Calça certa na corrida e a lista `HAND_DRAWN` das peças editadas à mão | concluída (falta o dono conferir no jogo) |
-| 5 | [05-wardrobe-editor](05-wardrobe-editor.md) | O editor de roupas no F6, pixel a pixel, com o salvar por peça ([plano](05-wardrobe-editor-plan.md)) | concluída (falta o dono conferir no F6) |
-| 6 | [06-fewer-parts](06-fewer-parts.md) | Saem o cabelo Comprido, a Jaqueta, a Regata, a Saia longa, a Calça capri e a Calça boca de sino | concluída (falta aplicar a migration e o dono conferir) |
-| 7 | [07-pixellab-wardrobe](07-pixellab-wardrobe.md) | O corpo, o Curto, a Camiseta e a Calça do PixelLab, em quadros de 48 e 6 cinzas-chave, com o Parado que respira e o Correndo do PixelLab, o Rosto 1 com os olhos desenhados à parte e as outras peças de adulto no backup | concluída (falta o dono conferir no jogo e no F6) |
-| 8 | [08-face-color](08-face-color.md) | O Velho e o Velho de bigode, e a cor do rosto (as paletas de cabelo nas cinzas-chave do rosto) | concluída (falta o dono conferir na Aparência) |
-| 9 | [09-expressive-faces](09-expressive-faces.md) | Os Olhos coloridos, os Olhos com cílios, o Bravo, a Piscadinha e os Óculos | concluída (falta o dono conferir na Aparência) |
+| 3 | [03-shoes](03-shoes.md) | O Tênis e a Bota sem o pixel faltando, a Galocha e o Sapato | concluída (falta aplicar a migration) |
+| 4 | [04-pants-run](04-pants-run.md) | A Calça certa na corrida e a lista `HAND_DRAWN` das peças editadas à mão | concluída (aprovada pelo dono em 2026-12-05) |
+| 5 | [05-wardrobe-editor](05-wardrobe-editor.md) | O editor de roupas no F6, pixel a pixel, com o salvar por peça ([plano](05-wardrobe-editor-plan.md)) | concluída (aprovada pelo dono em 2026-12-05) |
+| 6 | [06-fewer-parts](06-fewer-parts.md) | Saem o cabelo Comprido, a Jaqueta, a Regata, a Saia longa, a Calça capri e a Calça boca de sino | concluída (falta aplicar a migration) |
+| 7 | [07-pixellab-wardrobe](07-pixellab-wardrobe.md) | O corpo, o Curto, a Camiseta e a Calça do PixelLab, em quadros de 48 e 6 cinzas-chave, com o Parado que respira e o Correndo do PixelLab, o Rosto 1 com os olhos desenhados à parte e as outras peças de adulto no backup | concluída (aprovada pelo dono em 2026-12-05) |
+| 8 | [08-face-color](08-face-color.md) | O Velho e o Velho de bigode, e a cor do rosto (as paletas de cabelo nas cinzas-chave do rosto) | concluída (aprovada pelo dono em 2026-12-05) |
+| 9 | [09-expressive-faces](09-expressive-faces.md) | Os Olhos coloridos, os Olhos com cílios, o Bravo, a Piscadinha e os Óculos | concluída (aprovada pelo dono em 2026-12-05) |

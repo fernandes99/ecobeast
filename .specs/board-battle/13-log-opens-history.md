@@ -1,6 +1,6 @@
 # 13. O log abre o histórico, sem o "?"
 
-- **Status:** concluída (falta o dono ver no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [10-battle-ui](10-battle-ui.md) (o log com o balão e o "?" com ícone)
 
 ## Contexto

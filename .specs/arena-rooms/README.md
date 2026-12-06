@@ -36,7 +36,7 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | #   | Fase                                  | Status    |
 | --- | ------------------------------------- | --------- |
-| 1   | [01-arena-rooms](01-arena-rooms.md)   | concluída (falta o dono conferir no F2) |
-| 2   | [02-room-npc-panel](02-room-npc-panel.md) | concluída (falta o dono conferir no F2) |
-| 3   | [03-venue-window-look](03-venue-window-look.md) | concluída (falta o dono conferir no F2) |
-| 4   | [04-tamer-window](04-tamer-window.md) | concluída (falta o dono conferir no F2) |
+| 1   | [01-arena-rooms](01-arena-rooms.md)   | concluída (aprovada pelo dono em 2026-12-05) |
+| 2   | [02-room-npc-panel](02-room-npc-panel.md) | concluída (aprovada pelo dono em 2026-12-05) |
+| 3   | [03-venue-window-look](03-venue-window-look.md) | concluída (aprovada pelo dono em 2026-12-05) |
+| 4   | [04-tamer-window](04-tamer-window.md) | concluída (aprovada pelo dono em 2026-12-05) |

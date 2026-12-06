@@ -1,6 +1,6 @@
 # 01. O minimapa
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [fog-of-war/02](../fog-of-war/02-fog-layer.md) e [fog-of-war/03](../fog-of-war/03-island-memory.md)
 
 ## Contexto

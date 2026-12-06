@@ -82,8 +82,8 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
 | 1 | [01-zone-records](01-zone-records.md) | As tabelas, as zonas no gerador e quem nasce por zona | concluída |
-| 2 | [02-zone-plants](02-zone-plants.md) | As receitas de plantas por zona, no mapa, no tabuleiro e no F1 | concluída (falta o dono conferir no jogo) |
-| 3 | [03-island-zones](03-island-zones.md) | A zona nos hexágonos das ilhas e a ferramenta Zona do F2 | concluída (falta o dono conferir no F2 e no F5) |
+| 2 | [02-zone-plants](02-zone-plants.md) | As receitas de plantas por zona, no mapa, no tabuleiro e no F1 | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-island-zones](03-island-zones.md) | A zona nos hexágonos das ilhas e a ferramenta Zona do F2 | concluída (aprovada pelo dono em 2026-12-05) |
 
 ## Resultado da verificação
 

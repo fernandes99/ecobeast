@@ -1,6 +1,6 @@
 # 02. Os pixels da copa no vento
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-pack-sway](01-pack-sway.md)
 
 ## Contexto

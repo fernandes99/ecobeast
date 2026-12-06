@@ -1,6 +1,6 @@
 # 02. A busca, a luta competitiva e o histórico no servidor
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-ranked-data](01-ranked-data.md), [architecture.md](architecture.md)
 
 ## Contexto

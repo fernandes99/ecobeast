@@ -1,6 +1,6 @@
 # 04. Balanceamento, iniciais, curvas de XP, Domador e sons de dano
 
-- **Status:** concluída (falta o dono ver no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [03-world-and-items](03-world-and-items.md)
 
 ## Contexto

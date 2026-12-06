@@ -1,6 +1,6 @@
 # 03. Explorar toca a lista
 
-- **Status:** concluída (falta o dono ouvir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-music-data.md)
 
 ## Contexto

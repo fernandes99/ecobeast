@@ -1,6 +1,6 @@
 # 20. A tela Ecobeasts nova
 
-- **Status:** concluída (falta o dono conferir no celular)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [18-blue-hud](18-blue-hud.md) (a paleta azul) e [creature-roles/02](../creature-roles/02-role-in-catalog.md) (o papel no catálogo)
 - **Prévia aprovada:** [mockups/ecobeasts-screen.png](mockups/ecobeasts-screen.png)
 

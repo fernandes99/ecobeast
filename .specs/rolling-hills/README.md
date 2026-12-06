@@ -79,4 +79,4 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase), mostrad
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-independent-relief](01-independent-relief.md) | A Montanha em maciços, a Colina em sorteio próprio, o morro de +1 e +2, a faixa ao pé por maciço e os parâmetros novos no gerador do F2 | concluída (falta o dono conferir no jogo) |
+| 1 | [01-independent-relief](01-independent-relief.md) | A Montanha em maciços, a Colina em sorteio próprio, o morro de +1 e +2, a faixa ao pé por maciço e os parâmetros novos no gerador do F2 | concluída (aprovada pelo dono em 2026-12-05) |

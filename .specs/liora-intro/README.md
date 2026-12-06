@@ -2,7 +2,7 @@
 
 A introdução do jogo, em Liora: a natureza da ilha com a narração, a criação do Domador dentro da cena, a chegada do avô, o caminho até a Vila Raiz, o reencontro com a Mira, o convite dela e o primeiro vínculo no Refúgio. O jogador novo passa a começar por ela, e não pela tela de nome. Para isso, o Domador nasce sem nome, Liora abre sem equipe, os NPCs podem ser pessoas (com as camadas da aparência do Domador), as falas mudam com o corpo do Domador e as cenas ganham dois passos novos, criar o Domador e escolher o inicial.
 
-- **Status:** concluída (falta o dono pôr os NPCs, o Refúgio e a casa no mapa de Liora e conferir)
+- **Status:** concluída (falta o dono pôr os NPCs, o Refúgio e a casa no mapa de Liora)
 - **Depende de:** [home-island](../home-island/), [story](../story/), [tamer-appearance](../tamer-appearance/), [island-npcs](../island-npcs/)
 
 ## Contexto

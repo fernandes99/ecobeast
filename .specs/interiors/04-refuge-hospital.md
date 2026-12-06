@@ -1,6 +1,6 @@
 # 04. O hospital do Refúgio
 
-- **Status:** concluída (falta o dono conferir no F5 e no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-interior-data.md), [02](02-interior-screen.md), [03](03-interior-editor.md), [village-pack](../village-pack/)
 
 ## Contexto

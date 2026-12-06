@@ -1,6 +1,6 @@
 # 03. As cercas da vila
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [fence-art/01](../fence-art/01-sunnyside-fences.md), [home-pack/02](../home-pack/02-picket-fence.md)
 
 ## Contexto

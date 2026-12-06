@@ -1,6 +1,6 @@
 # 01. As casas da vila
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [home-pack/03](../home-pack/03-house-shapes.md), [day-night/03](../day-night/03-night-lights.md)
 
 ## Contexto

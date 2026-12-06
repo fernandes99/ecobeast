@@ -1,6 +1,6 @@
 # 02. Regra da casa, nível máximo e placa
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-badges](01-badges.md), [field-effects](../field-effects/)
 
 ## Contexto

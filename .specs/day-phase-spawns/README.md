@@ -66,4 +66,4 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-phase-spawns](01-phase-spawns.md) | A tabela `species_day_phases` e o filtro no sorteio dos selvagens | concluída (falta o dono conferir) |
+| 1 | [01-phase-spawns](01-phase-spawns.md) | A tabela `species_day_phases` e o filtro no sorteio dos selvagens | concluída (aprovada pelo dono em 2026-12-05) |

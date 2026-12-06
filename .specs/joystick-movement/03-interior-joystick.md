@@ -1,6 +1,6 @@
 # 03. O joystick na sala
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02](02-action-button.md), [interiors](../interiors/)
 
 ## Contexto

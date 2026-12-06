@@ -60,6 +60,6 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-time-evolution](01-time-evolution.md) | A evolução por horário no servidor e a linha que se divide no Bestiário | concluída (falta o dono conferir no jogo) |
-| 2 | [02-prayling-line](02-prayling-line.md) | As quatro espécies, os `front.png` e as folhas do mapa | concluída (falta o dono conferir no jogo) |
-| 3 | [03-insect-light-skills](03-insect-light-skills.md) | Técnicas de Inseto e de Luz nos learnsets | concluída (falta o dono conferir no jogo) |
+| 1 | [01-time-evolution](01-time-evolution.md) | A evolução por horário no servidor e a linha que se divide no Bestiário | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-prayling-line](02-prayling-line.md) | As quatro espécies, os `front.png` e as folhas do mapa | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-insect-light-skills](03-insect-light-skills.md) | Técnicas de Inseto e de Luz nos learnsets | concluída (aprovada pelo dono em 2026-12-05) |

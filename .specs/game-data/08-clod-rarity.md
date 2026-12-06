@@ -1,6 +1,6 @@
 # 08. A raridade da linha do Clod
 
-- **Status:** concluída (falta o dono conferir no F1)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [06-clod-line](06-clod-line.md)
 
 ## Contexto

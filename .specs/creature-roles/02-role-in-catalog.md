@@ -1,6 +1,6 @@
 # 02. O papel no catálogo
 
-- **Status:** concluída (falta o dono conferir no F1 alguns papéis contra as specs das linhas)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [README](README.md) (os papéis e os subpapéis)
 - **Libera:** a tela Ecobeasts nova ([hub-start/20](../hub-start/20-ecobeasts-screen.md)), que mostra o papel no cartão
 

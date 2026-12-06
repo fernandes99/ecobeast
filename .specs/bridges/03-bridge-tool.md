@@ -1,6 +1,6 @@
 # 03. A ferramenta Ponte
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02-bridge-drawing](02-bridge-drawing.md) e [free-fences/03](../free-fences/03-fence-tool.md)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 02. Os ícones na interface
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-icons](01-icons.md)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 02. O topo e a barra de baixo
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [map-editor/05](../map-editor/05-editor-ux.md)
 
 ## Contexto

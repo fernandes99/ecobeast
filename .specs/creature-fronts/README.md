@@ -20,5 +20,5 @@ Em 2026-11-20, o dono pediu uma imagem com os `front.png` de cada linha e, depoi
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-ruvo-nilu-fronts](01-ruvo-nilu-fronts.md) | Os `front.png` e `board.png` novos das linhas do Ruvo e da Nilu | concluída (falta o dono conferir no jogo) |
-| 2 | [02-clod-hushling-fronts](02-clod-hushling-fronts.md) | Os `front.png` e `board.png` novos das linhas do Clod e do Hushling | concluída (falta o dono conferir no jogo) |
+| 1 | [01-ruvo-nilu-fronts](01-ruvo-nilu-fronts.md) | Os `front.png` e `board.png` novos das linhas do Ruvo e da Nilu | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-clod-hushling-fronts](02-clod-hushling-fronts.md) | Os `front.png` e `board.png` novos das linhas do Clod e do Hushling | concluída (aprovada pelo dono em 2026-12-05) |

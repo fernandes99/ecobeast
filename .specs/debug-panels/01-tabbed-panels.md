@@ -1,6 +1,6 @@
 # 01. Os painéis de depuração em abas
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** o Debug de Explorar ([wild-battle](../wild-battle/README.md), [day-night](../day-night/README.md), [story](../story/README.md)) e o F3 da [board-battle/23](../board-battle/23-battle-effect-states.md)
 
 ## Escopo

@@ -1,6 +1,6 @@
 # 04. O toque passa pela peça sem ação
 
-- **Status:** concluída (falta o dono jogar)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02](02-variant-blocks.md) e [free-objects/03](../free-objects/03-prop-actions.md)
 
 ## Contexto

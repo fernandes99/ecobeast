@@ -1,6 +1,6 @@
 # 24. O idle do Ruvak, do PixelLab
 
-- **Status:** concluída (falta o dono ver no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [07](07-battle-sprites.md) e [17](17-idle-facing.md) (as folhas da luta e o idle de 5 vistas)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 23. Os efeitos que duram, no Ecobeast e no chão, com a depuração F3
 
-- **Status:** concluída (falta o dono ver no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [12](12-battle-signs.md) e [16](16-status-icons.md) (o sinal e o ícone dos estados)
 
 ## Contexto

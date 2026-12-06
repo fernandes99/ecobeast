@@ -1,6 +1,6 @@
 # 02. O céu por cima do mapa
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-world-weather.md), [day-night/02](../day-night/02-day-light.md), [explore-hud/04](../explore-hud/04-top-info.md)
 
 ## Contexto

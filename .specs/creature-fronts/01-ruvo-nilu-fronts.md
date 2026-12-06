@@ -1,6 +1,6 @@
 # 01. Os front.png das linhas do Ruvo e da Nilu
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [seedlet-line](../seedlet-line/01-seedlet-line.md) (o recorte pelo `crop_line.py`)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 01. A Montanha em maciços e a Colina em sorteio próprio
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [terrain-plateaus/02](../terrain-plateaus/02-plateaus-water.md) e [map-realism/01](../map-realism/01-climate-relief.md)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 02. A altura de 0 a 10
 
-- **Status:** concluída (falta o dono ver no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-terrain-height.md)
 
 ## Contexto

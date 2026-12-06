@@ -1,6 +1,6 @@
 # 02. A máscara de chão e as emendas
 
-- **Status:** concluída (falta o dono ver no editor e no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-ground-types.md)
 
 ## Contexto

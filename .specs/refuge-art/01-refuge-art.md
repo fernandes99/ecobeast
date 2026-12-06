@@ -1,6 +1,6 @@
 # 01. O Refúgio da imagem do dono
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [free-objects](../free-objects/) (os prédios como peças soltas), [day-night](../day-night/) (as luzes das peças) e [chimney-smoke](../chimney-smoke/) (o botão da fumaça)
 
 ## Contexto

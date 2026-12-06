@@ -1,6 +1,6 @@
 # 02. As Técnicas do sapo do néctar
 
-- **Status:** concluída (falta o dono conferir no Testar técnica)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-nectoad-line](01-nectoad-line.md)
 
 ## Contexto

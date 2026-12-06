@@ -1,6 +1,6 @@
 # 07. O zoom da câmera e os passos sem esperar
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [03](03-map-steps.md), [06](06-scene-timeline.md)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 01. Os selvagens pela parte do dia
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [day-night/01](../day-night/01-world-clock.md)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 01. Linha do Budflit
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [nectoad-line/01](../nectoad-line/01-nectoad-line.md) (o mesmo caminho), [creature-roles](../creature-roles/), [creature-scale](../creature-scale/), [creature-faces](../creature-faces/), [day-phase-spawns](../day-phase-spawns/) e [biome-zones](../biome-zones/)
 
 ## Contexto

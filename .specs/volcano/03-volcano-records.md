@@ -1,6 +1,6 @@
 # 03. O Vulcão e a lava no catálogo
 
-- **Status:** concluída (falta o dono conferir no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-volcano-art.md)
 
 ## Contexto

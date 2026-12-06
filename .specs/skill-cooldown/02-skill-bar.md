@@ -1,6 +1,6 @@
 # 02. A barra de 3 ícones e o detalhe ao segurar
 
-- **Status:** concluída (falta o dono jogar)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-server-cooldown.md); o commit da [camera-zoom/02](../camera-zoom/02-battle-zoom.md), que também mexe no `board_battle_screen.gd`
 
 ## Contexto

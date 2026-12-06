@@ -1,6 +1,6 @@
 # 40. O idle novo do Ruvak, do PixelLab
 
-- **Status:** concluída (falta o dono ver no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [24](24-ruvak-idle.md) (o idle do Ruvak tirado de um zip do PixelLab)
 
 ## Contexto

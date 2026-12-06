@@ -1,6 +1,6 @@
 # 05. A ilha vulcânica
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [04](04-land-volcano.md) (o perfil do cone, as escadarias e os picos)
 
 ## Contexto

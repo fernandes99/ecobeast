@@ -1,6 +1,6 @@
 # 02. Os tipos de peça e os grupos do pincel
 
-- **Status:** concluída (falta o dono usar)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-nature-art.md)
 
 ## Contexto

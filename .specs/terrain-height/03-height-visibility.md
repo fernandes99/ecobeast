@@ -1,6 +1,6 @@
 # 03. Ver o que a altura esconde
 
-- **Status:** concluída (falta o dono usar no editor e no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02](02-eleven-heights.md) e [free-props/04](../free-props/04-stamps.md)
 
 ## Contexto

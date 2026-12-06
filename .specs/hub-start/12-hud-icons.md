@@ -1,6 +1,6 @@
 # 12. Os ícones pintados na Home e o Explorar ao lado da Batalha
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [11-hud-code](11-hud-code.md)
 
 ## Contexto

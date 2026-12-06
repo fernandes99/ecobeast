@@ -1,6 +1,6 @@
 # 01. Evolução por horário
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [day-night](../day-night/) (o relógio do mundo e `day_phases`) e [progression](../progression/) (a oferta de Evolução)
 
 ## Contexto

@@ -48,4 +48,4 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-refuge-art](01-refuge-art.md) | A arte em 8 cores, a fumaça, as luzes e o bloqueio novo do tipo 22 | concluída (falta o dono conferir) |
+| 1 | [01-refuge-art](01-refuge-art.md) | A arte em 8 cores, a fumaça, as luzes e o bloqueio novo do tipo 22 | concluída (aprovada pelo dono em 2026-12-05) |

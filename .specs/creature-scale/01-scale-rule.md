@@ -1,6 +1,6 @@
 # 01. A regra nova de altura
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** nada
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 31. Ícone, efeito e som de seis Técnicas de Toxina, Sombra e Instinto
 
-- **Status:** concluída (falta o dono ver e ouvir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [30](30-flora-earth-ice-toxin-skills.md) (o mesmo caminho) e [28](28-skill-projectiles.md) (a regra do projétil)
 
 ## Contexto

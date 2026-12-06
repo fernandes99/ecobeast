@@ -64,13 +64,13 @@ Tomadas no planejamento e apresentadas ao dono (corrigíveis; ao mudar uma, atua
 
 | Fase | Entrega | Status |
 | --- | --- | --- |
-| [01-viewer-window](01-viewer-window.md) | A janela com F1, as abas, o Resumo e a aba Ecobeasts | concluída (falta o dono ver) |
-| [02-skills-and-elements](02-skills-and-elements.md) | As abas Técnicas e Elementos, com o efeito tocando e o som | concluída (falta o dono ver) |
-| [03-world-and-items](03-world-and-items.md) | As abas Biomas, Itens, Traços, Temperamentos e Estados | concluída (falta o dono ver) |
-| [04-balance-and-general](04-balance-and-general.md) | Progressão e captura no Ecobeast, iniciais e curvas de XP no Resumo, e a aba Geral com o Domador e os sons de dano | concluída (falta o dono ver) |
-| [05-skill-projectile](05-skill-projectile.md) | O projétil das Técnicas que cruzam o campo, como arquivo opcional: no detalhe, na linha do Ecobeast e no Resumo | concluída (falta o dono ver) |
-| [06-species-list](06-species-list.md) | O rosto e os Elementos na lista de Ecobeasts, e as setas ↑ ↓ trocando o item em toda lista | concluída (falta o dono ver) |
-| [07-no-board-sprite](07-no-board-sprite.md) | O `board.png` sai do jogo: da luta, do visualizador, dos arquivos e do gerador | concluída (falta o dono ver) |
-| [08-species-day-phases](08-species-day-phases.md) | As partes do dia em que cada Ecobeast nasce, no detalhe da aba Ecobeasts | concluída (falta o dono ver) |
+| [01-viewer-window](01-viewer-window.md) | A janela com F1, as abas, o Resumo e a aba Ecobeasts | concluída (aprovada pelo dono em 2026-12-05) |
+| [02-skills-and-elements](02-skills-and-elements.md) | As abas Técnicas e Elementos, com o efeito tocando e o som | concluída (aprovada pelo dono em 2026-12-05) |
+| [03-world-and-items](03-world-and-items.md) | As abas Biomas, Itens, Traços, Temperamentos e Estados | concluída (aprovada pelo dono em 2026-12-05) |
+| [04-balance-and-general](04-balance-and-general.md) | Progressão e captura no Ecobeast, iniciais e curvas de XP no Resumo, e a aba Geral com o Domador e os sons de dano | concluída (aprovada pelo dono em 2026-12-05) |
+| [05-skill-projectile](05-skill-projectile.md) | O projétil das Técnicas que cruzam o campo, como arquivo opcional: no detalhe, na linha do Ecobeast e no Resumo | concluída (aprovada pelo dono em 2026-12-05) |
+| [06-species-list](06-species-list.md) | O rosto e os Elementos na lista de Ecobeasts, e as setas ↑ ↓ trocando o item em toda lista | concluída (aprovada pelo dono em 2026-12-05) |
+| [07-no-board-sprite](07-no-board-sprite.md) | O `board.png` sai do jogo: da luta, do visualizador, dos arquivos e do gerador | concluída (aprovada pelo dono em 2026-12-05) |
+| [08-species-day-phases](08-species-day-phases.md) | As partes do dia em que cada Ecobeast nasce, no detalhe da aba Ecobeasts | concluída (aprovada pelo dono em 2026-12-05) |
 
 O desenho que as fases compartilham está no [architecture.md](architecture.md).

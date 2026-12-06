@@ -1,6 +1,6 @@
 # 02. O jogo mostra os estados e as marcas novas
 
-- **Status:** concluída (falta o dono ver no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-field-rules.md) e [board-battle/23](../board-battle/23-battle-effect-states.md) (os efeitos que duram e o F3)
 
 ## Contexto

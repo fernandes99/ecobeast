@@ -1,6 +1,6 @@
 # 01. O vento nos arbustos dos pacotes
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [vegetation-packs/01](../vegetation-packs/01-pack-props.md)
 
 ## Contexto

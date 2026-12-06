@@ -1,6 +1,6 @@
 # 09. Os itens no chão e a missão "Encontre X item"
 
-- **Status:** concluída (falta o dono conferir no F2 e no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [06-island-quests](06-island-quests.md), [07-quest-editor](07-quest-editor.md), [islands](../islands/), [map-editor](../map-editor/), [inventory-shop](../inventory-shop/)
 
 ## Contexto

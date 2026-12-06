@@ -1,6 +1,6 @@
 # 20. Ícone, efeito e som de seis Técnicas de Instinto e de Vento
 
-- **Status:** concluída (falta o dono ver e ouvir no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [18](18-element-skill-effects.md) e [19](19-element-skill-sounds.md) (o recortador de efeitos e o gerador de sons)
 
 ## Contexto

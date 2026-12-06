@@ -1,6 +1,6 @@
 # 39. Ícone, efeito e som do Ninho de Ervas, de quatro Técnicas do Glimshell e do Pó Arcano
 
-- **Status:** concluída (falta o dono ver e ouvir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [38](38-dune-support-skills-art.md) (o mesmo caminho) e [28](28-skill-projectiles.md) (a regra do projétil)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 01. A arte da Praia
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [nature-variety/01](../nature-variety/01-nature-art.md), [coast-rivers](../coast-rivers/)
 
 ## Contexto

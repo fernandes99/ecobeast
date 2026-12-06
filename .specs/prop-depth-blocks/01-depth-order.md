@@ -1,6 +1,6 @@
 # 01. A ordem de desenho pelo pé
 
-- **Status:** concluída (falta o dono jogar)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [free-props/02](../free-props/02-props-in-game.md)
 
 ## Contexto

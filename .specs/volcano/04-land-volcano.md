@@ -1,6 +1,6 @@
 # 04. O vulcão em terra
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02](02-basalt-spires.md), [03](03-volcano-records.md), [glacier/04](../glacier/04-generated-glacier.md) (o caminho do sorteio próprio depois do `openSlopes`) e [terrain-plateaus](../terrain-plateaus/) (os paredões e as escadarias)
 
 ## Contexto

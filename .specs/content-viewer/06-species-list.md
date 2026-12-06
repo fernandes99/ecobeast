@@ -1,6 +1,6 @@
 # 06. O rosto, os Elementos e as setas na lista
 
-- **Status:** concluída (falta o dono ver no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-viewer-window](01-viewer-window.md) (o par lista e detalhe) e [creature-faces](../creature-faces/README.md) (o `CreatureFace`)
 
 ## Contexto

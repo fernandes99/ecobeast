@@ -1,6 +1,6 @@
 # 02. As Técnicas de Luz
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-glimshell-line](01-glimshell-line.md) e o alvo "Meu time" da [skill-editor](../skill-editor/)
 
 ## Contexto

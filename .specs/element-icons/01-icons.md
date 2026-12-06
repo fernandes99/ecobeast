@@ -1,6 +1,6 @@
 # 01. Os ícones dos Elementos
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 
 ## Requisitos
 

@@ -1,6 +1,6 @@
 # 01. A arte do Vulcão e da lava
 
-- **Status:** concluída (falta o dono conferir no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [glacier/01](../glacier/01-glacier-art.md) (o caminho do chão e das decorações que viram peças) e [water-motion](../water-motion/) (a superfície que se mexe)
 
 ## Contexto

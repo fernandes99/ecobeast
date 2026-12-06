@@ -69,9 +69,9 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e no `architecture
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-depth-order](01-depth-order.md) | A ordem de desenho pelo pé, em fatias e faixas de 7 px, e os atores que passeiam entrando pela altura do pé | concluída (falta o dono jogar) |
-| 2 | [02-variant-blocks](02-variant-blocks.md) | O bloqueio padrão por variante, os padrões das pedras e árvores grandes, e o hexágono bloqueado só pelo centro | concluída (falta o dono conferir no editor) |
-| 3 | [03-blocks-tool](03-blocks-tool.md) | A ferramenta Bloqueios do editor | concluída (falta o dono usar) |
-| 4 | [04-tap-through](04-tap-through.md) | Tocar na arte de uma peça sem ação anda até o ponto tocado, no chão atrás dela | concluída (falta o dono jogar) |
+| 1 | [01-depth-order](01-depth-order.md) | A ordem de desenho pelo pé, em fatias e faixas de 7 px, e os atores que passeiam entrando pela altura do pé | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-variant-blocks](02-variant-blocks.md) | O bloqueio padrão por variante, os padrões das pedras e árvores grandes, e o hexágono bloqueado só pelo centro | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-blocks-tool](03-blocks-tool.md) | A ferramenta Bloqueios do editor | concluída (aprovada pelo dono em 2026-12-05) |
+| 4 | [04-tap-through](04-tap-through.md) | Tocar na arte de uma peça sem ação anda até o ponto tocado, no chão atrás dela | concluída (aprovada pelo dono em 2026-12-05) |
 
 O desenho compartilhado está no [architecture.md](architecture.md).

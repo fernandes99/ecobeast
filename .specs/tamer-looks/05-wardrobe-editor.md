@@ -1,6 +1,6 @@
 # 05. O editor de roupas (F6)
 
-- **Status:** concluída (falta o dono conferir no F6)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [04](04-pants-run.md)
 
 ## Contexto

@@ -83,11 +83,11 @@ Escolhas de Claude (_a revisar_):
 
 | Fase | Entrega | Status |
 | --- | --- | --- |
-| [01-badges](01-badges.md) | O símbolo e a cor de cada Arena, o Estojo de Insígnias no Perfil e "Insígnia" no lugar de "Emblema" | concluída (falta o dono conferir) |
-| [02-arena-gate](02-arena-gate.md) | A regra da casa (marcas e nível máximo), a avaliação e a placa da porta | concluída (falta o dono conferir) |
-| [03-milestones](03-milestones.md) | Os marcos por número de insígnias e a Loja por insígnias | concluída (falta o dono conferir) |
+| [01-badges](01-badges.md) | O símbolo e a cor de cada Arena, o Estojo de Insígnias no Perfil e "Insígnia" no lugar de "Emblema" | concluída (aprovada pelo dono em 2026-12-05) |
+| [02-arena-gate](02-arena-gate.md) | A regra da casa (marcas e nível máximo), a avaliação e a placa da porta | concluída (aprovada pelo dono em 2026-12-05) |
+| [03-milestones](03-milestones.md) | Os marcos por número de insígnias e a Loja por insígnias | concluída (aprovada pelo dono em 2026-12-05) |
 | [04-league](04-league.md) | A Liga no prédio da ilha: os 5, a tentativa no servidor e o que a encerra | concluída (falta o dono montar a Liga) |
-| [05-league-hub](05-league-hub.md) | A tela da Liga, aberta pelo menu do Explorar, com o Desafiar | concluída (falta o dono conferir) |
-| [06-hall-of-fame](06-hall-of-fame.md) | O título de Campeão e as equipes campeãs no Perfil | concluída (falta o dono conferir) |
+| [05-league-hub](05-league-hub.md) | A tela da Liga, aberta pelo menu do Explorar, com o Desafiar | concluída (aprovada pelo dono em 2026-12-05) |
+| [06-hall-of-fame](06-hall-of-fame.md) | O título de Campeão e as equipes campeãs no Perfil | concluída (aprovada pelo dono em 2026-12-05) |
 
 O desenho técnico está em [architecture.md](architecture.md).

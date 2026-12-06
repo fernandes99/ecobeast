@@ -1,6 +1,6 @@
 # 03. O botão Batalha e a tela de Batalha
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-ranked-data](01-ranked-data.md), [02-ranked-battle](02-ranked-battle.md) (o histórico)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 03. A Galafly incomum
 
-- **Status:** concluída (falta o dono conferir no F1)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-budflit-line](01-budflit-line.md)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 04. A água bloqueia e o corredor da ponte
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [03-bridge-tool](03-bridge-tool.md)
 
 ## Contexto

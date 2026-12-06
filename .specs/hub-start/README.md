@@ -2,7 +2,7 @@
 
 O jogo começa sem história: o jogador cria o Domador, escolhe 1 entre 3 iniciais e cai no **Hub**, a tela de onde sai tudo. O Hub mostra a equipe de 6 com um Ecobeast em destaque e um botão grande **Explorar**, que abre um mapa novo gerado pelo servidor. Embaixo ficam a Loja, o Refúgio, os Ecobeasts e a Mochila, e no topo o Domador (que abre o Perfil), o nível, as moedas e as Configurações. Liora e as cenas da história ficam guardadas, sem tocar.
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [hub](../hub/), [home-island](../home-island/), [liora-intro](../liora-intro/), [onboarding](../onboarding/), [tamer-appearance](../tamer-appearance/), [team-and-storage](../team-and-storage/)
 
 ## Contexto
@@ -102,6 +102,6 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 | 15 | [15-figma-hud-v2](15-figma-hud-v2.md) | A segunda versão da HUD da Home no Figma: a paleta curta de 5 cores, o topo na faixa creme, o ícone do atlas da parte do dia, a equipe em arco e o Explorar e a Batalha por cima do filete da barra | em andamento |
 | 16 | [16-figma-shop](16-figma-shop.md) | A Loja do Figma: a folha creme por cima da Home desfocada, as moedas no filete, o filtro com a pílula Todos, a grade de 4 colunas e o detalhe do item com o Comprar | em andamento |
 | 17 | [17-pixel-tab-bar](17-pixel-tab-bar.md) | A barra de abas em pixel art: o painel de madeira do template do PixelLab em 9-slice, cortado embaixo, com as 5 vagas, e o Explorar e a Batalha em botões de madeira, sem texto | desfeita (voltou à HUD da 15) |
-| 18 | [18-blue-hud](18-blue-hud.md) | A HUD azul da Home do Figma: o topo sem faixa sobre um degradê escuro, a paleta de azul escuro, a equipe em 2 linhas de 3 à esquerda, o Explorar e a Batalha à direita, o painel translúcido das abas sem filete e a ilha desfocada em cima e embaixo | em andamento |
-| 19 | [19-party-stack](19-party-stack.md) | A equipe da Home numa pilha vertical à esquerda, discreta, que se abre ao toque em coluna com o espaço, o nível e o aro de quem está na ilha, e se fecha sozinha | em andamento |
+| 18 | [18-blue-hud](18-blue-hud.md) | A HUD azul da Home do Figma: o topo sem faixa sobre um degradê escuro, a paleta de azul escuro, a equipe em 2 linhas de 3 à esquerda, o Explorar e a Batalha à direita, o painel translúcido das abas sem filete e a ilha desfocada em cima e embaixo | concluída (aprovada pelo dono em 2026-12-05) |
+| 19 | [19-party-stack](19-party-stack.md) | A equipe da Home numa pilha vertical à esquerda, discreta, que se abre ao toque em coluna com o espaço, o nível e o aro de quem está na ilha, e se fecha sozinha | concluída (aprovada pelo dono em 2026-12-05) |
 | 20 | [20-ecobeasts-screen](20-ecobeasts-screen.md) | A tela Ecobeasts nova, aberta pelo botão da barra com o Voltar: o destaque com a arte grande, o Temperamento e o Vínculo, e os 6 cartões na cor do Elemento, com as estrelas dos Genes, o HP e o selo do papel | concluída |

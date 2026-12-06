@@ -1,6 +1,6 @@
 # 03. Biomas, Itens, Traços, Temperamentos e Estados
 
-- **Status:** concluída (falta o dono ver no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02-skills-and-elements](02-skills-and-elements.md)
 
 ## Contexto

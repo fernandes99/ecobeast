@@ -1,6 +1,6 @@
 # 05. Menos decoração e sem a alga boiando e a pedra submersa
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [04](04-trash-and-density.md)
 
 ## Contexto

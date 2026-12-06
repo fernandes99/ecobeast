@@ -1,6 +1,6 @@
 # 03. A ferramenta Bloqueios
 
-- **Status:** concluída (falta o dono usar)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02](02-variant-blocks.md)
 
 ## Contexto

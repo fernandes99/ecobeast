@@ -55,5 +55,5 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-tidebud-line](01-tidebud-line.md) | As três espécies, os `front.png` e as folhas do mapa | concluída (falta o dono conferir no jogo) |
-| 2 | [02-volt-skills](02-volt-skills.md) | As 4 Técnicas de Volt e a marca Maré Elétrica nos learnsets | concluída (falta o dono conferir no jogo) |
+| 1 | [01-tidebud-line](01-tidebud-line.md) | As três espécies, os `front.png` e as folhas do mapa | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-volt-skills](02-volt-skills.md) | As 4 Técnicas de Volt e a marca Maré Elétrica nos learnsets | concluída (aprovada pelo dono em 2026-12-05) |

@@ -1,6 +1,6 @@
 # 01. Mais 5 rostos
 
-- **Status:** concluída (falta o dono conferir na tela Aparência)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [tamer-appearance](../tamer-appearance/), [village-crowd/03](../village-crowd/03-child-template.md)
 
 ## Contexto

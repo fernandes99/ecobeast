@@ -1,6 +1,6 @@
 # 04. As músicas novas
 
-- **Status:** concluída (falta o dono ouvir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [battle-intro/02](../battle-intro/02-battle-music.md) (o `compose.py`)
 
 ## Contexto

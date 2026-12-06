@@ -1,6 +1,6 @@
 # 03. Marcos e Loja por insígnias
 
-- **Status:** concluída (falta o dono conferir e decidir quais itens pedem insígnias)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05; falta o dono decidir quais itens pedem insígnias)
 - **Depende de:** [02-arena-gate](02-arena-gate.md), [tamer-level](../tamer-level/)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 02. A abertura da câmera e a pinça num campo de qualquer tamanho
 
-- **Status:** concluída (falta o dono conferir no celular)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-board-size-rules.md) e [camera-zoom/02](../camera-zoom/02-battle-zoom.md) (a pinça e o arrasto na luta)
 
 ## Contexto

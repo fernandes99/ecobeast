@@ -76,8 +76,8 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-world-clock](01-world-clock.md) | O relógio do mundo no servidor e no jogo, e as partes do dia no catálogo | concluída (falta o dono conferir) |
-| 2 | [02-day-light](02-day-light.md) | O filtro da hora no mapa e na luta, e o indicador no Hub e na exploração | concluída (falta o dono conferir) |
-| 3 | [03-night-lights](03-night-lights.md) | Os pontos de luz das peças e a luz do Domador à noite | concluída (falta o dono conferir) |
+| 1 | [01-world-clock](01-world-clock.md) | O relógio do mundo no servidor e no jogo, e as partes do dia no catálogo | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-day-light](02-day-light.md) | O filtro da hora no mapa e na luta, e o indicador no Hub e na exploração | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-night-lights](03-night-lights.md) | Os pontos de luz das peças e a luz do Domador à noite | concluída (aprovada pelo dono em 2026-12-05) |
 
 O desenho que as três fases compartilham está no [architecture.md](architecture.md).

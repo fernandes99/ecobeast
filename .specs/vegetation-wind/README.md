@@ -57,5 +57,5 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-pack-sway](01-pack-sway.md) | O vento nos arbustos dos pacotes | concluída (falta o dono conferir) |
-| 2 | [02-tree-canopy](02-tree-canopy.md) | Os pixels da copa das árvores no vento | concluída (falta o dono conferir) |
+| 1 | [01-pack-sway](01-pack-sway.md) | O vento nos arbustos dos pacotes | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-tree-canopy](02-tree-canopy.md) | Os pixels da copa das árvores no vento | concluída (aprovada pelo dono em 2026-12-05) |

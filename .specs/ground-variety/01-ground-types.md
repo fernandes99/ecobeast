@@ -1,6 +1,6 @@
 # 01. Os 12 tipos novos de chão
 
-- **Status:** concluída (falta o dono conferir no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [free-trails/01](../free-trails/01-ground-types.md) e [free-trails/04](../free-trails/04-path-tool.md)
 
 ## Contexto

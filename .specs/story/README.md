@@ -2,7 +2,7 @@
 
 As cenas da história, com o roteiro morando no cliente e só os Marcos do jogador no servidor. O dono escreve cada cena na ferramenta Cenas do editor de ilhas (F2) como uma lista de passos (falas, escolhas, gente andando, câmera), e o jogo toca as cenas pelos gatilhos da ilha. Ao terminar uma cena, o jogo grava no servidor os Marcos que ela ligou, e é por eles que o jogador volta ao ponto onde parou ao reinstalar o app.
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [island-npcs](../island-npcs/), [islands](../islands/), [map-editor](../map-editor/), [tamer-appearance](../tamer-appearance/)
 
 ## Contexto

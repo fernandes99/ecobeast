@@ -1,6 +1,6 @@
 # 10. As conversas da missão
 
-- **Status:** concluída (falta o dono conferir no F2 e no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [06-island-quests](06-island-quests.md), [07-quest-editor](07-quest-editor.md), [story](../story/), [island-npcs](../island-npcs/)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 02. Os objetos da vila
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-village-houses.md) (os ids continuam depois das casas)
 
 ## Contexto

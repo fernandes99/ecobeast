@@ -1,6 +1,6 @@
 # 03. O Perfil com os números
 
-- **Status:** concluída (falta o dono conferir no jogo e no celular)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-counters-server](01-counters-server.md) e [02-play-ping](02-play-ping.md)
 
 ## Contexto

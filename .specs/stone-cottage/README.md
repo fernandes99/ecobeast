@@ -40,4 +40,4 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-stone-cottage](01-stone-cottage.md) | A casinha como peça 99, em 8 cores, com o bloqueio no pé | concluída (falta o dono conferir) |
+| 1 | [01-stone-cottage](01-stone-cottage.md) | A casinha como peça 99, em 8 cores, com o bloqueio no pé | concluída (aprovada pelo dono em 2026-12-05) |

@@ -1,6 +1,6 @@
 # 08. Os rostos de velho e a cor do rosto
 
-- **Status:** concluída (falta o dono conferir na Aparência)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [07](07-pixellab-wardrobe.md)
 
 ## Contexto

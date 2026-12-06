@@ -1,6 +1,6 @@
 # 02. O componente do rosto e o anel de HP
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-face-art](01-face-art.md)
 
 ## Contexto

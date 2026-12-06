@@ -1,6 +1,6 @@
 # 02. As Esferas em pixel art
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-tonics-balm](01-tonics-balm.md)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 10. O visual da tela da luta, desenhado pelo Godot
 
-- **Status:** concluída (falta o dono ver no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [08](08-board-ground.md) e [09](09-hit-feedback.md)
 
 ## Contexto

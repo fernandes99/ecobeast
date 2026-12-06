@@ -1,6 +1,6 @@
 # 03. As folhas dos médios
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02-small-sheets](02-small-sheets.md)
 
 ## Contexto

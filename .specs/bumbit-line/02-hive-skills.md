@@ -1,6 +1,6 @@
 # 02. O Melado e as Técnicas da abelha operária
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-bumbit-line](01-bumbit-line.md) e [field-effects](../field-effects/)
 
 ## Contexto

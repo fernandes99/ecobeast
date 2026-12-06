@@ -1,6 +1,6 @@
 # 16. O ícone do estado sobre a vida do Ecobeast
 
-- **Status:** concluída (falta o dono ver no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [12-battle-signs](12-battle-signs.md) (as cores dos estados)
 
 ## Contexto

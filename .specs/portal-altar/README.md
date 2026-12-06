@@ -46,5 +46,5 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-portal-altar](01-portal-altar.md) | O tipo de peça 101, com a arte, o bloqueio e as luzes | concluída (falta o dono conferir) |
-| 2 | [02-altar-art](02-altar-art.md) | A arte refeita na pedra da Casa grande e a animação de 16 quadros | concluída (falta o dono conferir no jogo) |
+| 1 | [01-portal-altar](01-portal-altar.md) | O tipo de peça 101, com a arte, o bloqueio e as luzes | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-altar-art](02-altar-art.md) | A arte refeita na pedra da Casa grande e a animação de 16 quadros | concluída (aprovada pelo dono em 2026-12-05) |

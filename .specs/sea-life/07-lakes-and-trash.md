@@ -1,6 +1,6 @@
 # 07. Os lagos sem algas e o lixo fácil de achar no mar
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [06](06-trash-patches.md), [coast-rivers](../coast-rivers/)
 
 ## Contexto

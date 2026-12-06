@@ -1,6 +1,6 @@
 # 04. A janela Domador refeita
 
-- **Status:** concluída (falta o dono conferir no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [03-venue-window-look](03-venue-window-look.md), [npc-fixed-teams/01](../npc-fixed-teams/01-editor-tamers.md)
 
 ## Contexto

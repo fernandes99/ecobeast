@@ -1,6 +1,6 @@
 # 03. A ferramenta Peças no editor
 
-- **Status:** concluída (falta o dono usar no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-prop-records.md) e [02](02-props-in-game.md)
 
 ## Contexto

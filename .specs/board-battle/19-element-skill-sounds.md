@@ -1,6 +1,6 @@
 # 19. O som de toda Técnica com ícone
 
-- **Status:** concluída (falta o dono ouvir no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [18-element-skill-effects](18-element-skill-effects.md) (o efeito das 22 Técnicas)
 
 ## Contexto

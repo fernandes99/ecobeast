@@ -1,6 +1,6 @@
 # 01. As pedras como peças
 
-- **Status:** concluída (falta o dono conferir no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [vegetation-packs/01](../vegetation-packs/01-pack-props.md), [prop-depth-blocks/02](../prop-depth-blocks/), [editor-ui](../editor-ui/)
 
 ## Escopo

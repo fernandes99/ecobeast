@@ -1,6 +1,6 @@
 # 04. A Arena
 
-- **Status:** em andamento (falta o dono conferir no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [03-key-buildings.md](03-key-buildings.md)
 
 ## Contexto

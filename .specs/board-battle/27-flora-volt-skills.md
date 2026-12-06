@@ -1,6 +1,6 @@
 # 27. Ícone, efeito e som de três Técnicas de Flora e três de Volt
 
-- **Status:** concluída (falta o dono ver e ouvir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [26](26-feather-wind-skills.md) (o mesmo caminho)
 
 ## Contexto

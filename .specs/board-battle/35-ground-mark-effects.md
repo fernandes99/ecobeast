@@ -1,6 +1,6 @@
 # 35. O desenho animado de todas as marcas no chão
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [23](23-battle-effect-states.md) (as chamas do Chão em chamas)
 
 ## Contexto

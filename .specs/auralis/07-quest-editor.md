@@ -1,6 +1,6 @@
 # 07. A ferramenta Missões do F2
 
-- **Status:** concluída (falta o dono conferir no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [06-island-quests](06-island-quests.md), [map-editor](../map-editor/), [island-npcs](../island-npcs/)
 
 ## Contexto

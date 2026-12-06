@@ -1,6 +1,6 @@
 # 04. As pontas arredondadas
 
-- **Status:** concluída (falta o dono ver no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [03-height-visibility](03-height-visibility.md), [water-motion](../water-motion/)
 
 ## Contexto

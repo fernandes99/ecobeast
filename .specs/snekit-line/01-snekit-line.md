@@ -1,6 +1,6 @@
 # 01. Linha do Snekit
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [lume-line](../lume-line/01-lume-line.md) (o mesmo caminho), [creature-scale](../creature-scale/) (a altura das folhas) e [day-phase-spawns](../day-phase-spawns/) (`species_day_phases`)
 
 ## Contexto

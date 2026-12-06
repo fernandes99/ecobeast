@@ -1,6 +1,6 @@
 # 01. A casa sem fumaça
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [home-pack](../home-pack/) (a fumaça da chaminé) e [free-objects](../free-objects/) (o contrato das peças)
 
 ## Contexto

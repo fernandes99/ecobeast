@@ -1,6 +1,6 @@
 # 03. O quadro de missões
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-quest-list](01-quest-list.md), [02-hud-layout](02-hud-layout.md)
 
 ## Contexto

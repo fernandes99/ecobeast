@@ -62,5 +62,5 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase). Todos 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
 | 1 | [01-field-rules](01-field-rules.md) | No servidor: o Preso no tabuleiro, o Encharcado, o Brotando, a marca que cura e as seis marcas | concluída |
-| 2 | [02-field-screen](02-field-screen.md) | No jogo: os ícones e os efeitos dos estados novos, a cura das marcas e do Brotando, as falas do log e o F3 | concluída (falta o dono ver no jogo) |
-| 3 | [03-field-skills](03-field-skills.md) | As dez Técnicas novas e os learnsets | concluída (falta o dono ver no jogo) |
+| 2 | [02-field-screen](02-field-screen.md) | No jogo: os ícones e os efeitos dos estados novos, a cura das marcas e do Brotando, as falas do log e o F3 | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-field-skills](03-field-skills.md) | As dez Técnicas novas e os learnsets | concluída (aprovada pelo dono em 2026-12-05) |

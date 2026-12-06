@@ -1,6 +1,6 @@
 # 02. Os front.png das linhas do Clod e do Hushling
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-ruvo-nilu-fronts.md) (o mesmo caminho)
 
 ## Contexto

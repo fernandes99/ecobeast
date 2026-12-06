@@ -57,4 +57,4 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-fireflies](01-fireflies.md) | Os enxames sorteados e desenhados no shader da noite | concluída (falta o dono conferir) |
+| 1 | [01-fireflies](01-fireflies.md) | Os enxames sorteados e desenhados no shader da noite | concluída (aprovada pelo dono em 2026-12-05) |

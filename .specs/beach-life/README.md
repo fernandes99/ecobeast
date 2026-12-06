@@ -69,6 +69,6 @@ Receitas, da maior decoração para a menor (o tipo novo no fim da `beach`, para
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-beach-art](01-beach-art.md) | O `make_beach_life.py`, a prévia e os tipos em `HexDecorations` | concluída (falta o dono conferir) |
-| 2 | [02-beach-zones](02-beach-zones.md) | A migration `beach_zones`, as receitas e o teste de `assignZones` | concluída (falta o dono conferir no jogo) |
-| 3 | [03-beach-props](03-beach-props.md) | A migration `beach_props` (os 2 tipos na categoria Praia) e o grupo "Praia" do pincel | concluída (falta o dono conferir no F2) |
+| 1 | [01-beach-art](01-beach-art.md) | O `make_beach_life.py`, a prévia e os tipos em `HexDecorations` | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-beach-zones](02-beach-zones.md) | A migration `beach_zones`, as receitas e o teste de `assignZones` | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-beach-props](03-beach-props.md) | A migration `beach_props` (os 2 tipos na categoria Praia) e o grupo "Praia" do pincel | concluída (aprovada pelo dono em 2026-12-05) |

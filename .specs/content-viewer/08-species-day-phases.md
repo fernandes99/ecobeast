@@ -1,6 +1,6 @@
 # 08. As partes do dia de cada Ecobeast
 
-- **Status:** concluída (falta o dono ver)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [06-species-list](06-species-list.md), [day-phase-spawns](../day-phase-spawns/)
 
 ## Contexto

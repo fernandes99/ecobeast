@@ -1,6 +1,6 @@
 # 02. As Técnicas de serpente
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-snekit-line](01-snekit-line.md)
 
 ## Contexto

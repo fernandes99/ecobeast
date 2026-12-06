@@ -1,6 +1,6 @@
 # 07. Sprites da luta em alta resolução
 
-- **Status:** em andamento: o Ruvo está pronto e o dono já testou; o Ruvak está desenhado e falta o dono ver; o Ruvaroth está pendente.
+- **Status:** em andamento: o Ruvo está pronto e o dono já testou; o Ruvak está desenhado e aprovada pelo dono em 2026-12-05; o Ruvaroth está pendente.
 - **Depende de:** [06](06-board-look.md)
 
 ## Contexto

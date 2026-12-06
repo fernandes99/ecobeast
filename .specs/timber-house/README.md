@@ -48,4 +48,4 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-timber-house](01-timber-house.md) | A casa enxaimel como peça 98, em 8 cores, com a fumaça e as luzes | concluída (falta o dono conferir) |
+| 1 | [01-timber-house](01-timber-house.md) | A casa enxaimel como peça 98, em 8 cores, com a fumaça e as luzes | concluída (aprovada pelo dono em 2026-12-05) |

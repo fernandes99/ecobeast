@@ -1,6 +1,6 @@
 # 02. As Técnicas de escorpião
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-sandlurk-line](01-sandlurk-line.md)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 03. Os calçados
 
-- **Status:** concluída (falta aplicar a migration e o dono conferir)
+- **Status:** concluída (falta aplicar a migration)
 - **Depende de:** [02](02-bottoms.md)
 
 ## Contexto

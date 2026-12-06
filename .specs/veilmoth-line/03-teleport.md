@@ -1,6 +1,6 @@
 # 03. O Teleporte
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02-arcane-skills](02-arcane-skills.md), a [board-battle](../board-battle/), o alvo "Meu time" da [skill-editor](../skill-editor/) e o Testar técnica da [skill-test](../skill-test/)
 
 ## Contexto

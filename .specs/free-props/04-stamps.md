@@ -1,6 +1,6 @@
 # 04. Os carimbos
 
-- **Status:** concluída (falta o dono usar no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [03](03-pieces-tool.md)
 
 ## Contexto

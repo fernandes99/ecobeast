@@ -1,6 +1,6 @@
 # 06. O lixo numa mancha pequena
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02](02-sea-zones.md), [biome-zones/01](../biome-zones/01-zone-records.md)
 
 ## Contexto

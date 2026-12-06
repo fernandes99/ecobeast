@@ -1,6 +1,6 @@
 # 01. A arte da água
 
-- **Status:** concluída (falta o dono aprovar a prévia)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [nature-variety/01](../nature-variety/01-nature-art.md)
 
 ## Contexto

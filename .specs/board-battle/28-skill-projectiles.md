@@ -1,6 +1,6 @@
 # 28. Os projéteis das Técnicas que lançam algo
 
-- **Status:** concluída (falta o dono ver no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [15](15-projectile-effects.md) (o voo pelo arquivo) e [27](27-flora-volt-skills.md)
 
 ## Contexto

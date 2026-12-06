@@ -1,6 +1,6 @@
 # 03. O Refúgio e a Loja
 
-- **Status:** em andamento (falta o dono conferir no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02-site-houses.md](02-site-houses.md)
 
 ## Contexto

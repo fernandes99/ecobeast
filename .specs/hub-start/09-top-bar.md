@@ -1,6 +1,6 @@
 # 09. O topo da Home e os atalhos do lado
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [04-game-look](04-game-look.md) e [explore-hud](../explore-hud/) (o `QuestListPanel`)
 
 ## Contexto

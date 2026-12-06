@@ -48,5 +48,5 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | #   | Fase                              | Status   |
 | --- | --------------------------------- | -------- |
-| 1   | [01-room-field](01-room-field.md) | concluída (falta o dono conferir no jogo) |
+| 1   | [01-room-field](01-room-field.md) | concluída (aprovada pelo dono em 2026-12-05) |
 | 2   | O campo no F2: a ferramenta Campo de luta do modo Interiores, que põe, move e muda o tamanho e a laje do campo de qualquer sala | proposta |

@@ -1,6 +1,6 @@
 # 03. As peças soltas da Praia
 
-- **Status:** concluída (falta o dono conferir no F2)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-beach-art.md), [editor-ui/01](../editor-ui/01-prop-categories.md)
 
 ## Contexto

@@ -1,6 +1,6 @@
 # 03. As Técnicas de Inseto e de Luz
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [02-prayling-line](02-prayling-line.md)
 
 ## Contexto

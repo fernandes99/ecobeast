@@ -1,6 +1,6 @@
 # 14. Efeito e som da Investida Veloz
 
-- **Status:** concluída (falta o dono ver e ouvir no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [09-hit-feedback](09-hit-feedback.md) (o efeito e o som da Técnica no golpe)
 
 ## Contexto

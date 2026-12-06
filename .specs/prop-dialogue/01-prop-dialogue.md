@@ -1,6 +1,6 @@
 # 01. A fala da peça
 
-- **Status:** concluída (falta o dono conferir no F2 e no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [free-objects](../free-objects/) (a ação da peça), [island-npcs](../island-npcs/) (a conversa) e [dialogue-voices](../dialogue-voices/) (a voz da narração)
 
 ## Contexto

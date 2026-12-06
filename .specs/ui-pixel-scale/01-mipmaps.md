@@ -1,6 +1,6 @@
 # 01. Mipmaps nas ilustrações reduzidas
 
-- **Status:** concluída (falta o dono conferir no celular)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** creature-faces, creature-fronts, skill-cooldown
 
 ## Contexto

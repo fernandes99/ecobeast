@@ -1,6 +1,6 @@
 # 01. As categorias das peças
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [free-props/03](../free-props/03-pieces-tool.md)
 
 ## Contexto

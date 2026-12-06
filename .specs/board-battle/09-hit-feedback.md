@@ -1,6 +1,6 @@
 # 09. Golpes com efeito, tempos e o log de uma linha
 
-- **Status:** concluída (falta o dono testar no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [08](08-board-ground.md)
 
 ## Contexto

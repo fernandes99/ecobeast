@@ -1,6 +1,6 @@
 # 01. O countdown no servidor e as 3 Técnicas
 
-- **Status:** concluída (falta o dono jogar)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [board-battle](../board-battle/README.md), [progression](../progression/README.md)
 
 ## Contexto

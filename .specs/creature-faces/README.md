@@ -2,7 +2,7 @@
 
 Cada Ecobeast ganha um **rosto**: o recorte do rosto do `front.png`, centrado, para os lugares pequenos, onde o corpo inteiro encolhido fica ilegível. O rosto aparece num círculo com o fundo na cor do Elemento e, em volta, o **anel de HP**, que esvazia conforme o Ecobeast perde vida.
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [creature-fronts](../creature-fronts/), [hub-start](../hub-start/) e [board-battle](../board-battle/)
 
 ## Contexto

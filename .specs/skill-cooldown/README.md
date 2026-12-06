@@ -71,7 +71,7 @@ Escolhas de Claude, aprovadas junto com o desenho (corrigíveis; ao mudar uma, a
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-server-cooldown](01-server-cooldown.md) | Servidor e jogo: a coluna `cooldown`, o countdown no motor e na IA, o limite de 3 e o fim da vaga 4 | concluída (falta o dono jogar) |
-| 2 | [02-skill-bar](02-skill-bar.md) | Jogo: a barra de 3 ícones na luta e o detalhe ao segurar | concluída (falta o dono jogar) |
+| 1 | [01-server-cooldown](01-server-cooldown.md) | Servidor e jogo: a coluna `cooldown`, o countdown no motor e na IA, o limite de 3 e o fim da vaga 4 | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-skill-bar](02-skill-bar.md) | Jogo: a barra de 3 ícones na luta e o detalhe ao segurar | concluída (aprovada pelo dono em 2026-12-05) |
 
 O desenho compartilhado está no [architecture.md](architecture.md).

@@ -1,6 +1,6 @@
 # 02. O formulário de Técnica no F1
 
-- **Status:** concluída (falta o dono usar)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01](01-skill-routes.md), [content-viewer](../content-viewer/README.md)
 
 ## Contexto

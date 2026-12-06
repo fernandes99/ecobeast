@@ -1,6 +1,6 @@
 # 22. Ícone, efeito e som de seis Técnicas de Terra, Gelo e Psíquico
 
-- **Status:** concluída (falta o dono ver e ouvir no editor)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [21](21-metal-shadow-ice-skills.md) (o mesmo caminho)
 
 ## Contexto

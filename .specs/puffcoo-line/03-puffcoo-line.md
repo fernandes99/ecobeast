@@ -1,6 +1,6 @@
 # 03. Linha da Puffcoo
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-field-rules](01-field-rules.md) (as marcas 2 e 3) e [02-field-screen](02-field-screen.md) (o jogo mostra o Atordoado)
 
 ## Contexto

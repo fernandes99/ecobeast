@@ -1,6 +1,6 @@
 # 01. A limpeza dos objetos
 
-- **Status:** concluída (falta o dono abrir a ilha dele)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [free-trails](../free-trails/README.md) (concluída)
 
 ## Contexto

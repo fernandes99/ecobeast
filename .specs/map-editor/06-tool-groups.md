@@ -1,6 +1,6 @@
 # 06. As ferramentas em grupos
 
-- **Status:** concluída (falta o dono usar)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [05-editor-ux](05-editor-ux.md) e [free-trails/04](../free-trails/04-path-tool.md)
 
 ## Contexto

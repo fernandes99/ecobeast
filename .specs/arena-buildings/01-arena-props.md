@@ -1,6 +1,6 @@
 # 01. A Arena fortaleza e a Arena coliseu
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [free-objects](../free-objects/) (os prédios como peças soltas), [day-night](../day-night/) (as luzes das peças), [portal-altar](../portal-altar/) (as peças animadas) e [editor-ui](../editor-ui/) (as categorias)
 
 ## Contexto

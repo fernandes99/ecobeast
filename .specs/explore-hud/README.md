@@ -98,6 +98,6 @@ Escolhas de Claude (_a revisar_):
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
 | 1 | [01-quest-list](01-quest-list.md) | Servidor: `GET /v1/me/quests`, as missões aceitas e não entregues com o progresso; jogo: `Session.load_quests()` | concluída |
-| 2 | [02-hud-layout](02-hud-layout.md) | Jogo: o mapa na tela inteira, os controles nos cantos, o aviso em balão e o Debug no F4 | concluída (falta o dono conferir no jogo) |
-| 3 | [03-quest-tracker](03-quest-tracker.md) | Jogo: o quadro de missões e a lista inteira | concluída (falta o dono conferir no jogo) |
-| 4 | [04-top-info](04-top-info.md) | Jogo: as informações do protótipo do dono, o ícone (criado por código) e o nome do bioma do Domador e a hora com a parte do dia no topo, no visual da fase 2 | concluída (falta o dono conferir no jogo) |
+| 2 | [02-hud-layout](02-hud-layout.md) | Jogo: o mapa na tela inteira, os controles nos cantos, o aviso em balão e o Debug no F4 | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-quest-tracker](03-quest-tracker.md) | Jogo: o quadro de missões e a lista inteira | concluída (aprovada pelo dono em 2026-12-05) |
+| 4 | [04-top-info](04-top-info.md) | Jogo: as informações do protótipo do dono, o ícone (criado por código) e o nome do bioma do Domador e a hora com a parte do dia no topo, no visual da fase 2 | concluída (aprovada pelo dono em 2026-12-05) |

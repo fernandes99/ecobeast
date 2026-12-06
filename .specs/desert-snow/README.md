@@ -65,4 +65,4 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
 | 1 | [01-biome-records](01-biome-records.md) | O catálogo, as taxas e o gerador | concluída |
-| 2 | [02-biome-art](02-biome-art.md) | O chão, os arremates, as decorações e o editor | concluída (falta o dono conferir) |
+| 2 | [02-biome-art](02-biome-art.md) | O chão, os arremates, as decorações e o editor | concluída (aprovada pelo dono em 2026-12-05) |

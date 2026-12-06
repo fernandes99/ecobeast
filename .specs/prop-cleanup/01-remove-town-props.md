@@ -1,6 +1,6 @@
 # 01. As peças da cidade que saem
 
-- **Status:** concluída (falta o dono conferir)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [editor-ui/01](../editor-ui/01-prop-categories.md)
 
 ## Escopo

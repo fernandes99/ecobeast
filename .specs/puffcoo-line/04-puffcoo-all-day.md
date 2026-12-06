@@ -1,6 +1,6 @@
 # 04. A Puffcoo em todas as horas
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [03-puffcoo-line](03-puffcoo-line.md), [day-phase-spawns](../day-phase-spawns/)
 
 ## Contexto

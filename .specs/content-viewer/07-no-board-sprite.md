@@ -1,6 +1,6 @@
 # 07. Sem o board.png
 
-- **Status:** concluída (falta o dono ver)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [board-battle/06](../board-battle/06-board-look.md), que criou o `board.png`, e [board-battle/07](../board-battle/07-battle-sprites.md), que pôs as folhas da luta na frente dele
 
 ## Contexto

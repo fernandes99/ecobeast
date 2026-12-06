@@ -1,6 +1,6 @@
 # 02. As folhas dos pequenos
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05)
 - **Depende de:** [01-scale-rule](01-scale-rule.md)
 
 ## Contexto
