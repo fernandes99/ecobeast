@@ -7,6 +7,7 @@ const PATH := "user://audio.json"
 const MUSIC_BUS := &"Music"
 const VOICES_BUS := &"Voices"
 const SFX_BUS := &"Sfx"
+const AMBIENCE_BUS := &"Ambience"
 const MUSIC_KEY := "music"
 const SOUNDS_KEY := "sounds"
 
@@ -30,6 +31,7 @@ static func set_sounds_volume(volume: float) -> void:
 	_store(SOUNDS_KEY, volume)
 	_set_bus(VOICES_BUS, volume)
 	_set_bus(SFX_BUS, volume)
+	_set_bus(AMBIENCE_BUS, volume)
 
 
 ## Na abertura do app, antes de qualquer som.
@@ -37,6 +39,7 @@ static func apply() -> void:
 	_set_bus(MUSIC_BUS, music_volume())
 	_set_bus(VOICES_BUS, sounds_volume())
 	_set_bus(SFX_BUS, sounds_volume())
+	_set_bus(AMBIENCE_BUS, sounds_volume())
 
 
 static func _set_bus(bus: StringName, volume: float) -> void:

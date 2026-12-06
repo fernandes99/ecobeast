@@ -41,6 +41,8 @@ var clear_sky := false
 var flash := ColorRect.new()
 ## Quanto passa de cada borda do pai, como o `DayLightLayer.margin`.
 var margin := 0.0
+## O som do tempo e o trovão (weather/05).
+var sound := WeatherSound.new()
 
 var _material := ShaderMaterial.new()
 var _now: Dictionary[StringName, float] = {}
@@ -64,6 +66,7 @@ func _init() -> void:
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	flash.material = add
 	flash.visible = false
+	add_child(sound)
 
 
 func _ready() -> void:
@@ -77,7 +80,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	var target := recipe(_blend())
+	var blend := _blend()
+	sound.update(blend, strength_scale, _on_screen(), delta)
+	var target := recipe(blend)
 	var any := false
 	for ingredient: StringName in INGREDIENTS:
 		var goal: float = target.get(ingredient, 0.0) * strength_scale
@@ -134,6 +139,12 @@ func _blend() -> Array[Dictionary]:
 	return WorldWeather.shown_blend(biome)
 
 
+## A camada some sozinha sem tempo; o que diz se a tela aparece é o pai.
+func _on_screen() -> bool:
+	var parent := get_parent() as CanvasItem
+	return parent != null and parent.is_visible_in_tree()
+
+
 func _lightning(delta: float) -> void:
 	var power: float = _now[&"lightning"]
 	if power < FLASH_FROM:
@@ -146,6 +157,7 @@ func _lightning(delta: float) -> void:
 		_flash_tween.kill()
 	flash.visible = true
 	var peak := FLASH_PEAK * power
+	sound.thunder(power)
 	_flash_tween = flash.create_tween()
 	_flash_tween.tween_property(flash, "color:a", peak, 0.04)
 	_flash_tween.tween_property(flash, "color:a", peak * 0.2, 0.08)

@@ -69,7 +69,7 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 - Técnicas que mudam o tempo (`set_weather`) e Traços ligados ao tempo.
 - O tempo decidir quais Ecobeasts nascem.
-- Sons do tempo (chuva, trovão, vento) e música diferente com chuva.
+- Música diferente com chuva (os sons do tempo entraram na fase 05).
 - Tempos raros (Aurora para Luz, Bruma tóxica para Toxina, Chuva de pólen para Flora).
 - Poças, neve acumulada ou areia que fica no chão depois que o tempo passa.
 - O tempo dentro das salas dos prédios.
@@ -88,5 +88,6 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | 2 | [02-sky-layers](02-sky-layers.md) | As nuvens com a sombra, o sol e a neblina por cima de Explorar e da Home, e o ícone na HUD | concluída (aprovada pelo dono em 2026-12-05) |
 | 3 | [03-falling-weather](03-falling-weather.md) | A chuva com as gotas, a tempestade com o relâmpago, a neve, a ventania e a tempestade de areia | concluída (aprovada pelo dono em 2026-12-05) |
 | 4 | [04-battle-weather](04-battle-weather.md) | O tempo preso na luta de Explorar, o +5% no dano, o desenho leve no tabuleiro e o selo | concluída (aprovada pelo dono em 2026-12-05) |
+| 5 | [05-weather-sounds](05-weather-sounds.md) | O som de fundo de cada tempo, misturado como o desenho, e o trovão depois do relâmpago | concluída (falta o dono conferir no jogo) |
 
 O desenho que as fases compartilham está no [architecture.md](architecture.md). As specs de cada fase são escritas quando a fase começa.
