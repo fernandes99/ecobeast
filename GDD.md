@@ -375,6 +375,7 @@ Status voláteis (somem ao sair de campo): Confuso (33% de se atingir, 2–5 tur
 | Espinhos | Contato causa 1/8 do HP ao atacante |
 | Levitação | Imune a Terra |
 | Instinto | +1 Spd ao derrotar um inimigo |
+| Rastro Tóxico | O hexágono de onde sai ao andar vira Poça Tóxica pelo resto da rodada e mais 2 rodadas (oculto do Snekit e do Venomaw) |
 
 **Temperamentos:** 25 combinações de +10% em um stat e −10% em outro (5 são neutros). Ex.: Ousado (+Atk −SpA), Calmo (+SpD −Atk), Ágil (+Spd −Def).
 

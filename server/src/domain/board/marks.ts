@@ -11,6 +11,22 @@ import type { HexCoord } from '../exploration/hex.js';
 import { cellOf, sameCell, standingOnBoard } from './board.js';
 import type { BoardContext, BoardState, GroundMark } from './types.js';
 
+export const TOXIC_POOL = 8;
+const TRAIL_TRAIT = 'toxic_trail';
+const TRAIL_ROUNDS = 3;
+
+/** O Rastro Tóxico: o caminho do passo vira Poça Tóxica, menos o hexágono de chegada. */
+export function leaveTrail(
+  context: BoardContext,
+  spot: Spot,
+  from: HexCoord,
+  path: HexCoord[],
+): void {
+  if (combatantAt(context.state, spot).traitSlug !== TRAIL_TRAIT) return;
+  const cells = [from, ...path.slice(0, -1)];
+  placeMarks(context, cells, TOXIC_POOL, TRAIL_ROUNDS, true);
+}
+
 export function markAt(
   state: BoardState,
   cell: HexCoord,
@@ -23,11 +39,16 @@ export function placeMarks(
   cells: HexCoord[],
   groundEffectId: number,
   turns: number,
+  byRound = false,
 ): void {
   const { state, events } = context;
   for (const cell of cells) {
     state.marks = state.marks.filter((mark) => !sameCell(mark.cell, cell));
-    state.marks.push({ cell, groundEffectId, remaining: turns });
+    state.marks.push(
+      byRound
+        ? { cell, groundEffectId, remaining: turns, byRound }
+        : { cell, groundEffectId, remaining: turns },
+    );
     events.push({
       type: 'mark_placed',
       cell,
@@ -114,10 +135,14 @@ function applyMark(
   }
 }
 
-export function ageMarks(context: BoardContext): void {
+export function ageMarks(context: BoardContext, byRound = false): void {
   const { state, events } = context;
   const kept: GroundMark[] = [];
   for (const mark of state.marks) {
+    if ((mark.byRound ?? false) !== byRound) {
+      kept.push(mark);
+      continue;
+    }
     mark.remaining -= 1;
     if (mark.remaining > 0) kept.push(mark);
     else events.push({ type: 'mark_ended', cell: mark.cell });

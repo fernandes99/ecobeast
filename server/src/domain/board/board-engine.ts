@@ -75,7 +75,7 @@ import {
   startCell,
 } from './board.js';
 import { isReady, NOT_READY, startCooldown } from './cooldown.js';
-import { ageMarks, applyMarks, placeMarks } from './marks.js';
+import { ageMarks, applyMarks, leaveTrail, placeMarks } from './marks.js';
 import { roundQueue } from './queue.js';
 import type {
   BoardAction,
@@ -443,6 +443,7 @@ function startRound(context: BoardContext): void {
     round: state.round,
     queue: state.queue.map(({ side, position }) => ({ side, position })),
   });
+  ageMarks(context, true);
 }
 
 /**
@@ -471,6 +472,7 @@ function playVez(context: BoardContext, spot: Spot, vez: BoardVez): void {
     const path = reachable(state, from, MOVE_RANGE).get(hexKey(vez.move))!;
     state.cells[spot.side][spot.position] = vez.move;
     events.push({ type: 'moved', ...spot, path });
+    leaveTrail(context, spot, from, path);
   }
 
   switch (action.type) {

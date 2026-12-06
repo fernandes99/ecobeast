@@ -25,6 +25,8 @@ export interface GroundMark {
   cell: HexCoord;
   groundEffectId: number;
   remaining: number;
+  /** Conta rodadas, e não vezes: some no começo da rodada em que chega a 0 (new-traits/01). */
+  byRound?: boolean;
 }
 
 export interface QueueEntry extends Spot {
