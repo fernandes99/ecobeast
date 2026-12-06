@@ -56,7 +56,10 @@ interface BoardBody {
         skills: { current_pp: number; cooldown_left: number }[];
       }[];
     };
-    enemy: { cells: (Cell | null)[] };
+    enemy: {
+      cells: (Cell | null)[];
+      actives: ({ berry_item_id: number | null } | null)[];
+    };
   };
   events: BattleEvent[];
   captured_to: string | null;
@@ -386,6 +389,48 @@ describe('Rotas da luta no tabuleiro (e2e)', () => {
       where: { playerId: user.id, itemId: sphere.id },
     });
     expect(spheres).toBeNull();
+  });
+
+  it('a fruta marca o selvagem, e o fim da luta grava a fruta gasta (berries/01)', async () => {
+    const user = await strongUser();
+    const berry = await prisma.item.findFirstOrThrow({
+      where: { captureBoost: { not: null } },
+    });
+    await prisma.inventoryItem.createMany({
+      data: [
+        { playerId: user.id, itemId: berry.id, quantity: 2 },
+        { playerId: user.id, itemId: sphere.id, quantity: 1 },
+      ],
+    });
+    const started = await start(user, { enemies: [WEAK_ENEMY] });
+    const target = started.battle.enemy.cells[0]!;
+    const fed = await act(user, {
+      position: 0,
+      action: { type: 'berry', item_id: berry.id, target },
+    });
+    expect(fed.events).toContainEqual(
+      expect.objectContaining({ type: 'berry_eaten', item_id: berry.id }),
+    );
+    expect(fed.battle.enemy.actives[0]).toMatchObject({
+      berry_item_id: berry.id,
+    });
+
+    const { catalog } = app.get(BattleStore).get(user.id)!;
+    catalog.captureRates.set(RUVO, 100);
+    catalog.items.get(sphere.id)!.captureBonus = 1000;
+    const body = await act(user, {
+      position: 0,
+      action: {
+        type: 'capture',
+        item_id: sphere.id,
+        target: fed.battle.enemy.cells[0]!,
+      },
+    });
+    expect(body.battle.result).toBe('captured');
+    const left = await prisma.inventoryItem.findFirstOrThrow({
+      where: { playerId: user.id, itemId: berry.id },
+    });
+    expect(left.quantity).toBe(1);
   });
 
   describe('fim da luta', () => {

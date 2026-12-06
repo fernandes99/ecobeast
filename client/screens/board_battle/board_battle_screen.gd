@@ -12,6 +12,8 @@ const ARENA_WON_TEXT := "Insígnia conquistada: %s!"
 const PICK_ENTRY_TEXT := "Toque no hexágono verde onde ele entra."
 const CANNOT_ENTER_TEXT := "Esse Ecobeast não pode entrar."
 const PICK_SPHERE_TEXT := "Toque no Ecobeast selvagem."
+const PICK_BERRY_TEXT := "Toque no Ecobeast selvagem para lançar a fruta."
+const NO_BERRY_TARGET_TEXT := "Nenhum selvagem aceita essa fruta agora."
 const FLEE_TEXT := "Fugir"
 const FLEE_CONFIRM_TEXT := "Desfazer e fugir"
 const FLEE_UNDO_TEXT := "Para fugir, o passo é desfeito. Toque de novo em Fugir."
@@ -125,6 +127,8 @@ var _destination := Vector2i.ZERO
 var _reach: Dictionary[Vector2i, Array] = {}
 var _skill_slot := 0
 var _sphere_item := -1
+## O tipo da ação da mira de item: "capture" (a Semente) ou "berry" (a Fruta).
+var _aim_action := "capture"
 var _targets: Array[Vector2i] = []
 ## O triângulo aceso pelo 1º toque, que o 2º toque confirma (board-battle/33).
 var _preview: Array[Vector2i] = []
@@ -228,6 +232,7 @@ func _ready() -> void:
 	_flee_button.pressed.connect(_flee)
 	_items_panel.chosen.connect(_use_item)
 	_items_panel.capture_chosen.connect(_aim_sphere)
+	_items_panel.berry_chosen.connect(_aim_berry)
 	_log_box.gui_input.connect(_on_log_input)
 	_exit_button.pressed.connect(_leave)
 	_board.cell_tapped.connect(_on_cell_tapped)
@@ -692,14 +697,18 @@ func _play_event(event: Dictionary) -> void:
 	var type := DictFields.get_string(event, "type")
 	var side := DictFields.get_string(event, "side")
 	var key := "%s:%d" % [side, DictFields.get_int(event, "position")]
-	if type == "capture_attempted":
-		# O evento não tem lado: `target` é a vaga do selvagem.
+	var thrower := key
+	if type == "capture_attempted" or type == "berry_eaten":
+		# A Semente não tem lado, e a Fruta é de quem lança: `target` é a vaga do selvagem.
 		side = "enemy"
 		key = "enemy:%d" % DictFields.get_int(event, "target")
 	match type:
 		"capture_attempted":
 			_focus(side, key)
 			await _board.capture(key, DictFields.get_bool(event, "success"))
+		"berry_eaten":
+			_focus(side, key)
+			await _board.throw_berry(thrower, key, _item_texture(DictFields.get_id(event, "item_id")))
 		"creature_entered":
 			_enter(key, side, event)
 		"vez_started":
@@ -832,6 +841,14 @@ func _projectile_texture() -> Texture2D:
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
 
+func _item_texture(item_id: int) -> Texture2D:
+	var item := GameData.get_item(item_id)
+	if item == null:
+		return null
+	var path := ItemIcon.SPRITE_PATH % item.slug
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+
 func _multi_hit() -> bool:
 	var skill := GameData.get_skill(_attack_skill_id) if _attack_skill_id >= 0 else null
 	return skill != null and skill.max_hits > 1
@@ -941,6 +958,10 @@ func _line_for(type: String, side: String, key: String, event: Dictionary) -> St
 			return "Você perdeu %d moedas." % DictFields.get_int(event, "amount")
 		"teleported":
 			return ("%s se teleportou." if key == _attacker_key else "%s foi teleportado.") % who
+		"berry_eaten":
+			var thrower: String = _names.get("player:%d" % DictFields.get_int(event, "position"), "")
+			var berry := GameData.get_item(DictFields.get_id(event, "item_id")).name
+			return "%s lançou %s em %s. A captura ficou mais fácil." % [thrower, berry, who]
 		"vez_started", "mark_ended", "creature_left":
 			return ""
 	if side == "player" or side == "enemy":
@@ -990,7 +1011,7 @@ func _sync_token(key: String, side: String, creature: BattleCreature, cell: Vect
 	_level[key] = creature.level
 	_hp[key] = creature.hp
 	_board.set_hp(key, creature.hp, creature.max_hp)
-	_statuses.sync(key, creature.status, creature.confused, creature.dazed, creature.trapped, creature.soaked, creature.sprouting)
+	_statuses.sync(key, creature.status, creature.confused, creature.dazed, creature.trapped, creature.soaked, creature.sprouting, creature.berry_item_id > 0)
 	_board.set_statuses(key, _statuses.of(key))
 	var stages: Dictionary = {}
 	for stat: String in creature.stages:
@@ -1236,7 +1257,7 @@ func _on_cell_tapped(cell: Vector2i) -> void:
 	_disarm_flee()
 	if _sphere_item >= 0:
 		if _targets.has(cell):
-			_send({"type": "capture", "item_id": _sphere_item, "target": {"q": cell.x, "r": cell.y}})
+			_send({"type": _aim_action, "item_id": _sphere_item, "target": {"q": cell.x, "r": cell.y}})
 			return
 		_cancel_skill()
 	if _skill_slot > 0 and _aims_anyone():
@@ -1433,10 +1454,35 @@ func _aim_sphere(item_id: int) -> void:
 	_items_panel.close()
 	_skill_slot = 0
 	_sphere_item = item_id
+	_aim_action = "capture"
 	_targets.clear()
 	_targets.append_array(_view.enemy_cells.values())
 	_board.light(_targets, UiPalette.BOARD_TARGET)
 	_show_message(PICK_SPHERE_TEXT)
+
+
+## Só acende quem ainda aceita a fruta: o servidor recusa uma igual ou mais fraca que a marca.
+func _aim_berry(item_id: int) -> void:
+	_items_panel.close()
+	var boost := GameData.get_item(item_id).capture_boost
+	var cells: Array[Vector2i] = []
+	for slot: int in _view.enemy_cells:
+		var enemy: BattleCreature = _view.enemies.get(slot)
+		if enemy == null:
+			continue
+		var eaten := GameData.get_item(enemy.berry_item_id).capture_boost if enemy.berry_item_id > 0 else 0.0
+		if eaten < boost:
+			cells.append(_view.enemy_cells[slot])
+	if cells.is_empty():
+		_show_message(NO_BERRY_TARGET_TEXT)
+		return
+	_skill_slot = 0
+	_sphere_item = item_id
+	_aim_action = "berry"
+	_targets.clear()
+	_targets.append_array(cells)
+	_board.light(_targets, UiPalette.BOARD_TARGET)
+	_show_message(PICK_BERRY_TEXT)
 
 
 func _open_switch() -> void:

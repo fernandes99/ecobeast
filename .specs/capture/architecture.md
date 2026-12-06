@@ -5,9 +5,11 @@ O desenho que as duas fases compartilham. A regra fica em `server/src/domain/bat
 ## Fórmula
 
 ```text
-a = (3 × HP máximo − 2 × HP atual) × capture_rate × bônus da Esfera ÷ (3 × HP máximo) × bônus de status
+a = (3 × HP máximo − 2 × HP atual) × capture_rate × bônus da Esfera ÷ (3 × HP máximo) × bônus de status × bônus da fruta
 chance = mínimo entre a ÷ 100 e 1
 ```
+
+O bônus da fruta é o `capture_boost` da fruta que o selvagem comeu nesta luta, ou 1 sem fruta ([berries/01](../berries/01-berry-rules.md)).
 
 Os bônus de status valem só para o status principal do inimigo. Confuso, Amedrontado e Preso não contam.
 

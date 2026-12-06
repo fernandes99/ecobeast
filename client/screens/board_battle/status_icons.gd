@@ -62,6 +62,11 @@ func _icon(slug: String, at: Vector2) -> void:
 			draw_line(at + Vector2(0.0, 7.0), at + Vector2(0.0, -1.0), dark, LINE)
 			draw_colored_polygon(_moved(_leaf(-1.0), at + Vector2(0.0, -1.0)), dark)
 			draw_colored_polygon(_moved(_leaf(1.0), at + Vector2(0.0, -1.0)), dark)
+		"berry":
+			draw_circle(at + Vector2(-2.5, 2.5), 3.4, dark)
+			draw_circle(at + Vector2(2.5, 3.0), 3.4, dark)
+			draw_line(at + Vector2(0.0, 0.0), at + Vector2(1.0, -5.5), dark, LINE)
+			draw_colored_polygon(_moved(_leaf(1.0), at + Vector2(1.0, -4.0)), dark)
 		"protect":
 			draw_colored_polygon(_moved(PackedVector2Array([
 				Vector2(0.0, -7.5), Vector2(6.0, -5.0), Vector2(5.0, 2.0),

@@ -38,6 +38,7 @@ const ACTION_TYPES: BoardAction['type'][] = [
   'item',
   'switch',
   'capture',
+  'berry',
   'flee',
   'wait',
 ];
@@ -130,7 +131,9 @@ export class BoardActionDto {
     description:
       '`skill` usa uma Técnica; `emergency` é o golpe de quem está sem PP; ' +
       '`item` usa um item; `switch` troca o Ecobeast; `capture` tenta a ' +
-      'captura com uma Semente; `flee` tenta fugir; `wait` só passa a vez.',
+      'captura com uma Semente; `berry` lança uma fruta num selvagem, que ' +
+      'deixa a captura mais fácil até o fim da luta; `flee` tenta fugir; ' +
+      '`wait` só passa a vez.',
     enum: ACTION_TYPES,
     example: 'skill',
   })
@@ -154,22 +157,26 @@ export class BoardActionDto {
   team_index?: number;
 
   @ApiPropertyOptional({
-    description: 'Em `item` e `capture`: o item.',
+    description: 'Em `item`, `capture` e `berry`: o item.',
     example: 4,
   })
-  @ValidateIf((body: BoardActionDto) => ['item', 'capture'].includes(body.type))
+  @ValidateIf((body: BoardActionDto) =>
+    ['item', 'capture', 'berry'].includes(body.type),
+  )
   @IsInt({ message: INVALID_ACTION })
   item_id?: number;
 
   @ApiPropertyOptional({
     description:
       'Em `skill` e `emergency`, o hexágono alvo (obrigatório com mais de um ' +
-      'selvagem no tabuleiro); em `capture`, o hexágono do selvagem.',
+      'selvagem no tabuleiro); em `capture` e `berry`, o hexágono do selvagem.',
     type: () => HexCoordDto,
   })
   @ValidateIf(
     (body: BoardActionDto) =>
-      body.type === 'capture' || body.target !== undefined,
+      body.type === 'capture' ||
+      body.type === 'berry' ||
+      body.target !== undefined,
   )
   // O objeto aninhado ausente passa pela validação dele: sem isto, vira 500.
   @IsDefined({ message: INVALID_ACTION })

@@ -12,6 +12,8 @@ var dazed: bool = false
 var trapped: bool = false
 var soaked: bool = false
 var sprouting: bool = false
+## A Fruta que o selvagem comeu nesta luta (berries/02); 0 sem fruta.
+var berry_item_id: int = 0
 var stages: Dictionary[String, int] = {}
 var skills: Array[SkillSlot] = []
 
@@ -29,6 +31,7 @@ func copy() -> BattleCreature:
 	creature.trapped = trapped
 	creature.soaked = soaked
 	creature.sprouting = sprouting
+	creature.berry_item_id = berry_item_id
 	creature.stages = stages.duplicate()
 	creature.skills = skills.duplicate()
 	return creature
@@ -47,6 +50,7 @@ static func from_dict(d: Dictionary) -> BattleCreature:
 	creature.trapped = DictFields.get_bool(d, "trapped")
 	creature.soaked = DictFields.get_bool(d, "soaked")
 	creature.sprouting = DictFields.get_bool(d, "sprouting")
+	creature.berry_item_id = DictFields.get_int(d, "berry_item_id")
 	var stages_dict := DictFields.get_dict(d, "stages")
 	for slug: Variant in stages_dict:
 		creature.stages[str(slug)] = DictFields.get_int(stages_dict, str(slug))

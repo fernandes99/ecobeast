@@ -34,6 +34,22 @@ describe('captureChance', () => {
     );
   });
 
+  it('multiplica pelo bônus da fruta (berries/01)', () => {
+    expect(captureChance({ ...BASE, berryBoost: 1.2 })).toBeCloseTo(0.18);
+  });
+
+  it('com a fruta, também nunca passa de 1', () => {
+    const chance = captureChance({
+      currentHp: 1,
+      maxHp: 300,
+      captureRate: 100,
+      captureBonus: 2,
+      statusSlug: 'sleep',
+      berryBoost: 1.2,
+    });
+    expect(chance).toBe(1);
+  });
+
   it('nunca passa de 1', () => {
     const best = {
       currentHp: 1,

@@ -143,5 +143,6 @@ function toVisibleCreature(creature: Combatant): EnemyCreatureDto {
     soaked: (creature.soakedTurns ?? 0) > 0,
     sprouting: (creature.sproutingTurns ?? 0) > 0,
     stages: creature.stages,
+    berry_item_id: creature.berryItemId ?? null,
   };
 }

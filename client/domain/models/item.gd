@@ -10,6 +10,8 @@ var item_category_id: int
 var price: int = 0
 var sort_order: int
 var capture_bonus: float = 0.0
+## O multiplicador da Fruta lançada no selvagem; 0 no que não é fruta (berries/01).
+var capture_boost: float = 0.0
 var heal_amount: int = 0
 var cures_status: bool = false
 ## 0: a Loja vende sempre; senão, só com tantas insígnias (arenas-league/03).
@@ -22,6 +24,10 @@ func can_be_used() -> bool:
 
 func can_capture() -> bool:
 	return capture_bonus > 0.0
+
+
+func can_feed() -> bool:
+	return capture_boost > 0.0
 
 
 func for_sale() -> bool:
@@ -42,6 +48,8 @@ static func from_row(row: Dictionary) -> Item:
 	item.sort_order = row["sort_order"]
 	if row["capture_bonus"] != null:
 		item.capture_bonus = row["capture_bonus"]
+	if row.get("capture_boost") != null:
+		item.capture_boost = row["capture_boost"]
 	if row["heal_amount"] != null:
 		item.heal_amount = row["heal_amount"]
 	item.cures_status = row["cures_status"]

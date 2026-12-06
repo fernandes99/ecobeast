@@ -228,10 +228,10 @@ Curvas de XP total por nível: Fast = 0,8·n³; Medium = n³; Slow = 1,25·n³.
 **Captura**
 
 ```latex
-a = \frac{(3 \cdot HP_{max} - 2 \cdot HP_{atual}) \cdot captureRate \cdot bonusSemente}{3 \cdot HP_{max}} \cdot bonusStatus
+a = \frac{(3 \cdot HP_{max} - 2 \cdot HP_{atual}) \cdot captureRate \cdot bonusSemente}{3 \cdot HP_{max}} \cdot bonusStatus \cdot bonusFruta
 ```
 
-Chance de captura = min(a / 100, 1). Bônus da Semente: Vínculo 1, Reforçada 1,5, Suprema 2. Bônus de status: sono ou congelado 2,5; paralisado, queimado ou envenenado 1,5. Antes de revelar o resultado, a Semente cai aos pés do Ecobeast, raízes o prendem no hexágono e ele tenta se soltar até 3 vezes. Não há arremesso nem objeto que guarda o Ecobeast, para não copiar o ato de captura da referência ([capture](.specs/capture/README.md)).
+Chance de captura = min(a / 100, 1). Bônus da Semente: Vínculo 1, Reforçada 1,5, Suprema 2. Bônus de status: sono ou congelado 2,5; paralisado, queimado ou envenenado 1,5. Bônus da fruta: a fruta lançada no selvagem durante a luta, que gasta a vez de quem lança e vale até o fim da luta, sem somar com outra (a mais forte vale); Amora Silvestre 1,1, Pitanga Doce 1,2; sem fruta, 1 ([berries](.specs/berries/README.md)). Antes de revelar o resultado, a Semente cai aos pés do Ecobeast, raízes o prendem no hexágono e ele tenta se soltar até 3 vezes. Não há arremesso nem objeto que guarda o Ecobeast, para não copiar o ato de captura da referência ([capture](.specs/capture/README.md)).
 
 ## Técnicas (Skills)
 
@@ -384,6 +384,7 @@ Status voláteis (somem ao sair de campo): Confuso (33% de se atingir, 2–5 tur
 | Categoria | Exemplos |
 | --- | --- |
 | Captura | Semente de Vínculo, Semente Reforçada, Semente Suprema, Semente Noturna |
+| Frutas (lançadas no selvagem) | Amora Silvestre (× 1,1 na captura), Pitanga Doce (× 1,2) |
 | Cura | Tônico Leve (20 HP), Tônico Forte (60), Tônico Total, Bálsamo Puro |
 | Batalha (segurados) | Amuleto Ígneo (+20% Fogo), Fruta de Cura, Cinto da Resistência |
 | Evolução | Pedra da Maré, Pedra Solar, Cristal Lunar |

@@ -3,6 +3,7 @@ import {
   captureChance,
   NOT_CAPTURABLE,
   TAMER_CREATURE,
+  WILD_ONLY_BERRY,
 } from '../battle/capture.js';
 import { EMERGENCY_SKILL, hasPp } from '../battle/emergency.js';
 import {
@@ -283,6 +284,8 @@ function actionRefusal(
       );
     case 'capture':
       return captureRefusal(state, action, catalog);
+    case 'berry':
+      return berryRefusal(state, action, catalog);
     case 'flee': {
       const trapped = standingOnBoard(state, 'player').some((other) =>
         isTrapped(combatantAt(state, other)),
@@ -367,6 +370,34 @@ function captureRefusal(
   }
   const rate = catalog.captureRates.get(combatantAt(state, foe).speciesId);
   return rate ? null : NOT_CAPTURABLE;
+}
+
+export const BETTER_BERRY_EATEN =
+  'Esse Ecobeast já comeu uma fruta igual ou melhor.';
+
+function berryRefusal(
+  state: BoardState,
+  action: Extract<BoardAction, { type: 'berry' }>,
+  catalog: BattleCatalog,
+): string | null {
+  if (state.opponent === 'tamer') return WILD_ONLY_BERRY;
+  const item = ownedItem(state, action.item_id, catalog);
+  if (!item) return NO_ITEM;
+  if (!item.captureBoost) return CANNOT_USE;
+  const foe = spotAt(state, action.target);
+  if (!foe || foe.side !== 'enemy' || !standingAt(state, foe)) {
+    return NO_ENEMY_THERE;
+  }
+  const enemy = combatantAt(state, foe);
+  if (!catalog.captureRates.get(enemy.speciesId)) return NOT_CAPTURABLE;
+  return berryBoostOf(enemy, catalog) >= item.captureBoost
+    ? BETTER_BERRY_EATEN
+    : null;
+}
+
+function berryBoostOf(creature: Combatant, catalog: BattleCatalog): number {
+  if (creature.berryItemId === undefined) return 1;
+  return catalog.items.get(creature.berryItemId)?.captureBoost ?? 1;
 }
 
 function entriesRefusal(
@@ -489,6 +520,9 @@ function playVez(context: BoardContext, spot: Spot, vez: BoardVez): void {
       break;
     case 'capture':
       tryCapture(context, action);
+      break;
+    case 'berry':
+      throwBerry(context, spot, action);
       break;
     case 'flee':
       if (!rollChance(FLEE_FAIL_CHANCE, context.random)) {
@@ -624,6 +658,7 @@ function tryCapture(
     captureRate: catalog.captureRates.get(enemy.speciesId)!,
     captureBonus: catalog.items.get(action.item_id)!.captureBonus!,
     statusSlug: enemy.statusSlug,
+    berryBoost: berryBoostOf(enemy, catalog),
   });
   spendItem(state, action.item_id);
   const success = rollChance(chance, random);
@@ -639,6 +674,24 @@ function tryCapture(
     success,
     target: foe.position,
     captured_to: capturedTo,
+  });
+}
+
+function throwBerry(
+  context: BoardContext,
+  spot: Spot,
+  action: Extract<BoardAction, { type: 'berry' }>,
+): void {
+  const { state, events } = context;
+  const foe = spotAt(state, action.target)!;
+  combatantAt(state, foe).berryItemId = action.item_id;
+  spendItem(state, action.item_id);
+  events.push({
+    type: 'berry_eaten',
+    side: 'player',
+    position: spot.position,
+    item_id: action.item_id,
+    target: foe.position,
   });
 }
 

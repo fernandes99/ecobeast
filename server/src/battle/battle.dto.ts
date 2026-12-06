@@ -144,6 +144,16 @@ export class EnemyCreatureDto {
 
   @ApiProperty(STAGES)
   stages: Record<StageSlug, number>;
+
+  @ApiProperty({
+    description:
+      'A fruta que o selvagem comeu nesta luta (o id do item), que deixa a ' +
+      'captura mais fácil até o fim; nulo sem fruta.',
+    example: null,
+    nullable: true,
+    type: Number,
+  })
+  berry_item_id: number | null;
 }
 
 export class BattleSkillSlotDto extends SkillSlotDto {

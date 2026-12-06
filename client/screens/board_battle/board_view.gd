@@ -88,6 +88,12 @@ const COIN_SPINS := 3.0
 const COIN_FADE_FROM := 0.55
 const EFFECT_FRAME_SECONDS := 0.05
 const EFFECT_SCALE := 1.5
+const BERRY_SCALE := 1.0
+const BERRY_ARC := 60.0
+const BERRY_SECONDS := 0.5
+const BERRY_HOP := 10.0
+const BERRY_HOP_SECONDS := 0.12
+const BERRY_SOUND := "res://assets/sounds/capture/berry_throw.wav"
 const PROJECTILE_SECONDS_PER_CELL := 0.09
 const PROJECTILE_TIP := 27.0 / 64.0
 
@@ -628,6 +634,39 @@ func _shake(token: Token, amount: float, seconds: float) -> void:
 	# Um timer, e não o fim do Tween: se o Ecobeast sair do tabuleiro, o Tween morre sem
 	# avisar, e a luta ficaria esperando para sempre.
 	await get_tree().create_timer(seconds + step / 2.0).timeout
+
+
+## A Fruta voa num arco até o selvagem, que dá um pulinho ao comer (berries/02).
+func throw_berry(from_key: String, to_key: String, texture: Texture2D) -> void:
+	if not _tokens.has(from_key) or not _tokens.has(to_key) or texture == null:
+		return
+	var target: Token = _tokens[to_key]
+	var start := _body_middle(_tokens[from_key])
+	var end := _body_middle(target)
+	var fruit := Sprite2D.new()
+	fruit.texture = texture
+	fruit.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	fruit.scale = Vector2.ONE * BERRY_SCALE
+	fruit.position = start
+	add_child(fruit)
+	var sound := AudioStreamPlayer.new()
+	sound.stream = load(BERRY_SOUND) as AudioStream
+	sound.bus = AudioSettings.SFX_BUS
+	sound.finished.connect(sound.queue_free)
+	add_child(sound)
+	sound.play()
+	var lift := maxf(BERRY_ARC, absf(end.x - start.x) * 0.35)
+	var flight := create_tween()
+	flight.tween_method(func(t: float) -> void:
+		fruit.position = start.lerp(end, t) - Vector2(0.0, lift * 4.0 * t * (1.0 - t))
+		fruit.rotation = t * TAU, 0.0, 1.0, BERRY_SECONDS)
+	await get_tree().create_timer(BERRY_SECONDS).timeout
+	fruit.queue_free()
+	var hop := create_tween()
+	hop.bind_node(target)
+	hop.tween_property(target.body, ^"position:y", -BERRY_HOP, BERRY_HOP_SECONDS)
+	hop.tween_property(target.body, ^"position:y", 0.0, BERRY_HOP_SECONDS)
+	await get_tree().create_timer(BERRY_HOP_SECONDS * 2.0).timeout
 
 
 ## A Semente e as raízes no hexágono do Ecobeast (capture/03); espera até o resultado.

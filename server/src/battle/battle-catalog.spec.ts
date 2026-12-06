@@ -73,23 +73,46 @@ describe('toBattleCatalog', () => {
     const { items } = toBattleCatalog({
       ...NO_ROWS,
       items: [
-        { id: 4, healAmount: 20, curesStatus: false, captureBonus: null },
+        {
+          id: 4,
+          healAmount: 20,
+          curesStatus: false,
+          captureBonus: null,
+          captureBoost: null,
+        },
       ],
     });
     expect(items.get(4)).toEqual({
       healAmount: 20,
       curesStatus: false,
       captureBonus: null,
+      captureBoost: null,
     });
   });
 
-  it('traz o bônus das Sementes, a taxa e o XP base de cada espécie', () => {
+  it('traz o bônus das Sementes e das frutas, a taxa e o XP base de cada espécie', () => {
     const { items, captureRates, xpYields } = toBattleCatalog({
       ...NO_ROWS,
-      items: [{ id: 1, healAmount: null, curesStatus: false, captureBonus: 2 }],
+      items: [
+        {
+          id: 1,
+          healAmount: null,
+          curesStatus: false,
+          captureBonus: 2,
+          captureBoost: null,
+        },
+        {
+          id: 17,
+          healAmount: null,
+          curesStatus: false,
+          captureBonus: null,
+          captureBoost: 1.1,
+        },
+      ],
       species: [{ id: 7, captureRate: 45, baseXpYield: 62 }],
     });
     expect(items.get(1)!.captureBonus).toBe(2);
+    expect(items.get(17)!.captureBoost).toBe(1.1);
     expect(captureRates.get(7)).toBe(45);
     expect(xpYields.get(7)).toBe(62);
   });

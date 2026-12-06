@@ -58,6 +58,7 @@ export type BoardAction =
   | { type: 'item'; item_id: number; team_index: number }
   | { type: 'switch'; team_index: number }
   | { type: 'capture'; item_id: number; target: HexCoord }
+  | { type: 'berry'; item_id: number; target: HexCoord }
   | { type: 'flee' }
   | { type: 'wait' };
 

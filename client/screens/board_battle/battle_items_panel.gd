@@ -3,6 +3,7 @@ extends Control
 
 signal chosen(item_id: int, team_index: int)
 signal capture_chosen(item_id: int)
+signal berry_chosen(item_id: int)
 
 const ItemRowScene := preload("res://screens/bag/bag_item_row.tscn")
 const TargetRowScene := preload("res://screens/board_battle/next_creature_row.tscn")
@@ -57,7 +58,7 @@ func _show_items() -> void:
 	_clear(_item_list)
 	for slot: InventorySlot in _slots:
 		var item := GameData.get_item(slot.item_id)
-		if item.can_be_used() or (item.can_capture() and _allow_capture):
+		if item.can_be_used() or ((item.can_capture() or item.can_feed()) and _allow_capture):
 			var row: BagItemRow = ItemRowScene.instantiate()
 			row.item = item
 			row.quantity = slot.quantity
@@ -71,6 +72,8 @@ func _show_items() -> void:
 func _choose_item(item: Item) -> void:
 	if item.can_capture():
 		capture_chosen.emit(item.id)
+	elif item.can_feed():
+		berry_chosen.emit(item.id)
 	else:
 		_choose_target(item)
 

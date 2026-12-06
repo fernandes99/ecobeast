@@ -27,6 +27,7 @@ No catálogo, editáveis pelo painel do Supabase e espelhadas em `res://core/dat
 | `price` | int | `CHECK ≥ 1` |
 | `sort_order` | int | Único; a ordem dentro da aba |
 | `capture_bonus` | float? | `CHECK > 0`; só nas Esferas, lido pela `capture` |
+| `capture_boost` | float? | `CHECK > 0`; só nas Frutas, o multiplicador da captura depois de lançada ([berries](../berries/README.md)) |
 | `heal_amount` | int? | `CHECK ≥ 1`; HP que o item cura |
 | `cures_status` | bool | Padrão falso; remove o status principal |
 
@@ -48,8 +49,10 @@ Tudo _a revisar_. Os valores de `price` e dos efeitos mudam pelo painel.
 | 4 | Cura | Tônico Leve | `heal_amount` 20 | 100 |
 | 5 | Cura | Tônico Forte | `heal_amount` 60 | 300 |
 | 6 | Cura | Bálsamo Puro | `cures_status` | 150 |
+| 17 | Frutas | Amora Silvestre | `capture_boost` 1,1 | 50 |
+| 18 | Frutas | Pitanga Doce | `capture_boost` 1,2 | 120 |
 
-Categorias: `1` `capture` "Esferas" e `2` `heal` "Cura". As outras do GDD entram quando tiverem itens.
+Categorias: `1` `capture` "Esferas" e `2` `heal` "Cura" (depois, `3` `quest` "Missão" e `4` `berry` "Frutas"). As outras do GDD entram quando tiverem itens.
 
 ## A carga inicial
 

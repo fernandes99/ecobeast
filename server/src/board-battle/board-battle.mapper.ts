@@ -94,6 +94,8 @@ function toBoardAction(action: BoardActionDto): BoardAction {
       return { type: 'switch', team_index: action.team_index! };
     case 'capture':
       return { type: 'capture', item_id: action.item_id!, target: target! };
+    case 'berry':
+      return { type: 'berry', item_id: action.item_id!, target: target! };
     case 'flee':
       return { type: 'flee' };
     case 'wait':

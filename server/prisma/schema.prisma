@@ -1056,6 +1056,8 @@ model Item {
   sortOrder      Int     @unique @map("sort_order")
   /// CHECK > 0 (migration items)
   captureBonus   Float?  @map("capture_bonus")
+  /// O multiplicador da fruta na captura (berries/01). CHECK > 0 (migration berries)
+  captureBoost   Float?  @map("capture_boost")
   /// CHECK ≥ 1 (migration items)
   healAmount     Int?    @map("heal_amount")
   curesStatus    Boolean @default(false) @map("cures_status")
