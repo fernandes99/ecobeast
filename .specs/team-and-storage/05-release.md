@@ -1,6 +1,6 @@
 # 05. Soltar um Ecobeast
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-06)
 - **Depende de:** [01-team-api](01-team-api.md) e [hub-start/20-ecobeasts-screen](../hub-start/20-ecobeasts-screen.md)
 
 ## Contexto
@@ -60,9 +60,9 @@ O jogador não consegue se desfazer de um Ecobeast: a equipe e o Santuário só 
 - [x] Uma batalha aberta some depois de soltar, e continua depois de uma recusa.
 - [x] O Bestiário continua com a espécie capturada.
 - [x] Dois `release` ao mesmo tempo com 2 Ecobeasts na equipe deixam 1 na equipe.
-- [ ] No jogo, o botão Soltar aparece nos detalhes e fica desativado no último da equipe.
-- [ ] No jogo, Cancelar e o voltar fecham a confirmação sem soltar.
-- [ ] No jogo, soltar volta para a tela anterior, e o Ecobeast some da lista.
+- [x] No jogo, o botão Soltar aparece nos detalhes e fica desativado no último da equipe.
+- [x] No jogo, Cancelar e o voltar fecham a confirmação sem soltar.
+- [x] No jogo, soltar volta para a tela anterior, e o Ecobeast some da lista.
 - [x] `npm run lint`, `npm run typecheck`, `npm test` e `npm run test:e2e` passam.
 
 ## Desenho técnico
@@ -100,4 +100,4 @@ Passos do dono: abrir os detalhes de um Ecobeast que não seja o último da equi
 ## Decisões da implementação
 
 - **O aviso da Liga:** a spec não previa, mas soltar da equipe encerra a tentativa da Liga, como guardar. O `LeagueGuard` pergunta depois da confirmação, e recusar fecha a confirmação sem soltar (RF-15).
-- **Conferência:** os 10 testes e2e novos falharam antes da rota e passaram depois. O cliente foi conferido sem janela: as cenas compilam, a confirmação abre com o nome e o voltar a fecha. Os passos no jogo ficam com o dono.
+- **Conferência:** os 10 testes e2e novos falharam antes da rota e passaram depois. O cliente foi conferido sem janela: as cenas compilam, a confirmação abre com o nome e o voltar a fecha. O dono testou no jogo e aprovou em 2026-12-06.
