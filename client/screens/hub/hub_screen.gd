@@ -660,6 +660,7 @@ func _begin_arrival() -> void:
 func _end_arrival() -> void:
 	_arrival.queue_free()
 	_arrival = null
+	Music.play_menu()
 	var tween := create_tween().set_parallel()
 	for control: Control in _hub_ui():
 		control.modulate.a = 0.0

@@ -14,6 +14,12 @@ const OPENING := preload("res://assets/music/opening.ogg")
 ## A música de abertura toca baixinha (hub-start/07).
 const OPENING_DB := -10.0
 const OPENING_FADE_IN := 2.0
+const MENU_TRACKS: PackedStringArray = ["hub_1", "hub_2"]
+const MENU_SCREENS: Array[StringName] = [
+	&"hub", &"shop", &"team", &"storage", &"bag", &"codex", &"creature_details", &"profile",
+	&"settings", &"appearance", &"starter_select", &"league", &"ranked", &"heal_station",
+	&"archipelago", &"travel", &"explore_menu", &"placeholder",
+]
 
 var _player := AudioStreamPlayer.new()
 var _spare := AudioStreamPlayer.new()
@@ -32,6 +38,12 @@ func _ready() -> void:
 		player.bus = BUS
 		add_child(player)
 		player.finished.connect(_on_finished.bind(player))
+	Router.screen_changed.connect(_on_screen_changed)
+
+
+## A música do Hub e das telas de menu (hub-start/24).
+func play_menu() -> void:
+	play_list(MENU_TRACKS)
 
 
 func play_battle(opponent: StringName) -> void:
@@ -170,6 +182,14 @@ func _reverse() -> void:
 	_old_fade = create_tween()
 	_old_fade.tween_property(_spare, "volume_db", SILENT_DB, CROSSFADE)
 	_old_fade.tween_callback(_spare.stop)
+
+
+## Explorar, a luta e os Interiores cuidam da sua; a abertura do Hub chama o play_menu no fim.
+func _on_screen_changed(id: StringName) -> void:
+	if id == &"login":
+		fade_out()
+	elif id in MENU_SCREENS and not _is_playing(_opening):
+		play_menu()
 
 
 func _on_finished(player: AudioStreamPlayer) -> void:

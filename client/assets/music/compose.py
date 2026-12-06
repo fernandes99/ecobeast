@@ -15,7 +15,8 @@ area-music/05 (breeze e still_lake, as bem calmas, market, harbor, forest, cave,
 dunes, snowfall, festival, night_waltz, ruins, road, volcano, swamp e tropical),
 que tocam inteiras, sem loop, e terminam numa cadência para a próxima da lista
 entrar, e a opening.ogg, a música calma da abertura do Hub (hub-start/07), em
-loop e tocada baixinha.
+loop e tocada baixinha, e a hub_1.ogg e a hub_2.ogg, as do Hub e das telas de menu
+(hub-start/24), que também tocam inteiras, sem loop.
 Só usa a biblioteca padrão do Python e o ffmpeg (com libvorbis) no PATH. Rodar
 de novo dá os mesmos arquivos.
 
@@ -929,6 +930,66 @@ def opening() -> Song:
     )
 
 
+def hub_1() -> Song:
+    """Hub 1: em casa, ensolarada, em fá maior, 96 batidas por minuto, com um balanço leve."""
+    a = [
+        (["F"], notes("C5:2 F5:2 A5:4 G5:2 F5:2 A5:4")),
+        (["Dm"], notes("F5:4 D5:4 E5:2 F5:2 A5:4")),
+        (["Bb"], notes("D6:4 C6:2 A#5:2 A5:4 F5:4")),
+        (["C"], notes("G5:6 A5:2 G5:8")),
+        (["F"], notes("C5:2 F5:2 A5:4 C6:4 A5:4")),
+        (["Am"], notes("E6:4 C6:2 A5:2 C6:8")),
+        (["Bb", "C"], notes("D6:2 C6:2 A#5:2 A5:2 G5:4 E5:4")),
+        (["F"], notes("F5:12 R:4")),
+    ]
+    b = [
+        (["Bb"], notes("D5:2 F5:2 A#5:4 D6:4 A#5:4")),
+        (["F"], notes("C6:6 A5:2 F5:8")),
+        (["Gm"], notes("G5:2 A#5:2 D6:4 C6:2 A#5:2 G5:4")),
+        (["C7"], notes("E5:4 G5:4 A#5:4 G5:4")),
+        (["Am"], notes("A5:2 C6:2 E6:4 D6:2 C6:2 A5:4")),
+        (["Dm"], notes("F5:4 A5:4 D6:8")),
+        (["Gm", "C7"], notes("A#5:4 A5:2 G5:2 E5:4 C5:4")),
+        (["F"], notes("F5:8 A5:4 C6:4")),
+    ]
+    ending = [(["Bb", "C7"], notes("D6:2 C6:2 A#5:2 G5:2 E5:4 G5:4")), (["F"], notes("F5:12 R:4"))]
+    return Song(
+        "hub_1", 96, a + b + a + b[:7] + ending, loop=False, melody_duty=0.25, drums="town", tail=1.5,
+        swing=0.12, arp_style="updown", arp_step=2, bass_style="fifth", echo=(0.3, 0.18), peak=0.75,
+        volumes={"melody": 0.26, "harmony": 0.09, "bass": 0.3, "kick": 0.3, "snare": 0.1, "hat": 0.05},
+    )
+
+
+def hub_2() -> Song:
+    """Hub 2: tarde tranquila, em sol maior, 88 batidas por minuto, melodia fina como sino."""
+    a = [
+        (["G"], notes("D5:4 G5:2 A5:2 B5:4 D6:4")),
+        (["Em"], notes("E6:4 D6:2 B5:2 G5:8")),
+        (["C"], notes("E5:2 G5:2 C6:4 B5:2 A5:2 G5:4")),
+        (["D"], notes("A5:12 R:4")),
+        (["G"], notes("D5:4 G5:2 A5:2 B5:4 G5:4")),
+        (["Bm"], notes("F#5:4 B5:4 D6:4 F#6:4")),
+        (["C", "D"], notes("E6:4 D6:2 C6:2 B5:4 A5:4")),
+        (["G"], notes("G5:12 R:4")),
+    ]
+    b = [
+        (["C"], notes("C6:4 E6:4 G6:4 E6:4")),
+        (["G"], notes("D6:6 B5:2 G5:8")),
+        (["Am"], notes("A5:2 C6:2 E6:4 D6:2 C6:2 A5:4")),
+        (["D"], notes("F#5:4 A5:4 D6:8")),
+        (["Em"], notes("B5:2 E6:2 G6:4 F#6:2 E6:2 B5:4")),
+        (["Bm"], notes("D6:4 F#6:4 D6:4 B5:4")),
+        (["C", "D7"], notes("C6:4 B5:2 A5:2 F#5:4 D5:4")),
+        (["G"], notes("G5:8 B5:4 D6:4")),
+    ]
+    ending = [(["C", "D7"], notes("E6:2 D6:2 C6:2 A5:2 F#5:4 A5:4")), (["G"], notes("G5:12 R:4"))]
+    return Song(
+        "hub_2", 88, a + b + a + b[:7] + ending, loop=False, melody_duty=0.125, drums="explore", tail=1.5,
+        swing=0.1, arp_style="updown", arp_step=2, bass_style="octave", echo=(0.34, 0.2), peak=0.75,
+        volumes={"melody": 0.28, "harmony": 0.08, "bass": 0.28, "kick": 0.28, "snare": 0.09, "hat": 0.05},
+    )
+
+
 # --- Síntese -------------------------------------------------------------------
 
 class Track:
@@ -1197,7 +1258,8 @@ def main() -> None:
     songs = (wild_battle(), tamer_battle(), victory(), explore(),
              town_1(), town_2(), calm_1(), calm_2(), danger_1(), danger_2(),
              breeze(), still_lake(), market(), harbor(), forest(), cave(), dunes(), snowfall(),
-             festival(), night_waltz(), ruins(), road(), volcano(), swamp(), tropical(), opening())
+             festival(), night_waltz(), ruins(), road(), volcano(), swamp(), tropical(), opening(),
+             hub_1(), hub_2())
     # Com nomes na linha de comando, só essas: python compose.py breeze cave
     wanted = set(sys.argv[1:])
     for song in songs:

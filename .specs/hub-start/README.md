@@ -108,3 +108,4 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 | 21 | [21-first-creatures-genes](21-first-creatures-genes.md) | Os 3 primeiros Ecobeasts do Domador (o inicial e os selvagens das lutas enquanto ele tem menos de 3) nascem com 3 estrelas ou mais: a soma dos Genes de pelo menos 130, a faixa Rara | concluída |
 | 22 | [22-shop-screen](22-shop-screen.md) | A Loja nova na paleta azul, aberta pelo botão da barra com o Voltar: o banner de destaque, o filtro, a grade de 3 colunas na cor da categoria e o detalhe com o contador e o Comprar | concluída |
 | 23 | [23-blue-footer](23-blue-footer.md) | O rodapé das telas azuis (Ecobeasts e Loja), do Figma: a faixa no pé com o Voltar quadrado e até 2 botões com nome (`HudFooter`) | concluída |
+| 24 | [24-menu-music](24-menu-music.md) | A música do Hub e das telas de menu: duas músicas novas do `compose.py` (`hub_1` e `hub_2`) sorteadas pelo `Music.play_list`, sem recomeçar ao trocar de tela | concluída |
