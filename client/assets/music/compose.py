@@ -7,7 +7,8 @@ ou os volumes aqui e rode de novo.
 
     python client/assets/music/compose.py
 
-Gera, ao lado deste arquivo, battle_wild.ogg, battle_tamer.ogg, victory.ogg,
+Gera, ao lado deste arquivo, battle_wild.ogg, battle_tamer.ogg, battle_arena.ogg
+(a luta da Arena, battle-intro/04), victory.ogg,
 explore.ogg (a música de fundo de Explorar zona, battle-intro/03) e as 6 das
 áreas das ilhas (area-music/04): town_1.ogg e town_2.ogg (Cidade), calm_1.ogg e
 calm_2.ogg (Campo) e danger_1.ogg e danger_2.ogg (Perigo), e as 15 de
@@ -206,6 +207,47 @@ def tamer_battle() -> Song:
         drums="............rrrr",
     )]
     return Song("battle_tamer", 168, bars, loop=True, melody_duty=0.25, drums="tamer", intro=intro)
+
+
+def arena_battle() -> Song:
+    """Arena: épica, em mi menor, 160 batidas por minuto, com a subida a sol maior no meio."""
+    section_a = [
+        (["Em"], notes("E5:2 E5:2 B5:4 A5:2 G5:2 F#5:4")),
+        (["C"], notes("G5:4 E5:2 C5:2 E5:4 G5:4")),
+        (["D"], notes("F#5:2 F#5:2 A5:4 D6:4 C6:2 A5:2")),
+        (["B"], notes("B5:8 D#5:4 F#5:4")),
+        (["Em"], notes("E5:2 G5:2 B5:4 E6:4 D6:2 B5:2")),
+        (["C"], notes("C6:4 B5:2 A5:2 G5:4 E5:4")),
+        (["Am", "B"], notes("A5:4 C6:4 B5:4 D#6:4")),
+        (["Em"], notes("E6:8 B5:4 G5:4")),
+    ]
+    section_b = [
+        (["G"], notes("D5:4 G5:4 B5:6 A5:2")),
+        (["D"], notes("A5:4 F#5:4 D5:8")),
+        (["C"], notes("E5:2 G5:2 C6:4 E6:4 D6:2 C6:2")),
+        (["G"], notes("D6:8 B5:4 G5:4")),
+        (["Am"], notes("C6:4 A5:2 E5:2 A5:4 C6:4")),
+        (["Em"], notes("B5:4 G5:2 E5:2 G5:4 B5:4")),
+        (["C", "D"], notes("C6:4 E6:4 D6:4 F#6:4")),
+        # O si maior puxa de volta para o mi menor do começo.
+        (["B"], notes("F#6:4 D#6:4 B5:4 F#5:4")),
+    ]
+    bars = section_a + section_b + section_a
+    # Quatro batidas de mi e dó, e o si que desce até o ré sustenido antes do mi.
+    stab_em = ["E2", "E4", "B4"]
+    intro = [
+        IntroBar(
+            stabs=[(0, 3, stab_em), (4, 3, stab_em), (8, 3, stab_em), (12, 3, ["C2", "C4", "G4"])],
+            melody=notes("E5:3 R:1 E5:3 R:1 E5:3 R:1 G5:3 R:1"),
+            drums="................",
+        ),
+        IntroBar(
+            stabs=[(0, 6, ["B1", "B3", "F#4"]), (8, 6, ["B1", "D#4", "F#4"])],
+            melody=notes("F#5:6 R:2 B5:1 A5:1 G5:1 F#5:1 G5:1 F#5:1 E5:1 D#5:1"),
+            drums="........rrrrrrrr",
+        ),
+    ]
+    return Song("battle_arena", 160, bars, loop=True, melody_duty=0.5, drums="arena", intro=intro)
 
 
 def explore() -> Song:
@@ -1086,6 +1128,7 @@ DRUM_PATTERNS = {
     # Por semicolcheia de um compasso: "k" bumbo, "s" caixa, "h" chimbal, "." nada.
     "wild": "k.h.s.h.k.h.s.hh",
     "tamer": "k.hhs.hkk.hhs.hh",
+    "arena": "k..ks..hk.k.s.hs",
     "explore": "k...h...s...h...",
     "town": "k...h.s.k...h.s.",
     "calm": "k.......h.......",
@@ -1255,7 +1298,7 @@ def set_loop_offset(song: Song, loop_start: int) -> None:
 
 
 def main() -> None:
-    songs = (wild_battle(), tamer_battle(), victory(), explore(),
+    songs = (wild_battle(), tamer_battle(), arena_battle(), victory(), explore(),
              town_1(), town_2(), calm_1(), calm_2(), danger_1(), danger_2(),
              breeze(), still_lake(), market(), harbor(), forest(), cave(), dunes(), snowfall(),
              festival(), night_waltz(), ruins(), road(), volcano(), swamp(), tropical(), opening(),

@@ -38,7 +38,7 @@ func is_covering() -> bool:
 ## Chame com await. `focus` é um ponto da tela do projeto (o
 ## `get_global_transform_with_canvas().origin` de quem está no centro). Devolve
 ## false, sem fazer nada, se outra transição já está correndo: aí não abra a luta.
-## `opponent` (`&"wild"` ou `&"tamer"`) escolhe a música da luta, que começa junto.
+## `opponent` (`&"wild"`, `&"tamer"` ou `&"arena"`) escolhe a música da luta, que começa junto.
 func cover(focus: Vector2, opponent: StringName) -> bool:
 	if _state != State.IDLE:
 		return false

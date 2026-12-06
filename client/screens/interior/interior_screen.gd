@@ -44,6 +44,7 @@ var _conversing := false
 ## A sala da Liga (arenas-league/04): os membros por posição e a placa da tentativa.
 var _league_members: Dictionary[int, int] = {}
 var _league_plate: Label = null
+var _arena := false
 ## O jeito de andar das Configurações e os controles do joystick (joystick-movement/03).
 var _joystick_mode := true
 var _steering := false
@@ -71,6 +72,7 @@ func setup(params: Dictionary) -> void:
 		_interior = params["interior"]
 	_interior_id = int(params.get("interior_id", 0))
 	var gate: Variant = params.get("gate", {})
+	_arena = gate is Dictionary and gate.get("kind") == "arena"
 	if gate is Dictionary and gate.get("kind") == "league":
 		for member: Variant in gate.get("members", []):
 			if member is Dictionary:
@@ -463,7 +465,7 @@ func _finish_talk(npc: MapNpc) -> void:
 		return
 	if not await LeagueGuard.confirm(self):
 		return
-	if await BattleIntro.cover(_tamer.get_global_transform_with_canvas().origin, &"tamer"):
+	if await BattleIntro.cover(_tamer.get_global_transform_with_canvas().origin, &"arena" if _arena else &"tamer"):
 		Router.push(&"board_battle", {"island_tamer": npc.npc_id})
 
 

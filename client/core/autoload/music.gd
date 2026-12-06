@@ -4,6 +4,7 @@ const BUS := &"Music"
 const BATTLE_TRACKS: Dictionary[StringName, AudioStream] = {
 	&"wild": preload("res://assets/music/battle_wild.ogg"),
 	&"tamer": preload("res://assets/music/battle_tamer.ogg"),
+	&"arena": preload("res://assets/music/battle_arena.ogg"),
 }
 const VICTORY := preload("res://assets/music/victory.ogg")
 const EXPLORE := preload("res://assets/music/explore.ogg")
