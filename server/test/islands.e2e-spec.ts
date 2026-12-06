@@ -2,6 +2,12 @@ import { INestApplication } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
+import {
+  BASALT_SPIRE_TYPES,
+  ICE_ROCK_TYPES,
+  LAVA_CRACK_TYPE,
+  rockHexes,
+} from '../src/domain/exploration/map-rocks.js';
 import { ExplorationStore } from '../src/exploration/exploration.store.js';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import { createTestApp } from './support/app.js';
@@ -473,32 +479,45 @@ describe('Ilhas do jogador (e2e)', () => {
       );
     });
 
-    it('sem corpo, sorteia o mapa de sempre, sem ilha nem ações, só com as pontes dos rios e as pedras gigantes', async () => {
+    it('sem corpo, sorteia o mapa de sempre, sem ilha nem ações, só com as pontes dos rios e as pedras de cada bioma', async () => {
       const user = await newUser();
       const { body } = await user.explore().expect(201);
       const map = (body as { map: IslandMap }).map;
       expect(map.island).toBeNull();
       expect(map.actions).toEqual([]);
-      // As pedras gigantes das Montanhas, com a linha do pé (giant-rocks/02).
-      const mountains = new Set(
-        map.tiles
-          .filter((tile) => tile.biome === 'mountain')
-          .map((tile) => `${tile.q},${tile.r}`),
+      // As pedras de cada bioma: as gigantes nas Montanhas (giant-rocks/02), as de gelo
+      // na Geleira e os picos e as rachaduras no vulcão (volcano/04).
+      const biomes = new Map(
+        map.tiles.map((tile) => [`${tile.q},${tile.r}`, tile.biome]),
       );
+      const blocked = new Set<string>();
       for (const prop of map.props) {
-        expect(prop.prop_type_id).toBeGreaterThanOrEqual(131);
-        expect(prop.prop_type_id).toBeLessThanOrEqual(138);
-        expect(prop.block).toHaveLength(1);
-        expect(mountains.has(`${prop.q},${prop.r}`)).toBe(true);
+        const biome = biomes.get(`${prop.q},${prop.r}`);
+        const type = prop.prop_type_id;
+        if (type >= 131 && type <= 138) {
+          expect(biome).toBe('mountain');
+          expect(prop.block).toHaveLength(1);
+        } else if (ICE_ROCK_TYPES.includes(type)) {
+          expect(biome).toBe('glacier');
+        } else if (BASALT_SPIRE_TYPES.includes(type) || type === LAVA_CRACK_TYPE) {
+          expect(biome).toBe('volcano');
+        } else {
+          expect.unreachable(`peça ${type} fora das famílias do mapa sorteado`);
+        }
+        const hexes = rockHexes({
+          q: prop.q,
+          r: prop.r,
+          propTypeId: type,
+          dx: prop.dx,
+          dy: prop.dy,
+          variant: prop.variant,
+          mirrored: prop.mirrored,
+          block: prop.block ?? [],
+        });
+        for (const key of hexes) blocked.add(key);
       }
-      const rocks = new Set(
-        map.props.flatMap((prop) => [
-          `${prop.q},${prop.r}`,
-          ...(prop.prop_type_id === 135 ? [`${prop.q + 1},${prop.r}`] : []),
-        ]),
-      );
       for (const creature of map.creatures) {
-        expect(rocks.has(`${creature.q},${creature.r}`)).toBe(false);
+        expect(blocked.has(`${creature.q},${creature.r}`)).toBe(false);
       }
       expect(map.trails).toEqual([]);
       expect(map.walls).toEqual([]);

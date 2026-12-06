@@ -196,6 +196,29 @@ describe('O competitivo (e2e)', () => {
     });
     await refreshTeamLevelSum(prisma, bia.id);
     await refreshTeamLevelSum(prisma, caio.id);
+    // O banco é o mesmo do jogo: quem joga de verdade com o time completo vira
+    // adversário recente de Ana (a busca não repete os 3 últimos) até o fim do teste.
+    const outsiders = await prisma.rankedProfile.findMany({
+      where: { teamLevelSum: { not: null }, playerId: { notIn: users } },
+      select: { playerId: true },
+    });
+    expect(outsiders.length).toBeLessThanOrEqual(2);
+    await prisma.rankedMatch.createMany({
+      data: outsiders.map(({ playerId }) => ({
+        attackerId: ana.id,
+        defenderId: playerId,
+        isShadow: false,
+        attackerName: 'Ana',
+        defenderName: 'Fora',
+        state: 'done' as const,
+        attackerWon: null,
+        attackerGlory: HIGH,
+        defenderGlory: 0,
+        attackerTeam: [],
+        defenderTeam: [],
+        finishedAt: new Date(Date.now() + 86_400_000),
+      })),
+    });
     // Caio (nível 100) está na faixa 1 de Ana; Bia (nível 1) só na aberta.
     const found = await ana.match();
     expect(found.opponent).toMatchObject({
