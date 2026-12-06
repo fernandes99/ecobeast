@@ -149,6 +149,9 @@ var _trail: Array[Vector2i] = []
 var _teleporting := false
 var _debug_panel := ExplorationDebugPanel.new()
 var _weather := WeatherLayer.new()
+var _creature_noise := CreatureNoise.new()
+## O ouvido do barulho dos Ecobeasts fica no Domador (creature-sounds/04).
+var _ear := AudioListener2D.new()
 var _quest_tracker := QuestTracker.new()
 var _quest_list := QuestListPanel.new()
 var _quest_timer := Timer.new()
@@ -212,6 +215,7 @@ func _ready() -> void:
 	add_child(_sync_timer)
 	_build_debug_panel()
 	_build_weather()
+	_build_creature_noise()
 	_build_quests()
 	_greeting.tapped.connect(_on_greeting_tapped)
 	_build_story()
@@ -600,6 +604,7 @@ func _apply_movement_mode() -> void:
 
 
 func _process(delta: float) -> void:
+	_creature_noise.update(_noise_sources(), _can_hear_creatures(), delta)
 	if not _joystick_mode or _map == null:
 		return
 	if not _walking:
@@ -1593,6 +1598,34 @@ func _is_near(creature: MapCreature) -> bool:
 
 func _is_near_coord(coord: Vector2i) -> bool:
 	return _showing_whole_map or ExplorationMap.distance(coord, _player_coord) <= _creature_radius()
+
+
+func _build_creature_noise() -> void:
+	add_child(_creature_noise)
+	_marker.add_child(_ear)
+	_ear.make_current()
+
+
+func _can_hear_creatures() -> bool:
+	return _map != null and is_visible_in_tree() and not _loading and not _showing_whole_map
+
+
+func _noise_sources() -> Array[Dictionary]:
+	var sources: Array[Dictionary] = []
+	if _map == null:
+		return sources
+	for id: int in _wild_sprites:
+		var creature: MapCreature = _map.creatures.get(id)
+		if creature == null:
+			continue
+		var tile := _map.tile_at(creature.coord)
+		sources.append({
+			"id": id,
+			"node": _wild_sprites[id],
+			"distance": ExplorationMap.distance(creature.coord, _player_coord),
+			"biome": tile.biome if tile != null else "",
+		})
+	return sources
 
 
 func _creature_radius() -> int:

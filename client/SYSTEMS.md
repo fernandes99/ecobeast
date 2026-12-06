@@ -10,7 +10,7 @@ Um sistema novo, ou uma mudança no que está descrito aqui, atualiza a seção 
 
 ## Ecobeasts do mapa
 
-- **Ecobeasts do mapa:** o servidor sorteia e manda só `id`, `species_id` e a posição (`MapCreature`). A tela de exploração mantém nós só para quem está a até `CREATURE_RADIUS` hexágonos do Domador, e o `CreatureSprite` reaproveita as animações por espécie. O inimigo sai do hexágono do Domador, e a tela tira o enfrentado do mapa ao voltar da luta (`.specs/biome-encounters/`).
+- **Ecobeasts do mapa:** o servidor sorteia e manda só `id`, `species_id` e a posição (`MapCreature`). A tela de exploração mantém nós só para quem está a até `CREATURE_RADIUS` hexágonos do Domador, e o `CreatureSprite` reaproveita as animações por espécie. O inimigo sai do hexágono do Domador, e a tela tira o enfrentado do mapa ao voltar da luta (`.specs/biome-encounters/`). Os selvagens a até 8 hexágonos fazem barulho de vez em quando pelo `CreatureNoise`: o chão do bioma deles ou um rosnado, num `AudioStreamPlayer2D` filho do Ecobeast, ouvido pelo `AudioListener2D` do Domador, com o volume pela distância em hexágonos (`.specs/creature-sounds/04-nearby-sounds.md`).
 
 ## Domadores NPC do mapa
 
