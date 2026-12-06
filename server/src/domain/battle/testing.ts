@@ -4,6 +4,7 @@ import type { UsableItem } from '../items/use-item.js';
 import type {
   BattleCatalog,
   BattleEvent,
+  BattleItem,
   BattleSkill,
   BattleSkillEffect,
   BattleState,
@@ -86,7 +87,8 @@ export function makeEffect(
   };
 }
 
-type TestItem = UsableItem & { captureBonus?: number };
+type TestItem = UsableItem &
+  Partial<Pick<BattleItem, 'captureBonus' | 'xpBoost' | 'endTurnHeal'>>;
 
 export function makeCatalog(
   multipliers: Record<string, number> = {},

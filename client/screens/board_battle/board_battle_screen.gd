@@ -42,9 +42,9 @@ const BOARD_LINES: Dictionary[String, String] = {
 	"ground_damage": "%s se feriu no chão.",
 }
 const HISTORY_ONLY: Array[String] = ["round_started"]
-const HP_EVENTS: Array[String] = ["damage", "recoil", "healed", "confused_hit", "status_damage", "ground_damage", "status_heal", "ground_heal"]
+const HP_EVENTS: Array[String] = ["damage", "recoil", "healed", "confused_hit", "status_damage", "ground_damage", "status_heal", "ground_heal", "held_heal"]
 ## Os eventos de HP que trazem o valor em `amount`, e não em `damage`.
-const AMOUNT_EVENTS: Array[String] = ["ground_damage", "healed", "status_heal", "ground_heal"]
+const AMOUNT_EVENTS: Array[String] = ["ground_damage", "healed", "status_heal", "ground_heal", "held_heal"]
 const LOSS_EVENTS: Array[String] = ["damage", "recoil", "confused_hit", "status_damage", "ground_damage"]
 const REFERENCE_BOARD_WIDTH := 624.0
 const EVENT_DELAY := 0.35
@@ -110,6 +110,8 @@ var _species: Dictionary[String, int] = {}
 var _max_hp: Dictionary[String, int] = {}
 var _team_index: Dictionary[String, int] = {}
 var _level: Dictionary[String, int] = {}
+## O item equipado de cada vaga (held-items/02); 0 sem item.
+var _held: Dictionary[String, int] = {}
 var _hp: Dictionary[String, int] = {}
 var _enemy_focus: String = ""
 var _player_focus: String = ""
@@ -928,8 +930,10 @@ func _enter(key: String, side: String, event: Dictionary) -> void:
 	var species_id := DictFields.get_int(event, "species_id")
 	var team_index := DictFields.get_int(event, "team_index")
 	var display_name := GameData.get_species(species_id).name
+	_held[key] = 0
 	if side == "player" and _incoming != null and team_index < _incoming.team.size():
 		display_name = _player_name(_incoming.team[team_index])
+		_held[key] = _incoming.team[team_index].held_item_id
 	_names[key] = display_name
 	_species[key] = species_id
 	_max_hp[key] = DictFields.get_int(event, "max_hp")
@@ -1009,6 +1013,7 @@ func _sync_token(key: String, side: String, creature: BattleCreature, cell: Vect
 		_board.snap(key, cell)
 	_max_hp[key] = creature.max_hp
 	_level[key] = creature.level
+	_held[key] = creature.held_item_id
 	_hp[key] = creature.hp
 	_board.set_hp(key, creature.hp, creature.max_hp)
 	_statuses.sync(key, creature.status, creature.confused, creature.dazed, creature.trapped, creature.soaked, creature.sprouting, creature.berry_item_id > 0)
@@ -1049,7 +1054,7 @@ func _show_card(card: BoardCreatureCard, key: String) -> void:
 	if key.is_empty() or not _species.has(key):
 		card.clear()
 		return
-	card.set_creature(_species[key], _names[key], _level.get(key, 1), _hp.get(key, 0), _max_hp.get(key, 0))
+	card.set_creature(_species[key], _names[key], _level.get(key, 1), _hp.get(key, 0), _max_hp.get(key, 0), _held.get(key, 0))
 	if card == _player_card:
 		card.set_xp(_xp_of(key))
 
@@ -1649,7 +1654,7 @@ func _celebrate(progression: Array[CreatureProgress]) -> void:
 			continue
 		var creature: BattleCreature = _view.team[progress.team_index]
 		var display_name := _player_name(creature)
-		_player_card.set_creature(creature.species_id, display_name, progress.level_before, creature.hp, creature.max_hp)
+		_player_card.set_creature(creature.species_id, display_name, progress.level_before, creature.hp, creature.max_hp, creature.held_item_id)
 		_player_card.set_xp(_xp_by_uid.get(progress.uid, 0.0))
 		for level: int in range(progress.level_before + 1, progress.level_after + 1):
 			await _player_card.fill_xp(1.0)
@@ -1683,7 +1688,7 @@ func _celebrate_level(progress: CreatureProgress, creature: BattleCreature, disp
 			await _codex_overlay.play(species_id)
 		var species := GameData.get_species(evolved.creature.species_id)
 		display_name = evolved.creature.display_name(species)
-		_player_card.set_creature(species.id, display_name, progress.level_after, creature.hp, creature.max_hp)
+		_player_card.set_creature(species.id, display_name, progress.level_after, creature.hp, creature.max_hp, creature.held_item_id)
 		learned = evolved.learned_skill_ids
 		pending = evolved.pending_skill_ids
 		known = evolved.creature.skills

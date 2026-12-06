@@ -25,6 +25,7 @@ Pergunte uma de cada vez, com uma sugestão sua em cada uma. Antes, use a skill 
 3. **O Vínculo inicial:** de quem é capturado e de quem é o inicial, que pode começar mais alto.
 4. **O que o jogador vê:** um número, corações, uma frase ("Confia muito em você"), ou nada, e em qual tela (Equipe, detalhe do Ecobeast).
 5. **A regra da evolução:** no gatilho `bond`, vale ao subir de nível com Vínculo ≥ `min_bond` e, se a regra tiver `min_level`, com nível ≥ `min_level`. O GDD diz "ao subir de nível", e o dono aprovou nível 32 + Vínculo para o Snekit.
+6. **O item de Vínculo:** o dono pediu um item equipável de "+5% de Vínculo" ([held-items](../held-items/README.md)). Decidir se o bônus é em porcentagem ou em pontos (5% de um ganho de 3 arredonda para zero), o nome e o preço. É uma coluna nova em `items`, como o `xp_boost`, e uma linha na categoria Equipáveis.
 
 ## Proposta inicial de Claude (_a revisar com o dono_)
 

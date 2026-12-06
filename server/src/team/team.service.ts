@@ -11,6 +11,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import type { CreatureDto, PlayerDto } from '../player/player.dto.js';
 import { CREATURE_INCLUDE, toCreatureDto } from '../player/player.mapper.js';
 import { CREATURE_NOT_FOUND, PlayerService } from '../player/player.service.js';
+import { giveItem } from '../inventory/inventory.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { INVALID_ORDER } from './team.dto.js';
 
@@ -147,6 +148,9 @@ export class TeamService {
         await tx.playerLeagueRun.deleteMany({ where: { playerId: userId } });
       }
       await tx.creatureInstance.delete({ where: { uid } });
+      if (creature.heldItemId !== null) {
+        await giveItem(tx, userId, creature.heldItemId);
+      }
     });
   }
 
@@ -178,7 +182,7 @@ export class TeamService {
     const creature = isUUID(uid)
       ? await tx.creatureInstance.findFirst({
           where: { uid, playerId: userId },
-          select: { location: true },
+          select: { location: true, heldItemId: true },
         })
       : null;
     if (!creature) throw new NotFoundException(CREATURE_NOT_FOUND);

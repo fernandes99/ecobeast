@@ -43,6 +43,8 @@ export interface CatalogRows {
     curesStatus: boolean;
     captureBonus: number | null;
     captureBoost: number | null;
+    xpBoost: number | null;
+    endTurnHeal: number | null;
   }[];
   species: { id: number; captureRate: number; baseXpYield: number }[];
   groundEffects: {
@@ -71,6 +73,8 @@ export async function loadBattleCatalog(
           curesStatus: true,
           captureBonus: true,
           captureBoost: true,
+          xpBoost: true,
+          endTurnHeal: true,
         },
       }),
       prisma.species.findMany({

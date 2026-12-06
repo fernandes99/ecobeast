@@ -90,6 +90,9 @@ func describe(event: Dictionary) -> String:
 			return "%s recuperou %d de HP com o broto." % [who, DictFields.get_int(event, "amount")]
 		"ground_heal":
 			return "%s recuperou %d de HP no Jardim." % [who, DictFields.get_int(event, "amount")]
+		"held_heal":
+			var item := GameData.get_item(DictFields.get_id(event, "item_id"))
+			return "%s recuperou %d de HP com %s." % [who, DictFields.get_int(event, "amount"), item.name if item else "o item"]
 		"stat_changed":
 			return _stat_changed(event, who)
 		"flee_failed":

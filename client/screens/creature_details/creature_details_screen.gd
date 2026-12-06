@@ -3,16 +3,22 @@ extends Control
 const ElementBadgeScene := preload("res://ui/components/element_badge.tscn")
 const SkillRowScene := preload("res://screens/creature_details/skill_row.tscn")
 const GeneRowScene := preload("res://screens/creature_details/gene_row.tscn")
+const ItemIconScene := preload("res://ui/components/item_icon.tscn")
 
 const SKILL_SLOTS := 3
 const GLOW_ALPHA := 0.55
 const LIGHT_RANK_LUMINANCE := 0.3
 const NO_ITEM := "Nenhum"
+const EQUIP_TEXT := "Equipar"
+const SWAP_TEXT := "Trocar"
+const ITEM_ICON_SIZE := 32
 const MAX_LEVEL_TEXT := "Nível máximo"
 const GENDERS: Dictionary[String, String] = {"male": "Macho", "female": "Fêmea", "none": "Sem gênero"}
 
 var _uid: String = ""
 var _rank_style: StyleBoxFlat
+var _item_icon: ItemIcon = ItemIconScene.instantiate()
+var _hold_button := Button.new()
 
 @onready var _glow: TextureRect = %Glow
 @onready var _portrait: CreaturePortrait = %Portrait
@@ -44,6 +50,7 @@ var _rank_style: StyleBoxFlat
 @onready var _release_button: Button = %ReleaseButton
 @onready var _release_hint: Label = %ReleaseHint
 @onready var _release_panel: ReleasePanel = %ReleasePanel
+@onready var _held_item_panel: HeldItemPanel = %HeldItemPanel
 
 
 func setup(params: Dictionary) -> void:
@@ -56,6 +63,8 @@ func _ready() -> void:
 	_nickname_panel.save_pressed.connect(_save_nickname)
 	_release_button.pressed.connect(_open_release_panel)
 	_release_panel.release_pressed.connect(_release)
+	_build_item_row()
+	_held_item_panel.item_chosen.connect(_hold_item)
 	for index: int in _tabs.size():
 		_tabs[index].pressed.connect(_show_page.bind(index))
 	for index: int in SKILL_SLOTS:
@@ -75,6 +84,9 @@ func handle_back() -> bool:
 		return true
 	if _release_panel.visible:
 		_release_panel.close()
+		return true
+	if _held_item_panel.visible:
+		_held_item_panel.close()
 		return true
 	return false
 
@@ -158,7 +170,12 @@ func _show_summary(creature: CreatureInstance, species: CreatureSpecies) -> void
 	_temperament_label.text = GameData.get_temperament(creature.temperament_id).name
 	_trait_name_label.text = creature_trait.name
 	_trait_description_label.text = creature_trait.description
-	_item_label.text = NO_ITEM
+	var held := GameData.get_item(creature.held_item_id) if creature.held_item_id > 0 else null
+	_item_icon.visible = held != null
+	if held != null:
+		_item_icon.set_item(held)
+	_item_label.text = held.name if held != null else NO_ITEM
+	_hold_button.text = SWAP_TEXT if held != null else EQUIP_TEXT
 	_gender_label.text = GENDERS[creature.gender]
 
 
@@ -218,6 +235,36 @@ func _save_nickname(nickname: String) -> void:
 		_nickname_panel.close()
 	else:
 		_nickname_panel.show_error(result.error)
+
+
+func _build_item_row() -> void:
+	var row := _item_label.get_parent()
+	_item_icon.icon_size = ITEM_ICON_SIZE
+	_item_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_item_icon)
+	row.move_child(_item_icon, _item_label.get_index())
+	row.add_theme_constant_override(&"separation", 10)
+	_hold_button.theme_type_variation = &"OutlineButton"
+	_hold_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_hold_button.pressed.connect(_open_held_item_panel)
+	row.add_child(_hold_button)
+
+
+func _open_held_item_panel() -> void:
+	var creature := _creature()
+	if creature != null:
+		var creature_name := creature.display_name(GameData.get_species(creature.species_id))
+		_held_item_panel.open(creature_name, creature.held_item_id, Session.player.inventory)
+
+
+func _hold_item(item_id: int) -> void:
+	_held_item_panel.set_busy(true)
+	var result: Result = await Session.hold_item(_uid, item_id)
+	_held_item_panel.set_busy(false)
+	if result.ok:
+		_held_item_panel.close()
+	else:
+		_held_item_panel.show_error(result.error)
 
 
 func _open_release_panel() -> void:

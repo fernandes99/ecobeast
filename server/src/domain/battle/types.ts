@@ -43,6 +43,8 @@ export interface Combatant {
   captured: boolean;
   /** A fruta que o selvagem comeu nesta luta (berries/01). */
   berryItemId?: number;
+  /** O item equipado (held-items/01). */
+  heldItemId?: number;
 }
 
 export interface BattleSkillEffect {
@@ -98,6 +100,10 @@ export interface BattleItem extends UsableItem {
   captureBonus: number | null;
   /** O multiplicador da fruta na captura (berries/01); nulo ou ausente no que não é fruta. */
   captureBoost?: number | null;
+  /** O multiplicador do XP de quem segura o item (held-items/01). */
+  xpBoost?: number | null;
+  /** O divisor do HP máximo curado no fim da vez de quem segura (held-items/01). */
+  endTurnHeal?: number | null;
 }
 
 /** O tempo preso no começo de uma luta de Explorar (weather/04). */
@@ -255,6 +261,14 @@ export type BattleEvent =
       hp: number;
     }
   | { type: 'status_ended'; side: SideSlug; position: number; status: string }
+  | {
+      type: 'held_heal';
+      side: SideSlug;
+      position: number;
+      item_id: number;
+      amount: number;
+      hp: number;
+    }
   | {
       type: 'status_heal';
       side: SideSlug;

@@ -60,6 +60,7 @@ export function toCombatant(row: BattleCreatureRow): Combatant {
     })),
     foughtBy: [],
     xpEarned: 0,
+    ...(row.heldItemId !== null && { heldItemId: row.heldItemId }),
   };
 }
 
@@ -144,5 +145,6 @@ function toVisibleCreature(creature: Combatant): EnemyCreatureDto {
     sprouting: (creature.sproutingTurns ?? 0) > 0,
     stages: creature.stages,
     berry_item_id: creature.berryItemId ?? null,
+    held_item_id: creature.heldItemId ?? null,
   };
 }

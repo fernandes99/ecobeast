@@ -9,6 +9,7 @@ signal tapped
 signal hold_started(finger_y: float)
 
 const BLACK := preload("res://ui/theme/fonts/figtree_black.tres")
+const ItemIconScene := preload("res://ui/components/item_icon.tscn")
 
 const HEIGHT := 108.0
 const RADIUS := 26
@@ -56,6 +57,7 @@ const DASH := 12.0
 const DASH_GAP := 8.0
 const DASH_WIDTH := 2.5
 const NO_STATUS := -1
+const HELD_ICON_SIZE := 32
 
 var creature: CreatureInstance = null
 ## Segurar levanta o cartão. Sem isso, um toque longo conta como toque.
@@ -338,6 +340,13 @@ func _fill_marks(species: CreatureSpecies) -> void:
 		var icon := ElementIcon.new()
 		icon.size_flags_vertical = SIZE_SHRINK_CENTER
 		icon.set_element(element_id)
+		_marks.add_child(icon)
+	var held := GameData.get_item(creature.held_item_id) if creature.held_item_id > 0 else null
+	if held != null:
+		var icon: ItemIcon = ItemIconScene.instantiate()
+		icon.icon_size = HELD_ICON_SIZE
+		icon.size_flags_vertical = SIZE_SHRINK_CENTER
+		icon.set_item(held)
 		_marks.add_child(icon)
 	if creature.status_condition_id != NO_STATUS:
 		var status: Dictionary = GameData.catalog.get_row("status_conditions", creature.status_condition_id)

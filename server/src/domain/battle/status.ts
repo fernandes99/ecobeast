@@ -1,5 +1,5 @@
 import { calculateDamage, rollDamageFactor } from './damage.js';
-import { awardXp } from './experience.js';
+import { awardXp, heldItem } from './experience.js';
 import { combatantAt, rollChance } from './field.js';
 import type {
   BattleSkill,
@@ -267,6 +267,25 @@ export function applySproutHeal(context: TurnContext, spot: Spot): void {
     type: 'status_heal',
     ...spot,
     status: 'sprouting',
+    amount,
+    hp: creature.currentHp,
+  });
+}
+
+export function applyHeldHeal(context: TurnContext, spot: Spot): void {
+  const creature = combatantAt(context.state, spot);
+  const divisor = heldItem(context.catalog, creature)?.endTurnHeal ?? null;
+  if (divisor === null || creature.currentHp <= 0) return;
+  const amount = Math.min(
+    Math.max(1, Math.floor(creature.stats.hp / divisor)),
+    creature.stats.hp - creature.currentHp,
+  );
+  if (amount <= 0) return;
+  creature.currentHp += amount;
+  context.events.push({
+    type: 'held_heal',
+    ...spot,
+    item_id: creature.heldItemId!,
     amount,
     hp: creature.currentHp,
   });

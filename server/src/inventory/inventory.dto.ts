@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsIn, IsInt, IsOptional } from 'class-validator';
+import { IsIn, IsInt, IsOptional, ValidateIf } from 'class-validator';
 
 export const INVALID_ITEM = 'Esse item não existe.';
 export const MAX_BUY_QUANTITY = 99;
@@ -34,4 +34,24 @@ export class UseItemBodyDto extends BuyItemBodyDto {
     example: '0b5c2f4e-8d1a-4c3b-9e7f-1a2b3c4d5e6f',
   })
   creature_uid: string;
+}
+
+export class HoldItemBodyDto {
+  // Sem validação: um uid inválido é só um Ecobeast que não existe.
+  @ApiProperty({
+    description:
+      'O `uid` de um Ecobeast do jogador, da equipe ou do Santuário.',
+    example: '0b5c2f4e-8d1a-4c3b-9e7f-1a2b3c4d5e6f',
+  })
+  creature_uid: string;
+
+  @ApiProperty({
+    description: 'O id do item equipável; nulo tira o item.',
+    example: 19,
+    nullable: true,
+    type: Number,
+  })
+  @ValidateIf((body: HoldItemBodyDto) => body.item_id !== null)
+  @IsInt({ message: INVALID_ITEM })
+  item_id: number | null;
 }

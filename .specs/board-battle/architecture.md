@@ -151,6 +151,7 @@ Os eventos de hoje continuam, com `side` e `position`. Os novos e os que mudam:
 | `ground_damage` | `side`, `position`, `amount`, `hp`, `ground_effect_id` |
 | `ground_heal` | `side`, `position`, `amount`, `hp`, `ground_effect_id`: a cura de uma marca ([field-effects/01](../field-effects/01-field-rules.md)) |
 | `status_heal` | `side`, `position`, `status`, `amount`, `hp`: a cura do Brotando no fim da vez ([field-effects/01](../field-effects/01-field-rules.md)) |
+| `held_heal` | `side`, `position`, `item_id`, `amount`, `hp`: a cura do item equipado no fim da vez, logo depois da do Brotando ([held-items/01](../held-items/01-held-rules.md)) |
 | `multi_hit` | `side`, `position` (do alvo), `hits`: depois dos `damage` de uma Técnica de vários golpes ([puffcoo-line/01](../puffcoo-line/01-field-rules.md)) |
 | `creature_entered` | os de hoje e `cell` |
 | `capture_attempted` | os de hoje, com `target` sendo a posição do selvagem |

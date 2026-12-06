@@ -79,6 +79,8 @@ describe('toBattleCatalog', () => {
           curesStatus: false,
           captureBonus: null,
           captureBoost: null,
+          xpBoost: null,
+          endTurnHeal: null,
         },
       ],
     });
@@ -87,10 +89,12 @@ describe('toBattleCatalog', () => {
       curesStatus: false,
       captureBonus: null,
       captureBoost: null,
+      xpBoost: null,
+      endTurnHeal: null,
     });
   });
 
-  it('traz o bônus das Sementes e das frutas, a taxa e o XP base de cada espécie', () => {
+  it('traz o bônus das Sementes, das frutas e dos equipáveis, a taxa e o XP base de cada espécie', () => {
     const { items, captureRates, xpYields } = toBattleCatalog({
       ...NO_ROWS,
       items: [
@@ -100,6 +104,8 @@ describe('toBattleCatalog', () => {
           curesStatus: false,
           captureBonus: 2,
           captureBoost: null,
+          xpBoost: null,
+          endTurnHeal: null,
         },
         {
           id: 17,
@@ -107,12 +113,34 @@ describe('toBattleCatalog', () => {
           curesStatus: false,
           captureBonus: null,
           captureBoost: 1.1,
+          xpBoost: null,
+          endTurnHeal: null,
+        },
+        {
+          id: 19,
+          healAmount: null,
+          curesStatus: false,
+          captureBonus: null,
+          captureBoost: null,
+          xpBoost: 1.05,
+          endTurnHeal: null,
+        },
+        {
+          id: 20,
+          healAmount: null,
+          curesStatus: false,
+          captureBonus: null,
+          captureBoost: null,
+          xpBoost: null,
+          endTurnHeal: 16,
         },
       ],
       species: [{ id: 7, captureRate: 45, baseXpYield: 62 }],
     });
     expect(items.get(1)!.captureBonus).toBe(2);
     expect(items.get(17)!.captureBoost).toBe(1.1);
+    expect(items.get(19)!.xpBoost).toBe(1.05);
+    expect(items.get(20)!.endTurnHeal).toBe(16);
     expect(captureRates.get(7)).toBe(45);
     expect(xpYields.get(7)).toBe(62);
   });

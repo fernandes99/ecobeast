@@ -30,6 +30,10 @@ extends RefCounted
 @abstract func use_item(item_id: int, creature_uid: String) -> Result
 
 
+## Equipa, troca ou tira (item_id 0) o item de um Ecobeast (held-items/02).
+@abstract func hold_item(creature_uid: String, item_id: int) -> Result
+
+
 @abstract func load_storage() -> Result
 
 

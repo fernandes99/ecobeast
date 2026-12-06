@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://ui/components/stat_radar.gd" id="7_radar"]
 [ext_resource type="PackedScene" path="res://screens/creature_details/nickname_panel.tscn" id="8_nickname"]
 [ext_resource type="PackedScene" path="res://screens/creature_details/release_panel.tscn" id="9_release"]
+[ext_resource type="PackedScene" path="res://screens/creature_details/held_item_panel.tscn" id="10_held"]
 
 [node name="CreatureDetailsScreen" type="Control"]
 layout_mode = 3
@@ -426,5 +427,9 @@ unique_name_in_owner = true
 layout_mode = 1
 
 [node name="ReleasePanel" parent="." instance=ExtResource("9_release")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="HeldItemPanel" parent="." instance=ExtResource("10_held")]
 unique_name_in_owner = true
 layout_mode = 1

@@ -15,6 +15,8 @@ import {
   standingSpots,
 } from './field.js';
 import type {
+  BattleCatalog,
+  BattleItem,
   BattleResult,
   BattleState,
   Combatant,
@@ -58,11 +60,23 @@ export function awardXp(context: TurnContext, enemy: Combatant): void {
       return creature.currentHp > 0 && creature.level < MAX_LEVEL;
     });
   if (receivers.length === 0) return;
-  const amount = splitXp(total, receivers.length);
+  const share = splitXp(total, receivers.length);
   for (const index of receivers) {
-    state.player.team[index]!.xpEarned += amount;
+    const creature = state.player.team[index]!;
+    const boost = heldItem(catalog, creature)?.xpBoost ?? 1;
+    const amount = Math.floor(share * boost);
+    creature.xpEarned += amount;
     events.push({ type: 'xp_gained', team_index: index, amount });
   }
+}
+
+export function heldItem(
+  catalog: BattleCatalog,
+  creature: Combatant,
+): BattleItem | undefined {
+  return creature.heldItemId === undefined
+    ? undefined
+    : catalog.items.get(creature.heldItemId);
 }
 
 export function settleCoins(

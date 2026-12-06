@@ -172,7 +172,7 @@ Separe em duas camadas: a **Espécie** (dados fixos, uma linha do catálogo por 
 | trait | Trait | Traço passivo |
 | skills | SkillSlot[3] | Técnica + PP atual |
 | status | StatusCondition | Queimado, Paralisado, Sono etc. |
-| heldItem | Item | Item equipado |
+| heldItem | Item | Item equipado: 1 por Ecobeast, equipado fora da luta, age sozinho ([held-items](.specs/held-items/README.md)) |
 | gender | enum |  |
 | isPrismatic | bool | Versão rara de cor |
 | bond | int (0–255) | Amizade; pode gatilhar evolução |
@@ -386,7 +386,7 @@ Status voláteis (somem ao sair de campo): Confuso (33% de se atingir, 2–5 tur
 | Captura | Semente de Vínculo, Semente Reforçada, Semente Suprema, Semente Noturna |
 | Frutas (lançadas no selvagem) | Amora Silvestre (× 1,1 na captura), Pitanga Doce (× 1,2) |
 | Cura | Tônico Leve (20 HP), Tônico Forte (60), Tônico Total, Bálsamo Puro |
-| Batalha (segurados) | Amuleto Ígneo (+20% Fogo), Fruta de Cura, Cinto da Resistência |
+| Equipáveis (segurados, 1 por Ecobeast) | Fita do Aprendiz (+5% de XP), Seiva Restauradora (1/16 do HP no fim de cada vez na luta); ideias: Amuleto Ígneo (+20% Fogo), Cinto da Resistência |
 | Evolução | Pedra da Maré, Pedra Solar, Cristal Lunar |
 | Treino | Doce Raro (+1 nível), Vitaminas (+Treino), Manual de Técnica |
 

@@ -10,6 +10,7 @@ const HEAL_PATH := "/v1/me/heal"
 const STORY_MARKS_PATH := "/v1/me/story/marks"
 const SHOP_BUY_PATH := "/v1/me/shop/buy"
 const ITEM_USE_PATH := "/v1/me/items/use"
+const ITEM_HOLD_PATH := "/v1/me/items/hold"
 const STORAGE_PATH := "/v1/me/storage"
 const INTERIOR_PATH := "/v1/interiors/%d"
 const TEAM_ORDER_PATH := "/v1/me/team/order"
@@ -95,6 +96,13 @@ func buy_item(item_id: int, quantity: int) -> Result:
 func use_item(item_id: int, creature_uid: String) -> Result:
 	var body := {"item_id": item_id, "creature_uid": creature_uid}
 	return _player_result(await Api.request(HTTPClient.METHOD_POST, ITEM_USE_PATH, body, true))
+
+
+func hold_item(creature_uid: String, item_id: int) -> Result:
+	var body := {"creature_uid": creature_uid, "item_id": null}
+	if item_id > 0:
+		body["item_id"] = item_id
+	return _player_result(await Api.request(HTTPClient.METHOD_POST, ITEM_HOLD_PATH, body, true))
 
 
 func load_storage() -> Result:

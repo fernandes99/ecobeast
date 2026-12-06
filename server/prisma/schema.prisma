@@ -1058,6 +1058,10 @@ model Item {
   captureBonus   Float?  @map("capture_bonus")
   /// O multiplicador da fruta na captura (berries/01). CHECK > 0 (migration berries)
   captureBoost   Float?  @map("capture_boost")
+  /// O multiplicador do XP de quem segura o item (held-items/01). CHECK > 0 (migration held_items)
+  xpBoost        Float?  @map("xp_boost")
+  /// O divisor do HP máximo curado no fim da vez de quem segura (held-items/01). CHECK > 0 (migration held_items)
+  endTurnHeal    Int?    @map("end_turn_heal")
   /// CHECK ≥ 1 (migration items)
   healAmount     Int?    @map("heal_amount")
   curesStatus    Boolean @default(false) @map("cures_status")
@@ -1071,6 +1075,7 @@ model Item {
   targetQuests   Quest[]            @relation("QuestTargetItem")
   groundItems    IslandGroundItem[]
   milestones     BadgeMilestone[]
+  heldBy         CreatureInstance[]
 
   @@index([itemCategoryId])
   @@map("items")
@@ -1248,7 +1253,7 @@ model CreatureInstance {
   isPrismatic       Boolean          @default(false) @map("is_prismatic")
   /// CHECK 0–255 (migration init)
   bond              Int
-  /// FK futura: items. CHECK IS NULL até a tabela existir (migration init)
+  /// O item equipado (held-items/01).
   heldItemId        Int?             @map("held_item_id")
   statusConditionId Int?             @map("status_condition_id")
   /// CHECK party ⇔ party_slot preenchido (migration init)
@@ -1268,6 +1273,7 @@ model CreatureInstance {
   temperament     Temperament             @relation(fields: [temperamentId], references: [id], onDelete: Restrict)
   trait           Trait                   @relation(fields: [traitId], references: [id], onDelete: Restrict)
   statusCondition StatusCondition?        @relation(fields: [statusConditionId], references: [id], onDelete: Restrict)
+  heldItem        Item?                   @relation(fields: [heldItemId], references: [id], onDelete: Restrict)
   stats           CreatureInstanceStat[]
   skills          CreatureInstanceSkill[]
   rankedSlot      RankedTeamSlot?

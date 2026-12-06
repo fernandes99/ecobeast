@@ -202,6 +202,7 @@ describe('toBattleDto', () => {
       sprouting: false,
       stages: { ...noStages(), def: -1 },
       berry_item_id: null,
+      held_item_id: null,
     };
     expect(toBattleDto(state())).toEqual({
       phase: 'choose_action',
@@ -227,6 +228,7 @@ describe('toBattleDto', () => {
             sprouting: false,
             stages: { ...noStages(), atk: 1 },
             berry_item_id: null,
+            held_item_id: null,
             skills: [{ skill_id: 1, current_pp: 33, cooldown_left: 0 }],
           },
         ],

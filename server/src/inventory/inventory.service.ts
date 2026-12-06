@@ -4,7 +4,13 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { isUUID } from 'class-validator';
 import { BattleStore } from '../battle/battle.store.js';
+import {
+  holdChange,
+  isHoldable,
+  NOT_HOLDABLE,
+} from '../domain/items/held-item.js';
 import { NO_ITEM, resolveItem } from '../domain/items/use-item.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PlayerDto } from '../player/player.dto.js';
@@ -17,6 +23,19 @@ import { itemQuestWrite } from '../quests/item-quests.js';
 import { INVALID_ITEM } from './inventory.dto.js';
 
 export const NO_PLAYER = 'Crie seu Domador primeiro.';
+
+/** Devolve 1 item para a Mochila, sem contar como item ganho nas missões. */
+export async function giveItem(
+  tx: Prisma.TransactionClient,
+  playerId: string,
+  itemId: number,
+): Promise<void> {
+  await tx.inventoryItem.upsert({
+    where: { playerId_itemId: { playerId, itemId } },
+    create: { playerId, itemId, quantity: 1 },
+    update: { quantity: { increment: 1 } },
+  });
+}
 export const NOT_ENOUGH_COINS = 'Moedas insuficientes.';
 export const NOT_FOR_SALE = 'Esse item não está à venda.';
 export const needsBadges = (count: number) =>
@@ -108,6 +127,50 @@ export class InventoryService {
           currentHp: creature.currentHp + effect.healed,
           ...(effect.curesStatus && { statusConditionId: null }),
         },
+      });
+    });
+    return (await this.players.get(userId))!;
+  }
+
+  /**
+   * Equipa, troca ou tira o item de um Ecobeast (held-items/01). A batalha
+   * aberta sai antes da escrita: se terminasse depois, gravaria a Mochila antiga.
+   */
+  async hold(
+    userId: string,
+    creatureUid: string,
+    itemId: number | null,
+  ): Promise<PlayerDto> {
+    await this.requireTeam(userId);
+    const creature = isUUID(creatureUid)
+      ? await this.prisma.creatureInstance.findFirst({
+          where: { uid: creatureUid, playerId: userId },
+          select: { heldItemId: true },
+        })
+      : null;
+    if (!creature) throw new NotFoundException(CREATURE_NOT_FOUND);
+    if (itemId !== null) {
+      if (!isHoldable(await this.findItem(itemId))) {
+        throw new ConflictException(NOT_HOLDABLE);
+      }
+    }
+    const { take, give } = holdChange(creature.heldItemId, itemId);
+    if (take === null && give === null)
+      return (await this.players.get(userId))!;
+    if (take !== null) {
+      const owned = await this.prisma.inventoryItem.findUnique({
+        where: { playerId_itemId: { playerId: userId, itemId: take } },
+      });
+      if (!owned) throw new ConflictException(NO_ITEM);
+    }
+
+    this.battles.delete(userId);
+    await this.prisma.$transaction(async (tx) => {
+      if (take !== null) await this.spendItem(tx, userId, take);
+      if (give !== null) await giveItem(tx, userId, give);
+      await tx.creatureInstance.update({
+        where: { uid: creatureUid },
+        data: { heldItemId: itemId },
       });
     });
     return (await this.players.get(userId))!;

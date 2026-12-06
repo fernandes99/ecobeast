@@ -154,6 +154,14 @@ export class EnemyCreatureDto {
     type: Number,
   })
   berry_item_id: number | null;
+
+  @ApiProperty({
+    description: 'O item equipado (o id do item); nulo sem item.',
+    example: null,
+    nullable: true,
+    type: Number,
+  })
+  held_item_id: number | null;
 }
 
 export class BattleSkillSlotDto extends SkillSlotDto {

@@ -3,6 +3,7 @@ extends PanelContainer
 
 const HpBarScene := preload("res://ui/components/hp_bar.tscn")
 const ElementBadgeScene := preload("res://ui/components/element_badge.tscn")
+const ItemIconScene := preload("res://ui/components/item_icon.tscn")
 
 const PORTRAIT_SIZE := 104
 const NAME_FONT_SIZE := 26
@@ -11,6 +12,7 @@ const BAR_HEIGHT := 14
 const XP_HEIGHT := 4
 const LEVEL_BUMP := Vector2(1.25, 1.25)
 const BUMP_TIME := 0.12
+const HELD_ICON_SIZE := 32
 
 @export var is_enemy: bool = false
 
@@ -90,7 +92,7 @@ func _ready() -> void:
 	info.add_child(_hp_label)
 
 
-func set_creature(species_id: int, display_name: String, level: int, hp: int, max_hp: int) -> void:
+func set_creature(species_id: int, display_name: String, level: int, hp: int, max_hp: int, held_item_id: int = 0) -> void:
 	var species := GameData.get_species(species_id)
 	_face.set_species(species_id)
 	_name_label.text = display_name
@@ -100,6 +102,13 @@ func set_creature(species_id: int, display_name: String, level: int, hp: int, ma
 		child.queue_free()
 	for element_id: int in species.element_ids:
 		_elements.add_child(_element_badge(element_id))
+	var held := GameData.get_item(held_item_id) if held_item_id > 0 else null
+	if held != null:
+		var icon: ItemIcon = ItemIconScene.instantiate()
+		icon.icon_size = HELD_ICON_SIZE
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		icon.set_item(held)
+		_elements.add_child(icon)
 	set_hp(hp, max_hp)
 	modulate.a = 1.0
 

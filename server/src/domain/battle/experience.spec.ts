@@ -53,6 +53,62 @@ describe('quem esteve em campo', () => {
   });
 });
 
+describe('XP com a Fita do Aprendiz (held-items/01)', () => {
+  const RIBBON = 19;
+  const withRibbon = makeCatalog(
+    {},
+    [],
+    { [RIBBON]: { healAmount: null, curesStatus: false, xpBoost: 1.05 } },
+    {},
+    { [NILU]: 62 },
+  );
+
+  function defeatWith(state: BattleState) {
+    const turn = contextOf(state, withRibbon);
+    turn.state.enemy.team[0]!.currentHp = 0;
+    faintIfDown(turn, ENEMY);
+    return turn;
+  }
+
+  it('quem segura a Fita ganha 5% a mais, arredondado para baixo', () => {
+    const { events } = defeatWith(
+      makeState(fighter({ heldItemId: RIBBON }), wild()),
+    );
+    expect(eventsOf(events, 'xp_gained')).toEqual([
+      { type: 'xp_gained', team_index: 0, amount: 73 },
+    ]);
+  });
+
+  it('sem item, a parte não muda', () => {
+    const { events } = defeatWith(makeState(fighter(), wild()));
+    expect(eventsOf(events, 'xp_gained')).toEqual([
+      { type: 'xp_gained', team_index: 0, amount: 70 },
+    ]);
+  });
+
+  it('de dois que dividem, só quem segura a Fita ganha a mais', () => {
+    const { state, events } = defeatWith(
+      afterSwitch(fighter({ heldItemId: RIBBON })),
+    );
+    expect(eventsOf(events, 'xp_gained')).toEqual([
+      { type: 'xp_gained', team_index: 0, amount: 36 },
+      { type: 'xp_gained', team_index: 1, amount: 35 },
+    ]);
+    expect(state.player.team.map((creature) => creature.xpEarned)).toEqual([
+      36, 35,
+    ]);
+  });
+
+  it('um item sem xp_boost não muda o XP', () => {
+    const { events } = defeatWith(
+      makeState(fighter({ heldItemId: 999 }), wild()),
+    );
+    expect(eventsOf(events, 'xp_gained')).toEqual([
+      { type: 'xp_gained', team_index: 0, amount: 70 },
+    ]);
+  });
+});
+
 describe('XP ao derrubar o inimigo', () => {
   it('quem venceu sozinho recebe tudo, logo depois do desmaio', () => {
     const { state, events } = defeat(makeState(fighter(), wild()));

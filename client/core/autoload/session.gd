@@ -178,6 +178,11 @@ func use_item(item_id: int, creature_uid: String) -> Result:
 	return result
 
 
+func hold_item(creature_uid: String, item_id: int) -> Result:
+	@warning_ignore("redundant_await")
+	return await _apply_team_change(await _service.hold_item(creature_uid, item_id))
+
+
 func load_storage() -> Result:
 	@warning_ignore("redundant_await")
 	var result: Result = await _service.load_storage()

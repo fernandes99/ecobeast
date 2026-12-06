@@ -156,6 +156,7 @@ const SHOP_CATEGORY_COLORS: Dictionary[String, Color] = {
 	"heal": Color("#E5545A"),
 	"quest": Color("#A673FF"),
 	"berry": Color("#F2873A"),
+	"held": Color("#E0B84A"),
 }
 ## Quantas das 5 estrelas cada faixa dos Genes acende, pelo slug.
 const GENE_RANK_STARS: Dictionary[String, int] = {

@@ -12,10 +12,12 @@ import {
 } from '@nestjs/swagger';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
+import { NOT_HOLDABLE } from '../domain/items/held-item.js';
 import { NO_ITEM } from '../domain/items/use-item.js';
 import { PlayerResponseDto } from '../player/player.dto.js';
 import { CREATURE_NOT_FOUND } from '../player/player.service.js';
 import {
+  HoldItemBodyDto,
   INVALID_QUANTITY,
   INVALID_ITEM,
   ShopBuyBodyDto,
@@ -91,5 +93,35 @@ export class InventoryController {
   ): Promise<PlayerResponseDto> {
     const { item_id: itemId, creature_uid: creatureUid } = body;
     return { player: await this.inventory.use(userId, itemId, creatureUid) };
+  }
+
+  @Post('items/hold')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Equipar, trocar ou tirar o item de um Ecobeast',
+    description:
+      'Equipar tira 1 unidade da Mochila; trocar devolve o item antigo; ' +
+      '`item_id` nulo tira o item e o devolve. Vale para a equipe e o ' +
+      'Santuário. O mesmo item, ou tirar de quem não segura nada, não muda ' +
+      'nada. A batalha aberta é descartada, sem gravar nada dela.',
+  })
+  @ApiOkResponse({ type: PlayerResponseDto })
+  @ApiBadRequestResponse({ description: `Item inválido: "${INVALID_ITEM}"` })
+  @ApiNotFoundResponse({
+    description: `Inexistente ou de outro Domador: "${CREATURE_NOT_FOUND}"`,
+  })
+  @ApiConflictResponse({
+    description:
+      `Sem Domador: "${NO_PLAYER}" Sem o item: "${NO_ITEM}" ` +
+      `Item que não se equipa: "${NOT_HOLDABLE}"`,
+  })
+  async hold(
+    @CurrentUser() userId: string,
+    @Body() body: HoldItemBodyDto,
+  ): Promise<PlayerResponseDto> {
+    const { creature_uid: creatureUid, item_id: itemId } = body;
+    return {
+      player: await this.inventory.hold(userId, creatureUid, itemId ?? null),
+    };
   }
 }
