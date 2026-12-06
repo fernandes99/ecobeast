@@ -1,0 +1,18 @@
+[
+	{ "id": 1, "slug": "wall", "name": "Muralha", "role_id": 1, "sort_order": 1 },
+	{ "id": 2, "slug": "taunter", "name": "Provocador", "role_id": 1, "sort_order": 2 },
+	{ "id": 3, "slug": "bodyguard", "name": "Guarda-costas", "role_id": 1, "sort_order": 3 },
+	{ "id": 4, "slug": "healer", "name": "Curandeiro", "role_id": 2, "sort_order": 4 },
+	{ "id": 5, "slug": "protector", "name": "Protetor", "role_id": 2, "sort_order": 5 },
+	{ "id": 6, "slug": "inspirer", "name": "Inspirador", "role_id": 2, "sort_order": 6 },
+	{ "id": 7, "slug": "weakener", "name": "Enfraquecedor", "role_id": 3, "sort_order": 7 },
+	{ "id": 8, "slug": "disruptor", "name": "Perturbador", "role_id": 3, "sort_order": 8 },
+	{ "id": 9, "slug": "architect", "name": "Arquiteto", "role_id": 3, "sort_order": 9 },
+	{ "id": 10, "slug": "positioner", "name": "Posicionador", "role_id": 3, "sort_order": 10 },
+	{ "id": 11, "slug": "swift", "name": "Veloz", "role_id": 4, "sort_order": 11 },
+	{ "id": 12, "slug": "cannon", "name": "Canhão", "role_id": 4, "sort_order": 12 },
+	{ "id": 13, "slug": "sniper", "name": "Atirador", "role_id": 4, "sort_order": 13 },
+	{ "id": 14, "slug": "brawler", "name": "Brigão", "role_id": 5, "sort_order": 14 },
+	{ "id": 15, "slug": "counter", "name": "Contra-atacador", "role_id": 5, "sort_order": 15 },
+	{ "id": 16, "slug": "initiator", "name": "Iniciador", "role_id": 5, "sort_order": 16 }
+]

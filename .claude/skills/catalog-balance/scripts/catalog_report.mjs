@@ -14,9 +14,14 @@ const q = async (s) => (await c.query(s)).rows;
 const elements = await q(`select id, name from ecobeasts.elements order by id`);
 const biomes = await q(`select id, name from ecobeasts.biomes order by id`);
 const rarities = await q(`select id, name from ecobeasts.rarities order by id`);
-const species = await q(`select s.id, s.name, s.evolves_from_species_id evo, r.name rarity, g.name growth
+const subRoles = await q(`select sr.name sub, ro.name family from ecobeasts.sub_roles sr
+  join ecobeasts.roles ro on ro.id = sr.role_id order by sr.sort_order`);
+const species = await q(`select s.id, s.name, s.evolves_from_species_id evo, r.name rarity, g.name growth,
+  ro.name family, sr.name sub
   from ecobeasts.species s join ecobeasts.rarities r on r.id = s.rarity_id
-  join ecobeasts.growth_rates g on g.id = s.growth_rate_id order by s.id`);
+  join ecobeasts.growth_rates g on g.id = s.growth_rate_id
+  join ecobeasts.sub_roles sr on sr.id = s.sub_role_id
+  join ecobeasts.roles ro on ro.id = sr.role_id order by s.id`);
 const el = await q(`select se.species_id sid, e.name from ecobeasts.species_elements se
   join ecobeasts.elements e on e.id = se.element_id order by 1, se.slot`);
 const st = await q(`select ss.species_id sid, st.slug, ss.base_value v from ecobeasts.species_stats ss
@@ -47,8 +52,9 @@ const sp = species.map((s) => ({
 }));
 const byId = new Map(sp.map((s) => [s.id, s]));
 
-// Primeira proposta de papel, pelos atributos da forma final; confira contra a spec da linha.
-function role(s) {
+// O papel vem do banco (species.sub_role_id); a conta pelos atributos só aponta a diferença e o segundo eixo.
+const dbRole = (s) => `${s.family} ${s.sub}`;
+function attrRole(s) {
   const t = s.stats;
   const off = Math.max(t.atk, t.sp_atk);
   const phys = (t.hp + t.def) / 2;
@@ -76,7 +82,7 @@ p('| Linha | Formas | Elementos | Raridade | Papel (final) | Biomas da base | Pa
 p('|---|---|---|---|---|---|---|');
 for (const L of lines) {
   const els = [...new Set(L.forms.flatMap((f) => f.els))].join(', ');
-  const roles = L.finals.map((f) => `${f.name}: ${role(f)}`).join('; ');
+  const roles = L.finals.map((f) => `${f.name}: ${dbRole(f)} (atributos: ${attrRole(f)})`).join('; ');
   const bio = L.base.biomes.map((b) => `${b.name} ${b.rate}`).join(', ');
   const stages = [[L.base]];
   while (true) {
@@ -97,10 +103,17 @@ for (const e of elements) {
   p(`| ${e.name} | ${primary.length} ${primary.join(', ')} | ${any.length} ${any.join(', ')} | ${n('Física')}/${n('Especial')}/${n('Suporte')} |`);
 }
 
-p('\n## Papéis (formas finais)');
-const roleCount = {};
-for (const L of lines) for (const f of L.finals) (roleCount[role(f)] ??= []).push(f.name);
-for (const [r, names] of Object.entries(roleCount).sort((a, b) => b[1].length - a[1].length)) p(`- ${r}: ${names.length} (${names.join(', ')})`);
+p('\n## Papéis (formas finais, do banco)');
+const finals = lines.flatMap((L) => L.finals);
+const families = [...new Set(subRoles.map((r) => r.family))];
+for (const fam of families) {
+  const here = finals.filter((f) => f.family === fam);
+  p(`- ${fam}: ${here.length} de ${finals.length} (${Math.round((100 * here.length) / finals.length)}%)`);
+  for (const r of subRoles.filter((x) => x.family === fam)) {
+    const names = here.filter((f) => f.sub === r.sub).map((f) => f.name);
+    p(`  - ${r.sub}: ${names.length}${names.length ? ` (${names.join(', ')})` : ''}`);
+  }
+}
 
 p('\n## Biomas (linhas cuja base nasce lá, taxa da base)');
 p('| Bioma | Linhas | Soma das taxas |');

@@ -21,7 +21,8 @@ export class CatalogBundleDto {
 
   @ApiProperty({
     description:
-      'As 32 tabelas, pelo nome. Cada linha tem as colunas da tabela em snake_case, em ordem crescente da chave.',
+      'As 60 tabelas, pelo nome. Cada linha tem as colunas da tabela em snake_case, em ordem crescente da chave. ' +
+      'O papel na luta vem em `roles` (as 5 famílias), `sub_roles` (os subpapéis, com `role_id`) e no `sub_role_id` de cada espécie.',
     type: 'object',
     additionalProperties: { type: 'array', items: { type: 'object' } },
     example: {
@@ -36,6 +37,10 @@ export class CatalogBundleDto {
       ],
       element_efficacy: [
         { attacker_element_id: 1, defender_element_id: 3, multiplier: 2 },
+      ],
+      roles: [{ id: 4, slug: 'attacker', name: 'Atacante', sort_order: 4 }],
+      sub_roles: [
+        { id: 11, slug: 'swift', name: 'Veloz', role_id: 4, sort_order: 11 },
       ],
     },
   })

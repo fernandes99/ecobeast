@@ -26,6 +26,8 @@ var _item_list: Array[Item] = []
 var _item_categories: Array[ItemCategory] = []
 var _day_phases: Array[DayPhase] = []
 var _weathers: Dictionary = {}          # id -> Weather
+var _roles: Dictionary = {}             # id -> Role
+var _sub_roles: Dictionary = {}         # id -> SubRole
 var _weather_variants: Dictionary = {}  # "id:bioma" -> id do tempo que aparece
 var _counter_ids: Dictionary[String, int] = {}
 
@@ -176,6 +178,18 @@ func get_day_phases() -> Array[DayPhase]:
 	return _day_phases
 
 
+## O subpapel da espécie (creature-roles/02), ou null se a espécie não existe.
+func get_species_sub_role(species_id: int) -> SubRole:
+	var species: CreatureSpecies = _species.get(species_id)
+	return _sub_roles.get(species.sub_role_id) if species != null else null
+
+
+## A família do papel da espécie, que vem do subpapel.
+func get_species_role(species_id: int) -> Role:
+	var sub_role := get_species_sub_role(species_id)
+	return _roles.get(sub_role.role_id) if sub_role != null else null
+
+
 ## O tempo pelo id, ou null (weather/01).
 func get_weather(id: int) -> Weather:
 	return _weathers.get(id)
@@ -301,6 +315,8 @@ func _clear() -> void:
 	_day_phases.clear()
 	_weathers.clear()
 	_weather_variants.clear()
+	_roles.clear()
+	_sub_roles.clear()
 	_counter_ids.clear()
 
 
@@ -349,6 +365,10 @@ func _build() -> void:
 		_day_phases.append(DayPhase.from_row(row))
 	for row: Dictionary in _rows("weathers"):
 		_weathers[row["id"]] = Weather.from_row(row)
+	for row: Dictionary in _rows("roles"):
+		_roles[row["id"]] = Role.from_row(row)
+	for row: Dictionary in _rows("sub_roles"):
+		_sub_roles[row["id"]] = SubRole.from_row(row)
 	for row: Dictionary in _rows("weather_biome_variants"):
 		var biome: Dictionary = _rows_by_id["biomes"].get(row["biome_id"], {})
 		_weather_variants["%d:%s" % [row["weather_id"], biome.get("slug", "")]] = row["shown_weather_id"]

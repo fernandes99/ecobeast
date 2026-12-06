@@ -93,7 +93,7 @@ Exemplo: "Atacante Canhão especial, lento, com Arquiteto de secundário".
 
 ## Regras para toda linha nova
 
-1. **A spec da linha declara** o papel principal (família e subpapel), o secundário e o segundo eixo da forma final, no README dela, em "Decisões".
+1. **A spec da linha declara** o papel principal (família e subpapel), o secundário e o segundo eixo da forma final, no README dela, em "Decisões". A migração que cria a linha preenche o `sub_role_id` de todas as formas com o subpapel da forma final.
 2. **O papel não mora só nas Técnicas.** Cada Ecobeast usa no máximo 3 Técnicas na luta, então o papel vem de três lugares juntos:
    - os **atributos** da forma final, na regra da família;
    - o **Traço**, que pode carregar o papel (um Traço passivo que cura os aliados vizinhos, por exemplo);
@@ -104,7 +104,7 @@ Exemplo: "Atacante Canhão especial, lento, com Arquiteto de secundário".
 
 ## Os papéis de hoje
 
-As formas finais em 2026-11-22, pelos atributos e pelas Técnicas do banco. Quando a spec da linha diz outra coisa, vale ela, e a diferença fica anotada.
+Desde a [fase 2](02-role-in-catalog.md), **o banco é a fonte**: o subpapel de cada espécie mora em `species.sub_role_id` (a família vem do subpapel, em `sub_roles.role_id`), vem no catálogo e aparece no F1. A tabela abaixo é a foto das formas finais em 2026-11-22, pelos atributos e pelas Técnicas do banco, que a migração `species_roles` copiou para lá; numa linha entre dois papéis valeu o primeiro citado (o Venomaw ficou Veloz). Quando a spec da linha diz outra coisa, vale ela, e a diferença fica anotada.
 
 | Forma final | Papel principal | Secundário | Segundo eixo |
 | --- | --- | --- | --- |
@@ -151,7 +151,7 @@ Escolhas de Claude (_a revisar_):
 
 ## Fora do escopo
 
-- Uma coluna de papel no banco ou o papel na tela do jogo (a fase 2, proposta).
+- O papel em outras telas do jogo além do F1 e do selo da tela Ecobeasts ([hub-start/20](../hub-start/20-ecobeasts-screen.md)).
 - Rebalancear os Ecobeasts de hoje para chegar na distribuição alvo.
 
 ## Fases
@@ -159,7 +159,7 @@ Escolhas de Claude (_a revisar_):
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
 | 1 | O guia | Este README, o GDD, a skill `catalog-balance` lendo os papéis daqui | concluída |
-| 2 | O papel no catálogo | As tabelas `roles` e `sub_roles` e o papel da espécie, mostrados no F1 e no Bestiário | proposta |
+| 2 | [O papel no catálogo](02-role-in-catalog.md) | As tabelas `roles` e `sub_roles` e o subpapel de cada espécie, no catálogo e no F1 | concluída |
 | 3 | O Curandeiro completo | Os efeitos Reviver e Limpar estados | proposta |
 | 4 | O Guardião completo | Os efeitos Provocar e Proteger aliado | proposta |
 | 5 | O Posicionador completo | Os efeitos Empurrar e Puxar | proposta |

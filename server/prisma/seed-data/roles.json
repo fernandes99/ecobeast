@@ -1,0 +1,7 @@
+[
+	{ "id": 1, "slug": "guardian", "name": "Guardião", "sort_order": 1 },
+	{ "id": 2, "slug": "support", "name": "Suporte", "sort_order": 2 },
+	{ "id": 3, "slug": "controller", "name": "Controlador", "sort_order": 3 },
+	{ "id": 4, "slug": "attacker", "name": "Atacante", "sort_order": 4 },
+	{ "id": 5, "slug": "fighter", "name": "Lutador", "sort_order": 5 }
+]

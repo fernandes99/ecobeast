@@ -17,7 +17,7 @@ const table = (
 });
 
 /**
- * As 58 tabelas do catálogo em ordem de dependência: cada FK aponta para uma
+ * As 60 tabelas do catálogo em ordem de dependência: cada FK aponta para uma
  * tabela que vem antes (a autorreferência de species é tratada no seed).
  * Usada pelo seed e pelo catálogo inteiro (GET /v1/catalog).
  */
@@ -26,6 +26,8 @@ export const CATALOG_TABLES: readonly CatalogTable[] = [
   table('stats', 'stat'),
   table('growth_rates', 'growthRate'),
   table('rarities', 'rarity'),
+  table('roles', 'role'),
+  table('sub_roles', 'subRole'),
   table('biomes', 'biome'),
   table('biome_zones', 'biomeZone'),
   table('day_phases', 'dayPhase'),

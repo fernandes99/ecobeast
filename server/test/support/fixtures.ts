@@ -33,6 +33,7 @@ export async function createSpecies(tx: Tx) {
       sortOrder: 1000 + Math.floor(Math.random() * 1e6),
     },
   });
+  const subRole = await tx.subRole.findFirstOrThrow({ orderBy: { id: 'asc' } });
   return tx.species.create({
     data: {
       slug: testSlug('sp'),
@@ -46,6 +47,7 @@ export async function createSpecies(tx: Tx) {
       heightM: 1,
       weightKg: 10,
       evolvesFromSpeciesId: null,
+      subRoleId: subRole.id,
     },
   });
 }

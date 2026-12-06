@@ -15,13 +15,13 @@ O `server/prisma/seed-data/species.json` está velho (só as 9 primeiras espéci
 cd server; node ../.claude/skills/catalog-balance/scripts/catalog_report.mjs
 ```
 
-O script imprime, em markdown: as linhas (formas, Elementos, raridade, papel da forma final, biomas e partes do dia da base), a contagem por Elemento (como 1º Elemento da base, em alguma forma, e as Técnicas Física/Especial/Suporte daquele Elemento), por papel, por bioma (linhas cuja base nasce lá e a soma das taxas) e por raridade.
+O script imprime, em markdown: as linhas (formas, Elementos, raridade, papel da forma final, biomas e partes do dia da base), a contagem por Elemento (como 1º Elemento da base, em alguma forma, e as Técnicas Física/Especial/Suporte daquele Elemento), por família e subpapel, por bioma (linhas cuja base nasce lá e a soma das taxas) e por raridade.
 
-Os papéis e subpapéis são os da [`.specs/creature-roles`](../../../.specs/creature-roles/README.md): leia o README dela antes, porque ele tem a regra de cada família, a tabela dos papéis de hoje e a distribuição alvo.
+Os papéis e subpapéis são os da [`.specs/creature-roles`](../../../.specs/creature-roles/README.md): leia o README dela antes, porque ele tem a regra de cada família e a distribuição alvo.
 
-O papel do script é só uma primeira proposta pela família, olhando os atributos da forma final; ele não acha o subpapel nem o Controlador. Para isso, use a tabela "Os papéis de hoje" da `creature-roles` e, numa linha que não está nela, as Técnicas do learnset e a spec da linha (`.specs/<nome>-line/README.md`). Se a spec diz uma coisa e os atributos outra, use a da spec e diga a diferença.
+**O papel vem do banco:** o script lê o `species.sub_role_id` (e a família pelo `sub_roles.role_id`) de cada forma final, e a contagem por família e subpapel é dessa coluna. Ao lado, entre parênteses, ele mostra a conta pelos atributos, que serve só para apontar onde os atributos dizem outra coisa (diga a diferença) e para o segundo eixo (físico, especial ou misto; rápido, médio ou lento). O secundário continua nas specs das linhas (`.specs/<nome>-line/README.md`) e nas Técnicas do learnset.
 
-| Família | Como o script decide (forma final) |
+| Família | Como a conta pelos atributos decide (forma final) |
 |---|---|
 | Guardião físico / especial | (HP + Def) / 2 ou (HP + Def Esp) / 2 pelo menos 15 acima do maior ataque |
 | Suporte | Guardião com 40% ou mais das Técnicas de Suporte |

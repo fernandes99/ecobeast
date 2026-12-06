@@ -106,6 +106,37 @@ model Rarity {
   @@schema("ecobeasts")
 }
 
+/// As 5 famílias de papel na luta (.specs/creature-roles). Só desenho: nenhuma regra lê.
+model Role {
+  id        Int    @id @default(autoincrement())
+  /// CHECK ^[a-z0-9_]+$ (migration species_roles)
+  slug      String @unique
+  name      String
+  sortOrder Int    @unique @map("sort_order")
+
+  subRoles SubRole[]
+
+  @@map("roles")
+  @@schema("ecobeasts")
+}
+
+/// Os subpapéis de cada família; a espécie aponta para um, e a família vem dele.
+model SubRole {
+  id        Int    @id @default(autoincrement())
+  /// CHECK ^[a-z0-9_]+$ (migration species_roles)
+  slug      String @unique
+  name      String
+  roleId    Int    @map("role_id")
+  sortOrder Int    @unique @map("sort_order")
+
+  role    Role      @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  species Species[]
+
+  @@index([roleId])
+  @@map("sub_roles")
+  @@schema("ecobeasts")
+}
+
 /// Os 7 biomas de encontro. O slug é usado no código e não muda.
 model Biome {
   id          Int    @id @default(autoincrement())
@@ -715,9 +746,11 @@ model Species {
   /// CHECK ≥ 0 (migration init)
   weightKg             Float  @map("weight_kg")
   evolvesFromSpeciesId Int?   @map("evolves_from_species_id")
+  subRoleId            Int    @map("sub_role_id")
 
   growthRate     GrowthRate            @relation(fields: [growthRateId], references: [id], onDelete: Restrict)
   rarity         Rarity                @relation(fields: [rarityId], references: [id], onDelete: Restrict)
+  subRole        SubRole               @relation(fields: [subRoleId], references: [id], onDelete: Restrict)
   evolvesFrom    Species?              @relation("SpeciesEvolvesFrom", fields: [evolvesFromSpeciesId], references: [id], onDelete: Restrict)
   evolvesTo      Species[]             @relation("SpeciesEvolvesFrom")
   elements       SpeciesElement[]
@@ -740,6 +773,7 @@ model Species {
   @@index([growthRateId])
   @@index([rarityId])
   @@index([evolvesFromSpeciesId])
+  @@index([subRoleId])
   @@map("species")
   @@schema("ecobeasts")
 }

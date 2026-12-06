@@ -95,3 +95,7 @@ Um sistema novo, ou uma mudança no que está descrito aqui, atualiza a seção 
 ## Vozes das falas
 
 - **Vozes das falas:** o `TamerGreetingPanel.say(texto, voz)` escreve no ritmo da voz (`voices`, `GameData.get_voice`, `voice_by_slug` e `npc_voice`) e toca um bipe a cada `letters_per_blip` letras, com a altura variando por um ruído do índice da letra, no canal `Voices` (−8 dB); sem voz, escreve a 60 letras por segundo, calado. A narração usa `narration`, o Domador `tamer`, os NPCs o `npcs.voice_id` e os Domadores NPC `medium`. Os sons `assets/sounds/voices/<slug>.wav` saem do `make_voices.py` da mesma pasta, e a ferramenta NPC do F2 troca a voz do NPC (a linha Voz e o botão Ouvir, `PUT /v1/editor/npcs/:id/voice`) (`.specs/dialogue-voices/`).
+
+## Papéis
+
+- **Papéis:** o papel na luta de cada espécie vem do catálogo (`roles`, `sub_roles` e `species.sub_role_id`, `.specs/creature-roles/02-role-in-catalog.md`), lido pelos modelos `Role` e `SubRole` e respondido por `GameData.get_species_role(id)` e `get_species_sub_role(id)`; o F1 mostra "Papel: <família> <subpapel>" no detalhe da espécie. Nenhuma regra de jogo lê o papel: é só desenho.

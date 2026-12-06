@@ -13,6 +13,7 @@ var gender_ratio: float
 var height_m: float
 var weight_kg: float
 var evolves_from_species_id: int = -1
+var sub_role_id: int
 var element_ids: Array[int] = []
 var base_stats := StatBlock.new()
 var training_yield := StatBlock.new()
@@ -33,4 +34,5 @@ static func from_row(row: Dictionary) -> CreatureSpecies:
 	species.weight_kg = row["weight_kg"]
 	var evolves_from: Variant = row["evolves_from_species_id"]
 	species.evolves_from_species_id = evolves_from if evolves_from != null else -1
+	species.sub_role_id = row["sub_role_id"]
 	return species

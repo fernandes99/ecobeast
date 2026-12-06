@@ -102,7 +102,16 @@ func _header(species: CreatureSpecies, box: VBoxContainer) -> void:
 	if not starter.is_empty():
 		facts.add_child(ContentViewer.text(starter, 0, UiPalette.ACCENT))
 	info.add_child(facts)
+	info.add_child(ContentViewer.text("Papel: %s" % _role_text(species.id), 0, UiPalette.TEXT_SECONDARY))
 	info.add_child(ContentViewer.paragraph(species.description))
+
+
+func _role_text(species_id: int) -> String:
+	var role := GameData.get_species_role(species_id)
+	var sub_role := GameData.get_species_sub_role(species_id)
+	if role == null or sub_role == null:
+		return "?"
+	return "%s %s" % [role.name, sub_role.name]
 
 
 func _evolution(species: CreatureSpecies, box: VBoxContainer) -> void:

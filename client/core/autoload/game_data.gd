@@ -116,6 +116,14 @@ func get_weather(id: int) -> Weather:
 	return catalog.get_weather(id)
 
 
+func get_species_role(species_id: int) -> Role:
+	return catalog.get_species_role(species_id)
+
+
+func get_species_sub_role(species_id: int) -> SubRole:
+	return catalog.get_species_sub_role(species_id)
+
+
 func weather_variant(weather_id: int, biome_slug: String) -> int:
 	return catalog.weather_variant(weather_id, biome_slug)
 

@@ -96,6 +96,19 @@ describe('GET /v1/catalog (e2e)', () => {
     expect(ruvo['evolves_from_species_id']).toBeNull();
   });
 
+  it('toda espécie tem um subpapel que existe, de uma família que existe (creature-roles/02)', () => {
+    const roles = new Set(body.tables['roles'].map((r) => r['id']));
+    const subRoles = new Map(
+      body.tables['sub_roles'].map((r) => [r['id'], r['role_id']]),
+    );
+    expect(roles.size).toBeGreaterThanOrEqual(5);
+    for (const species of body.tables['species']) {
+      const subRoleId = species['sub_role_id'];
+      expect(subRoles.has(subRoleId), String(species['slug'])).toBe(true);
+      expect(roles.has(subRoles.get(subRoleId))).toBe(true);
+    }
+  });
+
   it('traz o alcance, a forma e a marca no chão das Técnicas (board-battle/01)', () => {
     const shape = (slug: string) =>
       body.tables['area_shapes'].find((row) => row['slug'] === slug)!['id'];

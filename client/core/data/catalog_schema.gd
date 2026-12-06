@@ -87,6 +87,25 @@ const TABLES := {
 			"sort_order": {"type": "int", "unique": true},
 		},
 	},
+	"roles": {
+		"key": ["id"],
+		"columns": {
+			"id": ID,
+			"slug": SLUG,
+			"name": TEXT,
+			"sort_order": {"type": "int", "unique": true},
+		},
+	},
+	"sub_roles": {
+		"key": ["id"],
+		"columns": {
+			"id": ID,
+			"slug": SLUG,
+			"name": TEXT,
+			"role_id": {"type": "int", "fk": "roles"},
+			"sort_order": {"type": "int", "unique": true},
+		},
+	},
 	"biomes": {
 		"key": ["id"],
 		"columns": {"id": ID, "slug": SLUG, "name": TEXT, "description": TEXT},
@@ -371,6 +390,7 @@ const TABLES := {
 			"height_m": {"type": "float", "min": 0.0},
 			"weight_kg": {"type": "float", "min": 0.0},
 			"evolves_from_species_id": {"type": "int", "nullable": true, "fk": "species"},
+			"sub_role_id": {"type": "int", "fk": "sub_roles"},
 		},
 	},
 	"species_elements": {

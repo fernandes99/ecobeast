@@ -28,7 +28,7 @@ elements ─┬─< element_efficacy (atacante × defensor)
 species ──< species_traits >── traits
 species ──< species_skills >── skills          (skill_learn_methods)
 species ──< evolutions >── species              (evolution_triggers)
-species ──> growth_rates, rarities, species (evolves_from)
+species ──> growth_rates, rarities, species (evolves_from), sub_roles ──> roles
 species ──< starter_options
 species ──< species_biomes >── biomes
 species ──< species_biome_zones >── biome_zones >── biomes
@@ -78,6 +78,10 @@ temperaments ──> stats (aumentado, diminuído)
 | xp_multiplier | float  | 0,8 / 1,0 / 1,25   |
 
 **`rarities`** — `id`, `slug` (`common`, `uncommon`, `rare`, `epic`, `ancestral`), `name`, `sort_order` (int).
+
+**`roles`** — as 5 famílias de papel na luta ([creature-roles](../creature-roles/README.md)): `id`, `slug` (`guardian`, `support`, `controller`, `attacker`, `fighter`), `name`, `sort_order` (int, único). Só desenho: nenhuma regra lê.
+
+**`sub_roles`** — os 16 subpapéis: `id`, `slug` (`wall`, `swift`, `brawler`…), `name`, `role_id` (FK → roles), `sort_order` (int, único na tabela).
 
 **`temperaments`** — 25 combinações; neutro quando os dois stats são iguais.
 
@@ -145,6 +149,7 @@ temperaments ──> stats (aumentado, diminuído)
 | height_m                | float   |                                                    |
 | weight_kg               | float   |                                                    |
 | evolves_from_species_id | int?    | FK → species; `null` na forma base                 |
+| sub_role_id             | int     | FK → sub_roles; o papel principal (a família vem dele) |
 
 **`species_elements`** — chave (`species_id`, `slot`). `slot` 1 = primário, 2 = secundário. `element_id` FK → elements.
 

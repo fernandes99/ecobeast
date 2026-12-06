@@ -5,9 +5,9 @@ import { CATALOG_TABLES, SEED_DATA_DIR } from './catalog-tables.js';
 describe('CATALOG_TABLES', () => {
   const names = CATALOG_TABLES.map((table) => table.name);
 
-  it('tem as 58 tabelas, sem repetição', () => {
-    expect(names).toHaveLength(58);
-    expect(new Set(names).size).toBe(58);
+  it('tem as 60 tabelas, sem repetição', () => {
+    expect(names).toHaveLength(60);
+    expect(new Set(names).size).toBe(60);
   });
 
   it('casa com os arquivos .json da pasta de dados do seed', () => {
@@ -22,6 +22,8 @@ describe('CATALOG_TABLES', () => {
     expect(names.indexOf('species')).toBeLessThan(
       names.indexOf('species_elements'),
     );
+    expect(names.indexOf('roles')).toBeLessThan(names.indexOf('sub_roles'));
+    expect(names.indexOf('sub_roles')).toBeLessThan(names.indexOf('species'));
     expect(names.indexOf('skills')).toBeLessThan(
       names.indexOf('species_skills'),
     );
