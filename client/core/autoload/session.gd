@@ -244,6 +244,11 @@ func send_to_storage(uid: String) -> Result:
 	return await _apply_team_change(await _service.send_to_storage(uid))
 
 
+func release_creature(uid: String) -> Result:
+	@warning_ignore("redundant_await")
+	return await _apply_team_change(await _service.release_creature(uid))
+
+
 func reset_progress() -> Result:
 	@warning_ignore("redundant_await")
 	var result: Result = await _service.reset_progress()

@@ -42,6 +42,9 @@ extends RefCounted
 @abstract func send_to_storage(uid: String) -> Result
 
 
+@abstract func release_creature(uid: String) -> Result
+
+
 @abstract func reset_progress() -> Result
 
 

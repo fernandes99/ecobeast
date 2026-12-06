@@ -15,6 +15,7 @@ const INTERIOR_PATH := "/v1/interiors/%d"
 const TEAM_ORDER_PATH := "/v1/me/team/order"
 const TEAM_BRING_PATH := "/v1/me/team/bring"
 const TEAM_STORE_PATH := "/v1/me/team/store"
+const TEAM_RELEASE_PATH := "/v1/me/team/release"
 const EXPLORATION_PATH := "/v1/me/exploration"
 const EXPLORE_INTRO_PATH := "/v1/explore-intro"
 const BOARD_BATTLE_PATH := "/v1/me/board-battle"
@@ -125,6 +126,10 @@ func send_to_storage(uid: String) -> Result:
 
 
 func reset_progress() -> Result:
+func release_creature(uid: String) -> Result:
+	return _player_result(await Api.request(HTTPClient.METHOD_POST, TEAM_RELEASE_PATH, {"uid": uid}, true))
+
+
 	var response: ApiResponse = await Api.request(HTTPClient.METHOD_DELETE, ME_PATH, null, true)
 	return Result.success() if response.ok else Result.failure(response.error)
 

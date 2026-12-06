@@ -41,6 +41,9 @@ var _rank_style: StyleBoxFlat
 @onready var _gene_rows: VBoxContainer = %GeneRows
 @onready var _skill_rows: VBoxContainer = %SkillRows
 @onready var _nickname_panel: NicknamePanel = %NicknamePanel
+@onready var _release_button: Button = %ReleaseButton
+@onready var _release_hint: Label = %ReleaseHint
+@onready var _release_panel: ReleasePanel = %ReleasePanel
 
 
 func setup(params: Dictionary) -> void:
@@ -51,6 +54,8 @@ func _ready() -> void:
 	_back_button.pressed.connect(Router.back)
 	_rename_button.pressed.connect(_open_nickname_panel)
 	_nickname_panel.save_pressed.connect(_save_nickname)
+	_release_button.pressed.connect(_open_release_panel)
+	_release_panel.release_pressed.connect(_release)
 	for index: int in _tabs.size():
 		_tabs[index].pressed.connect(_show_page.bind(index))
 	for index: int in SKILL_SLOTS:
@@ -67,6 +72,9 @@ func _ready() -> void:
 func handle_back() -> bool:
 	if _nickname_panel.visible:
 		_nickname_panel.close()
+		return true
+	if _release_panel.visible:
+		_release_panel.close()
 		return true
 	return false
 
@@ -98,6 +106,7 @@ func _refresh() -> void:
 	_show_attributes(creature)
 	_show_genes(creature)
 	_show_skills(creature)
+	_show_release(creature)
 
 
 func _show_identity(creature: CreatureInstance, species: CreatureSpecies) -> void:
@@ -189,6 +198,12 @@ func _show_skills(creature: CreatureInstance) -> void:
 			row.set_empty()
 
 
+func _show_release(creature: CreatureInstance) -> void:
+	var is_last := Session.player.party.size() == 1 and Session.player.party.has(creature)
+	_release_button.disabled = is_last
+	_release_hint.visible = is_last
+
+
 func _open_nickname_panel() -> void:
 	var creature := _creature()
 	if creature != null:
@@ -203,3 +218,24 @@ func _save_nickname(nickname: String) -> void:
 		_nickname_panel.close()
 	else:
 		_nickname_panel.show_error(result.error)
+
+
+func _open_release_panel() -> void:
+	var creature := _creature()
+	if creature != null:
+		_release_panel.open(creature.display_name(GameData.get_species(creature.species_id)))
+
+
+func _release() -> void:
+	var creature := _creature()
+	if creature != null and Session.player.party.has(creature) and not await LeagueGuard.confirm(self):
+		_release_panel.close()
+		return
+	_release_panel.set_busy(true)
+	var result: Result = await Session.release_creature(_uid)
+	_release_panel.set_busy(false)
+	if result.ok:
+		_release_panel.close()
+		Router.back()
+	else:
+		_release_panel.show_error(result.error)

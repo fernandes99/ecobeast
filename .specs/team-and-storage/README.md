@@ -57,7 +57,7 @@ Tomadas no planejamento (corrigíveis; ao mudar uma, atualize aqui e nas specs a
 ## Fora do escopo
 
 - Limite do Santuário e caixas.
-- Soltar ou vender um Ecobeast.
+- Vender um Ecobeast.
 - Curar pelo Santuário ou pela tela Equipe.
 - Comparar atributos entre Ecobeasts.
 - Item segurado.
@@ -78,6 +78,7 @@ Tomadas no planejamento (corrigíveis; ao mudar uma, atualize aqui e nas specs a
 | [02-storage-screen](02-storage-screen.md) | Tela do Santuário, com busca, filtro e troca | concluída |
 | [03-team-screen](03-team-screen.md) | Tela Equipe, com segurar e arrastar | concluída |
 | [04-battle-switch](04-battle-switch.md) | Trocar quem está em campo durante a luta | concluída |
+| [05-release](05-release.md) | Soltar um Ecobeast pela tela de detalhes | concluída (falta o dono conferir no jogo) |
 
 ## Dúvidas em aberto
 

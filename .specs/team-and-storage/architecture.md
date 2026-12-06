@@ -12,6 +12,7 @@ Todas exigem sessão. As de escrita respondem `200 { "player" }`, o mesmo format
 | `POST /v1/me/team/order` | `{ "uids": [...] }` | `{ "player" }` | `400` "Ordem inválida." |
 | `POST /v1/me/team/bring` | `{ "uid", "replace_uid"? }` | `{ "player" }` | `404` "Ecobeast não encontrado." · `400` "Esse Ecobeast já está na equipe." · `409` "A equipe está cheia." |
 | `POST /v1/me/team/store` | `{ "uid" }` | `{ "player" }` | `404` "Ecobeast não encontrado." · `400` "Esse Ecobeast já está no Santuário." · `400` "A equipe precisa de ao menos 1 Ecobeast." |
+| `POST /v1/me/team/release` | `{ "uid" }` | `{ "player" }` | `404` "Ecobeast não encontrado." · `400` "A equipe precisa de ao menos 1 Ecobeast." · `400` "Esse Ecobeast está no time da Glória. Troque o time antes." |
 
 Toda rota de escrita responde `409` "Crie seu Domador primeiro." sem Domador. Filtrar pelo dono faz o Ecobeast de outro Domador parecer inexistente, como em `PATCH /v1/me/creatures/:uid`.
 
@@ -21,6 +22,7 @@ Toda rota de escrita responde `409` "Crie seu Domador primeiro." sem Domador. Fi
 - **`bring` sem `replace_uid`:** o Ecobeast entra na primeira vaga livre. Sem vaga, `409`.
 - **`bring` com `replace_uid`:** os dois trocam de lugar. O que estava na equipe vai para o Santuário, e o outro fica com a vaga dele. Um `replace_uid` que não esteja na equipe do Domador é `404`.
 - **`store`:** o Ecobeast vai para o Santuário, e a vaga dele fica livre. Se ele for o último da equipe, a rota recusa.
+- **`release`:** o Ecobeast é apagado, da equipe ou do Santuário ([05](05-release.md)). O último da equipe e quem está no time da Glória não saem.
 - HP, status, PP, Genes, Treino e apelido nunca mudam nessas rotas.
 
 Cada rota lê e grava em uma transação interativa, que começa travando a linha do Domador com um `update` que não muda nada (`coins + 0`). De dois pedidos ao mesmo tempo, o segundo espera o primeiro e lê a equipe já mudada, então a equipe nunca fica sem ninguém nem acima de 6. Só a transação não bastaria: os dois leriam a mesma equipe antes de qualquer escrita.

@@ -19,6 +19,8 @@ export const ALREADY_IN_TEAM = 'Esse Ecobeast já está na equipe.';
 export const ALREADY_STORED = 'Esse Ecobeast já está no Santuário.';
 export const TEAM_FULL = 'A equipe está cheia.';
 export const LAST_CREATURE = 'A equipe precisa de ao menos 1 Ecobeast.';
+export const IN_RANKED_TEAM =
+  'Esse Ecobeast está no time da Glória. Troque o time antes.';
 const TRANSACTION_TIMEOUT_MS = 20_000;
 
 type Tx = Prisma.TransactionClient;
@@ -125,6 +127,26 @@ export class TeamService {
       this.battles.delete(userId);
       await tx.playerLeagueRun.deleteMany({ where: { playerId: userId } });
       await tx.creatureInstance.update({ where: { uid }, data: TO_STORAGE });
+    });
+  }
+
+  async release(userId: string, uid: string): Promise<PlayerDto> {
+    return this.changeTeam(userId, async (tx, team) => {
+      const creature = await this.findCreature(tx, userId, uid);
+      const inParty = creature.location === 'party';
+      if (inParty && team.length === 1) {
+        throw new BadRequestException(LAST_CREATURE);
+      }
+      const ranked = await tx.rankedTeamSlot.count({
+        where: { creatureUid: uid },
+      });
+      if (ranked > 0) throw new BadRequestException(IN_RANKED_TEAM);
+
+      this.battles.delete(userId);
+      if (inParty) {
+        await tx.playerLeagueRun.deleteMany({ where: { playerId: userId } });
+      }
+      await tx.creatureInstance.delete({ where: { uid } });
     });
   }
 

@@ -24,6 +24,7 @@ import { CREATURE_NOT_FOUND } from '../player/player.service.js';
 import {
   BringToTeamBodyDto,
   INVALID_ORDER,
+  ReleaseBodyDto,
   SendToStorageBodyDto,
   StorageResponseDto,
   TeamOrderBodyDto,
@@ -31,6 +32,7 @@ import {
 import {
   ALREADY_IN_TEAM,
   ALREADY_STORED,
+  IN_RANKED_TEAM,
   LAST_CREATURE,
   NO_PLAYER,
   TEAM_FULL,
@@ -127,5 +129,29 @@ export class TeamController {
     @Body() body: SendToStorageBodyDto,
   ): Promise<PlayerResponseDto> {
     return { player: await this.team.store(userId, body.uid) };
+  }
+
+  @Post('team/release')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Soltar um Ecobeast',
+    description:
+      'Apaga o Ecobeast, da equipe ou do Santuário, sem volta. A vaga dele ' +
+      'na equipe fica livre, e o Bestiário não muda. A batalha aberta é ' +
+      'descartada, sem gravar nada dela.',
+  })
+  @ApiOkResponse({ type: PlayerResponseDto })
+  @ApiBadRequestResponse({
+    description: `Último da equipe: "${LAST_CREATURE}" No time da Glória: "${IN_RANKED_TEAM}"`,
+  })
+  @ApiNotFoundResponse({
+    description: `Inexistente ou de outro Domador: "${CREATURE_NOT_FOUND}"`,
+  })
+  @ApiConflictResponse({ description: NO_PLAYER_RESPONSE })
+  async release(
+    @CurrentUser() userId: string,
+    @Body() body: ReleaseBodyDto,
+  ): Promise<PlayerResponseDto> {
+    return { player: await this.team.release(userId, body.uid) };
   }
 }

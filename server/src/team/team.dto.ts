@@ -41,6 +41,15 @@ export class BringToTeamBodyDto {
   replace_uid?: string;
 }
 
+export class ReleaseBodyDto {
+  // Sem validação: um uid inválido é só um Ecobeast que não existe.
+  @ApiProperty({
+    description: 'O `uid` de um Ecobeast da equipe ou do Santuário.',
+    example: EXAMPLE_UID,
+  })
+  uid: string;
+}
+
 export class SendToStorageBodyDto {
   // Sem validação: um uid inválido é só um Ecobeast que não existe.
   @ApiProperty({

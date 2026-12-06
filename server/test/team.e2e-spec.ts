@@ -18,6 +18,8 @@ const ALREADY_IN_TEAM = 'Esse Ecobeast já está na equipe.';
 const ALREADY_STORED = 'Esse Ecobeast já está no Santuário.';
 const TEAM_FULL = 'A equipe está cheia.';
 const LAST_CREATURE = 'A equipe precisa de ao menos 1 Ecobeast.';
+const IN_RANKED_TEAM =
+  'Esse Ecobeast está no time da Glória. Troque o time antes.';
 
 interface Creature {
   uid: string;
@@ -66,6 +68,8 @@ describe('Equipe e Santuário (e2e)', () => {
         http().post('/v1/me/team/bring').set(auth).send(body),
       store: (body: object) =>
         http().post('/v1/me/team/store').set(auth).send(body),
+      release: (body: object) =>
+        http().post('/v1/me/team/release').set(auth).send(body),
       start: () =>
         http()
           .post('/v1/me/board-battle')
@@ -171,6 +175,7 @@ describe('Equipe e Santuário (e2e)', () => {
       ['order', (user: User) => user.order({ uids: [] })],
       ['bring', (user: User) => user.bring({ uid: randomUUID() })],
       ['store', (user: User) => user.store({ uid: randomUUID() })],
+      ['release', (user: User) => user.release({ uid: randomUUID() })],
     ])('%s dá 409', async (_name, call) => {
       const user = await newUser();
       const res = await call(user).expect(409);
@@ -540,6 +545,103 @@ describe('Equipe e Santuário (e2e)', () => {
     });
   });
 
+  describe('POST /v1/me/team/release', () => {
+    const exists = async (uid: string) =>
+      (await prisma.creatureInstance.count({ where: { uid } })) === 1;
+
+    it('solta um Ecobeast da equipe, e a vaga dele fica livre', async () => {
+      const user = await userWithStarter();
+      const first = await starterUid(user);
+      const second = await addCreature(user, party(2));
+      const third = await addCreature(user, party(3));
+
+      const res = await user.release({ uid: second }).expect(200);
+
+      const uids = (res.body.player.party as Creature[]).map(({ uid }) => uid);
+      expect(uids).toEqual([first, third]);
+      expect(await place(third)).toEqual({ location: 'party', partySlot: 3 });
+      expect(await exists(second)).toBe(false);
+    });
+
+    it('solta um Ecobeast do Santuário', async () => {
+      const user = await userWithStarter();
+      const stored = await addCreature(user, STORAGE);
+
+      await user.release({ uid: stored }).expect(200);
+
+      expect(await storageUids(user)).toEqual([]);
+      expect(await exists(stored)).toBe(false);
+    });
+
+    it('o último da equipe fica, mesmo com o Santuário cheio', async () => {
+      const user = await userWithStarter();
+      const first = await starterUid(user);
+      await addCreature(user, STORAGE);
+
+      const res = await user.release({ uid: first }).expect(400);
+
+      expect(res.body.message).toBe(LAST_CREATURE);
+      expect(await exists(first)).toBe(true);
+    });
+
+    it('quem está no time da Glória fica', async () => {
+      const user = await userWithStarter();
+      const second = await addCreature(user, party(2));
+      await prisma.rankedProfile.create({ data: { playerId: user.id } });
+      await prisma.rankedTeamSlot.create({
+        data: { playerId: user.id, slot: 1, creatureUid: second },
+      });
+
+      const res = await user.release({ uid: second }).expect(400);
+
+      expect(res.body.message).toBe(IN_RANKED_TEAM);
+      expect(await exists(second)).toBe(true);
+    });
+
+    it('um Ecobeast de outro Domador dá 404', async () => {
+      const owner = await userWithStarter();
+      const stored = await addCreature(owner, STORAGE);
+      const thief = await userWithStarter();
+
+      const res = await thief.release({ uid: stored }).expect(404);
+
+      expect(res.body.message).toBe(NOT_FOUND);
+      expect(await exists(stored)).toBe(true);
+    });
+
+    it('um uid malformado dá 404', async () => {
+      const user = await userWithStarter();
+      const res = await user.release({ uid: 'x' }).expect(404);
+      expect(res.body.message).toBe(NOT_FOUND);
+    });
+
+    it('o Bestiário continua com a espécie capturada', async () => {
+      const user = await userWithStarter();
+      const stored = await addCreature(user, STORAGE);
+      const codex = () =>
+        prisma.codexEntry.findMany({ where: { playerId: user.id } });
+      const before = await codex();
+
+      await user.release({ uid: stored }).expect(200);
+
+      expect(await codex()).toEqual(before);
+    });
+
+    it('dois pedidos ao mesmo tempo deixam 1 na equipe', async () => {
+      const user = await userWithStarter();
+      const first = await starterUid(user);
+      const second = await addCreature(user, party(2));
+
+      const answers = await Promise.all([
+        user.release({ uid: first }),
+        user.release({ uid: second }),
+      ]);
+
+      expect(answers.map((res) => res.status).sort()).toEqual([200, 400]);
+      expect(await teamUids(user)).toHaveLength(1);
+    });
+  });
+
   it('mover não muda HP, status, PP, Genes, Treino nem apelido', async () => {
     const user = await userWithStarter();
     const status = await prisma.statusCondition.findFirstOrThrow();
@@ -600,6 +702,25 @@ describe('Equipe e Santuário (e2e)', () => {
       await user.store({ uid: second }).expect(200);
 
       expect(hasBattle(user)).toBe(false);
+    });
+
+    it('some ao soltar', async () => {
+      const user = await userWithStarter();
+      const stored = await addCreature(user, STORAGE);
+      await user.start().expect(201);
+
+      await user.release({ uid: stored }).expect(200);
+
+      expect(hasBattle(user)).toBe(false);
+    });
+
+    it('fica quando soltar é recusado', async () => {
+      const user = await userWithStarter();
+      await user.start().expect(201);
+
+      await user.release({ uid: await starterUid(user) }).expect(400);
+
+      expect(hasBattle(user)).toBe(true);
     });
 
     it('fica quando o pedido é recusado', async () => {
