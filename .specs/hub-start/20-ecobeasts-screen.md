@@ -21,6 +21,7 @@ A tela de hoje (`screens/team/team_screen.gd`) mostra os 6 da equipe em linhas n
 | O selo do papel entra já | "eu quero com o selo agora", o que pediu a [creature-roles/02](../creature-roles/02-role-in-catalog.md) antes desta fase |
 | O papel no catálogo e a tela em duas fases | Escolheu o caminho A: o banco primeiro, depois a tela |
 | A prévia segue como está | "Pode seguir" |
+| O cartão mostra o XP, de forma discreta | "Eu quero também exibir na lista o exp de forma discreta", com o pedido de melhorar a lista vendo referências; aprovou a prévia do cartão novo |
 
 ## Escolhas de Claude (_a revisar_)
 
@@ -63,17 +64,17 @@ A tela de hoje (`screens/team/team_screen.gd`) mostra os 6 da equipe em linhas n
 - **RF-15:** os 6 cartões têm 656 × 108, a 12 px um do outro, com cantos de 26, o contorno `HUD_NAVY_DEEP` e o degrau escuro embaixo.
 - **RF-16:** o fundo de cada cartão é um degradê da cor do primeiro Elemento (a cerca de 45%) para `HUD_NAVY`.
 - **RF-17:** cada cartão mostra:
-  - o rosto num disco de 90 px com o aro `HUD_BLUE`, e o selo do nível da Home no canto;
-  - o nome, em Nunito Black 32;
+  - o rosto num disco de 90 px, e o selo do nível da Home no canto. O aro do disco é o XP: o trilho `HUD_BLUE_DISC` e um arco `XP_LINE` que enche no sentido horário, a partir do alto, até o próximo nível (`xp_ratio`). No nível máximo, o aro fica todo em `HUD_GOLD`. O número do XP fica só no detalhe;
+  - o nome, em Nunito Black 30;
   - as 5 estrelas, com as da faixa dos Genes em dourado e as outras apagadas;
-  - os ícones dos Elementos, de 32 px;
-  - a barra de HP fina, do verde ao laranja e ao vermelho, como a de hoje;
-  - na direita, o selo do papel, uma pílula escura com o ícone e o nome da família (Guardião, Suporte, Controlador, Atacante ou Lutador).
-- **RF-18:** o cartão do Ecobeast que está no destaque ganha a borda e o brilho `HUD_BLUE_BRIGHT`. O líder (o primeiro de pé) ganha "LÍDER" em dourado no canto de cima à direita.
+  - os ícones dos Elementos, de 30 px;
+  - a barra de HP fina, do verde ao laranja e ao vermelho, como a de hoje, com "atual/máximo" em `HUD_DIM` no fim, numa largura fixa, para as barras terminarem juntas;
+  - na direita, o selo do papel: um medalhão redondo com o ícone e o aro na cor da família (`ROLE_COLORS`), com o nome dela embaixo, na mesma cor (Guardião, Suporte, Controlador, Atacante ou Lutador).
+- **RF-18:** o cartão do Ecobeast que está no destaque ganha a borda e o brilho `HUD_BLUE_BRIGHT`. O líder (o primeiro de pé) ganha a etiqueta "LÍDER", dourada, ao lado do nome.
 - **RF-19:** o estado (envenenado, desmaiado e os outros) continua aparecendo como hoje, numa pílula ao lado das estrelas.
 - **RF-20:** tocar num cartão passa aquele Ecobeast para o destaque. O painel de ações (`CreatureActionsPanel`) sai desta tela.
 - **RF-21:** segurar e arrastar muda a ordem, como hoje. O destaque continua no mesmo Ecobeast depois de mudar a ordem.
-- **RF-22:** uma vaga vazia é um cartão tracejado com "+ Vaga livre", e tocar nela abre o Santuário.
+- **RF-22:** uma vaga vazia é um cartão tracejado, com um disco tracejado com "+" no lugar do rosto, "Vaga livre" e "Toque para trazer do Santuário". Tocar nela abre o Santuário.
 
 ### O rodapé
 
@@ -107,6 +108,7 @@ A tela de hoje (`screens/team/team_screen.gd`) mostra os 6 da equipe em linhas n
 - O "▲", o "▼" e o "♥" são desenhados por código, porque a Nunito não tem esses sinais; o "›" vem da fonte.
 - O Voltar e os botões do rodapé usam o `HudStyleBox` (o contorno `HUD_NAVY_DEEP`, o aro `HUD_BLUE` e o miolo `HUD_BLUE_DISC`), com o ícone e o nome juntos no meio; o Santuário usa o ícone da casa, como o "Guardar", e o Bestiário o de sempre (`codex.svg`).
 - O "Guardar" com um Ecobeast só na equipe mostra o aviso "A equipe precisa de ao menos 1 Ecobeast." embaixo da lista, no lugar do painel de ações, que saiu.
+- **O cartão revisto** (depois da primeira versão, a pedido do dono, com as referências de listas de coleção: a imagem forte na esquerda, os mesmos dados no mesmo lugar em todo cartão e o progresso em volta do retrato): o aro do rosto virou o XP, a barra de HP ganhou os números, a pílula larga do papel virou o medalhão (a barra de HP ficou mais comprida), o "LÍDER" virou a etiqueta ao lado do nome, o cartão ganhou um brilho leve no alto e a vaga livre ganhou o disco "+" e a linha de ajuda. As estrelas e os Elementos se ajustam à altura do cartão (`TeamRow._layout`).
 - A aba da barra ganhou a chave `push` em `HubScreen.TABS`: com ela, o botão faz `Router.push` em vez de trocar a página. A Loja, o Refúgio e a Mochila continuam com o `in_tab`.
 
 ## Arquivos
