@@ -38,7 +38,8 @@ Do dono, em 2026-12-05:
 | --- | --- |
 | O tempo segue o relógio do mundo e é igual para todos | Escolheu "segue o relógio do mundo" entre um tempo por mapa, seguir o relógio e um por mapa que pode virar |
 | A mudança é bem sutil, nunca do nada | "deve ser algo bem sutil a mudança, não pode simplesmente mudar do nada" |
-| Cada tempo dura de 5 a 20 minutos reais | Pediu mais que os 3 a 6 minutos propostos |
+| Cada tempo dura de 5 a 20 minutos reais | Pediu mais que os 3 a 6 minutos propostos, e manteve na [06](06-weather-balance.md): "Mantenha a duração de 5 a 20" |
+| O Limpo é o tempo mais comum, em uns 40% do tempo, com os outros mais equilibrados entre si | "o limpo vai ser o mais comum (...) e vira e mexe vai ter mudanças de clima", na [06](06-weather-balance.md) |
 | Na luta, o tempo fica preso desde o começo | Escolheu entre preso e mudando durante a luta |
 | O tempo só vale nas lutas de Explorar: Arenas, Liga e Glória ficam sem tempo | "O tempo só vai valer nas lutas de explorar" |
 | O tempo sai de uma conta sobre a hora, como o relógio, sem banco nem agendador | Escolheu entre a conta e uma agenda gravada no banco |
@@ -89,5 +90,6 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | 3 | [03-falling-weather](03-falling-weather.md) | A chuva com as gotas, a tempestade com o relâmpago, a neve, a ventania e a tempestade de areia | concluída (aprovada pelo dono em 2026-12-05) |
 | 4 | [04-battle-weather](04-battle-weather.md) | O tempo preso na luta de Explorar, o +5% no dano, o desenho leve no tabuleiro e o selo | concluída (aprovada pelo dono em 2026-12-05) |
 | 5 | [05-weather-sounds](05-weather-sounds.md) | O som de fundo de cada tempo, misturado como o desenho, e o trovão depois do relâmpago | concluída (falta o dono conferir no jogo) |
+| 6 | [06-weather-balance](06-weather-balance.md) | O Limpo mais comum, e o Ensolarado, a Neblina, a Ventania e a Tempestade mais perto da Chuva e do Nublado | concluída (falta o dono conferir no jogo) |
 
 O desenho que as fases compartilham está no [architecture.md](architecture.md). As specs de cada fase são escritas quando a fase começa.

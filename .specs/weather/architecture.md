@@ -24,7 +24,7 @@ Três tabelas novas no schema `ecobeasts`, servidas no `GET /v1/catalog` como as
 | `min_seconds` | int | ≥ 120; a menor duração no mundo |
 | `max_seconds` | int | ≥ `min_seconds`; a maior duração no mundo |
 
-Conteúdo inicial:
+Conteúdo, com as durações da [06](06-weather-balance.md), _a revisar_:
 
 | id | slug | name | Elemento | bonus | à noite | duração |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -32,10 +32,10 @@ Conteúdo inicial:
 | 2 | `cloudy` | Nublado | — | 0 | — | 300–1200 |
 | 3 | `sunny` | Ensolarado | Fogo | 5 | 1 | 300–1200 |
 | 4 | `rain` | Chuva | Água | 5 | — | 300–1200 |
-| 5 | `storm` | Tempestade | Volt | 5 | — | 300–900 |
+| 5 | `storm` | Tempestade | Volt | 5 | — | 300–1200 |
 | 6 | `snow` | Neve | Gelo | 5 | — | — |
-| 7 | `fog` | Neblina | Sombra | 5 | — | 300–900 |
-| 8 | `gale` | Ventania | Vento | 5 | — | 300–900 |
+| 7 | `fog` | Neblina | Sombra | 5 | — | 300–1200 |
+| 8 | `gale` | Ventania | Vento | 5 | — | 300–1200 |
 | 9 | `sandstorm` | Tempestade de areia | Terra | 5 | — | — |
 
 A Neve e a Tempestade de areia só aparecem pela tradução do bioma. A duração delas não é usada, mas fica preenchida com 300–1200 para passar no `CHECK`. "À noite" vale quando a parte do dia é a `night` (id 4 de `day_phases`).
@@ -48,19 +48,19 @@ A Neve e a Tempestade de areia só aparecem pela tradução do bioma. A duraçã
 | `to_weather_id` | int | FK `weathers`; parte da PK; diferente de `from_weather_id` |
 | `weight` | int | ≥ 1 |
 
-Conteúdo inicial, _a revisar_:
+Conteúdo, da [06](06-weather-balance.md), _a revisar_:
 
 ```
-Limpo      → Nublado 40 · Ensolarado 35 · Ventania 15 · Neblina 10
-Nublado    → Limpo 35 · Chuva 40 · Neblina 15 · Ventania 10
+Limpo      → Ensolarado 27 · Neblina 26 · Ventania 26 · Nublado 21
+Nublado    → Limpo 50 · Chuva 46 · Neblina 2 · Ventania 2
 Ensolarado → Limpo 100
-Chuva      → Nublado 70 · Tempestade 30
-Tempestade → Chuva 100
-Neblina    → Limpo 50 · Nublado 50
-Ventania   → Limpo 60 · Nublado 40
+Chuva      → Tempestade 55 · Nublado 45
+Tempestade → Nublado 70 · Chuva 30
+Neblina    → Limpo 95 · Nublado 5
+Ventania   → Limpo 95 · Nublado 5
 ```
 
-A Tempestade só vem da Chuva, e a Chuva só vem do Nublado. Por isso a chuva nunca começa com o céu limpo.
+A Tempestade só vem da Chuva, e a Chuva só vem do Nublado ou de volta da Tempestade. Por isso a chuva nunca começa com o céu limpo. No longo prazo, o Limpo fica no ar uns 40% do tempo (as porcentagens estão no RF-03 da 06).
 
 **`weather_biome_variants`**: a tradução pelo bioma.
 
