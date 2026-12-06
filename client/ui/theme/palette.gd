@@ -128,6 +128,31 @@ const HUD_BLUE_BRIGHT := Color("#1B7AFF")
 const HUD_ICE := Color("#E2EEFF")
 const HUD_GEAR := Color("#599EFF")
 const HUD_COIN_FILL := Color("#000A12E6")
+## A tela Ecobeasts na HUD azul (.specs/hub-start/20-ecobeasts-screen.md).
+const HUD_SHOWCASE := Color("#0B3A78")
+const HUD_TRACK := Color("#000A1A")
+const HUD_STAR_OFF := Color("#2B3B55")
+const HUD_UP := Color("#5BDD7A")
+const HUD_DOWN := Color("#FF6B6B")
+const HUD_BOND := Color("#FF6FA3")
+const HUD_DIM := Color("#9DB4D6")
+const HUD_GLOW_ALPHA := 0.55
+## A cor do selo de cada família de papel (creature-roles), pelo slug.
+const ROLE_COLORS: Dictionary[String, Color] = {
+	"guardian": Color("#A9C8FF"),
+	"support": Color("#6EE08A"),
+	"controller": Color("#B28CFF"),
+	"attacker": Color("#FF9A4D"),
+	"fighter": Color("#FF6B5B"),
+}
+## Quantas das 5 estrelas cada faixa dos Genes acende, pelo slug.
+const GENE_RANK_STARS: Dictionary[String, int] = {
+	"common": 1,
+	"uncommon": 2,
+	"rare": 3,
+	"epic": 4,
+	"exceptional": 5,
+}
 ## O botão de ação desligado nas abas do Hub (hub-start/14).
 const HUD_DISABLED := Color("#A39A91")
 

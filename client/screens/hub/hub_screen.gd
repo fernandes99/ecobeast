@@ -13,12 +13,13 @@ const SHOP := &"shop"
 const BAG := &"bag"
 ## As abas, da esquerda para a direita; o id é a tela do Router mostrada na aba. A aba
 ## `sheet` é uma folha por cima da Home, que fica atrás sem o topo e a equipe, e desce
-## até o painel da barra, sem o filete (16-figma-shop.md).
+## até o painel da barra, sem o filete (16-figma-shop.md). A aba `push` não troca a página:
+## abre a tela por cima do Hub, com o Voltar, e a Home continua marcada (20-ecobeasts-screen.md).
 const TABS: Array[Dictionary] = [
 	{"id": SHOP, "title": "Loja", "icon": "tab_shop", "sheet": true},
 	{"id": &"heal_station", "title": "Refúgio", "icon": "tab_refuge"},
 	{"id": HOME, "title": "Home", "icon": "tab_home"},
-	{"id": &"team", "title": "Ecobeasts", "icon": "tab_team"},
+	{"id": &"team", "title": "Ecobeasts", "icon": "tab_team", "push": true},
 	{"id": BAG, "title": "Mochila", "icon": "tab_bag"},
 ]
 
@@ -237,7 +238,10 @@ func _make_tab(tab: Dictionary) -> Button:
 	icon.pivot_offset = icon.size / 2.0
 	button.add_child(icon)
 	button.resized.connect(func() -> void: icon.position = (button.size - icon.size) / 2.0)
-	button.pressed.connect(_select.bind(tab["id"]))
+	if tab.get("push", false):
+		button.pressed.connect(Router.push.bind(tab["id"]))
+	else:
+		button.pressed.connect(_select.bind(tab["id"]))
 	_tab_buttons[tab["id"]] = button
 	return button
 
