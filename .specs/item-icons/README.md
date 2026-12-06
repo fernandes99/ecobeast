@@ -15,7 +15,8 @@ Os 6 ícones de antes (`client/assets/items/<slug>.png`) eram pinturas de 256×2
 | Tela | 32×32 px, PNG com fundo transparente | O tamanho do pacote; dá detalhe para um frasco ou uma esfera sem virar ilustração |
 | Estilo | Pixel art, sem suavização, contorno escuro de 1 px | Combina com o resto do jogo (mapa, Ecobeasts, construções) |
 | Ocupação | O objeto entre 24 e 30 px de altura, centrado na largura, com 1 a 2 px livres embaixo | Itens de alturas parecidas pesam igual na lista |
-| Na tela | Só em múltiplos inteiros de 32: 32, 64, 96 (o padrão do `ItemIcon`) ou 128, com o filtro mais próximo (`TEXTURE_FILTER_NEAREST`) | Pixel art em escala quebrada fica com pixels de tamanhos diferentes |
+| Pixel | Todos com o pixel do mesmo tamanho: nada de ícone menor dobrado; um de 16×16 passa pelo `scale2x.py` ([03](03-same-pixel.md)) | Lado a lado, um pixel maior parece outro estilo |
+| Na tela | 128 px, o padrão do `ItemIcon` (64 nas listas, 160 no detalhe), com o filtro mais próximo (`TEXTURE_FILTER_NEAREST`); o `PixelArtRect` põe cada pixel da arte num número inteiro de pixels reais ([03](03-same-pixel.md)) | Pixel art em escala quebrada fica com pixels de tamanhos diferentes |
 
 ## Decisões
 
@@ -33,3 +34,4 @@ Os 6 ícones de antes (`client/assets/items/<slug>.png`) eram pinturas de 256×2
 | --- | --- | --- | --- |
 | 1 | [01-tonics-balm](01-tonics-balm.md) | O padrão no `ItemIcon` e os ícones novos dos Tônicos e do Bálsamo Puro | concluída (aprovada pelo dono em 2026-12-05) |
 | 2 | [02-spheres](02-spheres.md) | As 3 Esferas em pixel art de 32×32 | concluída (aprovada pelo dono em 2026-12-05) |
+| 3 | [03-same-pixel](03-same-pixel.md) | Os itens de missão pelo Scale2x, as Esferas sem semitransparência e o `ItemIcon` em 128 | concluída (falta o dono conferir no jogo) |

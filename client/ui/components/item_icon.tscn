@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://cn4qwl5tivuo8" path="res://ui/components/pixel_art_rect.gd" id="2_pixel"]
 
 [node name="ItemIcon" type="Control"]
-custom_minimum_size = Vector2(96, 96)
+custom_minimum_size = Vector2(128, 128)
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
@@ -21,7 +21,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_pixel")
-side = 96.0
+side = 128.0
 
 [node name="Initial" type="Label" parent="."]
 unique_name_in_owner = true

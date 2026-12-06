@@ -18,7 +18,7 @@ Escolhas de Claude (_a revisar_):
 | A categoria nova **Missão** (`item_categories` 3, `quest`) | A Mochila já separa os itens por categoria, com o título de cada uma |
 | Um item de missão não tem efeito (`capture_bonus` e `heal_amount` vazios, `cures_status` falso): a Mochila e a luta não mostram o Usar, e a rota de usar já responde "Esse item não pode ser usado agora." | É o que a Mochila e a luta já fazem com um item sem efeito |
 | `items.price` aceita vazio: sem preço, o item não está à venda. A Loja não mostra o item, e a compra responde 409 "Esse item não está à venda." | Um item de missão comprado na Loja tiraria a graça do "Encontre X item"; a coluna nula diz isso sem uma regra presa à categoria |
-| Os ícones são os de 16×16 da folha ampliados 2 vezes (pixel por pixel) para 32×32, sem outra edição | Ficam no padrão da [item-icons](../item-icons/): 32×32, com o objeto de 24 a 28 px de altura |
+| Os ícones são os de 16×16 da folha ampliados 2 vezes (pixel por pixel) para 32×32, sem outra edição; depois, pelo Scale2x ([item-icons 03](../item-icons/03-same-pixel.md)) | Ficam no padrão da [item-icons](../item-icons/): 32×32, com o objeto de 24 a 28 px de altura |
 | Os 10 itens são coisas do mundo das ilhas que um NPC perderia, pediria ou guardaria, sem marca de nenhum lugar ou pessoa | O dono escreve as missões; os itens só precisam servir para várias histórias |
 
 ## Os itens

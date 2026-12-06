@@ -5,7 +5,7 @@ const SPRITE_PATH := "res://assets/items/%s.png"
 const INITIAL_SCALE := 0.45
 const PIXEL_ART_MAX_WIDTH := 64
 
-@export var icon_size: int = 96
+@export var icon_size: int = 128
 
 var _item: Item = null
 var _fill_color := Color.TRANSPARENT
