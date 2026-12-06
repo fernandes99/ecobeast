@@ -18,7 +18,7 @@ const OPENING_FADE_IN := 2.0
 const MENU_TRACKS: PackedStringArray = ["hub_1", "hub_2"]
 const MENU_SCREENS: Array[StringName] = [
 	&"hub", &"shop", &"team", &"storage", &"bag", &"codex", &"creature_details", &"profile",
-	&"settings", &"appearance", &"starter_select", &"league", &"ranked", &"heal_station",
+	&"settings", &"appearance", &"starter_select", &"ranked", &"heal_station",
 	&"archipelago", &"travel", &"explore_menu", &"placeholder",
 ]
 

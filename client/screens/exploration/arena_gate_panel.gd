@@ -3,7 +3,8 @@ extends Control
 
 ## A placa da porta de uma Arena (arenas-league/02): o símbolo, a regra da casa, a
 ## avaliação com a equipe de agora e quem passa do nível máximo, antes de entrar.
-## Na Liga (arenas-league/04): as insígnias, a luta da vez e a avaliação contra o Campeão.
+## Na Liga (arenas-league/04): as insígnias, a luta da vez, a avaliação contra o Campeão e,
+## com uma tentativa aberta, o Desistir (.specs/hub-start/29-explore-hub.md).
 
 signal entered
 signal closed
@@ -17,6 +18,7 @@ const LOCKED_TEXT := "Essa Arena ainda está trancada."
 const LEAGUE_LOCKED_TEXT := "A Liga ainda está trancada."
 const LEAGUE_NOT_READY_TEXT := "A Liga ainda não foi montada."
 const LEAGUE_RULE_TEXT := "4 Guardiões e o Campeão, 5 lutas seguidas sem cura"
+const ABANDON_TEXT := "Desistir"
 const BLOCKER_TEXT := "%s (nível %d) passa do máximo"
 
 var gate: Dictionary = {}
@@ -90,6 +92,12 @@ func show_gate(data: Dictionary) -> void:
 	back.theme_type_variation = &"OutlineButton"
 	back.pressed.connect(close_panel)
 	buttons.add_child(back)
+	if is_league(data) and data.get("run") is Dictionary:
+		var quit := Button.new()
+		quit.text = ABANDON_TEXT
+		quit.theme_type_variation = &"DangerButton"
+		quit.pressed.connect(_abandon)
+		buttons.add_child(quit)
 	_enter = Button.new()
 	_enter.text = "Entrar"
 	_enter.disabled = not can_enter(data)
@@ -163,6 +171,18 @@ static func rule_lines(data: Dictionary) -> Array[String]:
 	if cap != null:
 		lines.append("Nível máximo: %d" % int(cap))
 	return lines
+
+
+func _abandon() -> void:
+	if not await LeagueGuard.ask(self, LeagueGuard.ABANDON_TEXT, ABANDON_TEXT):
+		return
+	var result: Result = await Session.abandon_league()
+	if not result.ok:
+		return
+	Session.league_run = 0
+	var next := gate.duplicate()
+	next.erase("run")
+	show_gate(next)
 
 
 func _on_enter() -> void:
