@@ -153,6 +153,8 @@ func begin(island: HubIsland, tamer: TamerSprite) -> void:
 	_island = island
 	_tamer = tamer
 	_island.starter_reached.connect(_on_starter_reached)
+	_island.set_clear_sky(true)
+	_island.walk_locked = true
 	Music.play_opening()
 	if Session.player.has_name():
 		_show_starters()
@@ -248,6 +250,7 @@ func _show_starters() -> void:
 		_finish()
 		return
 	_step = Step.CHOOSING
+	_island.walk_locked = false
 	focus_changed.emit()
 	_island.show_starters(GameData.get_starters())
 	_hint.show()
@@ -284,5 +287,7 @@ func _on_greeting_tapped() -> void:
 
 
 func _finish() -> void:
+	_island.walk_locked = false
+	_island.set_clear_sky(false)
 	Music.fade_out(MUSIC_FADE)
 	finished.emit()

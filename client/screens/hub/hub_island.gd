@@ -120,6 +120,8 @@ var _camera := Vector2.INF
 var _press := Vector2.INF
 ## Onde o Domador fica na tela, no espaço desta ilha; sem valor, o meio dela.
 var _focus := Vector2.INF
+## Na chegada, o toque não anda o Domador até os iniciais aparecerem.
+var walk_locked := false
 
 
 func _ready() -> void:
@@ -284,6 +286,9 @@ func handle_touch(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button == null or button.button_index != MOUSE_BUTTON_LEFT:
 		return
+	if walk_locked:
+		_press = Vector2.INF
+		return
 	var point := get_global_transform_with_canvas().affine_inverse() * button.global_position
 	if button.pressed:
 		_press = point
@@ -317,6 +322,13 @@ func set_zoom(value: float) -> void:
 	else:
 		_view.story_zoom = value
 	_follow_camera(0.0, false)
+
+
+## Céu limpo na chegada; ao soltar, o tempo do mundo volta aos poucos.
+func set_clear_sky(on: bool) -> void:
+	_weather.clear_sky = on
+	if on:
+		_weather.snap()
 
 
 func zoom() -> float:

@@ -169,7 +169,7 @@ BuildingNames e a UI
 - Com todos os ingredientes em 0, o `WeatherLayer` fica `visible = false`.
 - O shader só mistura por cima, sem ler a tela, porque o `DayLightLayer` lê a tela e precisa vir depois.
 - O ruído usa um hash sem seno: o seno de números grandes perde precisão na placa de vídeo e desenha as nuvens em blocos.
-- **Na Home:** as mesmas camadas por cima da ilha, traduzidas pela Planície.
+- **Na Home:** as mesmas camadas por cima da ilha, traduzidas pela Planície. Na chegada do Hub o céu fica limpo (`clear_sky`, hub-start/07 RF-07a).
 - **Na luta:** as mesmas camadas por cima do tabuleiro, antes do filtro da hora e da UI do tabuleiro, com os ingredientes pela metade e sem a névoa grossa (`fog` no máximo 0,3). A barra de HP, os chips e os números de dano ficam por cima, como na noite.
 
 ## A luta

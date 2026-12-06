@@ -73,17 +73,17 @@ func random_spot(center: Vector2) -> Vector2:
 
 func face_toward(direction: Vector2) -> void:
 	var sine := direction.normalized().y
-	if sine > STRAIGHT_SINE:
-		_row = FRONT_ROW
-	elif sine > DIAGONAL_SINE:
-		_row = LOWER_ROW
-	elif sine > -DIAGONAL_SINE:
-		_row = SIDE_ROW
-	elif sine > -STRAIGHT_SINE:
-		_row = UPPER_ROW
-	else:
-		_row = BACK_ROW
 	flip_h = direction.x < 0.0
+	if sine > STRAIGHT_SINE:
+		turn_to_row(FRONT_ROW)
+	elif sine > DIAGONAL_SINE:
+		turn_to_row(LOWER_ROW)
+	elif sine > -DIAGONAL_SINE:
+		turn_to_row(SIDE_ROW)
+	elif sine > -STRAIGHT_SINE:
+		turn_to_row(UPPER_ROW)
+	else:
+		turn_to_row(BACK_ROW)
 
 
 func _play_still() -> void:

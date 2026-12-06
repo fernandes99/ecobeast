@@ -36,6 +36,8 @@ A ilha da foto estava escurecida por um erro da fase 6: com a fileira da equipe 
 - **RF-05:** Na criação, a câmera fica no zoom 6, com o Domador no meio da parte de cima, livre do painel. O painel ganha o título "Crie o seu Domador", e o botão Girar, por cima da ilha, vira o Domador nas 8 direções, como na tela Aparência.
 - **RF-06:** Depois do "Pronto", a câmera volta suave ao zoom 3 e os iniciais aparecem, como na fase 6.
 - **RF-07:** Durante toda a chegada, a sombra da Home fica desligada, e a ilha aparece com a luz normal.
+- **RF-07a:** Durante toda a chegada, o céu fica limpo, sem o tempo do mundo (nem chuva, nem nuvens, nem neblina) (`WeatherLayer.clear_sky`, pelo `HubIsland.set_clear_sky`). No fim dela, o tempo do mundo volta aos poucos. Mudou depois da iniciativa weather: a abertura é a primeira cena do jogo e não deve abrir com tempestade.
+- **RF-07b:** Da abertura até os iniciais aparecerem, tocar na ilha não anda o Domador (`HubIsland.walk_locked`). Na escolha, o toque volta a valer.
 
 **A música**
 
@@ -53,6 +55,8 @@ A ilha da foto estava escurecida por um erro da fase 6: com a fileira da equipe 
 - [ ] O Pular leva à criação.
 - [ ] A música toca baixinha e some no fim da chegada.
 - [x] A ilha não fica escurecida na chegada.
+- [ ] O céu fica limpo na chegada, com o tempo do mundo voltando no fim dela.
+- [ ] Tocar na ilha não anda o Domador antes de os iniciais aparecerem.
 - [x] O jogo sem janela abre sem erro de script.
 
 ## Verificação

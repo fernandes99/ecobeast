@@ -35,6 +35,8 @@ var strength_scale := 1.0
 var fog_cap := 1.0
 ## O tempo fixo no lugar do relógio do mundo (a luta guarda o do começo); 0 segue o mundo.
 var fixed_weather_id := 0
+## Céu limpo, sem seguir o mundo (a chegada do Hub).
+var clear_sky := false
 ## O clarão do relâmpago, que quem usa a camada põe depois do DayLightLayer.
 var flash := ColorRect.new()
 ## Quanto passa de cada borda do pai, como o `DayLightLayer.margin`.
@@ -125,6 +127,8 @@ static func recipe(blend: Array[Dictionary]) -> Dictionary[StringName, float]:
 
 
 func _blend() -> Array[Dictionary]:
+	if clear_sky:
+		return []
 	if fixed_weather_id > 0:
 		return [{"id": fixed_weather_id, "strength": 1.0}]
 	return WorldWeather.shown_blend(biome)

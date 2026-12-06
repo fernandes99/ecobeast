@@ -112,8 +112,14 @@ func face_row(row: int, mirrored: bool) -> void:
 
 
 func face(neighbor: Vector2i) -> void:
-	_row = NEIGHBOR_ROWS[neighbor]
 	flip_h = LEFT_NEIGHBORS.has(neighbor)
+	turn_to_row(NEIGHBOR_ROWS[neighbor])
+
+
+# As camadas só copiam o espelho quando o quadro muda; virar sem trocar de linha não muda.
+func turn_to_row(row: int) -> void:
+	super(row)
+	_sync_layers()
 
 
 func play_idle() -> void:

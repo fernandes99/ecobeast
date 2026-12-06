@@ -10,6 +10,7 @@ const UPPER_ROW := 3
 const BACK_ROW := 4
 
 var _row := FRONT_ROW
+var _sheet := ""
 
 
 func _init() -> void:
@@ -43,7 +44,25 @@ func _fit_offset() -> void:
 
 
 func play_sheet(sheet: String) -> void:
+	_sheet = sheet
 	play(_animation_name(sheet, _row))
+
+
+## Vira para outra linha da folha sem recomeçar o ciclo: quem corre continua o passo.
+func turn_to_row(row: int) -> void:
+	_row = row
+	if _sheet.is_empty() or sprite_frames == null:
+		return
+	var clip := _animation_name(_sheet, row)
+	if clip == animation or not sprite_frames.has_animation(clip):
+		return
+	var at := frame
+	var progress := frame_progress
+	if is_playing():
+		play(clip)
+	else:
+		animation = clip
+	set_frame_and_progress(at, progress)
 
 
 func _add_sheet(sheet: String, path: String, cycle_seconds: float) -> void:

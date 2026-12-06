@@ -1258,22 +1258,24 @@ func _on_cell_tapped(cell: Vector2i) -> void:
 		_cancel_skill()
 	if cell == _here():
 		return
-	if cell == _origin:
-		_board.snap(_actor_key(), _origin)
-		_moved = false
-		_light_reach()
-	elif _reach.has(cell):
+	if cell == _origin or _reach.has(cell):
 		_step_to(cell)
 
 
+## Anda de onde o Ecobeast está; o servidor ainda recebe só a origem e o destino.
 func _step_to(cell: Vector2i) -> void:
 	_walking = true
 	_board.light([], Color.TRANSPARENT)
-	_board.snap(_actor_key(), _origin)
 	var path: Array[Vector2i] = []
-	path.assign(_reach[cell])
+	if _moved:
+		var blocked := _view.occupied_cells()
+		blocked.erase(_origin)
+		path.assign(BoardGeometry.reachable(_view.board_cells, blocked, _here(), _view.board_cells.size()).get(cell, []))
+	if path.is_empty():
+		_board.snap(_actor_key(), _origin)
+		path.assign(_reach.get(cell, []))
 	await _board.walk(_actor_key(), path)
-	_moved = true
+	_moved = cell != _origin
 	_destination = cell
 	_walking = false
 	_light_reach()

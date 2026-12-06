@@ -135,8 +135,8 @@ func face_toward(direction: Vector2) -> void:
 
 
 func _sync_look() -> void:
-	_look._row = _row
 	_look.flip_h = flip_h
+	_look.turn_to_row(_row)
 
 
 ## Com `map` nulo (o editor), ele fica parado.
