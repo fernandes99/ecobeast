@@ -40,7 +40,7 @@ As cores novas ficam no `UiPalette`, ao lado das da fase 15, que a Loja e o Ref�
   - O céu, as nuvens e a ilha continuam.
   - A ilha fica desfocada em cima e embaixo (o desfoque de 9,5 px do Figma), sumindo até a 47% da altura da tela e voltando inteiro no pé.
   - Um degradê `#000F24` desce do alto: a 95% até 100 px, sumindo em 412 px.
-  - Outro, `#00214C`, sobe do pé: de 0 a 90% nos 259 px de baixo, já cheio a 42% dele.
+  - Outro sobe do pé: hoje `#000F24`, de 0 a 95% em 330 px, pela [27-tab-bar-gradient](27-tab-bar-gradient.md).
   - A ilha ganha um pé de 8 linhas largas embaixo (de r = 4 a 11), que passa do pé da tela, para o céu não aparecer embaixo. A câmera continua centrando a ilha de antes (as 7 primeiras linhas) e só desce pelo pé seguindo o Domador, sem a ponta subir da borda de baixo da tela. O Domador anda só até a linha 5, a última acima da equipe.
 - **RF-02 (o topo):**
   - O avatar tem 118 px, a 48 px da esquerda e 38 px do alto (mais a área segura): o aro `HUD_BLUE` com o contorno `HUD_NAVY` de 2 px e o miolo `HUD_NAVY` de 104 px, com o busto do Domador recortado dentro.
@@ -59,7 +59,7 @@ As cores novas ficam no `UiPalette`, ao lado das da fase 15, que a Loja e o Ref�
   - São dois discos de 118 px a 23 px um do outro, com a borda direita a 48 px da direita da tela e o meio alinhado com a linha de baixo da equipe.
   - Cada disco tem o contorno `HUD_NAVY_DEEP` de 4 px, o aro `HUD_BLUE_DISC` e o miolo `HUD_NAVY_DEEP` de 108 px. O Explorar tem o mapa e a Batalha as espadas, sem nome.
   - Eles só aparecem na Home, como antes.
-- **RF-06 (a barra de abas):**
+- **RF-06 (a barra de abas):** o painel e o fundo da aba aberta saíram na [27-tab-bar-gradient](27-tab-bar-gradient.md). (o painel e o fundo da aba aberta saíram na [27-tab-bar-gradient](27-tab-bar-gradient.md))
   - O painel tem 144 px de altura, cantos de 24, a 24 px das bordas e do pé (mais a área segura), na cor `HUD_BLUE_DISC` a 58%. Sem filete.
   - Os ícones têm 96 px e ficam sem nome. A aba aberta ganha o fundo `HUD_BLUE` a 45% e o ícone um pouco maior.
   - Na Home, a ilha passa por trás da barra. Nas outras abas, a página termina acima do painel, e o fundo da barra é `HUD_NAVY_DEEP`.

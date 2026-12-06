@@ -125,7 +125,7 @@ anchor_left = 1.0
 anchor_right = 1.0
 grow_horizontal = 0
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 28
 
 [node name="CreatureTap" type="PanelContainer" parent="Pages/HomePage/SafeArea/Padding/Column/Stage"]
 unique_name_in_owner = true

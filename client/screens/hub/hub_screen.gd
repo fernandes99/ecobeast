@@ -22,21 +22,15 @@ const TABS: Array[Dictionary] = [
 	{"id": BAG, "title": "Mochila", "icon": "tab_bag"},
 ]
 
-## A barra de abas azul (18-blue-hud.md): só o painel translúcido de cantos redondos com
-## os ícones do atlas, sem nome, e a aba aberta com o fundo azul e o ícone maior. Na Home,
-## a ilha passa por trás dela; nas outras abas, o fundo é o azul mais escuro.
+## A barra de abas (27-tab-bar-gradient.md): só os ícones do atlas, sem nome nem fundo, sobre
+## o degradê escuro do pé, com o da Home um pouco maior.
 const PANEL_HEIGHT := 144
 const PANEL_SIDE := 24
 const PANEL_BOTTOM := 24
 const BAR_HEIGHT := PANEL_HEIGHT + PANEL_BOTTOM
-const PANEL_ALPHA := 0.58
-const TAB_ON_ALPHA := 0.45
-const PANEL_RADIUS := 24
-const TAB_ICON := 96.0
-const TAB_ICON_ON := 106.0
-const TAB_ON_RADIUS := 18
-const TAB_ON_MARGIN := 6
-## A folha termina acima do painel da barra.
+const TAB_ICON := 72.0
+const TAB_ICON_ON := 80.0
+## A folha termina acima das abas.
 
 const CARD_GAP := 6.0
 
@@ -47,12 +41,12 @@ const TOP_BAR_RIGHT := 40
 const TOP_BAR_TOP := 25
 const GEAR_ICON := 32.0
 
-## Os degradês da Home: o escuro que desce do alto e o azul que sobe do pé, e o desfoque
+## Os degradês da Home: o escuro que desce do alto e o que sobe do pé, e o desfoque
 ## da ilha em cima e embaixo.
 const TOP_SHADE_HEIGHT := 564.0
 const TOP_SHADE_STOPS: Array[Vector2] = [Vector2(0.0, 0.95), Vector2(0.178, 0.95), Vector2(0.731, 0.0), Vector2(1.0, 0.0)]
-const BOTTOM_SHADE_HEIGHT := 259.0
-const BOTTOM_SHADE_STOPS: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(0.42, 0.9), Vector2(1.0, 0.9)]
+const BOTTOM_SHADE_HEIGHT := 330.0
+const BOTTOM_SHADE_STOPS: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(0.9, 0.95), Vector2(1.0, 0.95)]
 const EDGE_BLUR := preload("res://screens/hub/home_edge_blur.gdshader")
 
 ## A equipe em 2 linhas de 3, embaixo à esquerda, e o Explorar e a Batalha à direita, com
@@ -64,9 +58,9 @@ const ACTION_RIGHT := 44.0
 ## O canto direito do topo: a pílula das moedas, a engrenagem e, logo abaixo dela, o
 ## pergaminho de Missões com o "!".
 const PRESSED_DARKEN := 0.25
-const SHORTCUT_SIZE := 96.0
+const SHORTCUT_SIZE := 72.0
 const SHORTCUT_GAP := 5.0
-const ALERT_SIZE := 32.0
+const ALERT_SIZE := 26.0
 
 const BOUNCE_SCALE := 1.04
 const BOUNCE_SECONDS := 0.18
@@ -75,7 +69,6 @@ const ARRIVAL_FADE_SECONDS := 0.4
 
 var _featured_uid := ""
 var _card := HubCreatureCard.new()
-var _tab_panel := Panel.new()
 var _explore_button := HubActionButton.make("Explorar", HUD_ICON_PATH % "map")
 var _battle_button := HubActionButton.make("Batalha", HUD_ICON_PATH % "swords")
 var _bounce: Tween = null
@@ -150,30 +143,21 @@ func handle_back() -> bool:
 
 
 func _build_tab_bar() -> void:
-	var panel := StyleBoxFlat.new()
-	panel.bg_color = Color(UiPalette.HUD_BLUE_DISC, PANEL_ALPHA)
-	panel.set_corner_radius_all(PANEL_RADIUS)
-	panel.anti_aliasing = true
-	_tab_panel.add_theme_stylebox_override(&"panel", panel)
-	_tab_panel.mouse_filter = MOUSE_FILTER_IGNORE
-	_tab_bar.add_child(_tab_panel)
-	_tab_bar.move_child(_tab_panel, _tabs.get_index())
 	for tab: Dictionary in TABS:
 		_tabs.add_child(_make_tab(tab))
 
 
-## O painel e as abas ficam acima da área segura de baixo; o Explorar e a Batalha ficam
-## à direita, acima do painel, com o meio na linha de baixo da equipe. A página desce até o
-## pé, e a equipe termina acima do painel.
+## As abas ficam acima da área segura de baixo; o Explorar e a Batalha ficam
+## à direita, acima das abas, com o meio na linha de baixo da equipe. A página desce até o
+## pé, e a equipe termina acima das abas.
 func _place_tab_bar() -> void:
 	var bottom := SafeArea.screen_insets(get_viewport())[3]
 	_tab_bar.offset_top = -(BAR_HEIGHT + bottom)
-	for area: Control in [_tab_panel, _tabs]:
-		area.set_anchors_preset(PRESET_FULL_RECT)
-		area.offset_left = PANEL_SIDE
-		area.offset_right = -PANEL_SIDE
-		area.offset_top = 0
-		area.offset_bottom = -(PANEL_BOTTOM + bottom)
+	_tabs.set_anchors_preset(PRESET_FULL_RECT)
+	_tabs.offset_left = PANEL_SIDE
+	_tabs.offset_right = -PANEL_SIDE
+	_tabs.offset_top = 0
+	_tabs.offset_bottom = -(PANEL_BOTTOM + bottom)
 	_action_row.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
 	_action_row.offset_right = -ACTION_RIGHT
 	_action_row.offset_top = -PARTY_GAP - PartyBubble.SIZE / 2.0 - HubActionButton.DISC / 2.0
@@ -183,7 +167,7 @@ func _place_tab_bar() -> void:
 	_home_padding.add_theme_constant_override(&"margin_bottom", int(party_bottom))
 
 
-## A aba é o ícone do atlas, sem nome; a Home, sempre marcada, tem o fundo e o ícone maior.
+## A aba é o ícone do atlas, sem nome nem fundo; a Home, sempre marcada, tem o ícone maior.
 func _make_tab(tab: Dictionary) -> Button:
 	var button := Button.new()
 	button.tooltip_text = tab["title"]
@@ -192,16 +176,6 @@ func _make_tab(tab: Dictionary) -> Button:
 	button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"focus"]:
 		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	var on := Panel.new()
-	on.name = "On"
-	on.mouse_filter = MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(UiPalette.HUD_BLUE, TAB_ON_ALPHA)
-	style.set_corner_radius_all(TAB_ON_RADIUS)
-	style.anti_aliasing = true
-	on.add_theme_stylebox_override(&"panel", style)
-	on.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, TAB_ON_MARGIN)
-	button.add_child(on)
 	var icon := _hud_icon(tab["icon"])
 	icon.name = "Icon"
 	icon.set_anchors_preset(PRESET_CENTER)
@@ -210,9 +184,7 @@ func _make_tab(tab: Dictionary) -> Button:
 	icon.pivot_offset = icon.size / 2.0
 	button.add_child(icon)
 	button.resized.connect(func() -> void: icon.position = (button.size - icon.size) / 2.0)
-	var home: bool = tab["id"] == HOME
-	on.visible = home
-	if home:
+	if tab["id"] == HOME:
 		icon.scale = Vector2.ONE * TAB_ICON_ON / TAB_ICON
 	else:
 		button.pressed.connect(Router.push.bind(tab["id"]))
@@ -301,7 +273,7 @@ func _build_shades() -> void:
 	_edge_blur.material = ShaderMaterial.new()
 	(_edge_blur.material as ShaderMaterial).shader = EDGE_BLUR
 	_top_shade.texture = _vertical(_shade(UiPalette.HUD_NAVY_DEEP, TOP_SHADE_STOPS))
-	_bottom_shade.texture = _vertical(_shade(UiPalette.HUD_NAVY, BOTTOM_SHADE_STOPS))
+	_bottom_shade.texture = _vertical(_shade(UiPalette.HUD_NAVY_DEEP, BOTTOM_SHADE_STOPS))
 	var at := _home_safe.get_index()
 	for shade: Control in [_edge_blur, _top_shade, _bottom_shade]:
 		shade.mouse_filter = MOUSE_FILTER_IGNORE
