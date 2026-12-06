@@ -1,6 +1,6 @@
 # 04. A fonte Figtree
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-06)
 - **Depende de:** [01-dark-theme](01-dark-theme.md)
 - **Substitui:** a Nunito da fase 01
 
@@ -29,7 +29,7 @@ Em 2026-12-06, o dono quis "explorar novas fontes" e pediu para testar três, um
 
 - [x] Nenhum arquivo do cliente cita a Nunito.
 - [x] O jogo abre sem erro de script.
-- [ ] O dono confere no jogo.
+- [x] O dono confere no jogo.
 
 ## Arquivos
 

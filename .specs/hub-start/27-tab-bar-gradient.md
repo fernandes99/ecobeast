@@ -1,6 +1,6 @@
 # 27. A barra de abas sem fundo
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-06)
 - **Depende de:** [18-blue-hud](18-blue-hud.md)
 - **Muda:** o degradê de baixo do RF-01 e o painel do RF-06 da fase 18
 
@@ -33,7 +33,7 @@ Em 2026-12-06, o dono mandou um print do frame do Hub que refez no Figma: "agora
 ## Critérios de aceite
 
 - [x] O script do Hub compila sem erro.
-- [ ] O dono confere no jogo.
+- [x] O dono confere no jogo.
 
 ## Arquivos
 
