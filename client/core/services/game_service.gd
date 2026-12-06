@@ -24,7 +24,7 @@ extends RefCounted
 @abstract func heal_team() -> Result
 
 
-@abstract func buy_item(item_id: int) -> Result
+@abstract func buy_item(item_id: int, quantity: int) -> Result
 
 
 @abstract func use_item(item_id: int, creature_uid: String) -> Result

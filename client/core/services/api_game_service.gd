@@ -87,8 +87,9 @@ func heal_team() -> Result:
 	return _player_result(await Api.request(HTTPClient.METHOD_POST, HEAL_PATH, null, true))
 
 
-func buy_item(item_id: int) -> Result:
-	return _player_result(await Api.request(HTTPClient.METHOD_POST, SHOP_BUY_PATH, {"item_id": item_id}, true))
+func buy_item(item_id: int, quantity: int) -> Result:
+	var body := {"item_id": item_id, "quantity": quantity}
+	return _player_result(await Api.request(HTTPClient.METHOD_POST, SHOP_BUY_PATH, body, true))
 
 
 func use_item(item_id: int, creature_uid: String) -> Result:
@@ -125,11 +126,11 @@ func send_to_storage(uid: String) -> Result:
 	return _player_result(await Api.request(HTTPClient.METHOD_POST, TEAM_STORE_PATH, {"uid": uid}, true))
 
 
-func reset_progress() -> Result:
 func release_creature(uid: String) -> Result:
 	return _player_result(await Api.request(HTTPClient.METHOD_POST, TEAM_RELEASE_PATH, {"uid": uid}, true))
 
 
+func reset_progress() -> Result:
 	var response: ApiResponse = await Api.request(HTTPClient.METHOD_DELETE, ME_PATH, null, true)
 	return Result.success() if response.ok else Result.failure(response.error)
 

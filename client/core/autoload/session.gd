@@ -160,9 +160,9 @@ func heal_team() -> Result:
 	return result
 
 
-func buy_item(item_id: int) -> Result:
+func buy_item(item_id: int, quantity: int = 1) -> Result:
 	@warning_ignore("redundant_await")
-	var result: Result = await _service.buy_item(item_id)
+	var result: Result = await _service.buy_item(item_id, quantity)
 	if result.ok:
 		_set_player(result.data)
 	return result
