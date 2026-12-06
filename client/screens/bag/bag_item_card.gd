@@ -1,9 +1,12 @@
 class_name BagItemCard
 extends Button
 ## O cartão do item na grade da Mochila azul (.specs/hub-start/25-bag-screen.md): o cartão da
-## Loja, com o "×N" na pílula escura embaixo no lugar do preço. Tocar abre o detalhe.
+## Loja, com o "×N" na pílula escura embaixo no lugar do preço. Tocar abre o detalhe. Um item de
+## missão ganha a chave no canto (.specs/item-icons/05-quest-mark.md).
 
 const ICON_SCENE := preload("res://ui/components/item_icon.tscn")
+const QUEST_KEY := preload("res://ui/icons/key.svg")
+const QUEST_SLUG := "quest"
 
 const HEIGHT := 304.0
 const RADIUS := 26.0
@@ -22,6 +25,11 @@ const COUNT_BOTTOM := 20.0
 const COUNT_FONT := 28
 const COUNT_EDGE_ALPHA := 0.55
 const COUNT_TEXT := "×%d"
+const SEAL := 30.0
+const SEAL_MARGIN := 12.0
+const SEAL_ALPHA := 0.28
+const SEAL_KEY := 15.0
+const SEAL_KEY_LIGHTEN := 0.35
 
 var item: Item = null
 
@@ -81,7 +89,28 @@ func _build(quantity: int) -> void:
 	_count.text = COUNT_TEXT % quantity
 	_count_pill.add_child(_count)
 	add_child(_count_pill)
+	if _is_quest():
+		var seal := Control.new()
+		seal.mouse_filter = MOUSE_FILTER_IGNORE
+		seal.position = Vector2(SEAL_MARGIN, SEAL_MARGIN)
+		seal.size = Vector2(SEAL, SEAL)
+		seal.draw.connect(_draw_seal.bind(seal, color))
+		add_child(seal)
 	resized.connect(_layout)
+
+
+func _is_quest() -> bool:
+	for category: ItemCategory in GameData.get_item_categories():
+		if category.id == item.item_category_id:
+			return category.slug == QUEST_SLUG
+	return false
+
+
+func _draw_seal(seal: Control, color: Color) -> void:
+	var center := seal.size / 2.0
+	seal.draw_circle(center, SEAL / 2.0, Color(color, SEAL_ALPHA), true, -1.0, true)
+	var key := Vector2(SEAL_KEY, SEAL_KEY)
+	seal.draw_texture_rect(QUEST_KEY, Rect2(center - key / 2.0, key), false, color.lightened(SEAL_KEY_LIGHTEN))
 
 
 func _layout() -> void:

@@ -1,6 +1,6 @@
 # item-icons
 
-Os ícones dos itens ganham um padrão de tamanho: os Tônicos e o Bálsamo Puro com a arte do pacote gratuito **Free Paint Pixel Art Icon Pack** da craftpix.net, e as 3 Esferas com a pixel art de 32×32 do dono, feita a partir do Gemini.
+O padrão dos ícones dos itens: pixel art de 32×32, toda no mesmo estilo. Os 16 de hoje foram gerados no PixelLab direto em 32×32 ([04](04-pixellab.md)); antes, os Tônicos e o Bálsamo Puro vinham do pacote gratuito **Free Paint Pixel Art Icon Pack** da craftpix.net, e as 3 Esferas da pixel art do dono feita a partir do Gemini.
 
 ## Contexto
 
@@ -13,9 +13,12 @@ Os 6 ícones de antes (`client/assets/items/<slug>.png`) eram pinturas de 256×2
 | Regra | Valor | Motivo |
 | --- | --- | --- |
 | Tela | 32×32 px, PNG com fundo transparente | O tamanho do pacote; dá detalhe para um frasco ou uma esfera sem virar ilustração |
-| Estilo | Pixel art, sem suavização, contorno escuro de 1 px | Combina com o resto do jogo (mapa, Ecobeasts, construções) |
-| Ocupação | O objeto entre 24 e 30 px de altura, centrado na largura, com 1 a 2 px livres embaixo | Itens de alturas parecidas pesam igual na lista |
-| Pixel | Todos com o pixel do mesmo tamanho: nada de ícone menor dobrado; um de 16×16 passa pelo `scale2x.py` ([03](03-same-pixel.md)) | Lado a lado, um pixel maior parece outro estilo |
+| Estilo | Pixel art vista de frente e um pouco de cima, com a luz de cima à esquerda: 3 tons por material e um brilho de 1 a 3 px; sem suavização, pixel semitransparente, pontilhado nem degradê; sem sombra no chão, aura, fundo ou texto ([04](04-pixellab.md)) | Itens de fontes diferentes pareciam de jogos diferentes |
+| Contorno | 1 px, fechado, `#1E1428` em todos (o `tidy.py` acerta a borda) | O mesmo contorno amarra o conjunto |
+| Cores | Até 16 por ícone, vivas sem ser neon, sem azul-marinho dominante | O fundo dos cartões é azul-marinho |
+| Ocupação | O objeto centrado, com o maior lado entre 18 (a Pérola) e 30 px; as 3 Esferas com a mesma silhueta, e os 3 remédios frascos da mesma família | Itens parecidos pesam igual na lista |
+| Pixel | Todos com o pixel do mesmo tamanho: gerados direto em 32×32, nunca uma imagem grande reduzida nem um ícone menor dobrado | Lado a lado, um pixel maior parece outro estilo |
+| Geração | No PixelLab, `create_1_direction_object` em 32×32 com até 8 ícones atuais como referência de estilo e `max_colors` 16; depois, o `client/assets/items/tidy.py` ([04](04-pixellab.md)) | É o que desenha na grade de verdade; as IAs de imagem comuns desenham em 1024 px e só imitam pixel art |
 | Na tela | 128 px, o padrão do `ItemIcon` (64 nas listas, 160 no detalhe), com o filtro mais próximo (`TEXTURE_FILTER_NEAREST`); o `PixelArtRect` põe cada pixel da arte num número inteiro de pixels reais ([03](03-same-pixel.md)) | Pixel art em escala quebrada fica com pixels de tamanhos diferentes |
 
 ## Decisões
@@ -34,4 +37,6 @@ Os 6 ícones de antes (`client/assets/items/<slug>.png`) eram pinturas de 256×2
 | --- | --- | --- | --- |
 | 1 | [01-tonics-balm](01-tonics-balm.md) | O padrão no `ItemIcon` e os ícones novos dos Tônicos e do Bálsamo Puro | concluída (aprovada pelo dono em 2026-12-05) |
 | 2 | [02-spheres](02-spheres.md) | As 3 Esferas em pixel art de 32×32 | concluída (aprovada pelo dono em 2026-12-05) |
-| 3 | [03-same-pixel](03-same-pixel.md) | Os itens de missão pelo Scale2x, as Esferas sem semitransparência e o `ItemIcon` em 128 | concluída (falta o dono conferir no jogo) |
+| 3 | [03-same-pixel](03-same-pixel.md) | Os itens de missão pelo Scale2x, as Esferas sem semitransparência e o `ItemIcon` em 128 | concluída (os ícones foram trocados na 04) |
+| 4 | [04-pixellab](04-pixellab.md) | O padrão de estilo e os 16 ícones gerados no PixelLab em 32×32 | concluída (falta o dono conferir no jogo) |
+| 5 | [05-quest-mark](05-quest-mark.md) | A chave no canto do cartão da Mochila dos itens de missão | concluída (falta o dono conferir no jogo) |

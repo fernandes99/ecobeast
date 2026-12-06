@@ -288,4 +288,8 @@ Depois, a `item-icons` 03 (concluída; falta o dono conferir no jogo): todos os 
 
 Depois, a `hub-start` 27 (concluída e aprovada pelo dono): a barra de abas da Home perde o painel translúcido e o fundo da aba aberta, e os ícones ficam só sobre o degradê do pé, que passa a `HUD_NAVY_DEEP`, de 0 a 95% nos 330 px de baixo (o tom medido no print do Figma do dono, a altura aumentada a pedido dele). Os ícones das abas, do Explorar e da Batalha e da Missão e das Recompensas ficaram 25% menores.
 
+Depois, a `item-icons` 04 (concluída; falta o dono conferir no jogo): os ícones dos itens num estilo só. Os 16 foram gerados no PixelLab direto em 32×32 (`create_1_direction_object`, 4 candidatos de cada, com 8 ícones de referência de estilo e até 16 cores), escolhidos por Claude e aprovados pelo dono, e passaram pelo `assets/items/tidy.py`, que centra o objeto e pinta o contorno de `#1E1428`. O padrão de estilo (vista, luz, tons, contorno, cores e ocupação) está no README da iniciativa.
+
 Depois, a `visual-theme` 04 (concluída e aprovada pelo dono): a fonte do jogo passa da Nunito para a Figtree, escolhida pelo dono numa prévia com a Fredoka e a Lilita One. São os mesmos três pesos (`figtree_regular`, `figtree_bold` e `figtree_black`, de 400, 700 e 900), no tema e nos scripts que carregam a fonte direto, e a Nunito sai do projeto.
+
+Depois, a `item-icons` 05 (concluída; falta o dono conferir no jogo): na Mochila, o cartão de um item de missão (`BagItemCard`) tem, no canto de cima à esquerda, um círculo roxo translúcido com a chave do Font Awesome (`ui/icons/key.svg`, com o crédito no arquivo), para o jogador ver que o item não é de usar.

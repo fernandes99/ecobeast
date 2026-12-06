@@ -1,6 +1,6 @@
 # 03. Todos os ícones com o pixel do mesmo tamanho
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída; os ícones foram trocados na [04](04-pixellab.md), e o `ItemIcon` em 128 ficou
 - **Depende de:** [02-spheres](02-spheres.md) e [auralis 11](../auralis/11-quest-items.md) (os itens de missão)
 
 ## Contexto
