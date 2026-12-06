@@ -195,3 +195,22 @@ export function battleQuestDeltas(
     return amount > 0 ? [{ questId: quest.questId, amount }] : [];
   });
 }
+
+const HINTS: Record<QuestTypeSlug, string> = {
+  capture_any: 'Capture Ecobeasts selvagens em qualquer mapa.',
+  defeat_any: 'Derrote Ecobeasts selvagens ou de Domadores, em qualquer mapa.',
+  explore_percent:
+    'Ande pela ilha para tirar a névoa. O que você já descobriu conta.',
+  reach_place: 'Ache o lugar na ilha e pise nele.',
+  talk_npc: 'Ache essa pessoa num mapa e converse com ela.',
+  stay_minutes: 'Fique explorando a ilha. O tempo só conta com você nela.',
+  find_species: 'Entre numa luta com esse Ecobeast.',
+  defeat_species: 'Derrote esse Ecobeast numa luta.',
+  defeat_tamer: 'Vença esse Domador numa luta. A revanche também conta.',
+  find_item: 'Ache no chão, compre na Loja ou ganhe de recompensa.',
+};
+
+/** Como cumprir, para a tela de Missões (hub-start/28). */
+export function questHint(questTypeId: number): string {
+  return HINTS[questSlug(questTypeId)];
+}

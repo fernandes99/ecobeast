@@ -27,6 +27,8 @@ var quest_places: Dictionary[Vector2i, String] = {}
 var storage: Array[CreatureInstance] = []
 ## As missões aceitas e não entregues, de todas as ilhas (explore-hud/01).
 var quests: Array[ActiveQuest] = []
+## As entregues mais recentes, da mais nova à mais velha (hub-start/28).
+var completed_quests: Array[ActiveQuest] = []
 ## Os NPCs com uma missão para oferecer, por (ilha, NPC), para o "!" (quest-markers/01).
 var quest_offers: Dictionary[Vector2i, bool] = {}
 ## A ilha da exploração aberta; 0 no mapa sorteado.
@@ -284,6 +286,7 @@ func load_quests() -> Result:
 		return result
 	var fresh: Array[ActiveQuest] = result.data["quests"]
 	quest_offers = result.data["offers"]
+	completed_quests = result.data["completed"]
 	var ready: Array[ActiveQuest] = []
 	if _quests_loaded:
 		var waiting := {}
@@ -604,6 +607,7 @@ func has_quest_offer(npc_id: int) -> bool:
 
 func _forget_quests() -> void:
 	quests = []
+	completed_quests = []
 	quest_offers = {}
 	_quests_loaded = false
 	quests_changed.emit()

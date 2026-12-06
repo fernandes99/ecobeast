@@ -31,6 +31,7 @@ import {
   QuestTalkBodyDto,
   QuestTalkResponseDto,
   toActiveQuestDto,
+  toCompletedQuestDto,
   toQuestOfferDto,
   toQuestPlaceDto,
 } from './quests.dto.js';
@@ -65,13 +66,16 @@ export class QuestsController {
       'publicadas, da mais antiga à mais nova, com o progresso de agora (no ' +
       '"Explore", contado pelo descoberto da ilha) e o texto curto dele, para ' +
       'o quadro de missões de Explorar (explore-hud/01), e os NPCs com uma ' +
-      'missão para oferecer (`offers`), para o "!" em cima deles.',
+      'missão para oferecer (`offers`), para o "!" em cima deles. Cada missão ' +
+      'tem a recompensa, a fala de início, a dica e a parte na fila do NPC, e ' +
+      '`completed` traz as entregues (hub-start/28).',
   })
   @ApiOkResponse({ type: ActiveQuestsResponseDto })
   async list(@CurrentUser() userId: string): Promise<ActiveQuestsResponseDto> {
-    const [quests, offers] = await Promise.all([
+    const [quests, offers, completed] = await Promise.all([
       this.quests.active(userId),
       this.quests.offers(userId),
+      this.quests.completed(userId),
     ]);
     return {
       quests: quests.map(toActiveQuestDto),
@@ -79,6 +83,7 @@ export class QuestsController {
         island_id: islandId,
         npc_id: npcId,
       })),
+      completed: completed.map(toCompletedQuestDto),
     };
   }
 

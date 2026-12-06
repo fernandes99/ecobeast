@@ -153,7 +153,6 @@ var _creature_noise := CreatureNoise.new()
 ## O ouvido do barulho dos Ecobeasts fica no Domador (creature-sounds/04).
 var _ear := AudioListener2D.new()
 var _quest_tracker := QuestTracker.new()
-var _quest_list := QuestListPanel.new()
 var _quest_timer := Timer.new()
 ## As missões prontas avisadas com a tela escondida, para a volta.
 var _ready_quests: Array[ActiveQuest] = []
@@ -256,9 +255,6 @@ func handle_back() -> bool:
 		return true
 	if _island_map.visible:
 		_island_map.close_panel()
-		return true
-	if _quest_list.visible:
-		_quest_list.close_panel()
 		return true
 	if _loading or _challenger != null or _in_talk() or _story_busy():
 		return true
@@ -1854,8 +1850,6 @@ func _build_quests() -> void:
 	column.add_child(_quest_tracker)
 	column.move_child(_quest_tracker, _top_row.get_index() + 1)
 	_quest_tracker.pressed.connect(_open_quest_list)
-	add_child(_quest_list)
-	_quest_list.closed.connect(_refresh_quests)
 	_quest_timer.wait_time = QUEST_POLL_SECONDS
 	_quest_timer.timeout.connect(_poll_quests)
 	add_child(_quest_timer)
@@ -1871,9 +1865,9 @@ func _fit_quest_tracker() -> void:
 	_quest_tracker.set_room(QuestTracker.width_for(_top_row.size.x, minimap_room))
 
 
-## O mapa grande ou a lista de missões abertos travam o mapa.
+## O mapa grande ou o portão abertos travam o mapa.
 func _overlay_open() -> bool:
-	return _island_map.visible or _quest_list.visible or _gate.visible
+	return _island_map.visible or _gate.visible
 
 
 func _current_island() -> int:
@@ -1896,7 +1890,7 @@ func _open_quest_list() -> void:
 		_stop_walk = true
 		_next_point = null
 	_debug_panel.hide()
-	_quest_list.open(Session.quests, _current_island())
+	Router.push(&"quests", {"island_id": _current_island()})
 
 
 ## Só relê com uma missão "Fique" ou "Explore" da ilha aberta por cumprir.

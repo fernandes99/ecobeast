@@ -185,6 +185,7 @@ func load_quests() -> Result:
 	return Result.success({
 		"quests": ActiveQuest.list_from(DictFields.get_array(response.data, "quests")),
 		"offers": offers,
+		"completed": ActiveQuest.list_from(DictFields.get_array(response.data, "completed")),
 	})
 
 

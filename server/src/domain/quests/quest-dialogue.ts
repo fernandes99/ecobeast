@@ -301,3 +301,11 @@ export function dialogueWrites(dialogues: QuestDialogues): DialogueStepWrite[] {
     toWrites(DIALOGUE_STAGES[stage], dialogues[stage]),
   );
 }
+
+/** A primeira fala do NPC no primeiro nível da conversa, a descrição da missão (hub-start/28). */
+export function firstNpcLine(steps: DialogueStep[]): string | null {
+  for (const step of steps) {
+    if (step.type === 'say' && step.speaker === 'npc') return step.text;
+  }
+  return null;
+}

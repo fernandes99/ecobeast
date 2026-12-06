@@ -166,6 +166,7 @@ describe('As missões das ilhas (e2e)', () => {
         (await http().get('/v1/me/quests').set(auth).expect(200)).body as {
           quests: Record<string, unknown>[];
           offers: { island_id: number; npc_id: number }[];
+          completed: Record<string, unknown>[];
         },
       talk: (npcId: number) =>
         http().post('/v1/me/quests/talk').set(auth).send({ npc_id: npcId }),
@@ -488,12 +489,38 @@ describe('As missões das ilhas (e2e)', () => {
         questTypeId: 1,
         amount: 3,
         title: 'Capture 3 Ecobeasts',
+        coins: 40,
+        dialogue: {
+          create: [
+            { stage: 1, position: 1, kind: 1, speaker: 3, text: 'Lia acena.' },
+            { stage: 1, position: 2, kind: 1, speaker: 1, text: 'Me ajuda?' },
+          ],
+        },
       },
     });
+    await prisma.quest.create({
+      data: {
+        islandId: home,
+        npcId: giver,
+        position: 2,
+        questTypeId: 2,
+        amount: 2,
+      },
+    });
+    const questXp =
+      (await prisma.tamerXpSource.findUnique({ where: { slug: 'quest' } }))
+        ?.amount ?? 0;
+    const reward = {
+      coins: 40,
+      item_id: null,
+      item_quantity: null,
+      xp: questXp,
+    };
     const me = await player();
     await me.unlock(home);
     const before = await me.list();
     expect(before.quests).toEqual([]);
+    expect(before.completed).toEqual([]);
     expect(before.offers).toContainEqual({ island_id: home, npc_id: giver });
 
     await me.explore(home);
@@ -516,6 +543,12 @@ describe('As missões das ilhas (e2e)', () => {
         target: 3,
         progress_text: '0/3',
         done: false,
+        description: 'Me ajuda?',
+        hint: 'Capture Ecobeasts selvagens em qualquer mapa.',
+        part: 1,
+        parts: 2,
+        counts_for_unlock: true,
+        reward,
       },
     ]);
 
@@ -526,11 +559,32 @@ describe('As missões das ilhas (e2e)', () => {
     const [ready] = (await me.list()).quests;
     expect(ready).toMatchObject({ progress_text: '3/3', done: true });
 
+    await me.said(giver);
+    const after = await me.list();
+    expect(after.quests).toEqual([]);
+    expect(after.completed).toEqual([
+      {
+        id: capture.id,
+        island_id: home,
+        island_name: 'Missões lista',
+        npc_id: giver,
+        npc_name: 'Lia',
+        title: 'Capture 3 Ecobeasts',
+        type: 'capture_any',
+        part: 1,
+        parts: 2,
+        reward,
+        claimed_at: expect.any(String),
+      },
+    ]);
+
     await prisma.island.update({
       where: { id: home },
       data: { publishedAt: null },
     });
-    expect((await me.list()).quests).toEqual([]);
+    const hidden = await me.list();
+    expect(hidden.quests).toEqual([]);
+    expect(hidden.completed).toEqual([]);
   });
 
   it('no mapa sorteado, os lugares vêm vazios e a conversa é recusada', async () => {

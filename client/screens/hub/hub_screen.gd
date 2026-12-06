@@ -81,7 +81,6 @@ var _top_shade := TextureRect.new()
 var _bottom_shade := TextureRect.new()
 var _edge_blur := ColorRect.new()
 var _quest_alert := HudIcon.make(HudIcon.Kind.ALERT, ALERT_SIZE)
-var _quest_list := QuestListPanel.new()
 ## A chegada (06-starter-island.md), enquanto falta ao Domador o nome ou o inicial.
 var _arrival: HubArrival = null
 
@@ -133,9 +132,6 @@ func _ready() -> void:
 func handle_back() -> bool:
 	if _arrival != null:
 		return _arrival.handle_back()
-	if _quest_list.visible:
-		_quest_list.close_panel()
-		return true
 	return false
 
 
@@ -313,7 +309,6 @@ func _build_shortcuts() -> void:
 	quests.add_child(_quest_alert)
 	_shortcuts.add_child(quests)
 	_shortcuts.add_child(_make_shortcut("chest", Router.push.bind(&"placeholder", {"title": "Recompensas"})))
-	add_child(_quest_list)
 	_top_bar.resized.connect(_place_shortcuts)
 	_stage.resized.connect(_place_shortcuts)
 	_place_shortcuts.call_deferred()
@@ -349,7 +344,7 @@ func _paint_quest_dot() -> void:
 
 
 func _open_quests() -> void:
-	_quest_list.open(Session.quests, -1)
+	Router.push(&"quests")
 
 
 func _paint_sky() -> void:

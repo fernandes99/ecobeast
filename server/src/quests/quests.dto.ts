@@ -4,8 +4,10 @@ import { TamerProgressDto } from '../tamer-level/tamer-level.dto.js';
 import type { DialogueStep } from '../domain/quests/quest-dialogue.js';
 import type {
   ActiveQuest,
+  CompletedQuest,
   QuestOffer,
   QuestPlace,
+  QuestReward,
   TalkStage,
 } from './quests.service.js';
 
@@ -260,6 +262,77 @@ export class ActiveQuestDto {
     example: false,
   })
   done: boolean;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'A primeira fala do NPC na conversa de início.',
+    example: 'Os Ecobeasts da praia sumiram. Me ajuda a achar?',
+  })
+  description: string | null;
+
+  @ApiProperty({
+    description: 'Como cumprir, pelo tipo.',
+    example: 'Capture Ecobeasts selvagens em qualquer mapa.',
+  })
+  hint: string;
+
+  @ApiProperty({
+    description:
+      'A ordem entre as missões do mesmo NPC na ilha, de 1 em diante.',
+    example: 2,
+  })
+  part: number;
+
+  @ApiProperty({ description: 'Quantas missões o NPC dá na ilha.', example: 3 })
+  parts: number;
+
+  @ApiProperty({
+    description: 'Conta para abrir a ilha seguinte.',
+    example: true,
+  })
+  counts_for_unlock: boolean;
+
+  @ApiProperty({
+    type: () => QuestRewardDto,
+    description: 'A recompensa da entrega, com o XP da missão.',
+  })
+  reward: QuestRewardDto;
+}
+
+export class CompletedQuestDto {
+  @ApiProperty({ example: 3 })
+  id: number;
+
+  @ApiProperty({ example: 2 })
+  island_id: number;
+
+  @ApiProperty({ example: 'Brisa' })
+  island_name: string;
+
+  @ApiProperty({ example: 6 })
+  npc_id: number;
+
+  @ApiProperty({ example: 'Mira' })
+  npc_name: string;
+
+  @ApiProperty({ example: 'Capture 3 Ecobeasts' })
+  title: string;
+
+  @ApiProperty({ example: 'capture_any' })
+  type: string;
+
+  @ApiProperty({ example: 1 })
+  part: number;
+
+  @ApiProperty({ example: 3 })
+  parts: number;
+
+  @ApiProperty({ type: () => QuestRewardDto })
+  reward: QuestRewardDto;
+
+  @ApiProperty({ example: '2026-12-06T12:00:00.000Z' })
+  claimed_at: string;
 }
 
 export function toActiveQuestDto(quest: ActiveQuest): ActiveQuestDto {
@@ -275,6 +348,37 @@ export function toActiveQuestDto(quest: ActiveQuest): ActiveQuestDto {
     target: quest.target,
     progress_text: quest.progressText,
     done: quest.done,
+    description: quest.description,
+    hint: quest.hint,
+    part: quest.part,
+    parts: quest.parts,
+    counts_for_unlock: quest.countsForUnlock,
+    reward: toRewardDto(quest.reward),
+  };
+}
+
+export function toCompletedQuestDto(quest: CompletedQuest): CompletedQuestDto {
+  return {
+    id: quest.id,
+    island_id: quest.islandId,
+    island_name: quest.islandName,
+    npc_id: quest.npcId,
+    npc_name: quest.npcName,
+    title: quest.title,
+    type: quest.type,
+    part: quest.part,
+    parts: quest.parts,
+    reward: toRewardDto(quest.reward),
+    claimed_at: quest.claimedAt.toISOString(),
+  };
+}
+
+function toRewardDto(reward: QuestReward): QuestRewardDto {
+  return {
+    coins: reward.coins,
+    item_id: reward.itemId,
+    item_quantity: reward.itemQuantity,
+    xp: reward.xp,
   };
 }
 
@@ -297,4 +401,11 @@ export class ActiveQuestsResponseDto {
     type: () => [QuestOfferMarkDto],
   })
   offers: QuestOfferMarkDto[];
+
+  @ApiProperty({
+    description:
+      'As 50 missões entregues mais recentes, da mais nova à mais velha (hub-start/28).',
+    type: () => [CompletedQuestDto],
+  })
+  completed: CompletedQuestDto[];
 }

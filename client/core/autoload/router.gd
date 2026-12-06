@@ -22,6 +22,7 @@ const SCREENS: Dictionary[StringName, String] = {
 	&"login": "res://screens/login/login_screen.tscn",
 	&"placeholder": "res://screens/placeholder/placeholder_screen.tscn",
 	&"profile": "res://screens/profile/profile_screen.tscn",
+	&"quests": "res://screens/quests/quest_screen.tscn",
 	&"settings": "res://screens/settings/settings_screen.tscn",
 	&"shop": "res://screens/shop/shop_screen.tscn",
 	&"starter_select": "res://screens/starter_select/starter_select_screen.tscn",

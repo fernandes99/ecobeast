@@ -6,6 +6,7 @@ import {
 import type { HexCoord } from '../domain/exploration/hex.js';
 import {
   dialoguesFromRows,
+  firstNpcLine,
   type DialogueStage,
   type DialogueStep,
 } from '../domain/quests/quest-dialogue.js';
@@ -20,6 +21,7 @@ import {
   QUEST_TYPES,
   questSlug,
   type QuestTypeSlug,
+  questHint,
   questTarget,
   questTitle,
 } from '../domain/quests/quests.js';
@@ -91,8 +93,8 @@ export interface ReachResult {
   questPlaces: QuestPlace[];
 }
 
-/** Uma missão aceita e não entregue, para o quadro de Explorar (explore-hud/01). */
-export interface ActiveQuest {
+/** O que toda missão mostra na tela de Missões (hub-start/28). */
+interface QuestSummary {
   id: number;
   islandId: number;
   islandName: string;
@@ -100,10 +102,27 @@ export interface ActiveQuest {
   npcName: string;
   title: string;
   type: QuestTypeSlug;
+  /** A ordem entre as missões do mesmo NPC na ilha, de 1 em diante. */
+  part: number;
+  parts: number;
+  reward: QuestReward;
+}
+
+/** Uma missão aceita e não entregue, para o quadro de Explorar (explore-hud/01) e a tela de Missões. */
+export interface ActiveQuest extends QuestSummary {
   progress: number;
   target: number;
   progressText: string;
   done: boolean;
+  /** A primeira fala do NPC na conversa de início. */
+  description: string | null;
+  hint: string;
+  countsForUnlock: boolean;
+}
+
+/** Uma missão entregue, para as Concluídas da tela de Missões (hub-start/28). */
+export interface CompletedQuest extends QuestSummary {
+  claimedAt: Date;
 }
 
 /** Um NPC com uma missão para oferecer, para o "!" em cima dele (quest-markers/01). */
@@ -130,6 +149,17 @@ const QUEST_SELECT = {
 } as const;
 
 type QuestRow = Prisma.QuestGetPayload<{ select: typeof QUEST_SELECT }>;
+
+const SUMMARY_SELECT = {
+  ...QUEST_SELECT,
+  npcId: true,
+  countsForUnlock: true,
+  npc: { select: { name: true } },
+} as const;
+
+type SummaryRow = Prisma.QuestGetPayload<{ select: typeof SUMMARY_SELECT }>;
+
+const MAX_COMPLETED = 50;
 
 const BATTLE_TYPES = [
   QUEST_TYPES.capture_any,
@@ -158,29 +188,77 @@ export class QuestsService {
         quest: { island: { publishedAt: { not: null } } },
       },
       orderBy: [{ acceptedAt: 'asc' }, { questId: 'asc' }],
-      select: {
-        progress: true,
-        quest: {
-          select: {
-            ...QUEST_SELECT,
-            npcId: true,
-            npc: { select: { name: true } },
-          },
-        },
-      },
+      select: { progress: true, quest: { select: SUMMARY_SELECT } },
     });
-    const islandIds = [...new Set(rows.map(({ quest }) => quest.islandId))];
-    const maps = await this.prisma.islandMap.findMany({
-      where: { islandId: { in: islandIds }, kind: PUBLISHED },
-      select: { islandId: true, name: true },
-    });
-    const names = new Map(maps.map(({ islandId, name }) => [islandId, name]));
+    const summaries = await this.summaries(rows.map(({ quest }) => quest));
     const quests: ActiveQuest[] = [];
-    for (const { quest, progress: stored } of rows) {
-      const islandName = names.get(quest.islandId) ?? '';
+    for (const [index, { quest, progress: stored }] of rows.entries()) {
       const progress = await this.progressOf(userId, quest, stored);
       const target = questTarget(quest);
       quests.push({
+        ...summaries[index],
+        progress,
+        target,
+        progressText: progressShort(quest, progress),
+        done: progress >= target,
+        description: firstNpcLine(dialogueOf(quest, 'offer')),
+        hint: questHint(quest.questTypeId),
+        countsForUnlock: quest.countsForUnlock,
+      });
+    }
+    return quests;
+  }
+
+  /** As missões entregues das ilhas publicadas, da mais nova à mais velha. */
+  async completed(userId: string): Promise<CompletedQuest[]> {
+    const rows = await this.prisma.playerQuest.findMany({
+      where: {
+        playerId: userId,
+        claimedAt: { not: null },
+        quest: { island: { publishedAt: { not: null } } },
+      },
+      orderBy: [{ claimedAt: 'desc' }, { questId: 'desc' }],
+      take: MAX_COMPLETED,
+      select: { claimedAt: true, quest: { select: SUMMARY_SELECT } },
+    });
+    const summaries = await this.summaries(rows.map(({ quest }) => quest));
+    return rows.map(({ claimedAt }, index) => ({
+      ...summaries[index],
+      claimedAt: claimedAt!,
+    }));
+  }
+
+  /** O nome da ilha, a parte na fila do NPC e a recompensa de cada missão. */
+  private async summaries(quests: SummaryRow[]): Promise<QuestSummary[]> {
+    if (quests.length === 0) return [];
+    const islandIds = [...new Set(quests.map(({ islandId }) => islandId))];
+    const [maps, siblings, { sources }] = await Promise.all([
+      this.prisma.islandMap.findMany({
+        where: { islandId: { in: islandIds }, kind: PUBLISHED },
+        select: { islandId: true, name: true },
+      }),
+      this.prisma.quest.findMany({
+        where: {
+          OR: quests.map(({ islandId, npcId }) => ({ islandId, npcId })),
+        },
+        orderBy: { position: 'asc' },
+        select: { id: true, islandId: true, npcId: true },
+      }),
+      this.tamerLevel.catalog(),
+    ]);
+    const names = new Map(maps.map(({ islandId, name }) => [islandId, name]));
+    const queues = new Map<string, number[]>();
+    for (const { id, islandId, npcId } of siblings) {
+      const key = `${islandId}:${npcId}`;
+      queues.set(key, [...(queues.get(key) ?? []), id]);
+    }
+    const xp = sources.get('quest') ?? 0;
+    return quests.map((quest) => {
+      const islandName = names.get(quest.islandId) ?? '';
+      const queue = queues.get(`${quest.islandId}:${quest.npcId}`) ?? [
+        quest.id,
+      ];
+      return {
         id: quest.id,
         islandId: quest.islandId,
         islandName,
@@ -188,13 +266,16 @@ export class QuestsService {
         npcName: quest.npc.name,
         title: questTitle(quest, namesOf(quest, islandName)),
         type: questSlug(quest.questTypeId),
-        progress,
-        target,
-        progressText: progressShort(quest, progress),
-        done: progress >= target,
-      });
-    }
-    return quests;
+        part: queue.indexOf(quest.id) + 1,
+        parts: queue.length,
+        reward: {
+          coins: quest.coins,
+          itemId: quest.itemId,
+          itemQuantity: quest.itemQuantity,
+          xp,
+        },
+      };
+    });
   }
 
   /**
