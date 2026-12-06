@@ -224,7 +224,7 @@ func _build_counter() -> HBoxContainer:
 	return counter
 
 
-## O "−" e o "+" são desenhados: a Nunito não tem o sinal de menos.
+## O "−" e o "+" são desenhados, iguais em qualquer fonte.
 func _style_stepper(button: Button, plus: bool) -> void:
 	button.custom_minimum_size = Vector2(STEPPER, STEPPER)
 	ShopStyle.bar_button(button, STEPPER_RADIUS)

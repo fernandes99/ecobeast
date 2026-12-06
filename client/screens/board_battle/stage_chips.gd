@@ -1,7 +1,7 @@
 class_name StageChips
 extends Node2D
 
-const FONT := preload("res://ui/theme/fonts/nunito_black.tres")
+const FONT := preload("res://ui/theme/fonts/figtree_black.tres")
 const FONT_SIZE := 15
 const TEXT_OUTLINE := 4
 const PER_ROW := 2

@@ -6,8 +6,8 @@ extends Control
 
 signal pressed
 
-const BLACK := preload("res://ui/theme/fonts/nunito_black.tres")
-const BOLD := preload("res://ui/theme/fonts/nunito_bold.tres")
+const BLACK := preload("res://ui/theme/fonts/figtree_black.tres")
+const BOLD := preload("res://ui/theme/fonts/figtree_bold.tres")
 
 const WIDTH := 300.0
 const BODY := 78.0
@@ -23,7 +23,7 @@ const ICON_GAP := 4.0
 const NAME_FONT := 21
 const LEVEL_PILL := Vector2(66.0, 26.0)
 const LEVEL_FONT := 15
-## A Nunito sobra embaixo das letras: os números sobem para o meio da pílula e da barra.
+## A fonte sobra embaixo das letras: os números sobem para o meio da pílula e da barra.
 const LEVEL_NUDGE := 4.0
 const HP_NUDGE := 6.0
 const ARROW_AREA := 34.0

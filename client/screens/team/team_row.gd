@@ -8,7 +8,7 @@ extends Control
 signal tapped
 signal hold_started(finger_y: float)
 
-const BLACK := preload("res://ui/theme/fonts/nunito_black.tres")
+const BLACK := preload("res://ui/theme/fonts/figtree_black.tres")
 
 const HEIGHT := 108.0
 const RADIUS := 26

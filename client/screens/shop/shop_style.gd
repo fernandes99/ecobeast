@@ -3,8 +3,8 @@ extends RefCounted
 ## As peças da Loja azul (.specs/hub-start/22-shop-screen.md): a cor da categoria, a moeda,
 ## o texto e os botões azul e dourado, no estilo da tela Ecobeasts.
 
-const BLACK := preload("res://ui/theme/fonts/nunito_black.tres")
-const BOLD := preload("res://ui/theme/fonts/nunito_bold.tres")
+const BLACK := preload("res://ui/theme/fonts/figtree_black.tres")
+const BOLD := preload("res://ui/theme/fonts/figtree_bold.tres")
 const COIN := preload("res://assets/ui/hud_icons/coin.png")
 
 const BAR_RADIUS := 22.0

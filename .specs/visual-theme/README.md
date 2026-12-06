@@ -96,3 +96,4 @@ Os ids das ações estão em [02-hub-layout](02-hub-layout.md). As artes das aç
 | [01-dark-theme](01-dark-theme.md)   | Paleta, fonte e tema escuros aplicados a todas as telas existentes           | concluída |
 | [02-hub-layout](02-hub-layout.md)   | Hub no layout do protótipo: topo, equipe em linha, cards de ação e barra com ícones | concluída |
 | [03-starter-select-art](03-starter-select-art.md) | Escolha do inicial no layout do protótipo, com as peças por Elemento | concluída |
+| [04-figtree](04-figtree.md) | A Figtree no lugar da Nunito no jogo inteiro, nos mesmos três pesos | concluída |

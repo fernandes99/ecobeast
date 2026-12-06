@@ -7,7 +7,7 @@ extends Control
 signal store_pressed
 signal details_pressed
 
-const BLACK := preload("res://ui/theme/fonts/nunito_black.tres")
+const BLACK := preload("res://ui/theme/fonts/figtree_black.tres")
 const HOME_ICON := preload("res://ui/icons/home.svg")
 
 const HEIGHT := 476.0

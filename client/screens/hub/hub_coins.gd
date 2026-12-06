@@ -7,7 +7,7 @@ extends Control
 
 signal pressed
 
-const BLACK := preload("res://ui/theme/fonts/nunito_black.tres")
+const BLACK := preload("res://ui/theme/fonts/figtree_black.tres")
 const COIN := preload("res://assets/ui/hud_icons/coin.png")
 
 const SIZE := Vector2(143.0, 47.0)

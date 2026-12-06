@@ -5,7 +5,7 @@ extends Control
 ## estado, as barras de HP e de PP com os números e o selo à direita: o "+" vermelho de quem
 ## precisa de cura, o ✓ verde de quem está pronto.
 
-const BLACK := preload("res://ui/theme/fonts/nunito_black.tres")
+const BLACK := preload("res://ui/theme/fonts/figtree_black.tres")
 
 const HEIGHT := 132.0
 const RADIUS := 26.0

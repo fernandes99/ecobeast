@@ -4,7 +4,7 @@ extends Control
 ## faixa de ponta a ponta, presa ao pé da tela, com o Voltar quadrado na esquerda e até 2
 ## botões com nome na direita, no estilo do Figma do dono.
 
-const BLACK := preload("res://ui/theme/fonts/nunito_black.tres")
+const BLACK := preload("res://ui/theme/fonts/figtree_black.tres")
 
 const MAX_BUTTONS := 2
 const BAR_RADIUS := 24

@@ -4,7 +4,7 @@ extends TapPanel
 ## (creature-faces/02), o selo azul do nível no canto, que só aparece com a pilha aberta, e o
 ## aro azul vivo de quem está na ilha. O tom do rosto e o aro vêm da `PartyStack`.
 
-const BLACK := preload("res://ui/theme/fonts/nunito_black.tres")
+const BLACK := preload("res://ui/theme/fonts/figtree_black.tres")
 
 const SIZE := 96
 const BADGE := 34.0

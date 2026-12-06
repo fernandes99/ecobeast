@@ -1,8 +1,8 @@
 [gd_resource type="Theme" format=3 uid="uid://cl2eh7j2sprd"]
 
-[ext_resource type="FontVariation" path="res://ui/theme/fonts/nunito_regular.tres" id="1_regular"]
-[ext_resource type="FontVariation" path="res://ui/theme/fonts/nunito_bold.tres" id="2_bold"]
-[ext_resource type="FontVariation" path="res://ui/theme/fonts/nunito_black.tres" id="3_black"]
+[ext_resource type="FontVariation" path="res://ui/theme/fonts/figtree_regular.tres" id="1_regular"]
+[ext_resource type="FontVariation" path="res://ui/theme/fonts/figtree_bold.tres" id="2_bold"]
+[ext_resource type="FontVariation" path="res://ui/theme/fonts/figtree_black.tres" id="3_black"]
 
 [sub_resource type="StyleBoxFlat" id="avatar"]
 bg_color = Color(0.054902, 0.372549, 0.686275, 1)

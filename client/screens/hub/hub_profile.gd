@@ -7,7 +7,7 @@ extends Control
 
 signal pressed
 
-const BLACK := preload("res://ui/theme/fonts/nunito_black.tres")
+const BLACK := preload("res://ui/theme/fonts/figtree_black.tres")
 
 ## O avatar começa 13 px abaixo do alto da pílula das moedas.
 const HEIGHT := 131.0

@@ -4,7 +4,7 @@ extends Control
 ## muda a ordem, a vaga livre abre o Santuário) e o Santuário e o Bestiário embaixo.
 
 const RowScene := preload("res://screens/team/team_row.tscn")
-const BLACK := preload("res://ui/theme/fonts/nunito_black.tres")
+const BLACK := preload("res://ui/theme/fonts/figtree_black.tres")
 
 const LAST_CREATURE_TEXT := "A equipe precisa de ao menos 1 Ecobeast."
 
