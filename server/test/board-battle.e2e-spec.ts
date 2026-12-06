@@ -285,7 +285,7 @@ describe('Rotas da luta no tabuleiro (e2e)', () => {
     expect(res.body.message).toBe('Ação inválida.');
   });
 
-  it('a Esfera sem o hexágono do alvo é malformada', async () => {
+  it('a Semente sem o hexágono do alvo é malformada', async () => {
     const user = await strongUser();
     await start(user, { enemies: [WEAK_ENEMY] });
     const res = await user
@@ -334,7 +334,7 @@ describe('Rotas da luta no tabuleiro (e2e)', () => {
     );
   });
 
-  it('uma Esfera no selvagem a 3 hexágonos captura, e ele entra na equipe', async () => {
+  it('uma Semente no selvagem a 3 hexágonos captura, e ele entra na equipe', async () => {
     const user = await strongUser();
     await prisma.inventoryItem.create({
       data: { playerId: user.id, itemId: sphere.id, quantity: 1 },
@@ -359,7 +359,7 @@ describe('Rotas da luta no tabuleiro (e2e)', () => {
     expect(team).toHaveLength(2);
   });
 
-  it('com a equipe cheia, o capturado vai para o Santuário, e a Esfera é gasta', async () => {
+  it('com a equipe cheia, o capturado vai para o Santuário, e a Semente é gasta', async () => {
     const user = await strongUser();
     for (let slot = 2; slot <= 6; slot++) await addCreature(user, slot);
     await prisma.inventoryItem.create({

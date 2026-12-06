@@ -142,7 +142,7 @@ describe('Domadores NPC (e2e)', () => {
     expect(body.message).toBe(NO_TAMER_HERE);
   });
 
-  it('a Esfera é recusada, e as respostas da vez repetem o Domador', async () => {
+  it('a Semente é recusada, e as respostas da vez repetem o Domador', async () => {
     const user = await userWithStarter();
     placeWild(app, user.id, [], [{ nameId: 2 }]);
     const { body } = (await user.tamer().expect(201)) as { body: TamerBody };

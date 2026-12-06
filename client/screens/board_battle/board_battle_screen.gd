@@ -178,7 +178,6 @@ var _weather_badge := WeatherBadge.new()
 @onready var _exit_button: Button = %ExitButton
 @onready var _next_panel: NextCreaturePanel = %NextPanel
 @onready var _items_panel: BattleItemsPanel = %ItemsPanel
-@onready var _capture_overlay: CaptureOverlay = %CaptureOverlay
 @onready var _level_up_overlay: LevelUpOverlay = %LevelUpOverlay
 @onready var _tamer_level_overlay: TamerLevelOverlay = %TamerLevelOverlay
 @onready var _evolution_overlay: EvolutionOverlay = %EvolutionOverlay
@@ -267,7 +266,7 @@ func _input(event: InputEvent) -> void:
 func _zoom_area() -> Rect2:
 	if _board.board_size() == Vector2.ZERO or _leaving:
 		return Rect2()
-	for panel: Control in [_history, _codex_overlay, _level_up_overlay, _tamer_level_overlay, _evolution_overlay, _skill_overlay, _next_panel, _items_panel, _capture_overlay]:
+	for panel: Control in [_history, _codex_overlay, _level_up_overlay, _tamer_level_overlay, _evolution_overlay, _skill_overlay, _next_panel, _items_panel]:
 		if panel.visible:
 			return Rect2()
 	return _board_area.get_global_rect()
@@ -699,8 +698,8 @@ func _play_event(event: Dictionary) -> void:
 		key = "enemy:%d" % DictFields.get_int(event, "target")
 	match type:
 		"capture_attempted":
-			var item := GameData.get_item(DictFields.get_id(event, "item_id"))
-			await _capture_overlay.play(item, _species.get(key, 0), DictFields.get_bool(event, "success"))
+			_focus(side, key)
+			await _board.capture(key, DictFields.get_bool(event, "success"))
 		"creature_entered":
 			_enter(key, side, event)
 		"vez_started":

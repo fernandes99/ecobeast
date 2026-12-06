@@ -48,7 +48,7 @@ Crie um vocabulário próprio para tudo que o jogador vê. Isso é o que mais af
 | --- | --- | --- |
 | Pokémon | Ecobeast | Creature |
 | Treinador | Domador (Tamer) | Player / Trainer |
-| Pokébola | Esfera de Vínculo (Bond Sphere) | CaptureItem |
+| Pokébola | Semente de Vínculo (Bond Seed) | CaptureItem |
 | Pokédex | Bestiário (Codex) | Codex |
 | Tipo | Afinidade / Elemento | ElementType |
 | Golpe / Move | Técnica | Skill |
@@ -75,10 +75,10 @@ O MVP é o Pokémon Simulator modernizado: menus, batalha 1x1 por turnos, captur
 - [ ] Batalha contra domadores NPC com IA simples
 - [ ] Batalha por turnos: 3 técnicas, trocar criatura, usar item, fugir
 - [ ] Tipos, STAB, crítico, precisão, status (queimado, paralisado etc.)
-- [ ] Captura com 3 esferas e chance baseada em HP/status
+- [ ] Captura com 3 Sementes e chance baseada em HP/status
 - [ ] XP, level up, aprender técnica nova (escolher qual esquecer)
 - [ ] Evolução por nível
-- [ ] Loja (esferas, poções, curas de status) e Refúgio (cura grátis por enquanto; depois custará moedas)
+- [ ] Loja (Sementes, poções, curas de status) e Refúgio (cura grátis por enquanto; depois custará moedas)
 - [ ] Santuário (armazenamento ilimitado, filtros por tipo/nível)
 - [ ] Bestiário (visto / capturado)
 - [ ] 8 Arenas + Liga final; desbloqueio secreto ao capturar o Ancestral
@@ -228,10 +228,10 @@ Curvas de XP total por nível: Fast = 0,8·n³; Medium = n³; Slow = 1,25·n³.
 **Captura**
 
 ```latex
-a = \frac{(3 \cdot HP_{max} - 2 \cdot HP_{atual}) \cdot captureRate \cdot bonusEsfera}{3 \cdot HP_{max}} \cdot bonusStatus
+a = \frac{(3 \cdot HP_{max} - 2 \cdot HP_{atual}) \cdot captureRate \cdot bonusSemente}{3 \cdot HP_{max}} \cdot bonusStatus
 ```
 
-Chance de captura = min(a / 100, 1). Bônus de esfera: Vínculo 1, Reforçada 1,5, Suprema 2. Bônus de status: sono ou congelado 2,5; paralisado, queimado ou envenenado 1,5. Antes de revelar o resultado, a tela mostra um carregamento, com o Ecobeast entrando na Esfera. Não há arremesso nem tremidas, para não copiar o ato de captura da referência ([capture](.specs/capture/README.md)).
+Chance de captura = min(a / 100, 1). Bônus da Semente: Vínculo 1, Reforçada 1,5, Suprema 2. Bônus de status: sono ou congelado 2,5; paralisado, queimado ou envenenado 1,5. Antes de revelar o resultado, a Semente cai aos pés do Ecobeast, raízes o prendem no hexágono e ele tenta se soltar até 3 vezes. Não há arremesso nem objeto que guarda o Ecobeast, para não copiar o ato de captura da referência ([capture](.specs/capture/README.md)).
 
 ## Técnicas (Skills)
 
@@ -382,7 +382,7 @@ Status voláteis (somem ao sair de campo): Confuso (33% de se atingir, 2–5 tur
 
 | Categoria | Exemplos |
 | --- | --- |
-| Captura | Esfera de Vínculo, Esfera Reforçada, Esfera Suprema, Esfera Noturna |
+| Captura | Semente de Vínculo, Semente Reforçada, Semente Suprema, Semente Noturna |
 | Cura | Tônico Leve (20 HP), Tônico Forte (60), Tônico Total, Bálsamo Puro |
 | Batalha (segurados) | Amuleto Ígneo (+20% Fogo), Fruta de Cura, Cinto da Resistência |
 | Evolução | Pedra da Maré, Pedra Solar, Cristal Lunar |

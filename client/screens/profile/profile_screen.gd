@@ -178,8 +178,8 @@ func _fill_battle(rows: VBoxContainer) -> void:
 
 func _fill_capture(rows: VBoxContainer) -> void:
 	_add_row(rows, "Capturas", _number(_value("captures")))
-	_add_row(rows, "Esferas usadas", _number(_value("spheres_used")))
-	_add_row(rows, "Na primeira Esfera", _number(_value("captures_first_sphere")))
+	_add_row(rows, "Sementes usadas", _number(_value("spheres_used")))
+	_add_row(rows, "Na primeira Semente", _number(_value("captures_first_sphere")))
 	_add_row(rows, "Espécies vistas", LOADING_TEXT if _codex == null else _number(_codex.seen_count()))
 	_add_row(rows, "Espécies capturadas", LOADING_TEXT if _codex == null else _number(_codex.caught_count()))
 	if _counters == null:

@@ -10,7 +10,6 @@
 [ext_resource type="PackedScene" path="res://screens/board_battle/skill_learn_overlay.tscn" id="8_skill_learn"]
 [ext_resource type="PackedScene" path="res://screens/board_battle/battle_history_panel.tscn" id="9_history"]
 [ext_resource type="PackedScene" path="res://screens/board_battle/battle_items_panel.tscn" id="10_items"]
-[ext_resource type="PackedScene" path="res://screens/board_battle/capture_overlay.tscn" id="11_capture"]
 [ext_resource type="PackedScene" path="res://screens/codex/codex_registered_overlay.tscn" id="12_codex"]
 [ext_resource type="PackedScene" path="res://screens/board_battle/tamer_level_overlay.tscn" id="13_tamer_level"]
 [ext_resource type="Script" uid="uid://cn4qwl5tivuo8" path="res://ui/components/pixel_art_rect.gd" id="99_pixel"]
@@ -227,10 +226,6 @@ unique_name_in_owner = true
 layout_mode = 1
 
 [node name="ItemsPanel" parent="." instance=ExtResource("10_items")]
-unique_name_in_owner = true
-layout_mode = 1
-
-[node name="CaptureOverlay" parent="." instance=ExtResource("11_capture")]
 unique_name_in_owner = true
 layout_mode = 1
 

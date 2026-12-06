@@ -156,7 +156,7 @@ export class BoardBattleController {
     summary: 'Começar a luta contra o Domador NPC do hexágono',
     description:
       'A luta obrigatória contra o Domador NPC do hexágono do Domador, de 1×1, ' +
-      '2×2 ou 3×3, sem fuga nem Esfera. O Domador sai do mapa, e `tamer_id` diz ' +
+      '2×2 ou 3×3, sem fuga nem Semente. O Domador sai do mapa, e `tamer_id` diz ' +
       'qual foi. A posição é conferida como em `/board-battle/wild`. Perder ' +
       'encerra a exploração. Uma luta em andamento, de qualquer tipo, é ' +
       'descartada, sem gravar nada.',
@@ -190,7 +190,7 @@ export class BoardBattleController {
       'A luta contra o Domador fixo da ilha explorada (auralis/04): o NPC do ' +
       'catálogo com uma linha em `tamers`, posto na versão publicada da ilha. A ' +
       'equipe é a de `tamer_creatures`, no formato do Domador, sem fuga nem ' +
-      'Esfera. A distância até o NPC não é conferida. A primeira vitória conta ' +
+      'Semente. A distância até o NPC não é conferida. A primeira vitória conta ' +
       'para abrir a ilha seguinte, e a resposta do fim traz `island_unlocked` ' +
       'quando ela abre. Perder encerra a exploração. Uma luta em andamento, de ' +
       'qualquer tipo, é descartada, sem gravar nada.',
@@ -223,7 +223,7 @@ export class BoardBattleController {
     description:
       'O Desafiar do Hub: sorteia um Domador NPC na hora, pelas taxas de todos ' +
       'os biomas e pela média de nível da equipe, e começa a luta contra ele, ' +
-      'sem fuga nem Esfera. Não lê nem muda a exploração. Uma luta em ' +
+      'sem fuga nem Semente. Não lê nem muda a exploração. Uma luta em ' +
       'andamento, de qualquer tipo, é descartada, sem gravar nada.',
   })
   @ApiCreatedResponse({ type: BoardBattleResponseDto })
@@ -244,7 +244,7 @@ export class BoardBattleController {
     description:
       'A luta 3×3 da busca em aberto (POST /v1/me/ranked/match): o time de ' +
       'batalha do jogador contra o do adversário como está agora (ou o Domador ' +
-      'sombra), os dois com HP e PP cheios, sem Mochila, fuga nem Esfera. ' +
+      'sombra), os dois com HP e PP cheios, sem Mochila, fuga nem Semente. ' +
       'Nada da luta é gravado nos Ecobeasts; o fim grava a Glória e o histórico ' +
       'e vem em `ranked`. Encerra a tentativa na Liga.',
   })

@@ -630,6 +630,15 @@ func _shake(token: Token, amount: float, seconds: float) -> void:
 	await get_tree().create_timer(seconds + step / 2.0).timeout
 
 
+## A Semente e as raízes no hexágono do Ecobeast (capture/03); espera até o resultado.
+func capture(key: String, success: bool) -> void:
+	if not _tokens.has(key):
+		return
+	var token: Token = _tokens[key]
+	await CaptureRoots.play(token, token.body, token.shadow_radius * 2.0, token.height, success,
+		func(text: String, color: Color) -> void: float_number(key, text, color))
+
+
 func vanish(key: String, coin: bool) -> void:
 	if not _tokens.has(key):
 		return

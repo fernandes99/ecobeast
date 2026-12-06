@@ -98,7 +98,7 @@ func _fill_hall(wins: Array) -> void:
 				row.add_child(column)
 
 
-## "3 insígnias: +500 moedas e 3 Esfera Reforçada" (arenas-league/03).
+## "3 insígnias: +500 moedas e 3 Semente Reforçada" (arenas-league/03).
 static func milestone_text(milestone: Dictionary) -> String:
 	var gifts: Array[String] = []
 	var coins := int(milestone.get("coins", 0))

@@ -76,7 +76,7 @@ describe('battleCounters', () => {
     expect(battleCounters(state, input)).toEqual([]);
   });
 
-  it('conta a captura na primeira Esfera, por Elemento e por parte do dia', () => {
+  it('conta a captura na primeira Semente, por Elemento e por parte do dia', () => {
     const enemy = makeCombatant({ captured: true, elementIds: [WATER, VOLT] });
     const state = makeState(makeCombatant(), enemy, {
       result: 'captured',
@@ -96,7 +96,7 @@ describe('battleCounters', () => {
     expect(counter(list, COUNTER_IDS.captures_by_day_phase, NIGHT)).toBe(1);
   });
 
-  it('não conta a primeira Esfera quando a luta gastou duas', () => {
+  it('não conta a primeira Semente quando a luta gastou duas', () => {
     const enemy = makeCombatant({ captured: true });
     const state = makeState(makeCombatant(), enemy, {
       result: 'captured',
@@ -109,7 +109,7 @@ describe('battleCounters', () => {
     expect(counter(list, COUNTER_IDS.captures_first_sphere)).toBe(undefined);
   });
 
-  it('conta as Esferas gastas mesmo sem captura', () => {
+  it('conta as Sementes gastas mesmo sem captura', () => {
     const state = makeState(makeCombatant(), makeCombatant(), {
       result: 'fled',
       bag: [{ itemId: SPHERE, quantity: 1, used: 1 }],

@@ -91,7 +91,7 @@ describe('começo da luta contra Domador', () => {
 });
 
 describe('ações recusadas contra Domador', () => {
-  it('a Esfera é recusada antes de conferir o item, sem gastar a vez', () => {
+  it('a Semente é recusada antes de conferir o item, sem gastar a vez', () => {
     const state = makeBoardState([fighter(30)], [wild(5)], {}, TAMER);
     const outcome = applyBoardVez(
       state,

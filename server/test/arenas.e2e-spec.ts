@@ -493,7 +493,7 @@ describe('As Arenas (e2e)', () => {
       const after = await prisma.inventoryItem.findUniqueOrThrow({
         where: { playerId_itemId: { playerId: me.id, itemId: third.itemId } },
       });
-      // O nível do Domador subido na mesma luta pode pagar o mesmo item (as Esferas).
+      // O nível do Domador subido na mesma luta pode pagar o mesmo item (as Sementes).
       const fromLevels = (won.tamer_progress?.levels ?? [])
         .filter(({ reward_item_id }) => reward_item_id === third.itemId)
         .reduce(

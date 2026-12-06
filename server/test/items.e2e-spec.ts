@@ -247,7 +247,7 @@ describe('Rota de uso de item (e2e)', () => {
     expect(await currentHp(user)).toBe(0);
   });
 
-  it('uma Esfera não pode ser usada', async () => {
+  it('uma Semente não pode ser usada', async () => {
     const { user, creature } = await userWithStarter();
     await give(user, sphere, 1);
     const res = await user

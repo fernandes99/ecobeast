@@ -177,7 +177,7 @@ describe('Contadores do Domador (e2e)', () => {
     expect(value(body, COUNTER_IDS.wins_wild)).toBe(0);
   });
 
-  it('capturar com uma Esfera conta a captura, a Esfera, cada Elemento e a parte do dia', async () => {
+  it('capturar com uma Semente conta a captura, a Semente, cada Elemento e a parte do dia', async () => {
     const user = await newUser();
     await prisma.inventoryItem.create({
       data: { playerId: user.id, itemId: sphere.id, quantity: 1 },

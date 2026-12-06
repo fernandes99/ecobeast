@@ -83,7 +83,7 @@ describe('toBattleCatalog', () => {
     });
   });
 
-  it('traz o bônus das Esferas, a taxa e o XP base de cada espécie', () => {
+  it('traz o bônus das Sementes, a taxa e o XP base de cada espécie', () => {
     const { items, captureRates, xpYields } = toBattleCatalog({
       ...NO_ROWS,
       items: [{ id: 1, healAmount: null, curesStatus: false, captureBonus: 2 }],

@@ -259,6 +259,21 @@ const GROUND_RIPPLE := Color("#DDF0FF")
 const GROUND_HONEY := Color("#E8A33A")
 const GROUND_HONEY_DARK := Color("#B8741E")
 const GROUND_HONEY_SHINE := Color("#FFE9A8")
+## A Semente e as raízes da captura (capture/03).
+const CAPTURE_OUTLINE := Color("#1E1428")
+const CAPTURE_ROOT := Color("#6E4A2E")
+const CAPTURE_ROOT_LIGHT := Color("#A8784A")
+const CAPTURE_DIRT := Color("#3D2A1EBF")
+const CAPTURE_LEAF := Color("#4F9A3A")
+const CAPTURE_LEAF_LIGHT := Color("#86CF5C")
+const CAPTURE_PETAL := Color("#F58FB6")
+const CAPTURE_PETAL_LIGHT := Color("#FFD0E2")
+const CAPTURE_FLOWER_CORE := Color("#FFD75E")
+const CAPTURE_GLOW := Color(1.3, 1.25, 1.0)
+const CAPTURE_SEED: Dictionary[String, Color] = {
+	"o": Color("#1E1428"), "a": Color("#D89A45"), "h": Color("#F3C977"), "d": Color("#9C6430"),
+	"g": Color("#5AA83E"), "G": Color("#8BD45E"),
+}
 
 ## Modulate de um painel tocável enquanto o dedo está nele: clareia, porque
 ## escurecer não aparece no fundo escuro.

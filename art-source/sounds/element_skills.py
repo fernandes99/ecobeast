@@ -1843,4 +1843,5 @@ def main():
         write(slug, mix, drive)
 
 
-main()
+if __name__ == "__main__":
+    main()

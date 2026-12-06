@@ -1,6 +1,6 @@
 # item-icons
 
-O padrão dos ícones dos itens: pixel art de 32×32, toda no mesmo estilo. Os 16 de hoje foram gerados no PixelLab direto em 32×32 ([04](04-pixellab.md)); antes, os Tônicos e o Bálsamo Puro vinham do pacote gratuito **Free Paint Pixel Art Icon Pack** da craftpix.net, e as 3 Esferas da pixel art do dono feita a partir do Gemini.
+O padrão dos ícones dos itens: pixel art de 32×32, toda no mesmo estilo. Os 16 de hoje foram gerados no PixelLab direto em 32×32 ([04](04-pixellab.md)), e as 3 Esferas viraram Sementes, geradas do mesmo jeito ([capture 03](../capture/03-seed-roots.md)); antes, os Tônicos e o Bálsamo Puro vinham do pacote gratuito **Free Paint Pixel Art Icon Pack** da craftpix.net, e as 3 Esferas da pixel art do dono feita a partir do Gemini.
 
 ## Contexto
 
@@ -16,7 +16,7 @@ Os 6 ícones de antes (`client/assets/items/<slug>.png`) eram pinturas de 256×2
 | Estilo | Pixel art vista de frente e um pouco de cima, com a luz de cima à esquerda: 3 tons por material e um brilho de 1 a 3 px; sem suavização, pixel semitransparente, pontilhado nem degradê; sem sombra no chão, aura, fundo ou texto ([04](04-pixellab.md)) | Itens de fontes diferentes pareciam de jogos diferentes |
 | Contorno | 1 px, fechado, `#1E1428` em todos (o `tidy.py` acerta a borda) | O mesmo contorno amarra o conjunto |
 | Cores | Até 16 por ícone, vivas sem ser neon, sem azul-marinho dominante | O fundo dos cartões é azul-marinho |
-| Ocupação | O objeto centrado, com o maior lado entre 18 (a Pérola) e 30 px; as 3 Esferas com a mesma silhueta, e os 3 remédios frascos da mesma família | Itens parecidos pesam igual na lista |
+| Ocupação | O objeto centrado, com o maior lado entre 18 (a Pérola) e 30 px; as 3 Sementes com a mesma silhueta, e os 3 remédios frascos da mesma família | Itens parecidos pesam igual na lista |
 | Pixel | Todos com o pixel do mesmo tamanho: gerados direto em 32×32, nunca uma imagem grande reduzida nem um ícone menor dobrado | Lado a lado, um pixel maior parece outro estilo |
 | Geração | No PixelLab, `create_1_direction_object` em 32×32 com até 8 ícones atuais como referência de estilo e `max_colors` 16; depois, o `client/assets/items/tidy.py` ([04](04-pixellab.md)) | É o que desenha na grade de verdade; as IAs de imagem comuns desenham em 1024 px e só imitam pixel art |
 | Na tela | 128 px, o padrão do `ItemIcon` (64 nas listas, 160 no detalhe), com o filtro mais próximo (`TEXTURE_FILTER_NEAREST`); o `PixelArtRect` põe cada pixel da arte num número inteiro de pixels reais ([03](03-same-pixel.md)) | Pixel art em escala quebrada fica com pixels de tamanhos diferentes |

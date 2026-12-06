@@ -130,7 +130,7 @@ export class BoardActionDto {
     description:
       '`skill` usa uma Técnica; `emergency` é o golpe de quem está sem PP; ' +
       '`item` usa um item; `switch` troca o Ecobeast; `capture` tenta a ' +
-      'captura com uma Esfera; `flee` tenta fugir; `wait` só passa a vez.',
+      'captura com uma Semente; `flee` tenta fugir; `wait` só passa a vez.',
     enum: ACTION_TYPES,
     example: 'skill',
   })

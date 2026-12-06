@@ -405,7 +405,7 @@ describe('queda e entrada', () => {
   });
 });
 
-describe('Esfera, fuga e fim', () => {
+describe('Semente, fuga e fim', () => {
   const SPHERE = 50;
 
   it('capturar um de dois selvagens, longe, mantém a luta com o outro', () => {

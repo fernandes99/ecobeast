@@ -80,7 +80,7 @@ O Explorar e a Batalha do esboço têm folhas e madeira grudadas na borda. Isso 
 | E9 | `tab_bag.png` | 24×24 | `brown leather backpack icon, buckle straps` |
 
 **Não gerar:**
-- **O ícone da aba Ecobeasts:** use a Esfera de Vínculo que já existe (`client/assets/items/bond_sphere.png`), ou o rosto do inicial. O fantasminha roxo do esboço lembra uma criatura conhecida.
+- **O ícone da aba Ecobeasts:** use a Semente de Vínculo que já existe (`client/assets/items/bond_sphere.png`), ou o rosto do inicial. O fantasminha roxo do esboço lembra uma criatura conhecida.
 - **O sol da parte do dia:** já existe em `client/assets/ui/day_phases/`.
 - **Os rostos da equipe com o anel:** já existem (`CreatureFace`).
 - **A árvore, a placa e a cerca da cena:** já existem como peças do mapa.

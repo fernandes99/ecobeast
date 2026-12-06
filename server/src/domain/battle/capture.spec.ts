@@ -14,7 +14,7 @@ describe('captureChance', () => {
     expect(chance).toBeLessThan(0.9);
   });
 
-  it('multiplica pelo bônus da Esfera', () => {
+  it('multiplica pelo bônus da Semente', () => {
     expect(captureChance({ ...BASE, captureBonus: 1.5 })).toBeCloseTo(0.225);
   });
 

@@ -1,6 +1,6 @@
 # Capture
 
-O jogador usa uma Esfera na luta para trazer o Ecobeast selvagem para o seu lado. O inimigo passa por um carregamento, como se entrasse na Esfera, e o servidor decide se deu certo. Se der, a luta acaba e o Ecobeast é do jogador. Se não der, a Esfera e a rodada foram gastas.
+O jogador usa uma Semente na luta para trazer o Ecobeast selvagem para o seu lado. A Semente cai aos pés dele, raízes o prendem no hexágono, e o servidor decide se deu certo. Se der, a luta acaba e o Ecobeast é do jogador. Se não der, ele se solta, e a Semente e a rodada foram gastas. Até a [03](03-seed-roots.md), o item era a Esfera, e a captura era um carregamento numa tela por cima da luta.
 
 ## Contexto
 
@@ -71,3 +71,5 @@ Tomadas no planejamento (corrigíveis; ao mudar uma, atualize aqui e nas specs a
 | --- | --- | --- |
 | [01-capture-rules](01-capture-rules.md) | Fórmula, ação `capture` no motor e gravação do capturado | concluída |
 | [02-capture-screen](02-capture-screen.md) | Esferas no painel de itens, tela de carregamento e resultado | concluída |
+| [03-seed-roots](03-seed-roots.md) | A Esfera vira Semente, e a captura vira as raízes no tabuleiro | concluída |
+| [04-capture-sounds](04-capture-sounds.md) | Os sons da Semente, das raízes, das tentativas, da quebra e da flor | concluída |

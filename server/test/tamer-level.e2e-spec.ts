@@ -308,7 +308,7 @@ describe('Nível do Domador (e2e)', () => {
           where: { playerId_itemId: { playerId: user.id, itemId } },
         })
       )?.quantity ?? 0;
-    // A Esfera da captura entra e sai na própria captura.
+    // A Semente da captura entra e sai na própria captura.
     const rewards = new Map<number, number>();
     for (const { rewardItemId, rewardItemQuantity } of reached) {
       if (rewardItemId === null) continue;

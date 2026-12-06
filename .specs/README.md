@@ -29,7 +29,7 @@ O Ecobeast é um jogo mobile (Android/iOS, retrato): o cliente em **Godot 4.7 co
 | [heal-station](heal-station/) | O Refúgio: tela e rota que curam a equipe                                                |
 | [wild-battle](wild-battle/) | Mapa hexagonal gerado a cada exploração, com o jogador andando por ele                    |
 | [inventory-shop](inventory-shop/) | Loja, Mochila e o uso de itens no mapa e na luta                                   |
-| [capture](capture/)         | Usar Esferas na luta para capturar Ecobeasts, com o carregamento na tela                  |
+| [capture](capture/)         | Usar Sementes na luta para capturar Ecobeasts, com as raízes no tabuleiro                |
 | [team-and-storage](team-and-storage/) | Equipe, Santuário e troca de Ecobeast durante a luta                           |
 | [biome-encounters](biome-encounters/) | Ecobeasts nascendo no mapa, por taxa de bioma, e encontro pelo hexágono        |
 | [progression](progression/) | XP e moedas depois da luta, subir de nível, Técnicas novas e Evolução                   |
@@ -123,7 +123,7 @@ O Ecobeast é um jogo mobile (Android/iOS, retrato): o cliente em **Godot 4.7 co
 | [start-island](start-island/) | A chegada do mapa sorteado no maior pedaço de terra, nunca num pedacinho que o mar isola |
 | [auralis](auralis/) | O Arquipélago Auralis: as ilhas abrindo uma de cada vez pelos Domadores, pelas Arenas e pelas missões, e o mapa aleatório só com o que foi destravado |
 | [tamer-level](tamer-level/) | O XP e o nível do Domador, de 1 a 99, pelas lutas e pelos marcos, com a recompensa de cada nível |
-| [skill-tree](skill-tree/) | A árvore de habilidades do Domador, com os pontos do nível: a Domador, que libera as Esferas, e os ramos Vínculo, Caminho e Comércio |
+| [skill-tree](skill-tree/) | A árvore de habilidades do Domador, com os pontos do nível: a Domador, que libera as Sementes, e os ramos Vínculo, Caminho e Comércio |
 | [snelt-line](snelt-line/) | O caracol-fornalha, Snelt, Smeltrudge e Magmollusk (Metal, com o Fogo na final), o primeiro canhão especial lento, com as primeiras Técnicas Especiais de Metal |
 | [fuzzap-line](fuzzap-line/) | O lêmingue de estática, Fuzzap e Blizzvolt (Volt, com o Gelo na final), o primeiro de controle, com as primeiras Técnicas Físicas de Volt, que paralisam |
 | [prop-dialogue](prop-dialogue/) | A fala da peça solta: a caixa Fala no F2 e a conversa ao tocar na peça em Explorar |

@@ -447,7 +447,7 @@ function startRound(context: BoardContext): void {
 
 /**
  * Andar e depois agir. Quem dorme, está congelado, paralisado ou com medo
- * perde a vez inteira; item, troca, Esfera e fuga sem andar são do Domador e
+ * perde a vez inteira; item, troca, Semente e fuga sem andar são do Domador e
  * não passam por isso, como na luta de hoje.
  */
 function playVez(context: BoardContext, spot: Spot, vez: BoardVez): void {

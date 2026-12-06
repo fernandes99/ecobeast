@@ -176,15 +176,15 @@ describe('vez recusada', () => {
       SCRATCH,
       'A batalha já terminou.',
     ],
-    ['Esfera fora da Mochila', duel(), capture(), 'Você não tem esse item.'],
+    ['Semente fora da Mochila', duel(), capture(), 'Você não tem esse item.'],
     [
-      'Esfera zerada',
+      'Semente zerada',
       duel({}, {}, { bag: [{ itemId: SPHERE, quantity: 0, used: 1 }] }),
       capture(),
       'Você não tem esse item.',
     ],
     [
-      'Esfera que não existe',
+      'Semente que não existe',
       duel({}, {}, { bag: bag(99) }),
       capture(99),
       'Você não tem esse item.',

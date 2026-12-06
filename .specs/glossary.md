@@ -9,7 +9,7 @@ O jogador nunca vê a coluna "Referência": ela só existe para quem implementa 
 | Pokémon             | Ecobeast                         | `CreatureSpecies` / `CreatureInstance` | `species` / `creature_instances`                  |
 | Treinador           | Domador (Tamer)                  | `Player`\*                             | `players`                                         |
 | Treinador NPC       | Domador (NPC)                    | `NpcTamer`\*                           | `npc_tamer_names`, `npc_tamer_greetings`; `npc_tamers` na equipe fixa |
-| Pokébola            | Esfera de Vínculo (Bond Sphere)  | `CaptureItem`                          | `items` (categoria captura)                       |
+| Pokébola            | Semente de Vínculo (Bond Seed)   | `CaptureItem`                          | `items` (categoria captura)                       |
 | Insígnia de ginásio | Insígnia                         | `ArenaBadges`\*                         | `arenas.badge_slug`, `player_arenas`              |
 | Elite dos Quatro    | Guardiões da Liga                | `league_members`\*                      | `league_members` (posições 1 a 4)                 |
 | Campeão da Liga     | Campeão                          | `league_members`\*                      | `league_members` (posição 5)                      |
