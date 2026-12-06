@@ -10,6 +10,7 @@ import { CodexService } from '../codex/codex.service.js';
 import { secureRandom } from '../common/secure-random.js';
 import { Env } from '../config/env.js';
 import { createCreature } from '../domain/rules/creature-factory.js';
+import { minGenesTotal } from '../domain/rules/genes.js';
 import { MAX_LEVEL, totalXpForLevel } from '../domain/rules/xp-curve.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { CountersService } from '../counters/counters.service.js';
@@ -145,7 +146,10 @@ export class PlayerService {
       speciesId,
       STARTER_LEVEL,
     ))!;
-    const creature = createCreature(params, secureRandom);
+    const creature = createCreature(
+      { ...params, minGenesTotal: minGenesTotal(0) },
+      secureRandom,
+    );
     const others = (
       await this.prisma.starterOption.findMany({
         where: { speciesId: { not: speciesId } },

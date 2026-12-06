@@ -204,7 +204,12 @@ export class BattleRecordsService {
     };
   }
 
-  async createEnemy(speciesId: number, level: number): Promise<Enemy> {
+  /** `minGenesTotal` só no selvagem dos primeiros Ecobeasts (hub-start/21). */
+  async createEnemy(
+    speciesId: number,
+    level: number,
+    minGenesTotal = 0,
+  ): Promise<Enemy> {
     if (level < 1 || level > MAX_LEVEL) {
       throw new BadRequestException(INVALID_ENEMY);
     }
@@ -215,7 +220,10 @@ export class BattleRecordsService {
     );
     if (!blueprint) throw new BadRequestException(INVALID_ENEMY);
 
-    const creature = createCreature(blueprint.params, secureRandom);
+    const creature = createCreature(
+      { ...blueprint.params, minGenesTotal },
+      secureRandom,
+    );
     return {
       creature,
       statIds: blueprint.statIds,

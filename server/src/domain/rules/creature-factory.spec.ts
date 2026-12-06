@@ -212,6 +212,62 @@ describe('createCreature', () => {
     });
   });
 
+  describe('Genes mínimos (hub-start/21)', () => {
+    const LOW = [0, 0, 0, 0, 0, 0];
+    const HIGH = [0.9, 0.9, 0.9, 0.9, 0.9, 0.5];
+
+    it('sorteia os Genes de novo até a soma chegar ao mínimo', () => {
+      const creature = createCreature(
+        { ...PARAMS, minGenesTotal: 130 },
+        sequence(...LOW, ...LOW, ...HIGH, 0.5, 0.6, 0.4),
+      );
+      expect(creature.genes).toEqual({
+        hp: 28,
+        atk: 28,
+        def: 28,
+        sp_atk: 28,
+        sp_def: 28,
+        spd: 16,
+      });
+      expect(creature.temperamentId).toBe(12);
+      expect(creature.traitId).toBe(9);
+    });
+
+    it('a soma igual ao mínimo já vale', () => {
+      // 22 + 22 + 22 + 22 + 21 + 21 = 130.
+      const exact = [22, 22, 22, 22, 21, 21].map((gene) => (gene + 0.5) / 32);
+      const creature = createCreature(
+        { ...PARAMS, minGenesTotal: 130 },
+        sequence(...exact, 0.5, 0.6, 0.4),
+      );
+      expect(creature.genes.hp).toBe(22);
+    });
+
+    it('sem chegar em 200 tentativas, sobe o menor Gene até o mínimo', () => {
+      let draws = 0;
+      const creature = createCreature({ ...PARAMS, minGenesTotal: 130 }, () => {
+        draws += 1;
+        return 0;
+      });
+      expect(creature.genes).toEqual({
+        hp: 22,
+        atk: 22,
+        def: 22,
+        sp_atk: 22,
+        sp_def: 21,
+        spd: 21,
+      });
+      // 200 vezes os 6 Genes, mais o Temperamento, o Traço e o gênero.
+      expect(draws).toBe(200 * 6 + 3);
+    });
+
+    it('com mínimo 0, a sequência e o resultado são os de antes', () => {
+      expect(
+        createCreature({ ...PARAMS, minGenesTotal: 0 }, sequence(...DRAWS)),
+      ).toEqual(createCreature(PARAMS, sequence(...DRAWS)));
+    });
+  });
+
   it('recusa espécie sem Traço normal, com mensagem clara', () => {
     expect(() =>
       createCreature({ ...PARAMS, traitIds: [] }, sequence(...DRAWS)),

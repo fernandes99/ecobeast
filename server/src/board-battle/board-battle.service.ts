@@ -53,6 +53,7 @@ import type { BoardInput, BoardState } from '../domain/board/types.js';
 import type { HexCoord } from '../domain/exploration/hex.js';
 import { rollChallenger, type TamerCreature } from '../domain/tamers/tamers.js';
 import { PARTY_SIZE } from '../domain/team/party.js';
+import { minGenesTotal } from '../domain/rules/genes.js';
 import {
   loadSpawnSpecies,
   loadTamerTexts,
@@ -258,7 +259,14 @@ export class BoardBattleService {
   ): Promise<BoardBattleResponseDto> {
     const team = await this.records.loadTeam(userId);
     const spawn = this.records.takeSpawn(userId, position);
-    const enemy = await this.records.createEnemy(spawn.speciesId, spawn.level);
+    const owned = await this.prisma.creatureInstance.count({
+      where: { playerId: userId },
+    });
+    const enemy = await this.records.createEnemy(
+      spawn.speciesId,
+      spawn.level,
+      minGenesTotal(owned),
+    );
     return {
       ...(await this.begin(userId, team, [enemy], {
         godMode: this.godMode(god),

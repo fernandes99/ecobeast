@@ -2,7 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { geneRank } from '../src/domain/rules/genes.js';
+import { geneRank, minGenesTotal } from '../src/domain/rules/genes.js';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import { createTestApp } from './support/app.js';
 import { createTestPrisma } from './support/db.js';
@@ -408,6 +408,15 @@ describe('Rotas do jogador (e2e)', () => {
     const sum = Object.values(creature.genes).reduce((a, b) => a + b, 0);
     expect(creature.genes_total).toBe(sum);
     expect(creature.genes_rank).toEqual(geneRank(sum));
+  });
+
+  it('o inicial nasce Raro ou melhor (hub-start/21)', async () => {
+    const { user } = await userWithStarter();
+    const res = await user.read().expect(200);
+    const creature = res.body.player.party[0] as Creature;
+
+    expect(creature.genes_total).toBeGreaterThanOrEqual(minGenesTotal(0));
+    expect(['rare', 'epic', 'exceptional']).toContain(creature.genes_rank.slug);
   });
 
   it('grava o apelido normalizado e devolve o jogador', async () => {

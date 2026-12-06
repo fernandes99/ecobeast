@@ -1,4 +1,9 @@
-import { geneRank, genesTotal } from './genes.js';
+import {
+  geneRank,
+  genesTotal,
+  GUARANTEED_CREATURES,
+  minGenesTotal,
+} from './genes.js';
 
 describe('genesTotal', () => {
   it('soma os 6 Genes', () => {
@@ -29,5 +34,20 @@ describe('geneRank', () => {
     [186, 'exceptional', 'Excepcional'],
   ])('%i é %s', (total, slug, name) => {
     expect(geneRank(total)).toEqual({ slug, name });
+  });
+});
+
+describe('minGenesTotal (hub-start/21)', () => {
+  it('os 3 primeiros Ecobeasts têm a garantia', () => {
+    expect(GUARANTEED_CREATURES).toBe(3);
+  });
+
+  it.each([0, 1, 2])('com %i Ecobeasts, pede a faixa Rara (130)', (owned) => {
+    expect(minGenesTotal(owned)).toBe(130);
+    expect(geneRank(minGenesTotal(owned)).slug).toBe('rare');
+  });
+
+  it.each([3, 4, 40])('com %i Ecobeasts, não pede nada', (owned) => {
+    expect(minGenesTotal(owned)).toBe(0);
   });
 });
