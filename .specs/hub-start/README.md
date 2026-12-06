@@ -109,3 +109,4 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 | 22 | [22-shop-screen](22-shop-screen.md) | A Loja nova na paleta azul, aberta pelo botão da barra com o Voltar: o banner de destaque, o filtro, a grade de 3 colunas na cor da categoria e o detalhe com o contador e o Comprar | concluída |
 | 23 | [23-blue-footer](23-blue-footer.md) | O rodapé das telas azuis (Ecobeasts e Loja), do Figma: a faixa no pé com o Voltar quadrado e até 2 botões com nome (`HudFooter`) | concluída |
 | 24 | [24-menu-music](24-menu-music.md) | A música do Hub e das telas de menu: duas músicas novas do `compose.py` (`hub_1` e `hub_2`) sorteadas pelo `Music.play_list`, sem recomeçar ao trocar de tela | concluída |
+| 25 | [25-bag-screen](25-bag-screen.md) | A Mochila na paleta azul, aberta pelo botão da barra com o Voltar: o filtro, a grade de 3 colunas com o "×N" e o detalhe com o Usar e a escolha do Ecobeast pelos cartões da tela Ecobeasts | concluída |

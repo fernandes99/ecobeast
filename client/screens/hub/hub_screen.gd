@@ -13,13 +13,13 @@ const SHOP := &"shop"
 const BAG := &"bag"
 ## As abas, da esquerda para a direita; o id é a tela do Router mostrada na aba. A aba
 ## `push` não troca a página: abre a tela por cima do Hub, com o Voltar, e a Home continua
-## marcada (20-ecobeasts-screen.md e 22-shop-screen.md).
+## marcada (20-ecobeasts-screen.md, 22-shop-screen.md e 25-bag-screen.md).
 const TABS: Array[Dictionary] = [
 	{"id": SHOP, "title": "Loja", "icon": "tab_shop", "push": true},
 	{"id": &"heal_station", "title": "Refúgio", "icon": "tab_refuge"},
 	{"id": HOME, "title": "Home", "icon": "tab_home"},
 	{"id": &"team", "title": "Ecobeasts", "icon": "tab_team", "push": true},
-	{"id": BAG, "title": "Mochila", "icon": "tab_bag"},
+	{"id": BAG, "title": "Mochila", "icon": "tab_bag", "push": true},
 ]
 
 ## A barra de abas azul (18-blue-hud.md): só o painel translúcido de cantos redondos com

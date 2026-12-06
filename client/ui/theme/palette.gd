@@ -154,6 +154,7 @@ const HUD_ARROW := Color("#C4E8FB")
 const SHOP_CATEGORY_COLORS: Dictionary[String, Color] = {
 	"capture": Color("#2FC4D8"),
 	"heal": Color("#E5545A"),
+	"quest": Color("#A673FF"),
 }
 ## Quantas das 5 estrelas cada faixa dos Genes acende, pelo slug.
 const GENE_RANK_STARS: Dictionary[String, int] = {

@@ -93,6 +93,13 @@ func current_id() -> StringName:
 	return _stack.back().get_meta(SCREEN_ID_META, &"")
 
 
+## A tela logo embaixo da do topo, para não empilhar de novo a que já está lá.
+func previous_id() -> StringName:
+	if _stack.size() < 2:
+		return &""
+	return _stack[-2].get_meta(SCREEN_ID_META, &"")
+
+
 func current_screen() -> Control:
 	return null if _stack.is_empty() else _stack.back()
 
