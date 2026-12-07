@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsInt, IsOptional, ValidateIf } from 'class-validator';
+import { IsBoolean, IsInt, IsOptional, Min, ValidateIf } from 'class-validator';
 import type {
   BattlePhase,
   BattleResult,
@@ -23,6 +23,8 @@ export const NOTHING_HERE = 'Nada por aqui.';
 export const NO_TAMER_HERE = 'Nenhum Domador por aqui.';
 export const TAMER_WAITING = 'Um Domador está esperando você aqui.';
 export const NO_CHALLENGER = 'Nenhum Domador quer lutar agora.';
+export const NOT_HOSTILE = 'Esse Ecobeast não persegue ninguém.';
+export const HOSTILE_TOO_FAR = 'Esse Ecobeast está longe demais.';
 export const MAX_TEST_ENEMIES = 6;
 
 export type { CapturedTo };
@@ -92,6 +94,17 @@ export class StartWildBodyDto {
   @IsOptional()
   @IsInt({ message: INVALID_POSITION })
   debug_weather_id?: number;
+
+  @ApiPropertyOptional({
+    description:
+      'O Ecobeast hostil que alcançou o Domador (hostile-creatures/01): a luta ' +
+      'é com ele, fora do hexágono dele, se o Domador estiver dentro da coleira.',
+    example: 3,
+  })
+  @IsOptional()
+  @IsInt({ message: INVALID_POSITION })
+  @Min(1, { message: INVALID_POSITION })
+  spawn_id?: number;
 }
 
 export class EnemyCreatureDto {

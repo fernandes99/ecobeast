@@ -167,6 +167,45 @@ func path_to_any(from: Vector2i, goals: Dictionary[Vector2i, bool], from_point :
 	return path
 
 
+## Como `path_to_any`, só pela água que bloqueia o andar e a até `radius` de `home`: o
+## caminho do Ecobeast hostil que mora nela (hostile-creatures/03).
+func water_path(from: Vector2i, goals: Dictionary[Vector2i, bool], home: Vector2i, radius: int) -> Array[Vector2i]:
+	var path: Array[Vector2i] = []
+	if goals.is_empty() or goals.has(from):
+		return path
+	var came_from: Dictionary[Vector2i, Vector2i] = {from: from}
+	var frontier: Array[Vector2i] = [from]
+	var index := 0
+	while index < frontier.size():
+		var coord := frontier[index]
+		index += 1
+		for next: Vector2i in neighbors(coord):
+			if came_from.has(next) or not is_blocked_hex(next) or distance(next, home) > radius:
+				continue
+			came_from[next] = coord
+			if goals.has(next):
+				while next != from:
+					path.push_front(next)
+					next = came_from[next]
+				return path
+			frontier.append(next)
+	return path
+
+
+## A água que bloqueia o andar ligada a `from`, com ele, a até `radius` de `home`.
+func water_region(from: Vector2i, home: Vector2i, radius: int) -> Array[Vector2i]:
+	var region: Array[Vector2i] = [from]
+	var seen: Dictionary[Vector2i, bool] = {from: true}
+	var index := 0
+	while index < region.size():
+		for next: Vector2i in neighbors(region[index]):
+			if not seen.has(next) and is_blocked_hex(next) and distance(next, home) <= radius:
+				seen[next] = true
+				region.append(next)
+		index += 1
+	return region
+
+
 ## Se o segmento passa a menos de WALL_REACH de algum trecho de parede. Quem já está
 ## mais perto que isso (o fim de uma rota cortada) pode se afastar sem cruzar.
 func crosses_wall(from: Vector2, to: Vector2) -> bool:

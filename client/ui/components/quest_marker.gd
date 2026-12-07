@@ -4,9 +4,9 @@ extends Node2D
 ## O "!" em cima de um NPC com uma missão para oferecer (quest-markers/01), em pixels
 ## da arte, subindo e descendo 1 pixel por vez.
 
-const FILL := Color("#FFD23F")
-const SHADE := Color("#E39A1E")
-const OUTLINE := Color("#3A2210")
+const FILL := UiPalette.ALERT_WARN_FILL
+const SHADE := UiPalette.ALERT_WARN_SHADE
+const OUTLINE := UiPalette.ALERT_OUTLINE
 const BOB_SECONDS := 1.2
 const BOB_PIXELS := 1.0
 ## Coluna, linha, largura e altura de cada parte do "!", com o contorno de 1 pixel em volta.

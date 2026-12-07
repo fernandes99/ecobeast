@@ -120,6 +120,7 @@ O Ecobeast é um jogo mobile (Android/iOS, retrato): o cliente em **Godot 4.7 co
 | [new-traits](new-traits/) | Traços novos para o catálogo, a começar pelo Rastro Tóxico, o Traço oculto do Snekit que deixa Poça Tóxica por onde ele anda |
 | [berries](berries/) | As Frutas: lançadas no selvagem, gastam a vez e deixam a captura mais fácil até o fim da luta, a começar pela Amora Silvestre e pela Pitanga Doce |
 | [held-items](held-items/) | Os itens equipáveis: cada Ecobeast segura 1 item, a começar pela Fita do Aprendiz (+5% de XP) e pela Seiva Restauradora (1/16 do HP no fim da vez) |
+| [hostile-creatures](hostile-creatures/) | Os Ecobeasts hostis de Explorar: percebem o Domador, avisam com um "!", perseguem e abrem a luta ao encostar, ou desistem com um "?" quando ele foge |
 | [glacier](glacier/) | A Geleira, um bioma raro de gelo dentro da Neve de alguns mapas frios, às vezes com um lago, com pedras grandes de gelo, onde o Hushling e o Echofrost também nascem |
 | [volcano](volcano/) | O Vulcão, um bioma épico e raro: um cone íngreme com escadarias, a borda de picos de basalto e a cratera com lava rasa e funda, num mapa comum ou como uma ilha vulcânica no meio do oceano |
 | [player-stats](player-stats/) | Os números do Domador no Perfil (vitórias, capturas, distância, biomas pisados, horas jogadas e outros), contados pelo servidor num catálogo de contadores que serve depois às conquistas e ao ranking |

@@ -40,6 +40,16 @@ export async function loadSpawnSpecies(
   return [...bySpecies.values()];
 }
 
+export async function loadHostileSpeciesIds(
+  prisma: PrismaService,
+): Promise<Set<number>> {
+  const rows = await prisma.species.findMany({
+    where: { hostile: true },
+    select: { id: true },
+  });
+  return new Set(rows.map(({ id }) => id));
+}
+
 export async function loadZones(prisma: PrismaService): Promise<MapZone[]> {
   const rows = await prisma.biomeZone.findMany({
     select: { slug: true, share: true, sortOrder: true, biome: true },

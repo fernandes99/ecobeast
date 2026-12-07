@@ -318,10 +318,12 @@ func unlock_island(island_id: int) -> Result:
 	return Result.success(null)
 
 
-func start_board_wild_battle(coord: Vector2i, god: bool = false) -> Result:
+func start_board_wild_battle(coord: Vector2i, god: bool = false, spawn_id: int = 0) -> Result:
 	var body := {"q": coord.x, "r": coord.y}
 	if god:
 		body["god"] = true
+	if spawn_id > 0:
+		body["spawn_id"] = spawn_id
 	_force_weather(body)
 	return _board_result(await Api.request(HTTPClient.METHOD_POST, BOARD_WILD_PATH, body, true))
 
@@ -442,8 +444,10 @@ func debug_almost_level_up() -> Result:
 	return _player_result(await Api.request(HTTPClient.METHOD_POST, DEBUG_XP_PATH, null, true))
 
 
-func debug_spawn(species_id: int, coord: Vector2i) -> Result:
+func debug_spawn(species_id: int, coord: Vector2i, hostile: bool = false) -> Result:
 	var body := {"species_id": species_id, "q": coord.x, "r": coord.y}
+	if hostile:
+		body["hostile"] = true
 	var response: ApiResponse = await Api.request(HTTPClient.METHOD_POST, DEBUG_SPAWNS_PATH, body, true)
 	if not response.ok:
 		return Result.failure(response.error)

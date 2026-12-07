@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { GroundItemDto } from '../ground-items/ground-items.dto.js';
 import { QuestPlaceDto } from '../quests/quests.dto.js';
 import {
+  IsBoolean,
   IsInt,
   IsOptional,
   Max,
@@ -102,6 +103,14 @@ export class MapCreatureDto extends HexCoordDto {
 
   @ApiProperty({ description: 'Id da espécie, para o desenho.', example: 7 })
   species_id: number;
+
+  @ApiProperty({
+    description:
+      'Persegue o Domador que chega perto (hostile-creatures/01), pelo ' +
+      '`species.hostile` de quando ele nasceu.',
+    example: false,
+  })
+  hostile: boolean;
 }
 
 export class MapTamerDto extends HexCoordDto {
@@ -539,6 +548,15 @@ export class DebugSpawnBodyDto {
   @Min(1, { message: INVALID_ENEMY })
   @Max(100, { message: INVALID_ENEMY })
   level?: number;
+
+  @ApiPropertyOptional({
+    description:
+      'Hostil ou não, no lugar do `species.hostile` da espécie (hostile-creatures/01).',
+    example: true,
+  })
+  @IsOptional()
+  @IsBoolean({ message: INVALID_ENEMY })
+  hostile?: boolean;
 }
 
 export class DebugSpawnResponseDto {
@@ -628,8 +646,9 @@ export function toMapCreatureDto({
   speciesId,
   q,
   r,
+  hostile,
 }: MapSpawn): MapCreatureDto {
-  return { id, species_id: speciesId, q, r };
+  return { id, species_id: speciesId, q, r, hostile: hostile === true };
 }
 
 export function toPropDto(prop: DraftProp): MapPropDto {

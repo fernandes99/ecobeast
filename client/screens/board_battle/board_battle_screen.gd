@@ -73,6 +73,8 @@ const OPENING_SETUP: Array[String] = ["battle_started", "creature_entered", "rou
 const MAX_TAP_TRAVEL := 24.0
 
 var _coord := Vector2i.ZERO
+## O hostil que alcançou o Domador (hostile-creatures/03), ou 0.
+var _hostile_spawn := 0
 var _test_slots := 0
 ## A luta de teste da Técnica do F1 (skill-test/02): o corpo da rota, ou vazio.
 var _skill_test: Dictionary = {}
@@ -199,6 +201,7 @@ func setup(params: Dictionary) -> void:
 	_challenge = params.get("challenge", false)
 	_ranked = bool(params.get("ranked", false))
 	_coord = params.get("tamer_coord", params.get("coord", Vector2i.ZERO))
+	_hostile_spawn = int(params.get("spawn_id", 0))
 	_test_slots = params.get("test_slots", 0)
 	_skill_test = params.get("skill_test", {})
 	_biome = params.get("biome", BoardView.DEFAULT_BIOME)
@@ -387,7 +390,7 @@ func _begin() -> void:
 	elif _challenge:
 		result = await Session.start_board_challenge()
 	else:
-		result = await Session.start_board_wild_battle(_coord)
+		result = await Session.start_board_wild_battle(_coord, _hostile_spawn)
 	_show_message("")
 	if not result.ok:
 		# A transição não deixa a tela preta sobre o erro (battle-intro/01).

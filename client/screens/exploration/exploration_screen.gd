@@ -156,6 +156,13 @@ var _quest_tracker := QuestTracker.new()
 var _quest_timer := Timer.new()
 ## As missões prontas avisadas com a tela escondida, para a volta.
 var _ready_quests: Array[ActiveQuest] = []
+## Os Ecobeasts hostis (hostile-creatures/03) e a chave do spawn hostil do F4.
+var _hostiles := HostileWatch.new()
+var _hostile_spawn := false
+## A luta está abrindo (o aviso da Liga, a entrada): ninguém anda nem persegue.
+var _opening_battle := false
+## Houve luta desde que a tela escondeu: na volta, os hostis voltam para casa.
+var _fought := false
 
 @onready var _map_area: Control = %MapArea
 @onready var _map_view: HexMapView = %MapView
@@ -222,6 +229,9 @@ func _ready() -> void:
 	_minimap.tapped.connect(_open_island_map)
 	_island_map.hex_tapped.connect(_teleport)
 	add_child(_gate)
+	add_child(_hostiles)
+	_hostiles.track(_wild_sprites)
+	_hostiles.caught.connect(_on_hostile_caught)
 	visibility_changed.connect(_on_visibility_changed)
 	WorldClock.sync()
 	WorldWeather.sync()
@@ -601,6 +611,7 @@ func _apply_movement_mode() -> void:
 
 func _process(delta: float) -> void:
 	_creature_noise.update(_noise_sources(), _can_hear_creatures(), delta)
+	_hostiles.update(delta, _map, _player_coord, _player_point, _can_act(), _has_team())
 	if not _joystick_mode or _map == null:
 		return
 	if not _walking:
@@ -621,7 +632,7 @@ func _can_steer() -> bool:
 ## O mapa está livre para o Domador agir: nada aberto por cima, nenhuma conversa nem cena.
 func _can_act() -> bool:
 	return is_visible_in_tree() and not _loading and not _showing_whole_map and _challenger == null \
-		and not _in_talk() and not _overlay_open() and not _story_busy() and not _teleporting
+		and not _in_talk() and not _overlay_open() and not _story_busy() and not _teleporting and not _opening_battle
 
 
 ## Um passo na direção da tela, no ritmo do toque: a velocidade é medida com a altura
@@ -861,6 +872,9 @@ func _on_visibility_changed() -> void:
 		_refresh_debug_clear()
 		_release_challenge()
 		_refresh_wild_sprites()
+		if _fought:
+			_fought = false
+			_hostiles.return_from_battle()
 		_refresh_team_controls()
 		Session.load_quests()
 		_show_ready_quests()
@@ -943,6 +957,7 @@ func _teleport(coord: Vector2i) -> void:
 	_place_player(0.0)
 	_discover()
 	_refresh_wild_sprites()
+	_hostiles.reset_all()
 	_place_followers()
 
 
@@ -1025,6 +1040,7 @@ func _run_action_type(type_id: int) -> void:
 	if ActionScreens.screen_for(type_id) == &"":
 		return
 	_debug_panel.hide()
+	_hostiles.reset_all()
 	var text := ActionScreens.open(type_id)
 	if not text.is_empty():
 		_show_message(text, &"SecondaryLabel")
@@ -1072,6 +1088,7 @@ func _open_room(interior_id: int) -> void:
 		_show_message(ARENA_LOCKED_TEXT, &"SecondaryLabel")
 		return
 	_debug_panel.hide()
+	_hostiles.reset_all()
 	Router.push(&"interior", {"interior_id": interior_id, "tamer_npc_ids": _map.tamer_npc_ids, "gate": gate})
 
 
@@ -1443,6 +1460,8 @@ func _build_debug_panel() -> void:
 	_debug_panel.next_hour_pressed.connect(_debug_next_hour)
 	_debug_panel.time_chosen.connect(_debug_set_time)
 	_debug_panel.real_time_pressed.connect(_debug_real_time)
+	_debug_panel.hostiles_toggled.connect(_hostiles.set_enabled)
+	_debug_panel.hostile_spawn_toggled.connect(func(on: bool) -> void: _hostile_spawn = on)
 
 
 func _toggle_debug_menu() -> void:
@@ -1479,12 +1498,36 @@ func _open_board_test(slots: int) -> void:
 	_open_battle({"test_slots": slots}, &"wild")
 
 
-func _open_battle(params: Dictionary, opponent: StringName) -> void:
+## Falso quando a Liga ou a entrada recusam, e a luta não abre.
+func _open_battle(params: Dictionary, opponent: StringName) -> bool:
+	if _opening_battle:
+		return false
+	_opening_battle = true
+	_halt_steering()
+	var opened := await _cover_battle(params, opponent)
+	_opening_battle = false
+	if opened:
+		_fought = true
+		Router.push(&"board_battle", _battle_params(params))
+	return opened
+
+
+func _cover_battle(params: Dictionary, opponent: StringName) -> bool:
 	if not params.get("league", false) and not await LeagueGuard.confirm(self):
-		return
-	if not await BattleIntro.cover(_marker.get_global_transform_with_canvas().origin, opponent):
-		return
-	Router.push(&"board_battle", _battle_params(params))
+		return false
+	return await BattleIntro.cover(_marker.get_global_transform_with_canvas().origin, opponent)
+
+
+## O hostil encostou (hostile-creatures/03): o Domador para, os outros voltam para casa
+## e a luta abre com ele, fora do hexágono dele.
+func _on_hostile_caught(creature_id: int) -> void:
+	if _walking:
+		_stop_walk = true
+		_next_point = null
+	_halt_steering()
+	_hostiles.reset_all(creature_id)
+	if not await _open_battle({"coord": _player_coord, "spawn_id": creature_id}, &"wild"):
+		_hostiles.give_up(creature_id)
 
 
 func _battle_params(params: Dictionary) -> Dictionary:
@@ -1499,7 +1542,8 @@ func _battle_params(params: Dictionary) -> Dictionary:
 func _spawn(species: CreatureSpecies) -> void:
 	if _walking or _challenger != null:
 		return
-	var result: Result = await Session.debug_spawn(species.id, _player_coord)
+	var at := _hostile_spot() if _hostile_spawn else _player_coord
+	var result: Result = await Session.debug_spawn(species.id, at, _hostile_spawn)
 	if not result.ok:
 		_show_message(result.error, &"DangerLabel")
 		return
@@ -1509,6 +1553,22 @@ func _spawn(species: CreatureSpecies) -> void:
 	_refresh_wild_sprites()
 	_refresh_debug_clear()
 	_show_message(SPAWNED_TEXT % species.name, &"SecondaryLabel")
+
+
+## O primeiro hexágono a 4 do Domador onde se anda, para o hostil do F4 ser visto de
+## fora da visão; sem nenhum, um de água; sem nada, o do Domador.
+func _hostile_spot() -> Vector2i:
+	var water := _player_coord
+	for q: int in range(-4, 5):
+		for r: int in range(-4, 5):
+			var coord := _player_coord + Vector2i(q, r)
+			if ExplorationMap.distance(coord, _player_coord) != 4 or not _map.has(coord):
+				continue
+			if _map.is_blocked_hex(coord):
+				water = coord if water == _player_coord else water
+			elif not _map.is_walled_hex(coord):
+				return coord
+	return water
 
 
 func _debug_tamer(team_size: int) -> void:

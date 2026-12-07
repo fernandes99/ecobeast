@@ -12,6 +12,7 @@ interface WildCreature {
   level?: number;
   q?: number;
   r?: number;
+  hostile?: boolean;
 }
 
 /**

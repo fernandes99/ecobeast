@@ -256,9 +256,13 @@ export class BoardBattleService {
     position: HexCoord,
     god = false,
     debugWeatherId: number | null = null,
+    hostileSpawnId: number | null = null,
   ): Promise<BoardBattleResponseDto> {
     const team = await this.records.loadTeam(userId);
-    const spawn = this.records.takeSpawn(userId, position);
+    const spawn =
+      hostileSpawnId === null
+        ? this.records.takeSpawn(userId, position)
+        : this.records.takeHostile(userId, position, hostileSpawnId);
     const owned = await this.prisma.creatureInstance.count({
       where: { playerId: userId },
     });

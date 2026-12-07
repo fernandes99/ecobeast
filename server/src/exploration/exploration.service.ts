@@ -13,6 +13,7 @@ import {
 import { secureRandom } from '../common/secure-random.js';
 import { generateMap } from '../domain/exploration/map-generator.js';
 import { assignZones } from '../domain/exploration/map-zones.js';
+import { markHostile } from '../domain/exploration/hostile.js';
 import { bornIn, rollSpawns } from '../domain/exploration/spawns.js';
 import {
   areasBornIn,
@@ -63,6 +64,7 @@ import { toGroundItemDto } from '../ground-items/ground-items.dto.js';
 import { GroundItemsService } from '../ground-items/ground-items.service.js';
 import { ExplorationStore } from './exploration.store.js';
 import {
+  loadHostileSpeciesIds,
   loadSpawnSpecies,
   loadZones,
   loadTamerTexts,
@@ -131,11 +133,12 @@ export class ExplorationService {
     if (teamAverage === null) throw new ConflictException(NO_TEAM);
 
     const generated = generateMap(Math.floor(secureRandom() * SEED_RANGE));
-    const [species, texts, born, zones] = await Promise.all([
+    const [species, texts, born, zones, hostileIds] = await Promise.all([
       loadSpawnSpecies(this.prisma),
       loadTamerTexts(this.prisma),
       speciesBornAt(this.prisma, minute),
       loadZones(this.prisma),
+      loadHostileSpeciesIds(this.prisma),
     ]);
     const { inland, iceLake, ...shown } = generated;
     const map = {
@@ -153,11 +156,9 @@ export class ExplorationService {
       generated.props.flatMap((prop) => [...rockHexes(prop)]),
     );
     const open = map.tiles.filter((tile) => !rocks.has(hexKey(tile)));
-    const spawns = rollSpawns(
-      open,
-      bornIn(species, born),
-      teamAverage,
-      secureRandom,
+    const spawns = markHostile(
+      rollSpawns(open, bornIn(species, born), teamAverage, secureRandom),
+      hostileIds,
     );
     const tamers = rollMapTamers(
       open,
@@ -236,6 +237,7 @@ export class ExplorationService {
       questPlaces,
       groundItems,
       musicTracks,
+      hostileIds,
     ] = await Promise.all([
       this.islands.readTypeBlocks(),
       speciesBornAt(this.prisma, minute),
@@ -245,14 +247,18 @@ export class ExplorationService {
       this.quests.places(userId, island.id),
       this.groundItems.available(userId, island.id, draft.items ?? []),
       this.prisma.musicTrack.findMany({ select: { id: true, slug: true } }),
+      loadHostileSpeciesIds(this.prisma),
     ]);
     const music = musicOfTiles(
       draft,
       new Map(musicTracks.map(({ id, slug }) => [id, slug])),
     );
-    const spawns = rollAreaSpawns(
-      areasBornIn(spawnAreas(draft, typeBlocks), born),
-      secureRandom,
+    const spawns = markHostile(
+      rollAreaSpawns(
+        areasBornIn(spawnAreas(draft, typeBlocks), born),
+        secureRandom,
+      ),
+      hostileIds,
     );
     this.store.set(userId, {
       spawns: new Map(spawns.map((spawn) => [spawn.id, spawn])),
@@ -327,9 +333,10 @@ export class ExplorationService {
     if (!this.store.get(userId)) throw new NotFoundException(NO_EXPLORATION);
     const species = await this.prisma.species.findUnique({
       where: { id: body.species_id },
-      select: { id: true },
+      select: { id: true, hostile: true },
     });
     if (!species) throw new BadRequestException(INVALID_ENEMY);
+    const hostile = body.hostile ?? species.hostile;
     const level = body.level ?? (await this.teamAverageLevel(userId));
 
     // Lido de novo depois dos `await`: uma exploração nova pode ter chegado.
@@ -343,9 +350,10 @@ export class ExplorationService {
       q: body.q,
       r: body.r,
       debug: true,
+      hostile,
     });
     return {
-      creature: { id, species_id: species.id, q: body.q, r: body.r },
+      creature: { id, species_id: species.id, q: body.q, r: body.r, hostile },
     };
   }
 

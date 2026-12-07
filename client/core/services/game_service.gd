@@ -82,7 +82,8 @@ extends RefCounted
 @abstract func forget_island_discoveries(island_id: int) -> Result
 
 
-@abstract func start_board_wild_battle(coord: Vector2i, god: bool = false) -> Result
+## `spawn_id` é o hostil que alcançou o Domador, fora do hexágono dele (hostile-creatures/03).
+@abstract func start_board_wild_battle(coord: Vector2i, god: bool = false, spawn_id: int = 0) -> Result
 
 
 @abstract func start_board_tamer_battle(coord: Vector2i, god: bool = false) -> Result
@@ -153,7 +154,7 @@ extends RefCounted
 @abstract func debug_almost_level_up() -> Result
 
 
-@abstract func debug_spawn(species_id: int, coord: Vector2i) -> Result
+@abstract func debug_spawn(species_id: int, coord: Vector2i, hostile: bool = false) -> Result
 
 
 @abstract func load_codex() -> Result

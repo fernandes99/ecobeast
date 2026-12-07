@@ -29,6 +29,7 @@ import type {
   Combatant,
 } from '../domain/battle/types.js';
 import { type HexCoord, hexKey } from '../domain/exploration/hex.js';
+import { canReachHostile } from '../domain/exploration/hostile.js';
 import type { MapSpawn } from '../domain/exploration/spawns.js';
 import type { MapTamer } from '../domain/tamers/tamers.js';
 import {
@@ -62,9 +63,11 @@ import {
 import {
   type CapturedTo,
   type CreatureProgressDto,
+  HOSTILE_TOO_FAR,
   INVALID_ENEMY,
   NO_EXPLORATION,
   NO_TAMER_HERE,
+  NOT_HOSTILE,
   NOTHING_HERE,
   TAMER_WAITING,
   UNREACHABLE,
@@ -260,6 +263,19 @@ export class BattleRecordsService {
     );
     if (here.length === 0) throw new ConflictException(NOTHING_HERE);
     const spawn = here[Math.floor(secureRandom() * here.length)]!;
+    exploration.spawns.delete(spawn.id);
+    return spawn;
+  }
+
+  /** O hostil que alcançou o Domador, pelo id, dentro da coleira (hostile-creatures/01). */
+  takeHostile(userId: string, position: HexCoord, spawnId: number): MapSpawn {
+    const exploration = this.confirmPosition(userId, position);
+    const spawn = exploration.spawns.get(spawnId);
+    if (!spawn) throw new ConflictException(NOTHING_HERE);
+    if (spawn.hostile !== true) throw new ConflictException(NOT_HOSTILE);
+    if (!canReachHostile(spawn, position)) {
+      throw new ConflictException(HOSTILE_TOO_FAR);
+    }
     exploration.spawns.delete(spawn.id);
     return spawn;
   }

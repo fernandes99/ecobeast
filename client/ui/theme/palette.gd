@@ -285,6 +285,15 @@ const CAPTURE_SEED: Dictionary[String, Color] = {
 	"g": Color("#5AA83E"), "G": Color("#8BD45E"),
 }
 
+## O "!" e o "?" em cima do Ecobeast hostil (hostile-creatures/02) e o "!" das missões. A revisar.
+const ALERT_OUTLINE := Color("#3A2210")
+const ALERT_WARN_FILL := Color("#FFD23F")
+const ALERT_WARN_SHADE := Color("#E39A1E")
+const ALERT_CHASE_FILL := Color("#E8413A")
+const ALERT_CHASE_SHADE := Color("#A8231E")
+const ALERT_LOST_OUTLINE := Color("#2A2E3A")
+const ALERT_LOST_FILL := Color("#E8EEF8")
+const ALERT_LOST_SHADE := Color("#9AA4BC")
 ## Modulate de um painel tocável enquanto o dedo está nele: clareia, porque
 ## escurecer não aparece no fundo escuro.
 const PRESSED_TINT := Color(1.25, 1.25, 1.25)

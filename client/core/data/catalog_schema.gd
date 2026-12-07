@@ -391,6 +391,7 @@ const TABLES := {
 			"weight_kg": {"type": "float", "min": 0.0},
 			"evolves_from_species_id": {"type": "int", "nullable": true, "fk": "species"},
 			"sub_role_id": {"type": "int", "fk": "sub_roles"},
+			"hostile": {"type": "bool"},
 		},
 	},
 	"species_elements": {

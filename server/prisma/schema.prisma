@@ -728,25 +728,26 @@ model EvolutionTrigger {
 }
 
 model Species {
-  id                   Int    @id @default(autoincrement())
+  id                   Int     @id @default(autoincrement())
   /// CHECK ^[a-z0-9_]+$ (migration init)
-  slug                 String @unique
+  slug                 String  @unique
   name                 String
   description          String
-  growthRateId         Int    @map("growth_rate_id")
-  rarityId             Int    @map("rarity_id")
+  growthRateId         Int     @map("growth_rate_id")
+  rarityId             Int     @map("rarity_id")
   /// CHECK ≥ 1 (migration init)
-  baseXpYield          Int    @map("base_xp_yield")
+  baseXpYield          Int     @map("base_xp_yield")
   /// CHECK 0–100 (migration capture_rate_0_100)
-  captureRate          Int    @map("capture_rate")
+  captureRate          Int     @map("capture_rate")
   /// CHECK −1–1; −1 = sem gênero (migration init)
-  genderRatio          Float  @map("gender_ratio")
+  genderRatio          Float   @map("gender_ratio")
   /// CHECK ≥ 0 (migration init)
-  heightM              Float  @map("height_m")
+  heightM              Float   @map("height_m")
   /// CHECK ≥ 0 (migration init)
-  weightKg             Float  @map("weight_kg")
-  evolvesFromSpeciesId Int?   @map("evolves_from_species_id")
-  subRoleId            Int    @map("sub_role_id")
+  weightKg             Float   @map("weight_kg")
+  evolvesFromSpeciesId Int?    @map("evolves_from_species_id")
+  subRoleId            Int     @map("sub_role_id")
+  hostile              Boolean @default(false)
 
   growthRate     GrowthRate            @relation(fields: [growthRateId], references: [id], onDelete: Restrict)
   rarity         Rarity                @relation(fields: [rarityId], references: [id], onDelete: Restrict)

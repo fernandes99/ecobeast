@@ -150,6 +150,7 @@ temperaments ──> stats (aumentado, diminuído)
 | weight_kg               | float   |                                                    |
 | evolves_from_species_id | int?    | FK → species; `null` na forma base                 |
 | sub_role_id             | int     | FK → sub_roles; o papel principal (a família vem dele) |
+| hostile                 | bool    | O selvagem persegue o Domador em Explorar (`.specs/hostile-creatures/`) |
 
 **`species_elements`** — chave (`species_id`, `slot`). `slot` 1 = primário, 2 = secundário. `element_id` FK → elements.
 

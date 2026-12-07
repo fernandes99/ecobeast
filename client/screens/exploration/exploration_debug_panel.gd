@@ -16,6 +16,8 @@ signal height_cues_changed(lips: bool, shadows: bool, tint: bool)
 signal next_hour_pressed
 signal time_chosen(minute: float)
 signal real_time_pressed
+signal hostiles_toggled(on: bool)
+signal hostile_spawn_toggled(on: bool)
 
 const PortraitScene := preload("res://ui/components/creature_portrait.tscn")
 
@@ -46,6 +48,8 @@ var _rounded := CheckButton.new()
 var _lips := CheckButton.new()
 var _shadows := CheckButton.new()
 var _tint := CheckButton.new()
+var _hostiles := CheckButton.new()
+var _hostile_spawn := CheckButton.new()
 var _time_label := Label.new()
 var _time_slider := HSlider.new()
 var _weather_label := Label.new()
@@ -122,6 +126,10 @@ func _build_spawn(page: VBoxContainer) -> void:
 	_clear.disabled = true
 	_clear.pressed.connect(clear_spawns_pressed.emit)
 	page.add_child(_clear)
+	page.add_child(_section("Hostis (hostile-creatures/03)"))
+	_hostiles.button_pressed = true
+	_check(page, _hostiles, "Hostis ligados", func() -> void: hostiles_toggled.emit(_hostiles.button_pressed))
+	_check(page, _hostile_spawn, "Spawn hostil, a 4 hexágonos", func() -> void: hostile_spawn_toggled.emit(_hostile_spawn.button_pressed))
 
 
 func _build_battle(page: VBoxContainer) -> void:

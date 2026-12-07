@@ -459,9 +459,9 @@ func take_fought_spawn() -> int:
 	return spawn_id
 
 
-func start_board_wild_battle(coord: Vector2i) -> Result:
+func start_board_wild_battle(coord: Vector2i, spawn_id: int = 0) -> Result:
 	@warning_ignore("redundant_await")
-	var result: Result = await _service.start_board_wild_battle(coord, debug_god)
+	var result: Result = await _service.start_board_wild_battle(coord, debug_god, spawn_id)
 	if result.ok:
 		_fought_spawn = (result.data as BoardTurn).spawn_id
 	return result
@@ -541,9 +541,9 @@ func board_action(body: Dictionary) -> Result:
 	return await _service.board_action(body)
 
 
-func debug_spawn(species_id: int, coord: Vector2i) -> Result:
+func debug_spawn(species_id: int, coord: Vector2i, hostile: bool = false) -> Result:
 	@warning_ignore("redundant_await")
-	return await _service.debug_spawn(species_id, coord)
+	return await _service.debug_spawn(species_id, coord, hostile)
 
 
 func debug_clear_spawns() -> Result:

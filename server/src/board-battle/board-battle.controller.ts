@@ -15,12 +15,14 @@ import {
 import { AuthGuard } from '../auth/auth.guard.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import {
+  HOSTILE_TOO_FAR,
   INVALID_ACTION,
   INVALID_ENEMY,
   INVALID_POSITION,
   NO_CHALLENGER,
   NO_EXPLORATION,
   NO_TAMER_HERE,
+  NOT_HOSTILE,
   NOTHING_HERE,
   StartWildBodyDto,
   TAMER_WAITING,
@@ -137,7 +139,9 @@ export class BoardBattleController {
     description:
       `${NO_TEAM_RESPONSES} Longe demais para o tempo que passou: "${UNREACHABLE}" ` +
       `Nenhum Ecobeast no hexágono: "${NOTHING_HERE}" ` +
-      `Um Domador NPC no hexágono, que vem primeiro: "${TAMER_WAITING}"`,
+      `Um Domador NPC no hexágono, que vem primeiro: "${TAMER_WAITING}" ` +
+      `Com \`spawn_id\`: o Ecobeast não é hostil, "${NOT_HOSTILE}", ou o ` +
+      `Domador está fora da coleira dele, "${HOSTILE_TOO_FAR}"`,
   })
   startWild(
     @CurrentUser() userId: string,
@@ -148,6 +152,7 @@ export class BoardBattleController {
       { q: body.q, r: body.r },
       body.god === true,
       body.debug_weather_id ?? null,
+      body.spawn_id ?? null,
     );
   }
 

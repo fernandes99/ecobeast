@@ -29,6 +29,7 @@ export interface MapSpawn extends HexCoord {
   speciesId: number;
   level: number;
   debug?: boolean;
+  hostile?: boolean;
 }
 
 interface WeightedSpecies {

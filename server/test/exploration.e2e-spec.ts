@@ -119,6 +119,7 @@ describe('Rota do mapa de exploração (e2e)', () => {
     const { creatures } = (body as ExplorationBody).map;
     expect(creatures).toHaveLength(DEFAULT_SPAWN_CONFIG.count);
     expect(Object.keys(creatures[0]!).sort()).toEqual([
+      'hostile',
       'id',
       'q',
       'r',
@@ -230,6 +231,7 @@ describe('Rota do mapa de exploração (e2e)', () => {
         creature: { id: number; species_id: number; q: number; r: number };
       };
       expect(Object.keys(creature).sort()).toEqual([
+        'hostile',
         'id',
         'q',
         'r',
