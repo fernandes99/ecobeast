@@ -35,6 +35,8 @@ KNOWN = {
     0x4A8C75: "insígnias",
     0x4A8C78: "dinheiro",
     0x492BD1: "marca do fim do jogo (?)",
+    0x48F5B8: "ponteiro: nível de evolução por espécie (0 = não evolui)",
+    0x48F608: "ponteiro: nível de cada Pokémon (?)",
 }
 
 

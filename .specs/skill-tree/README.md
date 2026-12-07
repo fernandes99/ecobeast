@@ -18,7 +18,7 @@ O dono trouxe a lista de habilidades e pediu nomes sem "I, II e III". Os nomes d
 - Todo Domador captura desde o começo.
 - Todo Domador sobe e desce até 2 níveis de altura entre dois hexágonos. Com 3 ou mais é paredão (`MAX_CLIMB = 2`, em `server/src/domain/exploration/map-slopes.ts` e `client/domain/models/exploration_map.gd`).
 - A água bloqueia o andar. A ponte é o único jeito de atravessar.
-- O Vínculo não muda com o jogo. A [bond](../bond/) ainda é uma proposta.
+- O Vínculo não muda com o jogo. A [bond](../bond/) já tem as fases escritas, mas nenhuma foi feita.
 
 ## Objetivos
 

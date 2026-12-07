@@ -38,6 +38,10 @@ O nível do inimigo não entra na conta.
 
 Soma 1 em `0x4A8C75` e mostra "You earned the …". Não mexe no dinheiro.
 
+## Evolução e amizade (`0x47F181` a `0x47F253`)
+
+**Sem amizade (confirmado, 2026-12-06):** o executável e a ajuda não têm nenhum texto de amizade ou felicidade ("friend", "happy", "loyal"), e a checagem da evolução só olha o nível. Ela lê um byte por espécie no vetor apontado por `[0x48F5B8]` (o nível de evolução, 0 = "can't evolve") e compara com o nível do Pokémon, no vetor de `[0x48F608]`. Se o nível for menor, mostra "Your X needs to grow N more level(s) before it can evolve.". As espécies que evoluem por amizade nos jogos originais (Eevee para Espeon e Umbreon, Golbat) ganham um nível ou uma escolha na tela ("Please select what you would like to evolve your Eevee to.") (deduzido: os nomes de Golbat e Crobat nem aparecem nos textos soltos).
+
 ## Textos achados e ainda não decifrados
 
 - "Tournament Prizes", "Initializing tournament prizes", "You won the tournament! Now for the unveiling of your prize..." e "You won a L." (prêmio do torneio, provavelmente um Pokémon de certo nível).
