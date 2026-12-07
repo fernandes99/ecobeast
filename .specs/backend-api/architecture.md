@@ -96,6 +96,7 @@ O Prisma não descreve `CHECK` no `schema.prisma`, então essa é a única exce�
 ## Testes
 
 - Vitest + supertest (o padrão do Nest 12). Os testes e2e sobem a aplicação e chamam as rotas contra o banco de desenvolvimento já semeado, só lendo dados. Eles conferem formato, paginação, 404 e a existência dos iniciais (ids 1, 4 e 7). Não conferem valores de balanceamento (poder, stats), que o dono pode mudar no banco a qualquer hora.
+- Os e2e que criam Domadores os apagam no `afterAll`. Uma rodada interrompida pula essa limpeza, então o `globalSetup` (`server/test/support/cleanup.ts`) apaga, antes de cada rodada, os jogadores sem conta em `auth.users` criados há mais de 1 hora. Todo jogador de verdade nasce de um login; a hora de margem protege uma rodada que esteja acontecendo ao mesmo tempo.
 - Os testes de unidade cobrem o que tiver lógica (paginação, cálculo da versão do catálogo).
 - `npm test` e `npm run test:e2e` precisam passar antes de cada commit de fase.
 

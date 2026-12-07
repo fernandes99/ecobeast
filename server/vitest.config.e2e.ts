@@ -37,6 +37,7 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
+    globalSetup: ['./test/support/cleanup.ts'],
     // Limite de chamadas alto para os e2e; o teste do próprio limite baixa para 3.
     env: {
       THROTTLE_LIMIT: '10000',
