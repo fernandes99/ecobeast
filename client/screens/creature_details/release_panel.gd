@@ -18,7 +18,9 @@ var _busy: bool = false
 
 func _ready() -> void:
 	hide()
-	_dim.color = UiPalette.OVERLAY
+	var texts: Array[Label] = [$Panel/Content/Hint]
+	var others: Array[Button] = [_cancel_button]
+	DetailsStyle.paint_panel(_dim, $Panel, _title, texts, _message, _release_button, others, true)
 	_dim.gui_input.connect(_on_dim_input)
 	_release_button.pressed.connect(_submit)
 	_cancel_button.pressed.connect(close)

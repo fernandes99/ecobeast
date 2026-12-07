@@ -14,6 +14,8 @@ const SAVING_TEXT := "Salvando…"
 const ICON_SIZE := 64
 const NAME_FONT_SIZE := 24
 const DESCRIPTION_FONT_SIZE := 18
+const EQUIP_WIDTH := 150.0
+const EQUIP_HEIGHT := 60.0
 
 var _busy: bool = false
 
@@ -28,7 +30,9 @@ var _busy: bool = false
 
 func _ready() -> void:
 	hide()
-	_dim.color = UiPalette.OVERLAY
+	var texts: Array[Label] = [_empty]
+	var others: Array[Button] = [_remove_button, _cancel_button]
+	DetailsStyle.paint_panel(_dim, $Panel, _title, texts, _message, null, others)
 	_dim.gui_input.connect(_on_dim_input)
 	_remove_button.pressed.connect(_choose.bind(0))
 	_cancel_button.pressed.connect(close)
@@ -81,19 +85,14 @@ func _row(item: Item, quantity: int) -> Control:
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.add_theme_constant_override(&"separation", 0)
 	row.add_child(text)
-	var name_label := Label.new()
-	name_label.theme_type_variation = &"BoldLabel"
-	name_label.add_theme_font_size_override(&"font_size", NAME_FONT_SIZE)
-	name_label.text = "%s ×%d" % [item.name, quantity]
-	text.add_child(name_label)
-	var description := Label.new()
-	description.theme_type_variation = &"SecondaryLabel"
-	description.add_theme_font_size_override(&"font_size", DESCRIPTION_FONT_SIZE)
+	text.add_child(ProfileStyle.label("%s ×%d" % [item.name, quantity], NAME_FONT_SIZE, Color.WHITE))
+	var description := ProfileStyle.label(item.description, DESCRIPTION_FONT_SIZE, UiPalette.HUD_DIM, true)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	description.text = item.description
 	text.add_child(description)
 	var button := Button.new()
 	button.text = EQUIP_TEXT
+	DetailsStyle.paint_button(button, &"gold")
+	button.custom_minimum_size = Vector2(EQUIP_WIDTH, EQUIP_HEIGHT)
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.pressed.connect(_choose.bind(item.id))
 	row.add_child(button)

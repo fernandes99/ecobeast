@@ -17,7 +17,10 @@ var _busy: bool = false
 
 func _ready() -> void:
 	hide()
-	_dim.color = UiPalette.OVERLAY
+	var texts: Array[Label] = [$Panel/Content/Hint]
+	var others: Array[Button] = [_cancel_button]
+	DetailsStyle.paint_panel(_dim, $Panel, $Panel/Content/Title, texts, _message, _save_button, others)
+	DetailsStyle.paint_edit(_edit)
 	_dim.gui_input.connect(_on_dim_input)
 	_edit.text_changed.connect(func(_text: String) -> void: _update_save())
 	_edit.text_submitted.connect(func(_text: String) -> void: _submit())

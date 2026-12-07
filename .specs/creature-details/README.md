@@ -39,6 +39,8 @@ Tomadas no planejamento (corrigíveis; ao mudar uma, atualize aqui e nas specs a
 | O hexágono usa a escala do maior stat da própria criatura                                     | Mostra o perfil dela, em qualquer nível; os números exatos ficam ao lado de cada ponta      |
 | Sem cena nova de abas: a aba atual usa o botão padrão, e as outras, o `OutlineButton`          | Reaproveita o tema; `TabButton` é da barra inferior, com ícone                              |
 
+A [04-blue-details](04-blue-details.md) troca o topo fixo e as abas por uma página que rola e traz o Treino, a descrição das Técnicas, a troca do item e a linha evolutiva, que estavam fora do escopo abaixo.
+
 ## Fora do escopo
 
 - Treino na tela.
@@ -59,3 +61,4 @@ Tomadas no planejamento (corrigíveis; ao mudar uma, atualize aqui e nas specs a
 | [01-server-contract](01-server-contract.md) | XP do nível em cada criatura e a rota do apelido              | concluída |
 | [02-details-screen](02-details-screen.md) | A tela em abas, o painel de apelido e a ligação com o Hub     | concluída |
 | [03-genes-tab](03-genes-tab.md)           | Aba Genes, com a pontuação e a raridade calculadas pelo servidor | concluída |
+| [04-blue-details](04-blue-details.md)     | O detalhe azul numa página que rola: o cartão do topo com o papel, os Genes, o nível, o XP, o HP e o Vínculo, a Técnica por cima, Genes e Treino, a linha evolutiva, a Origem e o Anterior e o Próximo | concluída |

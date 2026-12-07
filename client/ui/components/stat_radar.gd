@@ -3,7 +3,7 @@ extends Control
 
 const SIDES := 6
 const RINGS := 3
-const FILL_ALPHA := 0.35
+const FILL_ALPHA := 0.45
 const RING_WIDTH := 2.0
 const SHAPE_WIDTH := 4.0
 const SIDE_MARGIN := 120.0
@@ -13,7 +13,8 @@ const NAME_SIZE := 20
 const VALUE_SIZE := 28
 const MARK_SIZE := 14.0
 const MARK_GAP := 6.0
-const FONT_TYPE := &"BoldLabel"
+const RING_ALPHA := 0.3
+const TRACK_ALPHA := 0.55
 
 var _stats := StatBlock.new()
 var _increased_slug := ""
@@ -34,18 +35,18 @@ func _draw() -> void:
 		return
 	var center := size / 2.0
 	var radius := minf(size.x / 2.0 - SIDE_MARGIN, size.y / 2.0 - VERTICAL_MARGIN)
-	draw_colored_polygon(_ring(center, radius), UiPalette.TRACK)
+	draw_colored_polygon(_ring(center, radius), Color(UiPalette.HUD_TRACK, TRACK_ALPHA))
 	for ring: int in RINGS:
-		_draw_closed(_ring(center, radius * (ring + 1) / RINGS), UiPalette.BORDER, RING_WIDTH)
+		_draw_closed(_ring(center, radius * (ring + 1) / RINGS), Color(UiPalette.HUD_BLUE_BRIGHT, RING_ALPHA), RING_WIDTH)
 
 	var shape := PackedVector2Array()
 	for index: int in SIDES:
 		var value := _stats.get_value(StatBlock.SLUGS[index])
 		shape.append(center + _direction(index) * radius * value / biggest)
-	var fill := UiPalette.ACCENT
+	var fill := UiPalette.HUD_BLUE_BRIGHT
 	fill.a = FILL_ALPHA
 	draw_colored_polygon(shape, fill)
-	_draw_closed(shape, UiPalette.ACCENT, SHAPE_WIDTH)
+	_draw_closed(shape, UiPalette.HUD_ICE, SHAPE_WIDTH)
 
 	for index: int in SIDES:
 		_draw_label(index, center + _direction(index) * radius)
@@ -76,7 +77,7 @@ func _draw_closed(points: PackedVector2Array, color: Color, width: float) -> voi
 
 
 func _draw_label(index: int, tip: Vector2) -> void:
-	var font := get_theme_font(&"font", FONT_TYPE)
+	var font: Font = ShopStyle.BLACK
 	var slug: String = StatBlock.SLUGS[index]
 	var stat_name: String = GameData.get_row("stats", GameData.get_stat_id(slug))["short_name"]
 	var value := str(_stats.get_value(slug))
@@ -97,7 +98,7 @@ func _draw_label(index: int, tip: Vector2) -> void:
 	var name_y := top + NAME_SIZE
 	var value_y := name_y + VALUE_SIZE
 
-	draw_string(font, Vector2(name_x, name_y), stat_name, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, UiPalette.TEXT_SECONDARY)
+	draw_string(font, Vector2(name_x, name_y), stat_name, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, UiPalette.HUD_DIM)
 	draw_string(font, Vector2(value_x, value_y), value, HORIZONTAL_ALIGNMENT_LEFT, -1, VALUE_SIZE, color)
 	if has_mark:
 		_draw_mark(Vector2(value_x + value_width + MARK_GAP, value_y - MARK_SIZE), slug == _increased_slug, color)
@@ -113,10 +114,10 @@ func _aligned_x(tip_x: float, direction_x: float, width: float) -> float:
 
 func _value_color(slug: String) -> Color:
 	if slug == _increased_slug:
-		return UiPalette.HP_HIGH
+		return UiPalette.HUD_UP
 	if slug == _decreased_slug:
-		return UiPalette.WARNING
-	return UiPalette.TEXT
+		return UiPalette.HUD_DOWN
+	return Color.WHITE
 
 
 func _draw_mark(corner: Vector2, is_up: bool, color: Color) -> void:
