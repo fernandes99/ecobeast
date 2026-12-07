@@ -3,8 +3,6 @@ extends Control
 
 signal cell_tapped(cell: Vector2i)
 
-const HpBarScene := preload("res://ui/components/hp_bar.tscn")
-
 const HEX_WIDTH := 96.0
 const HEX_HEIGHT := 87.0
 const STEP_X := 96.0
@@ -51,9 +49,7 @@ const STEP_SECONDS := 0.34
 ## Pedido do dono: o andar no tabuleiro mais rápido; o passo e as pernas aceleram juntos.
 const WALK_SPEED_UP := 1.8
 const HOP_HEIGHT := 12.0
-const BAR_HEIGHT := 8
 const STATUS_GAP := 3.0
-const BAR_WIDTH := HEX_WIDTH * 0.7
 const CHIPS_GAP := 8.0
 const NUMBER_FONT_SIZE := 34
 const NUMBER_RISE := 50.0
@@ -152,7 +148,7 @@ class Token:
 	var shadow_radius := 0.0
 	var body := Node2D.new()
 	var sprite := Sprite2D.new()
-	var bar: HpBar = null
+	var bar: BoardHpBar = null
 	var statuses: StatusIcons = null
 	var aura: CreatureAura = null
 	var chips: StageChips = null
@@ -427,11 +423,9 @@ func place(key: String, side: String, species_id: int, hp: int, max_hp: int, cel
 	token.aura.attach(token)
 	_rest(token)
 
-	token.bar = HpBarScene.instantiate()
-	token.bar.bar_height = BAR_HEIGHT
-	token.bar.size = Vector2(BAR_WIDTH, BAR_HEIGHT)
-	token.bar.position = Vector2(-BAR_WIDTH / 2.0, FEET_Y - token.height - BAR_HEIGHT - 6.0)
-	token.bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	token.bar = BoardHpBar.new()
+	token.bar.size = BoardHpBar.SIZE
+	token.bar.position = Vector2(-BoardHpBar.SIZE.x / 2.0, FEET_Y - token.height - BoardHpBar.SIZE.y - 6.0)
 	token.bar.set_hp(hp, max_hp)
 	token.hud.add_child(token.bar)
 	token.chips = StageChips.new()
