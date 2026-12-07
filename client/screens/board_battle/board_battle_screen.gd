@@ -636,7 +636,14 @@ func _fit_board() -> void:
 	_board.scale = Vector2.ONE * ratio
 	_board.size = board_size
 	_board.position = at
-	_board.cover_screen()
+	_board.cover_screen(_unzoomed_screen(base, board_size, slot))
+
+
+## A tela no tabuleiro com o zoom 1: presa pelo RF-05, a vista de qualquer zoom fica dentro dela.
+func _unzoomed_screen(base: float, board_size: Vector2, slot: Rect2) -> Rect2:
+	var at := slot.position + (slot.size - board_size * base) / 2.0
+	var screen := _board_layer.get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()
+	return Rect2((screen.position - at) / base, screen.size / base)
 
 
 func _show_turn(turn: BoardTurn) -> void:

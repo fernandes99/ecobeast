@@ -192,6 +192,7 @@ var _biome := DEFAULT_BIOME
 var _zone := ""
 var _height := DEFAULT_HEIGHT
 var _outside: Array[Vector2i] = []
+var _covered := Rect2()
 var _overlay := Node2D.new()
 var _ground_effects := GroundEffects.new()
 ## O chão do tabuleiro passa do retângulo dele até a borda da tela, em qualquer zoom.
@@ -292,16 +293,23 @@ func set_board(cells: Array[Vector2i], biome: String = DEFAULT_BIOME, height: in
 	cover(Rect2(Vector2.ZERO, _board_size))
 
 
-func cover_screen() -> void:
+## Remonta o chão só quando a tela sai da área já montada; `ahead`, a área vista sem zoom,
+## entra junto para o arrasto e a pinça seguintes não remontarem.
+func cover_screen(ahead: Rect2 = Rect2()) -> void:
 	var to_local := get_global_transform_with_canvas().affine_inverse()
-	cover(to_local * get_viewport_rect())
+	var screen := to_local * get_viewport_rect()
+	if _covered.encloses(screen):
+		return
+	cover(screen.merge(ahead) if ahead.has_area() and ahead.is_finite() else screen)
 
 
 func cover(area: Rect2) -> void:
+	_covered = Rect2()
 	if _cells.is_empty() or not area.is_finite():
 		return
 	if _room != null:
 		_outside.clear()
+		_covered = area
 		_redraw()
 		return
 	if area.size.x > MAX_COVER_CELLS * STEP_X or area.size.y > MAX_COVER_CELLS * STEP_Y:
@@ -330,6 +338,8 @@ func cover(area: Rect2) -> void:
 	_weather.set_view(_ground.position, GROUND_SCALE)
 	_ground.set_map(map)
 	_ground.build_all_rows()
+	# O chão passa COVER_MARGIN hexágonos da área: a folga evita remontar por um arredondamento.
+	_covered = area.grow(STEP_Y / 2.0)
 	_redraw()
 
 

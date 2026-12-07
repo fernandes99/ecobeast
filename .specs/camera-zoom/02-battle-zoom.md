@@ -24,7 +24,7 @@ O tabuleiro da luta é escalado pelo `_fit_board` para caber inteiro na `BoardAr
 - **RF-04:** com o zoom acima de 1, arrastar um dedo, ou o botão esquerdo do mouse, por mais de 24 px move a vista junto com o dedo. Um movimento menor continua sendo um toque no hexágono.
 - **RF-05:** a vista nunca sai das bordas do tabuleiro. Em cada eixo em que o tabuleiro é maior que a `BoardArea`, ele cobre a área inteira. No eixo em que é menor, fica centralizado, como hoje.
 - **RF-06:** depois de uma pinça ou de um arrasto, o toque não vale até todos os dedos saírem, e nenhum hexágono é escolhido.
-- **RF-07:** o chão em volta do tabuleiro (`cover_screen`) continua cobrindo a tela inteira em qualquer zoom e posição.
+- **RF-07:** o chão em volta do tabuleiro (`cover_screen`) continua cobrindo a tela inteira em qualquer zoom e posição. Montar o chão custa de 40 a 110 ms: ele é montado uma vez para a tela vista com o zoom 1, que contém a vista de qualquer zoom e arrasto (RF-05), e só é montado de novo quando a tela sai da área montada (a janela cresceu). Arrastar, dar zoom e o passeio da abertura só movem e escalam o tabuleiro.
 - **RF-08:** a luta começa com o zoom 1. Quando a `BoardArea` muda de tamanho, o zoom e o ponto do tabuleiro no centro da área se mantêm, presos pelo RF-05.
 - **RF-09:** a pinça e o arrasto só valem com o tabuleiro na frente: com uma janela por cima (Mochila, troca, Técnica nova, Evolução, Bestiário, histórico ou nível novo), eles não fazem nada.
 
