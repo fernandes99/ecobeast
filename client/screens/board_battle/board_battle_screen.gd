@@ -1048,13 +1048,7 @@ func _play_event(event: Dictionary) -> void:
 			_board.hit(key)
 			if big and not knocked_out:
 				_shake_screen(SCREEN_SHAKE)
-			if critical:
-				_board.float_callout(key, "Crítico!", UiPalette.HUD_ALERT[0])
-			elif kind == "super":
-				_board.float_callout(key, "Muito eficaz!", UiPalette.HUD_GOLD)
-			elif kind == "weak":
-				_board.float_callout(key, "Pouco eficaz", UiPalette.HUD_DIM)
-			_board.float_number(key, "-%d" % amount, UiPalette.DANGER)
+			_board.float_damage(key, amount, kind if kind != "normal" else "", critical)
 			if type == "damage" and _multi_hit():
 				await get_tree().create_timer(MULTI_HIT_GAP).timeout
 			else:
@@ -1062,7 +1056,7 @@ func _play_event(event: Dictionary) -> void:
 		else:
 			_board.set_hp(key, _hp[key], max_hp)
 			_focus(side, key)
-			_board.float_number(key, "+%d" % amount, UiPalette.HP_HIGH)
+			_board.float_heal(key, amount)
 	if type != "skill_used":
 		await _say(type, side, key, event)
 

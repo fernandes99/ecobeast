@@ -51,19 +51,20 @@ const WALK_SPEED_UP := 1.8
 const HOP_HEIGHT := 12.0
 const STATUS_GAP := 3.0
 const CHIPS_GAP := 8.0
-const NUMBER_FONT_SIZE := 34
-const NUMBER_RISE := 50.0
-## O dono achou 1,2 s rápido demais: agora são 2 s, e o número só começa a sumir
-## depois da metade do caminho.
-const NUMBER_SECONDS := 2.0
+const NUMBER_FONT_SIZE := 22
+const SUPER_FONT_SIZE := 26
+const WEAK_FONT_SIZE := 18
+const CRITICAL_FONT_SIZE := 28
+const SUPER_CHEVRONS := 2
+const WEAK_CHEVRONS := -1
+const NUMBER_RISE := 22.0
+## O dono já achou 1,2 s rápido demais.
+const NUMBER_SECONDS := 1.5
 const NUMBER_FADE_FROM := 0.5
-const NUMBER_SWAY := 8.0
-const NUMBER_SWAYS := 2.0
-const SIGN_FONT_SIZE := 26
-const SIGN_ARROW_WIDTH := 16.0
-const SIGN_ARROW_HEIGHT := 14.0
-const SIGN_ARROW_GAP := 2.0
-const SIGN_OUTLINE := 6
+const SIGN_HOLD := 0.5
+const SIGN_TRAVEL_SECONDS := 0.35
+const SIGN_STATUS_RISE := 18.0
+const SIGN_END_SCALE := 0.8
 const ATTACK_SHAKE_SECONDS := 0.25
 ## Protótipo do ritmo: o atacante avança em direção ao alvo e volta.
 const LUNGE_DISTANCE := 22.0
@@ -71,9 +72,6 @@ const LUNGE_OUT_SECONDS := 0.08
 const LUNGE_BACK_SECONDS := 0.18
 const NUMBER_POP := 1.8
 const NUMBER_POP_SECONDS := 0.22
-const CALLOUT_FONT_SIZE := 44
-## Negativo: o aviso nasce no meio do corpo, para não sumir atrás do cartão de cima.
-const CALLOUT_LIFT := -64.0
 const ATTACK_SHAKE := 3.0
 const HIT_SECONDS := 0.35
 const HIT_SHAKE := 4.0
@@ -104,40 +102,6 @@ const BERRY_HOP_SECONDS := 0.12
 const BERRY_SOUND := "res://assets/sounds/capture/berry_throw.wav"
 const PROJECTILE_SECONDS_PER_CELL := 0.09
 const PROJECTILE_TIP := 27.0 / 64.0
-
-
-class Arrows:
-	extends Control
-
-	var arrows: int = 0
-	var color: Color = Color.WHITE
-
-	func _init(count: int, arrow_color: Color) -> void:
-		arrows = count
-		color = arrow_color
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var total := absi(count)
-		custom_minimum_size = Vector2(
-			total * SIGN_ARROW_WIDTH + (total - 1) * SIGN_ARROW_GAP + SIGN_OUTLINE,
-			SIGN_ARROW_HEIGHT + SIGN_OUTLINE)
-		size_flags_vertical = Control.SIZE_SHRINK_CENTER
-
-	func _draw() -> void:
-		var margin := SIGN_OUTLINE / 2.0
-		for index: int in absi(arrows):
-			var left := margin + index * (SIGN_ARROW_WIDTH + SIGN_ARROW_GAP)
-			var top := margin
-			var bottom := margin + SIGN_ARROW_HEIGHT
-			var middle := left + SIGN_ARROW_WIDTH / 2.0
-			var points: PackedVector2Array
-			if arrows > 0:
-				points = [Vector2(middle, top), Vector2(left + SIGN_ARROW_WIDTH, bottom), Vector2(left, bottom)]
-			else:
-				points = [Vector2(left, top), Vector2(left + SIGN_ARROW_WIDTH, top), Vector2(middle, bottom)]
-			var outline := points.duplicate()
-			outline.append(points[0])
-			draw_polyline(outline, UiPalette.BACKGROUND_DEEP, SIGN_OUTLINE, true)
-			draw_colored_polygon(points, color)
 
 
 class Token:
@@ -499,70 +463,72 @@ func walk(key: String, path: Array[Vector2i]) -> void:
 
 
 func float_number(key: String, text: String, color: Color) -> void:
-	if not _tokens.has(key):
-		return
-	var token: Token = _tokens[key]
-	var number := Label.new()
-	number.text = text
-	number.add_theme_font_size_override(&"font_size", NUMBER_FONT_SIZE)
-	number.add_theme_color_override(&"font_color", color)
-	number.add_theme_color_override(&"font_outline_color", UiPalette.BACKGROUND_DEEP)
-	number.add_theme_constant_override(&"outline_size", 6)
-	number.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rise(number, token)
-	_pop(number, NUMBER_POP)
+	if _tokens.has(key):
+		_float(BattlePopup.number(text, NUMBER_FONT_SIZE, color), _tokens[key])
 
 
-## O aviso grande sobre o alvo ("Muito eficaz!", "Crítico!"), acima do número.
-func float_callout(key: String, text: String, color: Color) -> void:
+## O número sem palavras (board-battle/50): `efficacy` é "super", "weak" ou vazio.
+func float_damage(key: String, amount: int, efficacy: String, critical: bool) -> void:
 	if not _tokens.has(key):
 		return
-	var callout := Label.new()
-	callout.text = text
-	callout.add_theme_font_size_override(&"font_size", CALLOUT_FONT_SIZE)
-	callout.add_theme_color_override(&"font_color", color)
-	callout.add_theme_color_override(&"font_outline_color", UiPalette.BACKGROUND_DEEP)
-	callout.add_theme_constant_override(&"outline_size", 10)
-	callout.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rise(callout, _tokens[key], CALLOUT_LIFT)
-	_pop(callout, NUMBER_POP)
+	var text := "-%d" % amount
+	var popup: BattlePopup
+	match efficacy:
+		"super":
+			popup = BattlePopup.number(text, CRITICAL_FONT_SIZE if critical else SUPER_FONT_SIZE, UiPalette.TEXT if critical else UiPalette.HUD_GOLD, SUPER_CHEVRONS, UiPalette.HUD_GOLD, critical)
+		"weak":
+			popup = BattlePopup.number(text, CRITICAL_FONT_SIZE if critical else WEAK_FONT_SIZE, UiPalette.TEXT if critical else UiPalette.HUD_DIM, WEAK_CHEVRONS, UiPalette.HUD_DIM, critical)
+		_:
+			popup = BattlePopup.number(text, CRITICAL_FONT_SIZE if critical else NUMBER_FONT_SIZE, UiPalette.TEXT, 0, UiPalette.TEXT, critical)
+	_float(popup, _tokens[key])
+
+
+func float_heal(key: String, amount: int) -> void:
+	float_number(key, "+%d" % amount, UiPalette.HP_HIGH)
+
+
+func _float(popup: BattlePopup, token: Token) -> void:
+	add_child(popup)
+	var start := _above_bar(token, popup.size)
+	popup.position = start
+	_pop(popup, NUMBER_POP)
+	var rise := create_tween()
+	rise.tween_method(func(t: float) -> void:
+		popup.position = start + Vector2(0.0, -t * NUMBER_RISE)
+		popup.modulate.a = 1.0 - clampf((t - NUMBER_FADE_FROM) / (1.0 - NUMBER_FADE_FROM), 0.0, 1.0), 0.0, 1.0, NUMBER_SECONDS)
+	rise.finished.connect(popup.queue_free)
+
+
+func _above_bar(token: Token, popup_size: Vector2) -> Vector2:
+	return token.position + Vector2(-popup_size.x / 2.0, token.bar.position.y - popup_size.y)
 
 
 func _pop(node: Control, from: float) -> void:
-	node.pivot_offset = node.get_combined_minimum_size() / 2.0
+	node.pivot_offset = node.size / 2.0
 	node.scale = Vector2.ONE * from
 	var pop := create_tween().bind_node(node)
 	pop.tween_property(node, ^"scale", Vector2.ONE, NUMBER_POP_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
+## A pílula do atributo desce até os chips; a do estado sobe até os ícones de estado.
 func float_sign(key: String, battle_sign: BattleSign) -> void:
 	if not _tokens.has(key) or battle_sign == null:
 		return
-	var line := HBoxContainer.new()
-	line.add_theme_constant_override(&"separation", 4)
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var label := Label.new()
-	label.text = battle_sign.text
-	label.add_theme_font_size_override(&"font_size", SIGN_FONT_SIZE)
-	label.add_theme_color_override(&"font_color", battle_sign.color)
-	label.add_theme_color_override(&"font_outline_color", UiPalette.BACKGROUND_DEEP)
-	label.add_theme_constant_override(&"outline_size", SIGN_OUTLINE)
-	line.add_child(label)
-	if battle_sign.arrows != 0:
-		line.add_child(Arrows.new(battle_sign.arrows, battle_sign.color))
-	_rise(line, _tokens[key])
-
-
-func _rise(node: Control, token: Token, lift: float = 0.0) -> void:
-	add_child(node)
-	var text_size := node.get_combined_minimum_size()
-	var start := token.position + Vector2(-text_size.x / 2.0, token.bar.position.y - text_size.y - lift)
-	node.position = start
-	var rise := create_tween()
-	rise.tween_method(func(t: float) -> void:
-		node.position = start + Vector2(sin(t * TAU * NUMBER_SWAYS) * NUMBER_SWAY, -t * NUMBER_RISE)
-		node.modulate.a = 1.0 - clampf((t - NUMBER_FADE_FROM) / (1.0 - NUMBER_FADE_FROM), 0.0, 1.0), 0.0, 1.0, NUMBER_SECONDS)
-	rise.finished.connect(node.queue_free)
+	var token: Token = _tokens[key]
+	var popup := BattlePopup.chip(battle_sign.stat, battle_sign.text, battle_sign.arrows, battle_sign.color)
+	add_child(popup)
+	var start := _above_bar(token, popup.size)
+	popup.position = start
+	_pop(popup, NUMBER_POP)
+	var target := start + Vector2(0.0, -SIGN_STATUS_RISE)
+	if not battle_sign.stat.is_empty():
+		target = token.position + token.chips.position + Vector2(-popup.size.x / 2.0, 0.0)
+	var travel := create_tween().bind_node(popup)
+	travel.tween_interval(SIGN_HOLD)
+	travel.tween_property(popup, ^"position", target, SIGN_TRAVEL_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	travel.parallel().tween_property(popup, ^"modulate:a", 0.0, SIGN_TRAVEL_SECONDS).set_ease(Tween.EASE_IN)
+	travel.parallel().tween_property(popup, ^"scale", Vector2.ONE * SIGN_END_SCALE, SIGN_TRAVEL_SECONDS)
+	travel.finished.connect(popup.queue_free)
 
 
 func attack_shake(key: String) -> void:
