@@ -59,7 +59,7 @@ func open(won: bool, headline: String, delta: int, glory: int, team: Array[Dicti
 	_ribbon.custom_minimum_size = RIBBON
 	_ribbon.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_ribbon.pivot_offset = RIBBON / 2.0
-	_ribbon.draw.connect(_draw_ribbon)
+	_ribbon.draw.connect(func() -> void: draw_ribbon(_ribbon, _won))
 	var word := RankedStyle.label(VICTORY_TEXT if won else DEFEAT_TEXT, RIBBON_FONT, UiPalette.HUD_BROWN if won else Color.WHITE)
 	word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -159,10 +159,11 @@ func _glory_card(delta: int) -> PanelContainer:
 	return panel
 
 
-func _draw_ribbon() -> void:
-	var box := _ribbon.size
-	var fill: Color = UiPalette.HUD_COIN[1] if _won else UiPalette.HUD_DOWN.darkened(0.25)
-	var edge := UiPalette.HUD_COIN_EDGE if _won else UiPalette.HUD_DOWN.darkened(0.6)
+## A faixa dourada da vitória ou vermelha da derrota, desenhada no `canvas` (também a da VictoryResult).
+static func draw_ribbon(canvas: Control, won: bool) -> void:
+	var box := canvas.size
+	var fill: Color = UiPalette.HUD_COIN[1] if won else UiPalette.HUD_DOWN.darkened(0.25)
+	var edge := UiPalette.HUD_COIN_EDGE if won else UiPalette.HUD_DOWN.darkened(0.6)
 	var tail := 46.0
 	var body := Rect2(tail * 0.6, 0.0, box.x - tail * 1.2, box.y - 18.0)
 	for side: float in [-1.0, 1.0]:
@@ -171,22 +172,22 @@ func _draw_ribbon() -> void:
 		var points := PackedVector2Array([
 			Vector2(inner, 22.0), Vector2(x, 22.0), Vector2(x + side * -18.0, (box.y + 4.0) / 2.0 + 11.0),
 			Vector2(x, box.y), Vector2(inner, box.y)])
-		_ribbon.draw_colored_polygon(points, edge)
+		canvas.draw_colored_polygon(points, edge)
 	var outline := StyleBoxFlat.new()
 	outline.bg_color = edge
 	outline.set_corner_radius_all(18)
 	outline.anti_aliasing = true
-	_ribbon.draw_style_box(outline, body.grow(4.0))
+	canvas.draw_style_box(outline, body.grow(4.0))
 	var front := StyleBoxFlat.new()
 	front.bg_color = fill
 	front.set_corner_radius_all(16)
 	front.anti_aliasing = true
-	_ribbon.draw_style_box(front, body)
+	canvas.draw_style_box(front, body)
 	var shine := StyleBoxFlat.new()
 	shine.bg_color = Color(Color.WHITE, 0.22)
 	shine.set_corner_radius_all(12)
 	shine.anti_aliasing = true
-	_ribbon.draw_style_box(shine, Rect2(body.position + Vector2(10, 8), Vector2(body.size.x - 20, body.size.y * 0.36)))
+	canvas.draw_style_box(shine, Rect2(body.position + Vector2(10, 8), Vector2(body.size.x - 20, body.size.y * 0.36)))
 
 
 ## A faixa pula, a Glória conta do número velho até o novo e o "+28" aparece.

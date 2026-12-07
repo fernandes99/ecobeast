@@ -12,7 +12,7 @@
 [ext_resource type="PackedScene" path="res://screens/board_battle/battle_items_panel.tscn" id="10_items"]
 [ext_resource type="PackedScene" path="res://screens/codex/codex_registered_overlay.tscn" id="12_codex"]
 [ext_resource type="PackedScene" path="res://screens/board_battle/tamer_level_overlay.tscn" id="13_tamer_level"]
-[ext_resource type="Script" uid="uid://cn4qwl5tivuo8" path="res://ui/components/pixel_art_rect.gd" id="99_pixel"]
+[ext_resource type="Script" path="res://screens/board_battle/battle_log_lines.gd" id="14_log_lines"]
 
 [node name="BoardBattleScreen" type="Control"]
 layout_mode = 3
@@ -70,40 +70,23 @@ layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="Bottom" type="VBoxContainer" parent="SafeArea/Edge/Column"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 10
-alignment = 2
-
-[node name="LogBox" type="PanelContainer" parent="SafeArea/Edge/Column/Bottom"]
+[node name="LogBox" type="PanelContainer" parent="SafeArea/Edge/Column"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_default_cursor_shape = 2
 
-[node name="LogRow" type="HBoxContainer" parent="SafeArea/Edge/Column/Bottom/LogBox"]
+[node name="LogRow" type="HBoxContainer" parent="SafeArea/Edge/Column/LogBox"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="ChatIcon" type="Control" parent="SafeArea/Edge/Column/Bottom/LogBox/LogRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(40, 40)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-script = ExtResource("99_pixel")
-side = 40.0
-snap = false
-
-[node name="Message" type="Label" parent="SafeArea/Edge/Column/Bottom/LogBox/LogRow"]
+[node name="Message" type="VBoxContainer" parent="SafeArea/Edge/Column/LogBox/LogRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
-vertical_alignment = 1
-text_overrun_behavior = 3
+mouse_filter = 2
+script = ExtResource("14_log_lines")
 
-[node name="MoreIcon" type="TextureRect" parent="SafeArea/Edge/Column/Bottom/LogBox/LogRow"]
+[node name="MoreIcon" type="TextureRect" parent="SafeArea/Edge/Column/LogBox/LogRow"]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(22, 22)
@@ -113,90 +96,95 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PlayerCard" type="PanelContainer" parent="SafeArea/Edge/Column/Bottom"]
+[node name="BottomPanel" type="PanelContainer" parent="SafeArea/Edge/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-script = ExtResource("4_card")
 
-[node name="Controls" type="VBoxContainer" parent="SafeArea/Edge/Column/Bottom"]
+[node name="Bottom" type="VBoxContainer" parent="SafeArea/Edge/Column/BottomPanel"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
 alignment = 2
 
-[node name="ActionsRow" type="HBoxContainer" parent="SafeArea/Edge/Column/Bottom/Controls"]
+[node name="PlayerCard" type="PanelContainer" parent="SafeArea/Edge/Column/BottomPanel/Bottom"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("4_card")
+
+[node name="Controls" type="VBoxContainer" parent="SafeArea/Edge/Column/BottomPanel/Bottom"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="PlayForm" type="VBoxContainer" parent="SafeArea/Edge/Column/BottomPanel/Bottom/Controls"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="AttackButton" type="Button" parent="SafeArea/Edge/Column/Bottom/Controls/ActionsRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 128)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
-text = "Atacar"
-
-[node name="WaitButton" type="Button" parent="SafeArea/Edge/Column/Bottom/Controls/ActionsRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 128)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
-text = "Passar"
-
-[node name="BagButton" type="Button" parent="SafeArea/Edge/Column/Bottom/Controls/ActionsRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 128)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
-text = "Mochila"
-
-[node name="FleeButton" type="Button" parent="SafeArea/Edge/Column/Bottom/Controls/ActionsRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 128)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
-text = "Fugir"
-
-[node name="SkillsBox" type="VBoxContainer" parent="SafeArea/Edge/Column/Bottom/Controls"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="SkillsGrid" type="GridContainer" parent="SafeArea/Edge/Column/Bottom/Controls/SkillsBox"]
+[node name="SkillsGrid" type="GridContainer" parent="SafeArea/Edge/Column/BottomPanel/Bottom/Controls/PlayForm"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 10
 columns = 3
 
-[node name="EmergencyButton" type="Button" parent="SafeArea/Edge/Column/Bottom/Controls/SkillsBox"]
+[node name="EmergencyButton" type="Button" parent="SafeArea/Edge/Column/BottomPanel/Bottom/Controls/PlayForm"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 104)
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
 text = "Golpe de Esforço"
 
-[node name="SkillsBackButton" type="Button" parent="SafeArea/Edge/Column/Bottom/Controls/SkillsBox"]
+[node name="ActionsRow" type="HBoxContainer" parent="SafeArea/Edge/Column/BottomPanel/Bottom/Controls/PlayForm"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="WaitButton" type="Button" parent="SafeArea/Edge/Column/BottomPanel/Bottom/Controls/PlayForm/ActionsRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 64)
 layout_mode = 2
-theme_type_variation = &"OutlineButton"
-text = "Voltar"
+size_flags_horizontal = 3
+text = "Passar"
 
-[node name="ResultBox" type="VBoxContainer" parent="SafeArea/Edge/Column/Bottom/Controls"]
+[node name="BagButton" type="Button" parent="SafeArea/Edge/Column/BottomPanel/Bottom/Controls/PlayForm/ActionsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Mochila"
+
+[node name="FleeButton" type="Button" parent="SafeArea/Edge/Column/BottomPanel/Bottom/Controls/PlayForm/ActionsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Fugir"
+
+[node name="WaitStrip" type="PanelContainer" parent="SafeArea/Edge/Column/BottomPanel/Bottom/Controls"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="WaitRow" type="HBoxContainer" parent="SafeArea/Edge/Column/BottomPanel/Bottom/Controls/WaitStrip"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="WaitLabel" type="Label" parent="SafeArea/Edge/Column/BottomPanel/Bottom/Controls/WaitStrip/WaitRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ResultBox" type="VBoxContainer" parent="SafeArea/Edge/Column/BottomPanel/Bottom/Controls"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1
 
-[node name="ResultLabel" type="Label" parent="SafeArea/Edge/Column/Bottom/Controls/ResultBox"]
+[node name="ResultLabel" type="Label" parent="SafeArea/Edge/Column/BottomPanel/Bottom/Controls/ResultBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
@@ -206,7 +194,7 @@ theme_override_font_sizes/font_size = 36
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="ResultMessage" type="Label" parent="SafeArea/Edge/Column/Bottom/Controls/ResultBox"]
+[node name="ResultMessage" type="Label" parent="SafeArea/Edge/Column/BottomPanel/Bottom/Controls/ResultBox"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -215,7 +203,7 @@ theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="ExitButton" type="Button" parent="SafeArea/Edge/Column/Bottom/Controls/ResultBox"]
+[node name="ExitButton" type="Button" parent="SafeArea/Edge/Column/BottomPanel/Bottom/Controls/ResultBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 96)
 layout_mode = 2

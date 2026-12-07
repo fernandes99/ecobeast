@@ -48,6 +48,8 @@ const SHADOW_FLATTEN := 0.32
 const BREATH_SECONDS := 1.6
 const BREATH_STRETCH := 0.035
 const STEP_SECONDS := 0.34
+## Pedido do dono: o andar no tabuleiro mais rápido; o passo e as pernas aceleram juntos.
+const WALK_SPEED_UP := 1.8
 const HOP_HEIGHT := 12.0
 const BAR_HEIGHT := 8
 const STATUS_GAP := 3.0
@@ -67,6 +69,15 @@ const SIGN_ARROW_HEIGHT := 14.0
 const SIGN_ARROW_GAP := 2.0
 const SIGN_OUTLINE := 6
 const ATTACK_SHAKE_SECONDS := 0.25
+## Protótipo do ritmo: o atacante avança em direção ao alvo e volta.
+const LUNGE_DISTANCE := 22.0
+const LUNGE_OUT_SECONDS := 0.08
+const LUNGE_BACK_SECONDS := 0.18
+const NUMBER_POP := 1.8
+const NUMBER_POP_SECONDS := 0.22
+const CALLOUT_FONT_SIZE := 44
+## Negativo: o aviso nasce no meio do corpo, para não sumir atrás do cartão de cima.
+const CALLOUT_LIFT := -64.0
 const ATTACK_SHAKE := 3.0
 const HIT_SECONDS := 0.35
 const HIT_SHAKE := 4.0
@@ -86,7 +97,8 @@ const COIN_RISE := 70.0
 const COIN_SECONDS := 1.1
 const COIN_SPINS := 3.0
 const COIN_FADE_FROM := 0.55
-const EFFECT_FRAME_SECONDS := 0.05
+## O dono pediu o golpe mais lento, com tempo de ver: era 0,05.
+const EFFECT_FRAME_SECONDS := 0.07
 const EFFECT_SCALE := 1.5
 const BERRY_SCALE := 1.0
 const BERRY_ARC := 60.0
@@ -453,7 +465,7 @@ func remove(key: String) -> void:
 
 func set_hp(key: String, hp: int, max_hp: int) -> void:
 	if _tokens.has(key):
-		_tokens[key].bar.set_hp(hp, max_hp)
+		_tokens[key].bar.set_hp(hp, max_hp, true)
 
 
 func snap(key: String, cell: Vector2i) -> void:
@@ -471,19 +483,23 @@ func walk(key: String, path: Array[Vector2i]) -> void:
 	if not _tokens.has(key) or path.is_empty():
 		return
 	var token: Token = _tokens[key]
+	var resting_speed := token.speed
+	token.speed = resting_speed * WALK_SPEED_UP
 	for cell: Vector2i in path:
 		var target := cell_center(cell)
 		_face(token, target - token.position)
 		var step := create_tween().set_parallel()
 		if token.sheets != null:
-			step.tween_property(token, ^"position", target, token.sheets.step_seconds())
+			step.tween_property(token, ^"position", target, token.sheets.step_seconds() / WALK_SPEED_UP)
 		else:
-			step.tween_property(token, ^"position", target, STEP_SECONDS)
+			var seconds := STEP_SECONDS / WALK_SPEED_UP
+			step.tween_property(token, ^"position", target, seconds)
 			step.tween_method(func(t: float) -> void:
-				token.body.position.y = FEET_Y - sin(t * PI) * HOP_HEIGHT, 0.0, 1.0, STEP_SECONDS)
+				token.body.position.y = FEET_Y - sin(t * PI) * HOP_HEIGHT, 0.0, 1.0, seconds)
 		await step.finished
 		token.cell = cell
 		_redraw()
+	token.speed = resting_speed
 	token.body.position = Vector2(0, FEET_Y)
 	_rest(token)
 
@@ -500,6 +516,29 @@ func float_number(key: String, text: String, color: Color) -> void:
 	number.add_theme_constant_override(&"outline_size", 6)
 	number.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rise(number, token)
+	_pop(number, NUMBER_POP)
+
+
+## O aviso grande sobre o alvo ("Muito eficaz!", "Crítico!"), acima do número.
+func float_callout(key: String, text: String, color: Color) -> void:
+	if not _tokens.has(key):
+		return
+	var callout := Label.new()
+	callout.text = text
+	callout.add_theme_font_size_override(&"font_size", CALLOUT_FONT_SIZE)
+	callout.add_theme_color_override(&"font_color", color)
+	callout.add_theme_color_override(&"font_outline_color", UiPalette.BACKGROUND_DEEP)
+	callout.add_theme_constant_override(&"outline_size", 10)
+	callout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rise(callout, _tokens[key], CALLOUT_LIFT)
+	_pop(callout, NUMBER_POP)
+
+
+func _pop(node: Control, from: float) -> void:
+	node.pivot_offset = node.get_combined_minimum_size() / 2.0
+	node.scale = Vector2.ONE * from
+	var pop := create_tween().bind_node(node)
+	pop.tween_property(node, ^"scale", Vector2.ONE, NUMBER_POP_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func float_sign(key: String, battle_sign: BattleSign) -> void:
@@ -520,10 +559,10 @@ func float_sign(key: String, battle_sign: BattleSign) -> void:
 	_rise(line, _tokens[key])
 
 
-func _rise(node: Control, token: Token) -> void:
+func _rise(node: Control, token: Token, lift: float = 0.0) -> void:
 	add_child(node)
 	var text_size := node.get_combined_minimum_size()
-	var start := token.position + Vector2(-text_size.x / 2.0, token.bar.position.y - text_size.y)
+	var start := token.position + Vector2(-text_size.x / 2.0, token.bar.position.y - text_size.y - lift)
 	node.position = start
 	var rise := create_tween()
 	rise.tween_method(func(t: float) -> void:
@@ -535,6 +574,24 @@ func _rise(node: Control, token: Token) -> void:
 func attack_shake(key: String) -> void:
 	if _tokens.has(key):
 		await _shake(_tokens[key], ATTACK_SHAKE, ATTACK_SHAKE_SECONDS)
+
+
+## Avança na direção do alvo e volta; espera só a ida, para o golpe sair no fim do avanço.
+func lunge(key: String, toward: Vector2) -> void:
+	if not _tokens.has(key):
+		return
+	var token: Token = _tokens[key]
+	var direction := toward - token.position
+	if direction.length() < 1.0:
+		await attack_shake(key)
+		return
+	_face(token, direction)
+	var rest := Vector2(0, FEET_Y)
+	var lunge_tween := create_tween().bind_node(token)
+	lunge_tween.tween_property(token.body, ^"position", rest + direction.normalized() * LUNGE_DISTANCE, LUNGE_OUT_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	lunge_tween.tween_property(token.body, ^"position", rest, LUNGE_BACK_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	lunge_tween.finished.connect(_rest.bind(token))
+	await get_tree().create_timer(LUNGE_OUT_SECONDS).timeout
 
 
 func hit(key: String) -> void:

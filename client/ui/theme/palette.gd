@@ -205,6 +205,12 @@ const BOARD_TARGET := Color("#F2B33D80")
 const BOARD_AREA := Color("#FFFFFF99")
 const BOARD_ACTIVE := Color("#FFD54A")
 const BOARD_PLAYER := BATTLE_LEVEL_PLAYER
+## As cores das frases do log da luta, claras para ler sobre o painel azul.
+const BATTLE_LOG_PLAYER := Color("#7CC4FF")
+const BATTLE_LOG_ENEMY := Color("#FF8A80")
+const BATTLE_LOG_CRITICAL := Color("#FF5E7A")
+## O quanto a cor do Elemento clareia no log, para as escuras (Sombra, Metal) aparecerem.
+const BATTLE_LOG_ELEMENT_LIGHTEN := 0.25
 const BOARD_ENEMY := BATTLE_LEVEL_ENEMY
 
 const HP_MID := WARNING

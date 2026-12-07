@@ -100,6 +100,9 @@ A luta nova substitui a de hoje em Explorar zona. A luta atual deixa de ser usad
 | 43 | [43-custom-pixellab](43-custom-pixellab.md) | A linha do Seedlet do PixelLab (Seedlet, Grovequill e Arbornix), no modelo Custom, com o `battle.json` escolhendo as animações descritas em texto e o walk do Arbornix igual ao voo do idle, e a largura máxima na luta subindo para 96 px | concluída (aprovada pelo dono em 2026-12-05) |
 | 44 | [44-galecrest-flying](44-galecrest-flying.md) | O Galecrest voando, do PixelLab: o lado da animação `flying`, as outras vistas pairando e o walk igual ao idle | concluída (aprovada pelo dono em 2026-12-05) |
 | 45 | [45-pixellab-batch](45-pixellab-batch.md) | As folhas da luta que chegam do PixelLab, uma linha por Ecobeast: a Nilu, o Nilgar e o Nilgorr primeiro | em andamento (o dono manda os zips aos poucos) |
+| 46 | [46-battle-pace-impact](46-battle-pace-impact.md) | O ritmo e o impacto da luta: a abertura curta, o dobro do zoom com a câmera seguindo a ação, o andar mais rápido, o golpe no ritmo clássico com a vida descendo, o *hit stop*, os avisos grandes, o ×2 e o log de 3 linhas com cores | em andamento |
+| 47 | [47-battle-blue-hud](47-battle-blue-hud.md) | A interface da luta no padrão azul da Loja, com as Técnicas sempre à vista (2 toques para atacar), as ações menores, a faixa da vez do outro lado e o Trocar no cartão do Ecobeast do jogador | em andamento |
+| 48 | [48-victory-screen](48-victory-screen.md) | A tela de vitória: a faixa dourada com raios e confete, o XP de cada Ecobeast enchendo, as moedas e o XP do Domador contando, em 3 etapas (a tela, os sons e o resto da sequência) | em andamento |
 
 O desenho compartilhado está no [architecture.md](architecture.md).
 

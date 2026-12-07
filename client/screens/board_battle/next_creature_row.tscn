@@ -7,7 +7,6 @@
 [node name="NextCreatureRow" type="Button"]
 custom_minimum_size = Vector2(0, 112)
 layout_mode = 2
-theme_type_variation = &"OutlineButton"
 script = ExtResource("1_script")
 
 [node name="Margin" type="MarginContainer" parent="."]
@@ -18,8 +17,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_right = 16
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 5
 
 [node name="Row" type="HBoxContainer" parent="Margin"]
 layout_mode = 2
@@ -49,15 +49,11 @@ mouse_filter = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"BoldLabel"
-theme_override_font_sizes/font_size = 24
 clip_text = true
 
 [node name="LevelLabel" type="Label" parent="Margin/Row/Info/Header"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"SecondaryLabel"
-theme_override_font_sizes/font_size = 20
 
 [node name="HpBar" parent="Margin/Row/Info" instance=ExtResource("3_hp_bar")]
 unique_name_in_owner = true

@@ -2,24 +2,26 @@ class_name BattleSkillButton
 extends Button
 
 ## Tocar e soltar escolhe a Técnica; segurar mostra o detalhe dela (skill-cooldown/02).
+## O cartão é pintado na cor do Elemento (board-battle/47).
 signal chosen
 signal hold_started(button: BattleSkillButton)
 signal hold_ended
 
 const HOLD_SECONDS := 0.4
-const STYLE_STATES: Array[StringName] = [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]
-const DISABLED_BORDER_ALPHA := 0.4
-const SELECTED_BORDER_WIDTH := 6
-const ELEMENT_ICON_INSET := 6.0
+const NAME_FONT_SIZE := 22
+const PP_FONT_SIZE := 18
+const PP_ALPHA := 0.75
+const EMPTY_TEXT_ALPHA := 0.45
+const VEIL_ALPHA := 0.6
 
 var _slot: SkillSlot = null
 var _selected := false
 var _held := false
 var _hold_timer := Timer.new()
-var _element_icon := ElementIcon.new()
 
-@onready var _details: VBoxContainer = %Details
+@onready var _details: HBoxContainer = %Details
 @onready var _icon: TextureRect = %Icon
+@onready var _name_label: Label = %NameLabel
 @onready var _pp_label: Label = %PpLabel
 @onready var _veil: Panel = %Veil
 @onready var _countdown_label: Label = %CountdownLabel
@@ -27,14 +29,16 @@ var _element_icon := ElementIcon.new()
 
 
 func _ready() -> void:
-	_empty_label.add_theme_color_override(&"font_color", UiPalette.TEXT_MUTED)
+	focus_mode = Control.FOCUS_NONE
+	ShopStyle.text(_name_label, NAME_FONT_SIZE, Color.WHITE)
+	ShopStyle.text(_pp_label, PP_FONT_SIZE, Color(Color.WHITE, PP_ALPHA), true)
+	ShopStyle.text(_empty_label, NAME_FONT_SIZE, Color(Color.WHITE, EMPTY_TEXT_ALPHA))
+	ShopStyle.text(_countdown_label, 56, Color.WHITE)
 	var veil_style := StyleBoxFlat.new()
-	veil_style.bg_color = UiPalette.OVERLAY
-	veil_style.set_corner_radius_all(BattleTheme.BUTTON_RADIUS)
+	veil_style.bg_color = Color(UiPalette.HUD_NAVY_DEEP, VEIL_ALPHA)
+	veil_style.set_corner_radius_all(int(BattleHudStyle.SKILL_RADIUS))
+	veil_style.expand_margin_bottom = -BattleHudStyle.SKILL_STEP
 	_veil.add_theme_stylebox_override(&"panel", veil_style)
-	_element_icon.position = Vector2(ELEMENT_ICON_INSET, ELEMENT_ICON_INSET)
-	add_child(_element_icon)
-	move_child(_element_icon, _veil.get_index())
 	_hold_timer.one_shot = true
 	_hold_timer.wait_time = HOLD_SECONDS
 	_hold_timer.timeout.connect(_on_hold)
@@ -72,30 +76,17 @@ func _refresh() -> void:
 	_details.visible = skill != null
 	_empty_label.visible = skill == null
 	_veil.visible = skill != null and not is_usable()
-	_element_icon.visible = skill != null
 	if skill == null:
-		_paint_border(UiPalette.BORDER)
+		var empty := BattleHudStyle.empty_skill_box()
+		ShopStyle.style_button(self, empty, empty)
 		return
 	var icon_path := ContentFiles.SKILL_ICON_PATH % skill.slug
 	_icon.texture = load(icon_path) as Texture2D if ResourceLoader.exists(icon_path) else null
-	_element_icon.set_element(skill.element_id)
-	_pp_label.text = "%d/%d" % [_slot.current_pp, skill.max_pp]
+	_name_label.text = skill.name
+	_pp_label.text = "PP %d/%d" % [_slot.current_pp, skill.max_pp]
 	_countdown_label.text = str(_slot.cooldown_left) if _slot.cooldown_left > 0 else ""
-	_paint_border(GameData.get_element(skill.element_id).color)
-
-
-func _paint_border(color: Color) -> void:
-	for state: StringName in STYLE_STATES:
-		remove_theme_stylebox_override(state)
-		var style := get_theme_stylebox(state).duplicate() as StyleBoxFlat
-		if style == null:
-			continue
-		style.border_color = UiPalette.TEXT if _selected else color
-		if _selected:
-			style.set_border_width_all(SELECTED_BORDER_WIDTH)
-		if state == &"disabled":
-			style.border_color.a = DISABLED_BORDER_ALPHA
-		add_theme_stylebox_override(state, style)
+	var color := GameData.get_element(skill.element_id).color
+	ShopStyle.style_button(self, BattleHudStyle.skill_box(color, _selected, false), BattleHudStyle.skill_box(color, _selected, true))
 
 
 func _on_down() -> void:

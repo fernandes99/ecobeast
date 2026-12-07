@@ -2,8 +2,15 @@ extends Control
 
 const SkillButtonScene := preload("res://screens/board_battle/battle_skill_button.tscn")
 const SkillDetailScene := preload("res://screens/board_battle/skill_detail_card.tscn")
+const BattleLogLines := preload("res://screens/board_battle/battle_log_lines.gd")
 
 const SKILL_SLOTS := 3
+const ACTION_FONT_SIZE := 22
+const ACTION_ICON_SIZE := 34
+const BIG_BUTTON_FONT_SIZE := 28
+const WAIT_FACE_SIZE := 72
+const WAIT_FONT_SIZE := 30
+const WAIT_TEXT := "Vez do %s"
 const SEARCHING_TEXT := "Procurando um Ecobeast..."
 const GONE_TEXT := "Essa luta não existe mais."
 const TAMER_XP_TEXT := "+%d XP de Domador"
@@ -27,6 +34,7 @@ const RESULT_TEXTS: Dictionary[String, String] = {
 	"fled": "Você fugiu.",
 	"captured": "Capturado!",
 }
+const VICTORY_WILD_TEXT := "Você venceu a luta contra %s!"
 const TAMER_RESULT_TEXTS: Dictionary[String, String] = {
 	"victory": "Você venceu %s!",
 	"defeat": "%s venceu a luta.",
@@ -41,16 +49,33 @@ const BOARD_LINES: Dictionary[String, String] = {
 	"waited": "%s esperou.",
 	"ground_damage": "%s se feriu no chão.",
 }
-const HISTORY_ONLY: Array[String] = ["round_started"]
+const HISTORY_ONLY: Array[String] = ["round_started", "moved", "waited", "stat_changed"]
 const HP_EVENTS: Array[String] = ["damage", "recoil", "healed", "confused_hit", "status_damage", "ground_damage", "status_heal", "ground_heal", "held_heal"]
 ## Os eventos de HP que trazem o valor em `amount`, e não em `damage`.
 const AMOUNT_EVENTS: Array[String] = ["ground_damage", "healed", "status_heal", "ground_heal", "held_heal"]
 const LOSS_EVENTS: Array[String] = ["damage", "recoil", "confused_hit", "status_damage", "ground_damage"]
 const REFERENCE_BOARD_WIDTH := 624.0
-const EVENT_DELAY := 0.35
+## O dono pediu o golpe no ritmo clássico, com tempo de ler e processar: a frase é
+## escrita inteira e fica parada, e o log mostra as 3 últimas frases.
+const LINE_BEAT := 0.6
+const HIT_STOP_SCALE := 0.02
+const HIT_STOP := 0.06
+const HIT_STOP_BIG := 0.14
+const HIT_STOP_KO := 0.22
+const SCREEN_SHAKE := 9.0
+const SCREEN_SHAKE_KO := 14.0
+const SCREEN_SHAKE_SECONDS := 0.28
+const KO_SLOW_SCALE := 0.35
+const KO_SLOW_SECONDS := 0.45
+const FAST_SPEED := 2.0
+## Pedido do dono: a luta começa mais perto, o dobro do zoom que cabe o tabuleiro 3 × 6.
+const START_ZOOM := 2.0
+const FOLLOW_SECONDS := 0.25
+## A câmera só espera o deslize quando ele anda mais que isto (em pixels do tabuleiro).
+const FOLLOW_WAIT_DISTANCE := 40.0
 ## Entre os golpes de uma Técnica de vários golpes (puffcoo-line/02, a revisar).
 const MULTI_HIT_GAP := 0.15
-const CHARS_PER_SECOND := 60.0
+const CHARS_PER_SECOND := 50.0
 const EMERGENCY_RANGE := 1
 const SELF_TARGET := "self"
 const ALLY_TARGET := "ally"
@@ -63,8 +88,8 @@ const DEBUG_MARGIN := 16.0
 const MAX_ZOOM := 2.5
 const WHEEL_ZOOM_STEP := 1.25
 ## A abertura da câmera (board-size/02, a revisar): parada em cada time e a passagem.
-const OPENING_HOLD := 2.0
-const OPENING_PAN := 0.8
+const OPENING_HOLD := 0.6
+const OPENING_PAN := 0.5
 ## O tabuleiro de antes da board-size: o hexágono dele inteiro na área é o da abertura.
 const HEX_REFERENCE := Vector2i(3, 6)
 ## Os eventos que tocam antes da abertura: o tabuleiro se monta com eles.
@@ -88,6 +113,9 @@ var _ranked := false
 var _ranked_team: Array[Dictionary] = []
 var _ranked_result: RankedResult = null
 var _tamer_name := ""
+var _coins_won := 0
+var _captured_key := ""
+var _victory: VictoryResult = null
 var _biome := BoardView.DEFAULT_BIOME
 var _zone := ""
 var _height := BoardView.DEFAULT_HEIGHT
@@ -104,8 +132,6 @@ var _effect_played := false
 var _projectile_flown := false
 var _hits_seen := 0
 var _statuses := BattleStatuses.new()
-var _typing: Tween = null
-var _last_line := ""
 var _skill_sound := AudioStreamPlayer.new()
 var _hit_sound := AudioStreamPlayer.new()
 
@@ -162,6 +188,12 @@ var _opening_pending := false
 var _opening := false
 var _opening_skip := false
 var _opening_tween: Tween
+## O ×2 vale até o jogo fechar, como num jogo de celular.
+static var _speed := 1.0
+var _speed_button := Button.new()
+var _layer_rest := Vector2.ZERO
+var _screen_shake: Tween
+var _follow_tween: Tween
 
 @onready var _enemy_card: BoardCreatureCard = %EnemyCard
 @onready var _player_card: BoardCreatureCard = %PlayerCard
@@ -169,16 +201,19 @@ var _opening_tween: Tween
 var _weather_badge := WeatherBadge.new()
 @onready var _board_layer: Control = %BoardLayer
 @onready var _board: BoardView = %Board
-@onready var _message: Label = %Message
+@onready var _message: BattleLogLines = %Message
 @onready var _log_box: PanelContainer = %LogBox
 @onready var _more_icon: TextureRect = %MoreIcon
+@onready var _bottom_panel: PanelContainer = %BottomPanel
 @onready var _bottom: VBoxContainer = %Bottom
-@onready var _skills_box: Control = %SkillsBox
+@onready var _play_form: VBoxContainer = %PlayForm
 @onready var _skills_grid: GridContainer = %SkillsGrid
 @onready var _skill_detail: SkillDetailCard = SkillDetailScene.instantiate()
-@onready var _attack_button: Button = %AttackButton
 @onready var _emergency_button: Button = %EmergencyButton
-@onready var _actions_row: Control = %ActionsRow
+@onready var _wait_strip: PanelContainer = %WaitStrip
+@onready var _wait_row: HBoxContainer = %WaitRow
+@onready var _wait_label: Label = %WaitLabel
+var _wait_face := CreatureFace.new()
 @onready var _bag_button: Button = %BagButton
 @onready var _flee_button: Button = %FleeButton
 @onready var _wait_button: Button = %WaitButton
@@ -215,7 +250,6 @@ func setup(params: Dictionary) -> void:
 func _ready() -> void:
 	for index: int in SKILL_SLOTS:
 		var button: BattleSkillButton = SkillButtonScene.instantiate()
-		button.theme_type_variation = BattleTheme.BUTTON
 		button.chosen.connect(_choose_skill.bind(index + 1))
 		button.hold_started.connect(_open_skill_detail)
 		button.hold_ended.connect(_skill_detail.hide)
@@ -234,8 +268,7 @@ func _ready() -> void:
 	_player_card.clear()
 	_emergency_button.pressed.connect(_choose_skill.bind(-1))
 	_wait_button.pressed.connect(_wait)
-	_attack_button.pressed.connect(_open_skills)
-	%SkillsBackButton.pressed.connect(_close_skills)
+	_player_card.swap_pressed.connect(_open_switch)
 	_bag_button.pressed.connect(_open_bag)
 	_flee_button.pressed.connect(_flee)
 	_items_panel.chosen.connect(_use_item)
@@ -252,8 +285,55 @@ func _ready() -> void:
 	_weather_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_weather_badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_next_panel.chosen.connect(_on_creature_chosen)
+	_add_speed_button()
 	_set_busy(true)
 	_begin()
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
+
+func _add_speed_button() -> void:
+	BattleHudStyle.blue_button(_speed_button, 22)
+	_speed_button.custom_minimum_size = Vector2(84, 56)
+	_speed_button.pressed.connect(func() -> void:
+		_speed = 1.0 if _speed > 1.0 else FAST_SPEED
+		_apply_speed())
+	_board_area.add_child(_speed_button)
+	_speed_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 12)
+	_apply_speed()
+
+
+func _apply_speed() -> void:
+	Engine.time_scale = _speed
+	_speed_button.text = "×2" if _speed > 1.0 else "×1"
+
+
+## Congela a luta inteira por um instante, atacante e alvo juntos (o "hit stop").
+func _hit_stop(seconds: float) -> void:
+	Engine.time_scale = HIT_STOP_SCALE
+	await get_tree().create_timer(seconds, true, false, true).timeout
+	_apply_speed()
+
+
+func _slow_motion(factor: float, seconds: float) -> void:
+	Engine.time_scale = _speed * factor
+	await get_tree().create_timer(seconds, true, false, true).timeout
+	_apply_speed()
+
+
+func _shake_screen(amount: float) -> void:
+	if _screen_shake != null and _screen_shake.is_running():
+		_screen_shake.kill()
+		_board_layer.position = _layer_rest
+	_layer_rest = _board_layer.position
+	_screen_shake = create_tween()
+	var steps := 6
+	for index: int in steps:
+		var strength := amount * (1.0 - float(index) / steps)
+		_screen_shake.tween_property(_board_layer, ^"position", _layer_rest + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * strength, SCREEN_SHAKE_SECONDS / steps)
+	_screen_shake.tween_property(_board_layer, ^"position", _layer_rest, SCREEN_SHAKE_SECONDS / steps)
 
 
 func _input(event: InputEvent) -> void:
@@ -358,6 +438,8 @@ func handle_back() -> bool:
 		_evolution_overlay.go_back()
 	elif _skill_overlay.visible:
 		_skill_overlay.go_back()
+	elif _victory != null:
+		_victory.go_back()
 	elif _next_panel.visible:
 		_next_panel.go_back()
 	elif _items_panel.visible:
@@ -366,8 +448,6 @@ func handle_back() -> bool:
 		_cancel_skill()
 	elif _flee_armed:
 		_disarm_flee()
-	elif _skills_box.visible:
-		_close_skills()
 	elif _ranked_result != null:
 		_leave_ranked()
 	elif _result_box.visible:
@@ -465,14 +545,21 @@ func _test_enemies() -> Array[Dictionary]:
 
 func _style_controls() -> void:
 	theme = BattleTheme.get_theme()
-	BattleTheme.action_button(_attack_button, "attack")
-	BattleTheme.action_button(_wait_button, "pass")
-	BattleTheme.action_button(_bag_button, "bag")
-	BattleTheme.action_button(_flee_button, "flee")
-	for button: Button in [_emergency_button, _exit_button, %SkillsBackButton]:
-		button.theme_type_variation = BattleTheme.BUTTON
-	_log_box.theme_type_variation = BattleTheme.LOG
-	_set_log_icon(-1)
+	_bottom_panel.add_theme_stylebox_override(&"panel", BattleHudStyle.bottom_panel())
+	_log_box.add_theme_stylebox_override(&"panel", BattleHudStyle.log_box())
+	_wait_strip.add_theme_stylebox_override(&"panel", BattleHudStyle.card(UiPalette.BATTLE_LOG_ENEMY))
+	for action: Array in [[_wait_button, "pass"], [_bag_button, "bag"], [_flee_button, "flee"]]:
+		var button: Button = action[0]
+		BattleHudStyle.blue_button(button, ACTION_FONT_SIZE)
+		button.icon = BattleTheme.icon(action[1])
+		button.expand_icon = true
+		button.add_theme_constant_override(&"icon_max_width", ACTION_ICON_SIZE)
+	BattleHudStyle.blue_button(_emergency_button, BIG_BUTTON_FONT_SIZE)
+	BattleHudStyle.blue_button(_exit_button, BIG_BUTTON_FONT_SIZE)
+	_wait_face.face_size = WAIT_FACE_SIZE
+	_wait_row.add_child(_wait_face)
+	_wait_row.move_child(_wait_face, 0)
+	ShopStyle.text(_wait_label, WAIT_FONT_SIZE, Color.WHITE)
 	_more_icon.texture = BattleTheme.icon("more")
 
 
@@ -483,24 +570,20 @@ func _on_log_input(event: InputEvent) -> void:
 
 
 func _show_message(text: String) -> void:
-	if _typing != null:
-		_typing.kill()
-	if not text.is_empty():
-		_set_log_icon(-1)
-	_message.visible_characters = -1
-	_message.text = text if not text.is_empty() else _last_line
+	_message.show_notice(text)
 	_more_icon.visible = false
 
 
 ## O tabuleiro fica parado (board-battle/08): o bloco de baixo guarda sempre a altura
-## da mais alta das suas formas (os botões, as Técnicas ou o resultado), e a mensagem,
-## 2 linhas. Assim a área do tabuleiro só muda com a janela.
+## da mais alta das suas formas (as Técnicas com as ações, a faixa da vez ou o resultado).
+## Assim a área do tabuleiro só muda com a janela.
 func _reserve_bottom() -> void:
 	var tallest := 0.0
-	for form: Control in [_actions_row, _skills_box, _result_box]:
+	for form: Control in [_play_form, _wait_strip, _result_box]:
 		tallest = maxf(tallest, form.get_combined_minimum_size().y)
+	_wait_strip.custom_minimum_size.y = _play_form.get_combined_minimum_size().y
 	var gap := _bottom.get_theme_constant(&"separation")
-	_bottom.custom_minimum_size.y = _log_box.get_combined_minimum_size().y + _player_card.get_combined_minimum_size().y + tallest + gap * 2
+	_bottom.custom_minimum_size.y = _player_card.get_combined_minimum_size().y + tallest + gap
 
 
 ## O zoom em que o hexágono fica do tamanho do 3 × 6 inteiro na mesma área, o de antes da board-size.
@@ -509,6 +592,27 @@ func _hex_zoom() -> float:
 	if base <= 0.0:
 		return 1.0
 	return maxf(1.0, _fit_ratio(BoardView.rect_size(HEX_REFERENCE.x, HEX_REFERENCE.y)) / base)
+
+
+func _start_zoom() -> float:
+	return minf(_hex_zoom() * START_ZOOM, _max_zoom())
+
+
+## Desliza a vista até o ponto; com `wait`, espera quando o deslize é longo.
+func _follow(point: Vector2, wait: bool = false) -> void:
+	if _opening or _dragging or _pinch.blocks_tap():
+		return
+	if _follow_tween != null:
+		_follow_tween.kill()
+	var distance := _view_focus.distance_to(point)
+	_follow_tween = create_tween()
+	_follow_tween.tween_method(_set_focus, _view_focus, point, FOLLOW_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if wait and distance > FOLLOW_WAIT_DISTANCE:
+		await get_tree().create_timer(FOLLOW_SECONDS).timeout
+
+
+func _token_point(key: String) -> Vector2:
+	return _board.cell_center(_board.token_cell(key))
 
 
 func _max_zoom() -> float:
@@ -520,7 +624,7 @@ func _play_opening(first_key: String) -> void:
 	_opening_pending = false
 	_opening = true
 	_opening_skip = false
-	_zoom = _hex_zoom()
+	_zoom = _start_zoom()
 	var player_center := _team_center("player:")
 	var last := _board.cell_center(_board.token_cell(first_key)) if _board.has_token(first_key) else player_center
 	_set_focus(player_center)
@@ -535,7 +639,7 @@ func _play_opening(first_key: String) -> void:
 
 ## Os Ecobeasts entram já no zoom da abertura, sem o campo inteiro antes dela.
 func _frame_cells(cells: Array) -> void:
-	_zoom = _hex_zoom()
+	_zoom = _start_zoom()
 	if cells.is_empty():
 		_fit_board()
 		return
@@ -673,30 +777,122 @@ func _show_turn(turn: BoardTurn) -> void:
 			_begin_entries()
 		"ended":
 			_show_controls(false)
+			var highlights := _end_highlights(turn)
+			var extra := _end_lines(turn)
+			if _shows_victory(turn):
+				await _show_victory(turn, highlights, extra)
+				return
+			highlights.append_array(extra)
 			await _celebrate(turn.progression)
 			await _celebrate_tamer(turn.tamer_progress)
-			var text := "" if turn.has_ranked else _result_text()
-			if not turn.arena_won_name.is_empty():
-				text += "
-" + ARENA_WON_TEXT % turn.arena_won_name
-				Session.open_arena_room(turn.arena_next_interior_id)
-			if turn.league_result:
-				text += "
-" + league_text(turn)
-				Session.league_run = 0 if turn.league_champion else turn.league_next_position
-			for milestone: Dictionary in turn.milestones:
-				text += "
-" + BadgeCasePanel.milestone_text(milestone)
-			if not turn.island_unlocked_name.is_empty():
-				text += "
-" + ISLAND_UNLOCKED_TEXT % turn.island_unlocked_name
 			if turn.has_ranked:
-				var extra: Array[String] = []
-				for line: String in text.strip_edges().split("\n", false):
-					extra.append(line)
-				_show_ranked_result(_view.result == "victory", _result_text(), turn.ranked_glory_delta, turn.ranked_glory, extra)
+				_show_ranked_result(_view.result == "victory", _result_text(), turn.ranked_glory_delta, turn.ranked_glory, highlights)
 			else:
-				_show_exit(text, true)
+				_show_exit(_exit_text(highlights), true)
+
+
+## A Insígnia e a Liga, em destaque na vitória, e o que elas mudam no Session.
+func _end_highlights(turn: BoardTurn) -> Array[String]:
+	var lines: Array[String] = []
+	if not turn.arena_won_name.is_empty():
+		lines.append(ARENA_WON_TEXT % turn.arena_won_name)
+		Session.open_arena_room(turn.arena_next_interior_id)
+	if turn.league_result:
+		lines.append(league_text(turn))
+		Session.league_run = 0 if turn.league_champion else turn.league_next_position
+	return lines
+
+
+## Os outros avisos do fim: os Marcos e a ilha nova.
+func _end_lines(turn: BoardTurn) -> Array[String]:
+	var lines: Array[String] = []
+	for milestone: Dictionary in turn.milestones:
+		lines.append(BadgeCasePanel.milestone_text(milestone))
+	if not turn.island_unlocked_name.is_empty():
+		lines.append(ISLAND_UNLOCKED_TEXT % turn.island_unlocked_name)
+	return lines
+
+
+func _exit_text(extra: Array[String]) -> String:
+	var lines: Array[String] = [_result_text()]
+	lines.append_array(extra)
+	return "\n".join(lines).strip_edges()
+
+
+func _shows_victory(turn: BoardTurn) -> bool:
+	return _view.result in ["victory", "captured"] and not turn.has_ranked and _skill_test.is_empty()
+
+
+## A tela de vitória (board-battle/48). Ela pausa em cada nível subido para as telas de nível;
+## o Continuar só sai da luta.
+func _show_victory(turn: BoardTurn, highlights: Array[String], extra: Array[String]) -> void:
+	_board.light([], Color.TRANSPARENT)
+	var members: Array[Dictionary] = []
+	var shown: Array[CreatureProgress] = []
+	for progress: CreatureProgress in turn.progression:
+		if progress.xp_gained <= 0 and not progress.leveled_up():
+			continue
+		var creature: BattleCreature = _view.team[progress.team_index]
+		members.append({
+			"species_id": creature.species_id,
+			"name": _player_name(creature),
+			"level_before": progress.level_before,
+			"level_after": progress.level_after,
+			"ratio_before": _xp_by_uid.get(progress.uid, 0.0),
+			"ratio_after": progress.xp_ratio(),
+			"xp": progress.xp_gained,
+		})
+		shown.append(progress)
+		_xp_by_uid[progress.uid] = progress.xp_ratio()
+	_victory = VictoryResult.new()
+	var captured := _view.result == "captured"
+	if captured:
+		_victory.ribbon_text = VictoryResult.CAPTURE_TEXT
+		_victory.hero_species_id = _species.get(_captured_key, -1)
+	elif turn.league_champion:
+		_victory.ribbon_text = VictoryResult.CHAMPION_TEXT
+	add_child(_victory)
+	# Por baixo das telas de nível, da Evolução e das Técnicas, que tocam no meio dela.
+	move_child(_victory, _level_up_overlay.get_index())
+	_victory.level_reached.connect(func(index: int) -> void:
+		var progress := shown[index]
+		var creature: BattleCreature = _view.team[progress.team_index]
+		var final := await _celebrate_level(progress, creature, _player_name(creature))
+		if _victory == null:
+			return
+		_victory.set_member(index, final["species_id"], final["name"])
+		_victory.resume())
+	_victory.tamer_leveled.connect(func() -> void:
+		if Session.player != null:
+			await _tamer_level_overlay.play(turn.tamer_progress, Session.player.appearance)
+		if _victory != null:
+			_victory.resume())
+	var headline := _victory_headline()
+	if captured:
+		headline = _narrator.describe_captured_to(turn.captured_to)
+		if headline.is_empty():
+			headline = RESULT_TEXTS["captured"]
+	_victory.open(headline, members, _coins_won, turn.tamer_progress, highlights, extra)
+	await _victory.continue_pressed
+	_victory.queue_free()
+	_victory = null
+	# O resultado de hoje fica por baixo: se recarregar o jogador falhar, o erro e o Voltar aparecem nele.
+	highlights.append_array(extra)
+	_show_exit(_exit_text(highlights), true)
+	_leave()
+
+
+func _victory_headline() -> String:
+	if not _tamer_name.is_empty():
+		return TAMER_RESULT_TEXTS["victory"] % _tamer_name
+	var names: Array[String] = []
+	for key: String in _names:
+		if key.begins_with("enemy:") and not names.has(_names[key]):
+			names.append(_names[key])
+	if names.is_empty():
+		return RESULT_TEXTS["victory"]
+	var listed := names[-1] if names.size() == 1 else "%s e %s" % [", ".join(names.slice(0, -1)), names[-1]]
+	return VICTORY_WILD_TEXT % listed
 
 
 ## O fim da luta competitiva (competitive/06): a tela de resultado por cima do tabuleiro.
@@ -733,6 +929,8 @@ static func league_text(turn: BoardTurn) -> String:
 
 func _play_event(event: Dictionary) -> void:
 	var type := DictFields.get_string(event, "type")
+	if type == "coins_gained":
+		_coins_won += DictFields.get_int(event, "amount")
 	var side := DictFields.get_string(event, "side")
 	var key := "%s:%d" % [side, DictFields.get_int(event, "position")]
 	var thrower := key
@@ -743,6 +941,8 @@ func _play_event(event: Dictionary) -> void:
 	match type:
 		"capture_attempted":
 			_focus(side, key)
+			if DictFields.get_bool(event, "success"):
+				_captured_key = key
 			await _board.capture(key, DictFields.get_bool(event, "success"))
 		"berry_eaten":
 			_focus(side, key)
@@ -754,6 +954,12 @@ func _play_event(event: Dictionary) -> void:
 			_attack_skill_id = -1
 			_board.set_active(key)
 			_focus(side, key)
+			if side == "enemy":
+				_show_wait(key)
+			elif not _result_box.visible:
+				_show_controls(true)
+			if _board.has_token(key):
+				_follow(_token_point(key))
 		"moved":
 			var path := _path_of(event)
 			if not path.is_empty() and _board.has_token(key) and _board.token_cell(key) != path[-1]:
@@ -766,12 +972,17 @@ func _play_event(event: Dictionary) -> void:
 			_hits_seen = 0
 			var area := _cells_of(DictFields.get_array(event, "cells"))
 			_board.light(area, UiPalette.BOARD_AREA)
-			await _board.attack_shake(key)
+			if not area.is_empty() and _board.has_token(key):
+				await _follow((_token_point(key) + _area_center(area)) / 2.0, true)
+			# Primeiro "Ruvo usou Arranhão.", com a área acesa; depois o golpe.
+			await _say(type, side, key, event)
+			if _targets_self() or area.is_empty():
+				await _board.attack_shake(key)
+			else:
+				await _board.lunge(key, _area_center(area))
 			var projectile := _projectile_texture()
 			if projectile != null:
-				# A Técnica que voa (board-battle/15): a frase vem antes do voo, pela área
-				# ainda acesa, para o impacto do próximo evento vir junto da chegada.
-				await _say(type, side, key, event)
+				# A Técnica que voa (board-battle/15): o impacto do próximo evento vem junto da chegada.
 				await _fly_projectile(area, projectile)
 				_board.light([], Color.TRANSPARENT)
 				return
@@ -784,6 +995,8 @@ func _play_event(event: Dictionary) -> void:
 		"teleported":
 			await _board.teleport(key, BoardBattleView.cell_of(DictFields.get_dict(event, "to")))
 		"fainted":
+			_shake_screen(SCREEN_SHAKE_KO)
+			_slow_motion(KO_SLOW_SCALE, KO_SLOW_SECONDS)
 			_board.fade(key)
 			_set_stages(key, {})
 		"creature_left":
@@ -816,19 +1029,42 @@ func _play_event(event: Dictionary) -> void:
 			await _play_skill_effect(key)
 		if type == "damage":
 			_hits_seen += 1
+		var before: int = _hp.get(key, 0)
+		var max_hp: int = _max_hp.get(key, 0)
 		_hp[key] = DictFields.get_int(event, "hp")
-		_board.set_hp(key, _hp[key], _max_hp.get(key, 0))
-		_focus(side, key)
 		var amount := DictFields.get_int(event, "amount") if type in AMOUNT_EVENTS else DictFields.get_int(event, "damage")
 		if type in LOSS_EVENTS:
-			_play_hit_sound(_hit_kind(type, event))
-			await _board.hit(key)
+			var kind := _hit_kind(type, event)
+			_play_hit_sound(kind)
+			var critical := type == "damage" and DictFields.get_bool(event, "is_critical")
+			var knocked_out: bool = _hp[key] <= 0
+			var big := kind == "super" or critical
+			await _hit_stop(HIT_STOP_KO if knocked_out else HIT_STOP_BIG if big else HIT_STOP)
+			# A vida começa a descer no impacto, e a frase só vem quando ela termina.
+			_board.set_hp(key, _hp[key], max_hp)
+			_focus(side, key)
+			var drain := HpBar.drain_seconds(float(before) / max_hp, float(_hp[key]) / max_hp) if max_hp > 0 else 0.0
+			var settle := get_tree().create_timer(drain)
+			_board.hit(key)
+			if big and not knocked_out:
+				_shake_screen(SCREEN_SHAKE)
+			if critical:
+				_board.float_callout(key, "Crítico!", UiPalette.HUD_ALERT[0])
+			elif kind == "super":
+				_board.float_callout(key, "Muito eficaz!", UiPalette.HUD_GOLD)
+			elif kind == "weak":
+				_board.float_callout(key, "Pouco eficaz", UiPalette.HUD_DIM)
 			_board.float_number(key, "-%d" % amount, UiPalette.DANGER)
 			if type == "damage" and _multi_hit():
 				await get_tree().create_timer(MULTI_HIT_GAP).timeout
+			else:
+				await settle.timeout
 		else:
+			_board.set_hp(key, _hp[key], max_hp)
+			_focus(side, key)
 			_board.float_number(key, "+%d" % amount, UiPalette.HP_HIGH)
-	await _say(type, side, key, event)
+	if type != "skill_used":
+		await _say(type, side, key, event)
 
 
 func _say(type: String, side: String, key: String, event: Dictionary) -> void:
@@ -839,9 +1075,48 @@ func _say(type: String, side: String, key: String, event: Dictionary) -> void:
 	# Os golpes seguidos só vão ao histórico; o log escreve o "Acertou N vezes!".
 	if type in HISTORY_ONLY or (type == "damage" and _multi_hit()):
 		return
-	_set_log_icon(_efficacy_element(type, event))
-	await _type_line(line)
-	await get_tree().create_timer(EVENT_DELAY).timeout
+	await _type_line(_colorize(line, key))
+	await get_tree().create_timer(LINE_BEAT).timeout
+
+
+func _area_center(area: Array[Vector2i]) -> Vector2:
+	var total := Vector2.ZERO
+	for cell: Vector2i in area:
+		total += _board.cell_center(cell)
+	return total / area.size()
+
+
+## As cores das frases (pedido do dono): o seu lado, o outro, a eficácia e o nome da
+## Técnica na cor do Elemento dela; o HP perdido ou recuperado fica na cor neutra. `key` é quem a frase conta, e o nome dele
+## ganha a cor do lado dele mesmo quando os dois lados têm a mesma espécie.
+func _colorize(line: String, key: String) -> String:
+	var text := line.replace("[", "[lb]")
+	var paints: Array[Array] = []
+	var skill := GameData.get_skill(_attack_skill_id) if _attack_skill_id >= 0 else null
+	if skill != null:
+		paints.append([skill.name, GameData.get_element(skill.element_id).color.lightened(UiPalette.BATTLE_LOG_ELEMENT_LIGHTEN)])
+	paints.append(["Muito eficaz!", UiPalette.HUD_GOLD])
+	paints.append(["Pouco eficaz.", UiPalette.HUD_DIM])
+	paints.append(["Crítico!", UiPalette.BATTLE_LOG_CRITICAL])
+	var names: Array[String] = []
+	if _names.has(key):
+		names.append(key)
+	for other: String in _names:
+		if other != key:
+			names.append(other)
+	for name_key: String in names:
+		paints.append([_names[name_key], UiPalette.BATTLE_LOG_PLAYER if name_key.begins_with("player:") else UiPalette.BATTLE_LOG_ENEMY])
+	# Cada trecho vira uma marca antes de ganhar a cor, para um nome não pintar dentro de outro.
+	var pieces: Array[String] = []
+	for paint: Array in paints:
+		var needle: String = paint[0]
+		if needle.is_empty() or not text.contains(needle):
+			continue
+		text = text.replace(needle, "\u0001%d\u0002" % pieces.size())
+		pieces.append("[color=#%s]%s[/color]" % [(paint[1] as Color).to_html(false), needle])
+	for index: int in pieces.size():
+		text = text.replace("\u0001%d\u0002" % index, pieces[index])
+	return text
 
 
 func _play_skill_effect(target_key: String) -> void:
@@ -931,34 +1206,15 @@ func _play_hit_sound(kind: String) -> void:
 		_hit_sound.play()
 
 
-## Na frase de "Muito eficaz!" ou "Pouco eficaz.", o balão vira o ícone do Elemento da Técnica (element-icons/02).
-func _efficacy_element(type: String, event: Dictionary) -> int:
-	var multiplier: float = event.get("multiplier", 1.0)
-	if type != "damage" or _attack_skill_id < 0 or is_equal_approx(multiplier, 1.0):
-		return -1
-	return GameData.get_skill(_attack_skill_id).element_id
-
-
-func _set_log_icon(element_id: int) -> void:
-	var element_texture: Texture2D = ElementIcon.texture_of(element_id) if element_id >= 0 else null
-	%ChatIcon.texture = element_texture if element_texture != null else BattleTheme.icon("chat")
 
 
 ## Escreve a frase no log letra por letra; termina com ela inteira (board-battle/09).
 ## Espera um timer, e não o Tween, para nunca ficar presa se o Tween for trocado.
 func _type_line(text: String) -> void:
-	if _typing != null:
-		_typing.kill()
 	_more_icon.visible = false
-	_last_line = text
-	_message.text = text
-	_message.visible_characters = 0
-	var count := _message.get_total_character_count()
-	var seconds := count / CHARS_PER_SECOND
-	_typing = create_tween()
-	_typing.tween_property(_message, ^"visible_characters", count, seconds)
+	var seconds := _message.push(text, CHARS_PER_SECOND)
 	await get_tree().create_timer(seconds).timeout
-	_message.visible_characters = -1
+	_message.finish_typing()
 	_more_icon.visible = true
 
 
@@ -1452,23 +1708,6 @@ func _cancel_skill() -> void:
 	_light_reach()
 
 
-func _open_skills() -> void:
-	if not _can_choose():
-		return
-	_disarm_flee()
-	_cancel_skill()
-	_actions_row.hide()
-	_skills_box.show()
-
-
-func _close_skills() -> void:
-	if _skill_slot != 0:
-		_cancel_skill()
-	_skill_detail.hide()
-	_skills_box.hide()
-	_actions_row.show()
-
-
 func _wait() -> void:
 	_disarm_flee()
 	_send({"type": "wait"})
@@ -1592,7 +1831,7 @@ func _forfeit() -> void:
 func _disarm_flee() -> void:
 	_flee_armed = false
 	_flee_button.text = FORFEIT_TEXT if _ranked else FLEE_TEXT
-	if _message.text == FLEE_UNDO_TEXT:
+	if _message.notice == FLEE_UNDO_TEXT:
 		_show_message("")
 
 
@@ -1709,7 +1948,9 @@ func _celebrate_tamer(progress: TamerProgress) -> void:
 		await _tamer_level_overlay.play(progress, Session.player.appearance)
 
 
-func _celebrate_level(progress: CreatureProgress, creature: BattleCreature, display_name: String) -> void:
+## Devolve a espécie e o nome do fim (`species_id` e `name`), que mudam se ele evoluir.
+func _celebrate_level(progress: CreatureProgress, creature: BattleCreature, display_name: String) -> Dictionary:
+	var final := {"species_id": creature.species_id, "name": display_name}
 	await _level_up_overlay.play(progress, creature.species_id, display_name)
 	var learned := progress.learned_skill_ids
 	var pending := progress.pending_skill_ids
@@ -1719,11 +1960,12 @@ func _celebrate_level(progress: CreatureProgress, creature: BattleCreature, disp
 			progress.uid, creature.species_id, progress.evolution_species_id, display_name
 		)
 		if evolved == null:
-			return
+			return final
 		for species_id: int in evolved.registered_species_ids:
 			await _codex_overlay.play(species_id)
 		var species := GameData.get_species(evolved.creature.species_id)
 		display_name = evolved.creature.display_name(species)
+		final = {"species_id": species.id, "name": display_name}
 		_player_card.set_creature(species.id, display_name, progress.level_after, creature.hp, creature.max_hp, creature.held_item_id)
 		learned = evolved.learned_skill_ids
 		pending = evolved.pending_skill_ids
@@ -1734,6 +1976,7 @@ func _celebrate_level(progress: CreatureProgress, creature: BattleCreature, disp
 		var chosen := await _skill_overlay.play_choice(progress.uid, display_name, skill_id, known)
 		if chosen != null:
 			known = chosen.creature.skills
+	return final
 
 
 func _known_skills(uid: String, learned: Array[int]) -> Array[SkillSlot]:
@@ -1825,7 +2068,6 @@ func _exits_to_hub() -> bool:
 
 func _set_busy(busy: bool) -> void:
 	_busy = busy
-	_attack_button.disabled = busy
 	_wait_button.disabled = busy
 	_emergency_button.disabled = busy
 	_bag_button.disabled = busy
@@ -1837,13 +2079,26 @@ func _set_busy(busy: bool) -> void:
 			(button as Button).disabled = true
 	if not busy and _actor >= 0 and _view != null and _view.player_at(_actor) != null:
 		_fill_skills(_view.player_at(_actor))
+	_player_card.set_swap_enabled(_can_choose() and _has_reserve())
 
 
 func _show_controls(playing: bool) -> void:
 	_skill_detail.hide()
-	_actions_row.visible = playing
-	_skills_box.visible = false
+	_play_form.visible = playing
+	_wait_strip.visible = false
 	_result_box.visible = false
+
+
+## A vez de um Ecobeast do outro lado (board-battle/47 RF-07): a faixa no lugar das Técnicas.
+func _show_wait(key: String) -> void:
+	if not _species.has(key):
+		return
+	_skill_detail.hide()
+	_wait_face.set_species(_species[key])
+	_wait_label.text = WAIT_TEXT % _names.get(key, "")
+	_play_form.visible = false
+	_result_box.visible = false
+	_wait_strip.visible = true
 
 
 func _path_of(event: Dictionary) -> Array[Vector2i]:
