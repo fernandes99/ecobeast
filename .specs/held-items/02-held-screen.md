@@ -12,7 +12,7 @@ Ver o [README](README.md). A regra está toda no servidor ([01](01-held-rules.md
 **Catálogo e itens**
 
 - **RF-01:** `xp_boost` e `end_turn_heal` no espelho do catálogo (`core/data/catalog_schema.gd`) e no `Item` (`xp_boost`, `end_turn_heal` e `can_hold()`, verdadeiro com qualquer um dos dois).
-- **RF-02:** Os ícones `assets/items/apprentice_ribbon.png` e `restoring_sap.png`, de 32×32, no padrão do [item-icons](../item-icons/README.md) (o contorno `#1E1428`, a luz de cima à esquerda, até 16 cores), desenhados pelo `assets/items/make_held_items.py`.
+- **RF-02:** Os ícones `assets/items/apprentice_ribbon.png` e `restoring_sap.png`, de 32×32, no padrão do [item-icons](../item-icons/README.md) (o contorno `#1E1428`, a luz de cima à esquerda, até 16 cores), gerados no PixelLab e acabados pelo `assets/items/tidy.py`, como no [item-icons 04](../item-icons/04-pixellab.md).
 - **RF-03:** A categoria `held` tem a cor `#E0B84A` em `UiPalette.SHOP_CATEGORY_COLORS`, usada pela Loja e pela Mochila.
 - **RF-04:** A Mochila mostra os equipáveis sem o botão Usar, dentro e fora da luta.
 
@@ -52,7 +52,7 @@ Ver o [README](README.md). A regra está toda no servidor ([01](01-held-rules.md
 - `screens/bag/bag_item_row.gd`: sem o Usar para `can_hold()`.
 - `screens/board_battle/board_creature_card.gd`: o ícone pequeno. `screens/board_battle/board_battle_screen.gd`: o `held_heal` em `_play_event` e a linha em `_line_for` (ou no `BattleNarrator`, se a linha não precisar do nome da vaga).
 - `ui/theme/palette.gd`: a cor.
-- `assets/items/make_held_items.py` e os 2 PNG.
+- Os 2 PNG.
 - `client/SYSTEMS.md`: os itens equipáveis.
 
 ## Verificação
@@ -78,5 +78,5 @@ Ver o [README](README.md). A regra está toda no servidor ([01](01-held-rules.md
 - **O ícone do item vai no fim da fila de marcas do `TeamRow`** (depois dos Elementos, antes do estado) e no fim da fila de selos do `BoardCreatureCard`, com o `ItemIcon` de 32.
 - **Na Mochila e na Mochila da luta não há código novo:** o equipável não passa em `can_be_used`, `can_capture` nem `can_feed`, e por isso fica sem o Usar e fora da Mochila da luta.
 - **A cor dourada entrou só em `SHOP_CATEGORY_COLORS`:** os 2 itens têm ícone, e o `ITEM_CATEGORY_COLORS` só pinta o círculo de quem não tem.
-- **Os ícones são provisórios e por script** (`make_held_items.py`): a Fita é um laço azul com o nó dourado, e a Seiva uma gota âmbar com uma folha. A versão do PixelLab espera o ok do dono para o gasto.
+- **Os ícones vêm do PixelLab** (2026-12-06, a pedido do dono, junto com as 2 Frutas): gerados numa chamada só (`create_1_direction_object` em 32×32, 10 gerações, 16 candidatos de cada um dos 4 itens, com 8 ícones atuais de referência) e acabados pelo `tidy.py`. O dono escolheu o candidato 0 para a Fita (o laço azul com o nó dourado) e o 25 para a Seiva (a gota âmbar sobre a folha). Os provisórios por script e o `make_held_items.py` saíram.
 - **Conferência:** uma cena temporária em `client/zz_tmp_check/` baixou o catálogo sem erros, com os 2 itens, e outra, em janela, renderizou as prévias com a equipe do dono e a Fita posta só na memória; o dono aprovou. As cenas foram apagadas. O jogo abre sem avisos novos nos arquivos mudados. O equipar, a cura e o XP não foram vistos no jogo: ficam para o dono.

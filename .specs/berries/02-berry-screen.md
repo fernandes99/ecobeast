@@ -12,7 +12,7 @@ Ver o [README](README.md). A regra está toda no servidor ([01](01-berry-rules.m
 **Catálogo e itens**
 
 - **RF-01:** `capture_boost` no espelho do catálogo (`core/data/catalog_schema.gd`) e no `Item` (`capture_boost` e `can_feed()`).
-- **RF-02:** Os ícones `assets/items/wild_berry.png` e `sweet_berry.png`, de 32×32, no padrão do [item-icons](../item-icons/README.md) (o contorno `#1E1428`, a luz de cima à esquerda, até 16 cores), desenhados pelo `assets/items/make_berries.py`.
+- **RF-02:** Os ícones `assets/items/wild_berry.png` e `sweet_berry.png`, de 32×32, no padrão do [item-icons](../item-icons/README.md) (o contorno `#1E1428`, a luz de cima à esquerda, até 16 cores), gerados no PixelLab e acabados pelo `assets/items/tidy.py`, como no [item-icons 04](../item-icons/04-pixellab.md).
 - **RF-03:** A categoria `berry` tem a cor `#F2873A` em `UiPalette.SHOP_CATEGORY_COLORS`, usada pelos cartões e pelas pílulas da Loja e da Mochila.
 - **RF-04:** Fora da luta, a Mochila mostra as frutas sem o botão Usar.
 
@@ -46,7 +46,7 @@ Ver o [README](README.md). A regra está toda no servidor ([01](01-berry-rules.m
 - `screens/board_battle/battle_statuses.gd`: `berry` em `ORDER`, `VOLATILE` e `SYNCED`, e o `berry_eaten` em `apply`. `status_icons.gd`: o desenho.
 - `screens/board_battle/board_battle_screen.gd` (`_line_for`): a linha do `berry_eaten`, ao lado das outras que citam dois Ecobeasts do tabuleiro.
 - `ui/theme/palette.gd`: as duas cores.
-- `assets/items/make_berries.py` e os 2 PNG; `art-source/sounds/berry.py` e `assets/sounds/capture/berry_throw.wav`.
+- Os 2 PNG; `art-source/sounds/berry.py` e `assets/sounds/capture/berry_throw.wav`.
 - `client/SYSTEMS.md`: as Frutas.
 
 ## Verificação
@@ -67,5 +67,5 @@ Ver o [README](README.md). A regra está toda no servidor ([01](01-berry-rules.m
 - **A linha do histórico fica na tela (`_line_for`), e não no `BattleNarrator`:** ela cita quem lançou e o selvagem, e só a tela conhece o nome de cada vaga do tabuleiro, como no Teleporte.
 - **A mira da Semente virou a mira de item** (`_sphere_item` com `_aim_action`): o toque no selvagem manda `capture` ou `berry`, e o cancelar, o voltar e o começo da vez já cuidavam dela.
 - **O F3 lista a marca da fruta como "Fruta"** entre os efeitos que liga e desliga, porque ela não é um status do catálogo.
-- **Os ícones são provisórios e por script** (`make_berries.py`): a Amora em bolinhas roxas com as folhas, e a Pitanga vermelha com os gomos e as sépalas em estrela. A versão do PixelLab (4 candidatos de cada, como no item-icons 04) espera o ok do dono para o gasto.
+- **Os ícones vêm do PixelLab** (2026-12-06, a pedido do dono, junto com os 2 equipáveis): gerados numa chamada só (`create_1_direction_object` em 32×32, 10 gerações, 16 candidatos de cada um dos 4 itens, com 8 ícones atuais de referência) e acabados pelo `tidy.py`. O dono escolheu o candidato 32 para a Amora e o 62 para a Pitanga. Os provisórios por script e o `make_berries.py` saíram.
 - **Conferência:** uma cena temporária em `client/zz_tmp_check/` baixou o catálogo do servidor local e passou em 19 de 19 verificações: o catálogo sem erros com as frutas, os 6 scripts mudados compilando, o `berry_item_id` lido e copiado, a marca pelo `berry_eaten` e pelo `sync`, a fruta com o Usar na Mochila da luta contra selvagem e sem ela contra Domador, e sem o Usar na Mochila fora da luta. A cena foi apagada. O jogo abre sem avisos novos (os da linha 285 da tela da luta e dos outros arquivos já existiam). O arco, o som, o ícone na luta e a Loja não foram vistos em janela: ficam para o dono.

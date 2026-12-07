@@ -59,7 +59,7 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | Uma coluna por efeito: `xp_boost` (multiplicador) e `end_turn_heal` (o divisor do HP máximo: 16 cura 1/16) | O padrão do `capture_boost` das Frutas |
 | A cura acontece depois do dano de status e da cura do Brotando, com no mínimo 1 HP, e não age com o HP cheio nem com ele caído | Segue a cura do Brotando |
 | O bônus de XP é sobre a parte de cada um, arredondado para baixo | O XP já é dividido entre quem lutou |
-| Os 2 ícones desenhados por script, no padrão de 32×32 do `item-icons` | O PixelLab gasta gerações, e o dono aprova cada gasto. A troca fica para quando ele quiser |
+| Os 2 ícones gerados no PixelLab em 32×32, no padrão do `item-icons` (2026-12-06; antes, provisórios por script) | O dono aprovou o gasto e escolheu os candidatos |
 | A cor da categoria é um dourado, `#E0B84A` | Separa das Sementes (ciano), da Cura (vermelho), da Missão (roxo) e das Frutas (laranja) |
 | O visual do item no detalhe e na equipe passa por uma prévia renderizada antes de entrar no jogo | O dono pede prévia antes de mudar a interface |
 
@@ -69,7 +69,6 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 - Itens nos selvagens e nos Domadores NPC.
 - Equipar pela Mochila ou pela tela da equipe (só pelo detalhe).
 - Itens equipáveis que mudam atributos, Técnicas ou o Elemento.
-- Os ícones do PixelLab.
 
 ## Fases
 

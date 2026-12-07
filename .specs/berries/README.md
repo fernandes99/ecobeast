@@ -56,7 +56,7 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | O estado guarda a fruta da marca (`berryItemId`), e não o número | O cliente mostra o ícone da fruta certa, e o número sempre vem do catálogo |
 | Fruta usada é fruta gasta, como a Semente: a fuga e a derrota gravam o que foi gasto | É a regra de todo item na luta |
 | A fruta não conta em "Sementes usadas" nem em "Na primeira Semente" | Esses contadores leem só os itens com `capture_bonus` |
-| Os 2 ícones desenhados por script, no padrão de 32×32 do `item-icons` | O PixelLab gasta gerações, e o dono pede para aprovar cada gasto. Ele estava fora quando a fase foi feita. A troca pelo PixelLab fica para quando ele quiser |
+| Os 2 ícones gerados no PixelLab em 32×32, no padrão do `item-icons` (2026-12-06; antes, provisórios por script) | O dono aprovou o gasto e escolheu os candidatos |
 | A cor da categoria na Loja e na Mochila é um laranja de fruta, `#F2873A` | Separa das Sementes (ciano), da Cura (vermelho) e da Missão (roxo) |
 | O som do arremesso é um "pop" curto por síntese, na pasta dos sons da captura | Segue o `art-source/sounds/capture.py` |
 
@@ -66,7 +66,6 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 - Frutas só do mapa ou da história. O catálogo já aceita: é uma linha sem preço, posta no chão de uma ilha ou como recompensa de missão.
 - Mostrar a chance de captura ao jogador.
 - Um contador de frutas usadas no Perfil.
-- Os ícones do PixelLab (ver as escolhas de Claude).
 - Domadores NPC lançando frutas.
 
 ## Fases
