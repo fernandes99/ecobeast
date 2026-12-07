@@ -1,6 +1,7 @@
 # 05. O visual novo do competitivo
 
 - **Status:** concluída (aprovada pelo dono em 2026-12-05)
+- **Substituída por:** [06-ranked-blue](06-ranked-blue.md) (o visual azul)
 - **Depende de:** [03-battle-screen](03-battle-screen.md), [04-ranked-flow](04-ranked-flow.md)
 
 ## Contexto

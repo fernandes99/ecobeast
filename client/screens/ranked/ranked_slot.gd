@@ -1,27 +1,28 @@
 class_name RankedSlot
 extends Control
-
-## Um Ecobeast do competitivo (competitive/05): o corpo inteiro sobre o degradê circular da cor
-## do Elemento principal, com o lugar, o ícone do Elemento, o nome e o nível.
+## Um Ecobeast do competitivo (competitive/06): o idle de frente da luta (ou o front.png) sobre o
+## brilho da cor do Elemento principal e a sombra no chão, com o lugar, o ícone do Elemento, o
+## nome e a pílula do nível.
 
 signal pressed
 
-const FRONT_PATH := "res://assets/creatures/%s/front.png"
-const GLOW_LIGHTEN := 0.35
-const GLOW_STOPS: Array[Vector2] = [Vector2(0.0, 0.48), Vector2(0.62, 0.22), Vector2(1.0, 0.0)]
-const ICON := 40
-const PLACE := 40
-const LINE := 34
+const ICON := 36
+const PLACE := 38.0
+const LINE := 32.0
+const LEVEL_HEIGHT := 32.0
+const SHADOW := Vector2(0.32, 0.07)
+const SHADOW_ALPHA := 0.45
 
 var art_size := 190
 var _glow := TextureRect.new()
-var _art := TextureRect.new()
-var _place := PanelContainer.new()
-var _place_label := RankedUi.outlined("", 24, UiPalette.RANKED_MEDAL_EDGE)
+var _shadow := Control.new()
+var _art := CreatureIdle.new()
+var _place := Control.new()
+var _place_label := Label.new()
 var _element := ElementIcon.new()
-var _name := RankedUi.outlined("", 24)
+var _name := Label.new()
 var _level := PanelContainer.new()
-var _level_label := RankedUi.outlined("", 20)
+var _level_label := Label.new()
 var _show_name := true
 
 
@@ -35,34 +36,39 @@ static func make(species_id: int, level: int, place: int, show_name: bool, art: 
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
-	for node: TextureRect in [_glow, _art]:
-		node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		node.mouse_filter = MOUSE_FILTER_IGNORE
-		add_child(node)
-	var place_style := StyleBoxFlat.new()
-	place_style.bg_color = UiPalette.RANKED_GLORY_BORDER
-	place_style.set_corner_radius_all(PLACE / 2)
-	_place.add_theme_stylebox_override(&"panel", place_style)
+	_glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_glow.stretch_mode = TextureRect.STRETCH_SCALE
+	_glow.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_glow)
+	_shadow.mouse_filter = MOUSE_FILTER_IGNORE
+	_shadow.draw.connect(_draw_shadow)
+	add_child(_shadow)
+	add_child(_art)
 	_place.mouse_filter = MOUSE_FILTER_IGNORE
-	_place_label.remove_theme_constant_override(&"outline_size")
+	_place.draw.connect(func() -> void:
+		var center := _place.size / 2.0
+		_place.draw_circle(center, PLACE / 2.0, UiPalette.HUD_COIN_EDGE, true, -1.0, true)
+		_place.draw_circle(center, PLACE / 2.0 - 3.0, UiPalette.HUD_GOLD, true, -1.0, true))
+	ShopStyle.text(_place_label, 22, UiPalette.HUD_BROWN)
+	_place_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_place_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_place_label.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_place.add_child(_place_label)
 	add_child(_place)
 	_element.icon_size = ICON
+	_element.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_element)
+	ShopStyle.text(_name, 24, Color.WHITE)
+	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_name.clip_text = true
 	add_child(_name)
-	var level_style := StyleBoxFlat.new()
-	level_style.bg_color = UiPalette.RANKED_ICON_BOX
-	level_style.set_corner_radius_all(14)
-	level_style.content_margin_left = 14
-	level_style.content_margin_right = 14
-	_level.add_theme_stylebox_override(&"panel", level_style)
+	_level.add_theme_stylebox_override(&"panel", ProfileHeroCard._pill_style(UiPalette.HUD_COIN_FILL, UiPalette.HUD_BLUE, LEVEL_HEIGHT, 12))
 	_level.mouse_filter = MOUSE_FILTER_IGNORE
+	ShopStyle.text(_level_label, 18, UiPalette.HUD_ICE, true)
 	_level.add_child(_level_label)
 	add_child(_level)
 	resized.connect(_layout)
-	_level.minimum_size_changed.connect(_layout)
-	_name.minimum_size_changed.connect(_layout)
 
 
 func _ready() -> void:
@@ -73,9 +79,8 @@ func set_creature(species_id: int, level: int, place: int) -> void:
 	var species := GameData.get_species(species_id)
 	var element_id := species.element_ids[0] if species != null and not species.element_ids.is_empty() else -1
 	var element := GameData.get_element(element_id) if element_id >= 0 else null
-	_glow.texture = glow_texture(element.color if element != null else UiPalette.TEXT_SECONDARY)
-	var path := FRONT_PATH % (species.slug if species != null else "")
-	_art.texture = load(path) as Texture2D if species != null and ResourceLoader.exists(path) else null
+	_glow.texture = TeamShowcase._radial(element.color if element != null else UiPalette.HUD_BLUE_BRIGHT)
+	_art.set_species(species_id)
 	_place.visible = place > 0
 	_place_label.text = str(place)
 	_element.visible = element_id >= 0
@@ -84,51 +89,52 @@ func set_creature(species_id: int, level: int, place: int) -> void:
 	_name.visible = _show_name
 	_name.text = species.name if species != null else ""
 	_level_label.text = "Nv. %d" % level
-	var height := art_size + LINE + (LINE if _show_name else 0) + 8
-	custom_minimum_size = Vector2(art_size + 30, height)
+	custom_minimum_size = Vector2(art_size + 24, art_size + 14 + (LINE if _show_name else 0.0) + LEVEL_HEIGHT)
 	_layout()
-
-
-## O círculo da cor do Elemento, clareada, forte no meio e sumindo na borda (RF-07).
-static func glow_texture(color: Color) -> GradientTexture2D:
-	var light := color.lerp(Color.WHITE, GLOW_LIGHTEN)
-	var gradient := Gradient.new()
-	gradient.offsets = PackedFloat32Array(GLOW_STOPS.map(func(stop: Vector2) -> float: return stop.x))
-	gradient.colors = PackedColorArray(GLOW_STOPS.map(func(stop: Vector2) -> Color: return Color(light, stop.y)))
-	var texture := GradientTexture2D.new()
-	texture.gradient = gradient
-	texture.fill = GradientTexture2D.FILL_RADIAL
-	texture.fill_from = Vector2(0.5, 0.5)
-	texture.fill_to = Vector2(1.0, 0.5)
-	texture.width = 128
-	texture.height = 128
-	return texture
 
 
 func make_tappable() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			pressed.emit())
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			modulate = UiPalette.PRESSED_TINT if event.pressed else Color.WHITE
+			if not event.pressed:
+				pressed.emit())
 
 
 func _layout() -> void:
 	var center_x := size.x / 2.0
-	var glow := art_size * 1.3
+	var floor_y := float(art_size)
+	var glow := art_size * 1.25
 	_glow.size = Vector2(glow, glow)
-	_glow.position = Vector2(center_x - glow / 2.0, art_size / 2.0 - glow / 2.0 + 6)
-	_art.size = Vector2(art_size, art_size)
-	_art.position = Vector2(center_x - art_size / 2.0, 6)
+	_glow.position = Vector2(center_x, floor_y * 0.55) - _glow.size / 2.0
+	_shadow.position = Vector2.ZERO
+	_shadow.size = size
+	_shadow.queue_redraw()
+	var inner := art_size * 0.86
+	_art.size = Vector2(inner, inner)
+	_art.position = Vector2(center_x - inner / 2.0, floor_y - inner)
 	_place.size = Vector2(PLACE, PLACE)
-	_place.position = Vector2(4, 0)
+	_place.position = Vector2(2, 0)
 	_element.size = Vector2(ICON, ICON)
-	_element.position = Vector2(size.x - ICON - 4, 0)
-	var y := art_size + 10.0
+	_element.position = Vector2(size.x - ICON - 2, 0)
+	var y := floor_y + 14.0
 	if _show_name:
-		_name.size = Vector2(size.x + 40, LINE)
-		_name.position = Vector2(-20, y)
+		_name.size = Vector2(size.x + 24, LINE)
+		_name.position = Vector2(-12, y)
 		y += LINE
-	_level.size = _level.get_combined_minimum_size()
+	_level.reset_size()
+	_level.size = Vector2(_level.get_combined_minimum_size().x, LEVEL_HEIGHT)
 	_level.position = Vector2(center_x - _level.size.x / 2.0, y)
 	pivot_offset = size / 2.0
+
+
+func _draw_shadow() -> void:
+	var center := Vector2(_shadow.size.x / 2.0, float(art_size) - 2.0)
+	var radius := Vector2(art_size * SHADOW.x, art_size * SHADOW.y)
+	var points := PackedVector2Array()
+	for step: int in 40:
+		var angle := TAU * step / 40.0
+		points.append(center + Vector2(cos(angle) * radius.x, sin(angle) * radius.y))
+	_shadow.draw_colored_polygon(points, Color(UiPalette.HUD_NAVY_DEEP, SHADOW_ALPHA))

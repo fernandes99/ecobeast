@@ -85,6 +85,8 @@ var _island_tamer_npc: int = 0
 var _league := false
 var _challenge: bool = false
 var _ranked := false
+var _ranked_team: Array[Dictionary] = []
+var _ranked_result: RankedResult = null
 var _tamer_name := ""
 var _biome := BoardView.DEFAULT_BIOME
 var _zone := ""
@@ -200,6 +202,7 @@ func setup(params: Dictionary) -> void:
 	_league = bool(params.get("league", false))
 	_challenge = params.get("challenge", false)
 	_ranked = bool(params.get("ranked", false))
+	_ranked_team.assign(params.get("ranked_team", []))
 	_coord = params.get("tamer_coord", params.get("coord", Vector2i.ZERO))
 	_hostile_spawn = int(params.get("spawn_id", 0))
 	_test_slots = params.get("test_slots", 0)
@@ -365,6 +368,8 @@ func handle_back() -> bool:
 		_disarm_flee()
 	elif _skills_box.visible:
 		_close_skills()
+	elif _ranked_result != null:
+		_leave_ranked()
 	elif _result_box.visible:
 		_leave()
 	elif _ranked:
@@ -663,13 +668,11 @@ func _show_turn(turn: BoardTurn) -> void:
 			_show_controls(false)
 			await _celebrate(turn.progression)
 			await _celebrate_tamer(turn.tamer_progress)
-			var text := _result_text()
+			var text := "" if turn.has_ranked else _result_text()
 			if not turn.arena_won_name.is_empty():
 				text += "
 " + ARENA_WON_TEXT % turn.arena_won_name
 				Session.open_arena_room(turn.arena_next_interior_id)
-			if turn.has_ranked:
-				text += "\n" + ranked_text(turn.ranked_glory_delta, turn.ranked_glory)
 			if turn.league_result:
 				text += "
 " + league_text(turn)
@@ -680,13 +683,36 @@ func _show_turn(turn: BoardTurn) -> void:
 			if not turn.island_unlocked_name.is_empty():
 				text += "
 " + ISLAND_UNLOCKED_TEXT % turn.island_unlocked_name
-			_show_exit(text, true)
+			if turn.has_ranked:
+				var extra: Array[String] = []
+				for line: String in text.strip_edges().split("\n", false):
+					extra.append(line)
+				_show_ranked_result(_view.result == "victory", _result_text(), turn.ranked_glory_delta, turn.ranked_glory, extra)
+			else:
+				_show_exit(text, true)
 
 
-## A Glória no fim da luta competitiva (competitive/04): "+28 Glória · Glória: 1.268".
-static func ranked_text(delta: int, glory: int) -> String:
-	var change := "+%d" % delta if delta >= 0 else "−%d" % -delta
-	return "%s Glória · Glória: %s" % [change, NumberFormat.thousands(glory)]
+## O fim da luta competitiva (competitive/06): a tela de resultado por cima do tabuleiro.
+func _show_ranked_result(won: bool, headline: String, delta: int, glory: int, extra: Array[String]) -> void:
+	_needs_reload = true
+	_board.light([], Color.TRANSPARENT)
+	_show_controls(false)
+	_ranked_result = RankedResult.new()
+	add_child(_ranked_result)
+	_ranked_result.back_pressed.connect(_leave_ranked)
+	_ranked_result.again_pressed.connect(_leave_ranked)
+	_ranked_result.open(won, headline, delta, glory, _ranked_team, extra)
+
+
+func _leave_ranked() -> void:
+	if _leaving:
+		return
+	_ranked_result.set_busy(true)
+	await _leave()
+	if is_inside_tree() and not _leaving:
+		RankedResult.search_again = false
+		_ranked_result.set_busy(false)
+		_ranked_result.set_error(_result_message.text)
 
 
 ## A tentativa da Liga no fim da luta (arenas-league/04).
@@ -1538,7 +1564,7 @@ func _flee() -> void:
 
 ## O Desistir da luta competitiva: pergunta antes e termina como derrota.
 func _forfeit() -> void:
-	if _busy or _result_box.visible or _leaving:
+	if _busy or _result_box.visible or _ranked_result != null or _leaving:
 		return
 	if not await LeagueGuard.ask(self, FORFEIT_ASK_TEXT, FORFEIT_TEXT, "Batalha"):
 		return
@@ -1552,8 +1578,8 @@ func _forfeit() -> void:
 		return
 	var data: Dictionary = result.data
 	Music.fade_out()
-	var text := FORFEIT_RESULT_TEXT + "\n" + ranked_text(DictFields.get_int(data, "glory_delta"), DictFields.get_int(data, "glory"))
-	_show_exit(text, true)
+	var no_lines: Array[String] = []
+	_show_ranked_result(false, FORFEIT_RESULT_TEXT, DictFields.get_int(data, "glory_delta"), DictFields.get_int(data, "glory"), no_lines)
 
 
 func _disarm_flee() -> void:

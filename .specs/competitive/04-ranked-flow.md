@@ -1,6 +1,7 @@
 # 04. O cartão do adversário e a luta competitiva no jogo
 
 - **Status:** concluída (aprovada pelo dono em 2026-12-05)
+- **Em parte substituída por:** [06-ranked-blue](06-ranked-blue.md) (a busca animada, o VS azul e a tela de resultado no lugar do texto do RF-08 e do RF-09)
 - **Depende de:** [02-ranked-battle](02-ranked-battle.md), [03-battle-screen](03-battle-screen.md)
 
 ## Contexto
