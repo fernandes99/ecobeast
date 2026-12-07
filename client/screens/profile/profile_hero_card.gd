@@ -1,7 +1,7 @@
 class_name ProfileHeroCard
 extends Control
 ## O cartão do Domador no Perfil (.specs/hub-start/30-profile-screen.md), no estilo do destaque
-## da tela Ecobeasts: o Domador em pixel e o parceiro sobre os brilhos, a etiqueta de campeão,
+## da tela Ecobeasts: o Domador e o parceiro (o idle de frente da luta, ou o front) sobre os brilhos, a etiqueta de campeão,
 ## a pílula da Glória, o nome, o selo do nível com a barra de XP e o "Domador desde".
 
 const SHIELD_ICON := preload("res://ui/icons/shield.svg")
@@ -17,7 +17,9 @@ const TAMER_SCALE := 7.0
 const TAMER_ALONE_X := 0.5
 const TAMER_PAIR_X := 0.29
 const PARTNER_X := 0.68
-const PARTNER_SIZE := Vector2(300.0, 280.0)
+const PARTNER_SIZE := Vector2(260.0, 220.0)
+const PARTNER_MAX_ZOOM := 14.0
+const FRONT_SIZE := Vector2(300.0, 270.0)
 const GLOW_RADIUS := 0.3
 const FLOOR_SHADOW := Vector2(80.0, 16.0)
 const PARTNER_SHADOW := Vector2(110.0, 18.0)
@@ -51,7 +53,10 @@ var _partner_glow := TextureRect.new()
 var _shadows := Control.new()
 var _tamer_holder := Control.new()
 var _tamer := TamerSprite.new()
-var _partner := TextureRect.new()
+var _partner_holder := Control.new()
+var _partner := AnimatedSprite2D.new()
+var _partner_art := Rect2i()
+var _partner_front := TextureRect.new()
 var _shade := TextureRect.new()
 var _frame := Panel.new()
 var _overlay := Control.new()
@@ -111,12 +116,17 @@ func set_since(text: String) -> void:
 func set_partner(species_id: int, battles: int) -> void:
 	var species := GameData.get_species(species_id) if species_id > 0 else null
 	_has_partner = species != null
-	_partner.visible = _has_partner
+	_partner_holder.hide()
+	_partner_front.hide()
 	_partner_glow.visible = _has_partner
 	_partner_tag.visible = _has_partner
 	if _has_partner:
-		var path := CreaturePortrait.SPRITE_PATH % species.slug
-		_partner.texture = load(path) as Texture2D if ResourceLoader.exists(path) else null
+		if _load_idle(species.slug):
+			_partner_holder.show()
+		else:
+			var path := CreaturePortrait.SPRITE_PATH % species.slug
+			_partner_front.texture = load(path) as Texture2D if ResourceLoader.exists(path) else null
+			_partner_front.show()
 		var color := UiPalette.HUD_BLUE_BRIGHT
 		if not species.element_ids.is_empty():
 			color = GameData.get_element(species.element_ids[0]).color
@@ -160,12 +170,18 @@ func _build_card() -> void:
 	_shadows.mouse_filter = MOUSE_FILTER_IGNORE
 	_shadows.draw.connect(_draw_shadows)
 	_fill.add_child(_shadows)
-	_partner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_partner.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_partner.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_partner.mouse_filter = MOUSE_FILTER_IGNORE
-	_partner.hide()
-	_fill.add_child(_partner)
+	_partner_holder.mouse_filter = MOUSE_FILTER_IGNORE
+	_partner_holder.texture_filter = TEXTURE_FILTER_NEAREST
+	_partner.centered = false
+	_partner_holder.add_child(_partner)
+	_partner_holder.hide()
+	_fill.add_child(_partner_holder)
+	_partner_front.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_partner_front.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_partner_front.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_partner_front.mouse_filter = MOUSE_FILTER_IGNORE
+	_partner_front.hide()
+	_fill.add_child(_partner_front)
 	_tamer_holder.mouse_filter = MOUSE_FILTER_IGNORE
 	_tamer_holder.texture_filter = TEXTURE_FILTER_NEAREST
 	_tamer_holder.add_child(_tamer)
@@ -251,6 +267,35 @@ static func _pill_style(fill: Color, border: Color, height: float, side: int) ->
 	return style
 
 
+## O idle de frente da folha da luta. Sem ela, o cartão usa o front.png: a folha do mapa,
+## ampliada, não dá para reconhecer.
+func _load_idle(slug: String) -> bool:
+	var sheets := BattleSheets.for_slug(slug) if BattleSheets.has_sheets(slug) else null
+	if sheets == null:
+		return false
+	var texture := sheets.textures[BattleSheets.IDLE]
+	var cell := sheets.cell
+	var count := sheets.frame_count(BattleSheets.IDLE, BattleSheets.IDLE_SOUTH)
+	var seconds: float = BattleSheets.FRAME_SECONDS[BattleSheets.IDLE]
+	var image := texture.get_image()
+	var frames := SpriteFrames.new()
+	frames.set_animation_speed(&"default", 1.0 / seconds)
+	_partner_art = Rect2i()
+	for column: int in count:
+		var region := Rect2i(column * cell, 0, cell, cell)
+		var used := image.get_region(region).get_used_rect()
+		if used.size != Vector2i.ZERO:
+			_partner_art = used if _partner_art.size == Vector2i.ZERO else _partner_art.merge(used)
+		var frame := AtlasTexture.new()
+		frame.atlas = texture
+		frame.region = region
+		frames.add_frame(&"default", frame)
+	_partner.sprite_frames = frames
+	_partner.offset = -Vector2(roundf(_partner_art.get_center().x), _partner_art.end.y)
+	_partner.play(&"default")
+	return true
+
+
 # --- Leiaute ---
 
 
@@ -274,8 +319,13 @@ func _layout() -> void:
 	_tamer_glow.size = Vector2(glow_side, glow_side)
 	_tamer_glow.position = Vector2(tamer_x, floor_y - glow_side * 0.42) - Vector2(glow_side, glow_side) / 2.0
 	var partner_x := inner.x * PARTNER_X
-	_partner.size = PARTNER_SIZE
-	_partner.position = Vector2(partner_x - PARTNER_SIZE.x / 2.0, floor_y + 6.0 - PARTNER_SIZE.y)
+	_partner_holder.position = Vector2(roundf(partner_x), floor_y)
+	_partner_front.size = FRONT_SIZE
+	_partner_front.position = Vector2(partner_x - FRONT_SIZE.x / 2.0, floor_y + 6.0 - FRONT_SIZE.y)
+	if _partner_art.size.y > 0:
+		var fit := minf(PARTNER_SIZE.x / _partner_art.size.x, PARTNER_SIZE.y / _partner_art.size.y)
+		var partner_zoom := PixelSnap.zoom(self, minf(fit, PARTNER_MAX_ZOOM))
+		_partner.scale = Vector2(partner_zoom, partner_zoom)
 	_partner_glow.size = Vector2(glow_side, glow_side)
 	_partner_glow.position = Vector2(partner_x, floor_y - glow_side * 0.42) - Vector2(glow_side, glow_side) / 2.0
 	_shadows.position = Vector2.ZERO

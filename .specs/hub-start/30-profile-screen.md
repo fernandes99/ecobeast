@@ -22,6 +22,7 @@ Claude propôs dois caminhos: (A) uma página que rola, com o cartão grande, os
 | O Perfil segue o padrão das telas azuis | "seguindo o design que temos das outras telas" |
 | Uma página que rola, com o cartão grande no topo | Ele escolheu "A: página que rola" |
 | A tela fica como a prévia | "Pode aplicar" |
+| O parceiro é o idle de frente da folha da luta, e o `front.png` para quem ainda não tem essa folha | Ele pediu "o iddle de frente do eco" no lugar do `front.png`; a folha do mapa, ampliada, não dava para reconhecer, e ele escolheu "continue com o front png mesmo" para esses |
 
 ## Escolhas de Claude (_a revisar_)
 
@@ -37,7 +38,7 @@ Claude propôs dois caminhos: (A) uma página que rola, com o cartão grande, os
 
 - **RF-01 (o topo):** o fundo em degradê de `HUD_NAVY_DEEP` para `HUD_NAVY` e o título "Perfil" no meio, fixos.
 - **RF-02 (o cartão do Domador):** o `ProfileHeroCard`, no estilo do `TeamShowcase` (o degradê `HUD_SHOWCASE` → `HUD_NAVY`, o contorno escuro com o degrau e a sombra embaixo):
-  - o Domador em pixel (o `TamerSprite`, em pixels inteiros pelo `PixelSnap`) sobre um brilho azul e a sombra no chão; com parceiro, o Domador à esquerda e o `front.png` do parceiro à direita, sobre o brilho da cor do Elemento principal, com "Parceiro · N lutas" embaixo; sem parceiro, o Domador no meio;
+  - o Domador em pixel (o `TamerSprite`, em pixels inteiros pelo `PixelSnap`) sobre um brilho azul e a sombra no chão; com parceiro, o Domador à esquerda e o parceiro à direita (o idle de frente da folha da luta, animado e em pixels inteiros; sem ela, o `front.png`), sobre o brilho da cor do Elemento principal, com "Parceiro · N lutas" embaixo; sem parceiro, o Domador no meio;
   - no alto à esquerda, a etiqueta dourada "CAMPEÃO DA LIGA" quando é campeão; no alto à direita, a pílula da Glória (o escudo e o número);
   - embaixo, sobre a sombra: o nome grande, o selo redondo do nível (como o da Home), a barra de XP e "atual / próximo XP" (ou "Nível máximo"), e "Domador desde DD/MM/AAAA".
 - **RF-03 (os destaques):** 4 blocos lado a lado (o cartão da Loja em azul), cada um com o ícone, o número grande e o nome: Vitórias (as espadas), Capturas (a Esfera de Vínculo), Bestiário ("capturadas/total", o livro) e Tempo ("37h", o relógio desenhado).
