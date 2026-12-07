@@ -46,5 +46,6 @@ A técnica é a **boneca de papel** (paper doll): um corpo base só com roupa í
 | 2 | [02-layered-tamer](02-layered-tamer.md) | Jogo: a pasta da arte, o shader de paleta e o Domador montado em camadas no mapa | concluída |
 | 3 | [03-appearance-screen](03-appearance-screen.md) | Jogo: a tela Aparência, na entrada e pelo avatar do Hub | concluída |
 | 4 | [04-starter-wardrobe](04-starter-wardrobe.md) | Arte: os 2 corpos e o primeiro guarda-roupa, e as folhas que faltam no visualizador (F1) | concluída |
+| 5 | [05-starter-look](05-starter-look.md) | Servidor: o Domador novo nasce vestido (Espetado, camiseta e boné vermelhos, calça preta e tênis) | concluída |
 
 O desenho compartilhado está no [architecture.md](architecture.md).

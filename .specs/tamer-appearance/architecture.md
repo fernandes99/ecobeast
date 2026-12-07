@@ -115,7 +115,7 @@ As peças e as paletas iniciais estão na [fase 4](04-starter-wardrobe.md). A fa
 
 Chave `(player_id, appearance_slot_id)`: uma peça por lugar. O lugar se repete aqui, mesmo sendo o da peça, para a chave garantir isso no banco.
 
-A migration dá a quem já existe o rosto 1, e o `POST /v1/me` cria o Domador com ele. A aparência padrão é o corpo 1, a primeira pele e o rosto 1.
+A migration dá a quem já existe o rosto 1. O `POST /v1/me` cria o Domador com o corpo 1, a primeira pele e o visual inicial da [fase 5](05-starter-look.md).
 
 ## O contrato
 

@@ -36,12 +36,15 @@ const NO_PLAYER = 'Crie seu Domador primeiro.';
 const STARTER_TAKEN = 'Você já escolheu seu Ecobeast.';
 const NOT_A_STARTER = 'Esse Ecobeast não pode ser escolhido.';
 export const CREATURE_NOT_FOUND = 'Ecobeast não encontrado.';
-/** O rosto 1, no lugar Rosto, na cor Castanho: a aparência padrão de quem é criado. */
-const DEFAULT_FACE = {
-  appearanceSlotId: 1,
-  appearancePartId: 1,
-  paletteId: 2,
-};
+/** O visual de quem é criado (tamer-appearance/05); os ids são de lugar, peça e paleta. */
+const STARTER_LOOK = [
+  { appearanceSlotId: 1, appearancePartId: 1, paletteId: 2 },
+  { appearanceSlotId: 2, appearancePartId: 13, paletteId: 22 },
+  { appearanceSlotId: 3, appearancePartId: 16, paletteId: 24 },
+  { appearanceSlotId: 4, appearancePartId: 10, paletteId: 16 },
+  { appearanceSlotId: 5, appearancePartId: 4, paletteId: 2 },
+  { appearanceSlotId: 6, appearancePartId: 7, paletteId: 16 },
+];
 
 const HEAL_INCLUDE = {
   creatures: {
@@ -98,7 +101,7 @@ export class PlayerService {
           id: userId,
           name,
           coins: START_COINS,
-          appearanceParts: { create: DEFAULT_FACE },
+          appearanceParts: { create: STARTER_LOOK },
         },
         include: PLAYER_INCLUDE,
       });
