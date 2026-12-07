@@ -10,10 +10,8 @@ const SEEN_HINT_TEXT := "Capture um %s para ver os dados dele."
 const NO_HABITAT_TEXT := "Desconhecido"
 const HEIGHT_TEXT := "%s m"
 const WEIGHT_TEXT := "%s kg"
-const LEVEL_TEXT := "nv. %d"
 const ARROW_TEXT := "›"
 const OR_TEXT := "ou"
-const TIME_TEXTS := {"day": "de dia", "night": "à noite"}
 const LINE_PORTRAIT_SIZE := 88
 const LINE_NAME_FONT_SIZE := 18
 
@@ -93,24 +91,11 @@ func _show_line(current_id: int) -> void:
 		if rule != null:
 			if rule.species_id != previous_id:
 				_line_row.add_child(_make_label(OR_TEXT, &"SecondaryLabel", LINE_NAME_FONT_SIZE))
-			_line_row.add_child(_make_arrow(rule))
+			var arrow := _make_label(ARROW_TEXT, &"TitleLabel", 36)
+			arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			_line_row.add_child(arrow)
 		previous_id = step["species_id"]
 		_line_row.add_child(_make_form(step["species_id"], step["species_id"] == current_id))
-
-
-func _make_arrow(rule: EvolutionRule) -> Control:
-	var box := VBoxContainer.new()
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var arrow := _make_label(ARROW_TEXT, &"TitleLabel", 36)
-	box.add_child(arrow)
-	var conditions: Array[String] = []
-	if (rule.trigger_slug == "level" or rule.trigger_slug == "time_of_day") and rule.min_level > 0:
-		conditions.append(LEVEL_TEXT % rule.min_level)
-	if rule.trigger_slug == "time_of_day":
-		conditions.append(TIME_TEXTS.get(rule.time_of_day, ""))
-	box.add_child(_make_label("\n".join(conditions), &"SecondaryLabel", LINE_NAME_FONT_SIZE))
-	return box
 
 
 func _make_form(species_id: int, is_current: bool) -> Control:

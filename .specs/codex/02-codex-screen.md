@@ -47,7 +47,7 @@ Godot, para quem está começando: um **`GridContainer`** arruma os filhos em co
 - **RF-07:** o detalhe abre por cima da grade, com o número no título, e fecha no voltar da tela e no do aparelho (`handle_back`).
 - **RF-08:** o detalhe de um **capturado** mostra, de cima para baixo: a arte, o nome, os Elementos (`ElementBadge`), a descrição, a altura e o peso, o habitat e a linha evolutiva. Ele rola se não couber.
 - **RF-09:** o habitat lista os nomes dos biomas de `species_biomes` com taxa acima de 0, do mais comum para o mais raro, separados por vírgula. Sem nenhum, mostra "Desconhecido".
-- **RF-10:** a linha evolutiva tem todas as espécies da família, da primeira forma até as últimas, ligadas por setas, com "nv. {min_level}" embaixo da seta de quem evolui por nível. Cada uma segue a regra da grade (colorida, sombra ou "???"). Tocar numa que não seja "???" troca o detalhe pelo dela. Quem não evolui nem vem de outra mostra só ela mesma.
+- **RF-10:** a linha evolutiva tem todas as espécies da família, da primeira forma até as últimas, ligadas por setas, sem a condição da evolução, que fica em segredo (o dono pediu em 2026-12-07: "quero deixar em segredo o nv ou o que é preciso para evoluir o ecobeast"; antes havia "nv. {min_level}" embaixo da seta). Cada uma segue a regra da grade (colorida, sombra ou "???"). Tocar numa que não seja "???" troca o detalhe pelo dela. Quem não evolui nem vem de outra mostra só ela mesma.
 - **RF-11:** o detalhe de um **visto** mostra só a arte como sombra, o nome e "Capture um {nome} para ver os dados dele."
 
 ### Hub e depuração

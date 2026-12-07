@@ -106,6 +106,6 @@ São as espécies que ficaram capturadas pela primeira vez nessa resposta. Na lu
 | Detalhe de um visto | "Capture um {nome} para ver os dados dele." |
 | Blocos do detalhe | Descrição, Altura, Peso, Habitat, Linha evolutiva |
 | Altura e peso | "1,0 m" e "32,0 kg", com uma casa e vírgula |
-| Condição na linha evolutiva | "nv. {min_level}" embaixo da seta, na Evolução por nível; as outras sem texto |
+| Condição na linha evolutiva | Nenhuma: só a seta, porque o que a evolução pede fica em segredo (o dono, em 2026-12-07; o detalhe do Ecobeast faz o mesmo) |
 | Aviso | "Novo registro no Bestiário!", e o botão "Continuar" |
 | Debug | "Limpar Bestiário" |
