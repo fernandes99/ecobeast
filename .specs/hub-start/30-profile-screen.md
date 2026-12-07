@@ -1,6 +1,6 @@
 # 30. O Perfil azul
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-07)
 - **Depende de:** [player-stats/03](../player-stats/03-profile-screen.md) (os números), [20-ecobeasts-screen](20-ecobeasts-screen.md) (o cartão de destaque), [23-blue-footer](23-blue-footer.md) (o rodapé) e [28-quest-screen](28-quest-screen.md) (as pílulas e o detalhe por cima)
 - **Substitui:** o leiaute da [player-stats/03](../player-stats/03-profile-screen.md) (o topo em `SectionPanel`, os 3 destaques, as abas `DebugTabs` e os botões empilhados)
 - **Prévia:** [mockups/profile-screen.png](mockups/profile-screen.png)
@@ -55,7 +55,7 @@ Claude propôs dois caminhos: (A) uma página que rola, com o cartão grande, os
 
 - [x] A tela fica como a prévia, com dados de mentira (conferido na captura).
 - [x] O jogo abre sem erro de script.
-- [ ] O dono confere no jogo.
+- [x] O dono confere no jogo ("ta tudo conferido, pode dar o OK").
 
 ## Arquivos
 
