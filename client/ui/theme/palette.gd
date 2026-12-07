@@ -150,6 +150,13 @@ const HUD_FOOTER := Color("#042A56")
 const HUD_BUTTON := Color("#104BAB")
 const HUD_BUTTON_EDGE := Color("#04173F")
 const HUD_ARROW := Color("#C4E8FB")
+## Os ícones desenhados do Perfil (.specs/hub-start/30-profile-screen.md): o livro do Bestiário
+## e o relógio do tempo jogado.
+const PROFILE_BOOK_COVER := Color("#3E7BE0")
+const PROFILE_BOOK_SPINE := Color("#2556AD")
+const PROFILE_BOOK_PAGES := Color("#F4ECD8")
+const PROFILE_CLOCK_FACE := Color("#FFF7E6")
+const PROFILE_CLOCK_HAND := Color("#1C2E4A")
 ## A cor de cada categoria da Loja, pelo slug (22-shop-screen.md); sem cor, `HUD_BLUE_BRIGHT`.
 const SHOP_CATEGORY_COLORS: Dictionary[String, Color] = {
 	"capture": Color("#2FC4D8"),

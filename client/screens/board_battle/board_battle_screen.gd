@@ -673,7 +673,7 @@ func _show_turn(turn: BoardTurn) -> void:
 				Session.league_run = 0 if turn.league_champion else turn.league_next_position
 			for milestone: Dictionary in turn.milestones:
 				text += "
-" + BadgeCaseView.milestone_text(milestone)
+" + BadgeCasePanel.milestone_text(milestone)
 			if not turn.island_unlocked_name.is_empty():
 				text += "
 " + ISLAND_UNLOCKED_TEXT % turn.island_unlocked_name

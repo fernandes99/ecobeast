@@ -1,6 +1,6 @@
 # 03. O Perfil com os números
 
-- **Status:** concluída (aprovada pelo dono em 2026-12-05)
+- **Status:** concluída (aprovada pelo dono em 2026-12-05); o leiaute foi substituído pela [hub-start/30](../hub-start/30-profile-screen.md), que mantém os números e as regras
 - **Depende de:** [01-counters-server](01-counters-server.md) e [02-play-ping](02-play-ping.md)
 
 ## Contexto
