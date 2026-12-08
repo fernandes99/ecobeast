@@ -79,8 +79,9 @@ vec2 owner_flat(vec2 point) {
 		}
 	}
 	// Num paredão, nenhum topo bate: o dono é o hexágono da grade plana, como em
-	// coord_at; na borda do mapa, o paredão desce além dela, até SIDE_HEIGHT.
-	if (hex_at(grid_coord(point)).g < 0.5) {
+	// coord_at; na borda do mapa, o paredão desce além dela, até SIDE_HEIGHT. Sem
+	// hexágono acima, é céu: fica com o valor do céu, o dos hexágonos à frente.
+	if (hex_at(grid_coord(point)).g < 0.5 && hex_at(grid_coord(point - vec2(0.0, SIDE_HEIGHT))).g > 0.5) {
 		return point - vec2(0.0, SIDE_HEIGHT);
 	}
 	return point;

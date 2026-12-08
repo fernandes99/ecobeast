@@ -10,6 +10,10 @@ const GLIMPSE := 0.5
 const GLIMPSE_RADIUS := 1
 ## Quanto tempo um hexágono leva para aparecer, em segundos. A revisar.
 const FADE_TIME := 0.8
+## O céu em volta da ilha aparece como o mais aberto dos hexágonos à frente dele (o que
+## sobe deles, como o Domador e as árvores) e logo atrás (o paredão que desce da borda).
+const SKY_SOURCES: Array[Vector2i] = [Vector2i(-1, 1), Vector2i(0, 1), Vector2i(-1, 2), Vector2i(0, -1), Vector2i(1, -1)]
+const SKY_MARGIN := 2
 
 var _material := ShaderMaterial.new()
 var _map: ExplorationMap = null
@@ -53,11 +57,16 @@ func set_map(map: ExplorationMap, discovery: MapDiscovery) -> void:
 	for coord: Vector2i in map.tiles:
 		low = low.min(coord)
 		high = high.max(coord)
-	_origin = low
-	var data_size := high - low + Vector2i.ONE
+	_origin = low - Vector2i.ONE * SKY_MARGIN
+	var data_size := high - low + Vector2i.ONE * (1 + SKY_MARGIN * 2)
 	_image = Image.create_empty(data_size.x, data_size.y, false, Image.FORMAT_RG8)
 	for tile: HexTile in map.tiles.values():
 		_image.set_pixelv(tile.coord - _origin, Color(_wanted(tile.coord), (tile.height + 1) / 255.0, 0.0))
+	for x: int in data_size.x:
+		for y: int in data_size.y:
+			var coord := _origin + Vector2i(x, y)
+			if not map.has(coord):
+				_image.set_pixelv(coord - _origin, Color(_sky_value(coord), 0.0, 0.0))
 	_texture = ImageTexture.create_from_image(_image)
 	_dirty = false
 	_material.set_shader_parameter(&"hex_data", _texture)
@@ -122,3 +131,16 @@ func _set_value(coord: Vector2i, value: float) -> void:
 	pixel.r = value
 	_image.set_pixelv(coord - _origin, pixel)
 	_dirty = true
+	var bounds := Rect2i(_origin, _image.get_size())
+	for source: Vector2i in SKY_SOURCES:
+		var sky := coord - source
+		if bounds.has_point(sky) and not _map.has(sky):
+			_image.set_pixelv(sky - _origin, Color(_sky_value(sky), 0.0, 0.0))
+
+
+func _sky_value(sky: Vector2i) -> float:
+	var value := 0.0
+	for source: Vector2i in SKY_SOURCES:
+		if _map.has(sky + source):
+			value = maxf(value, _value_at(sky + source))
+	return value
