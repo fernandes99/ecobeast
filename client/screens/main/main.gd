@@ -11,6 +11,7 @@ var _wardrobe_editor: WardrobeEditor = null
 
 func _ready() -> void:
 	AudioSettings.apply()
+	TouchScroll.watch(get_tree())
 	%Background.texture = _background_gradient()
 	Router.set_host(%ScreenHost)
 	%RetryButton.pressed.connect(_boot)

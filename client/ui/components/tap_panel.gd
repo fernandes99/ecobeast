@@ -25,7 +25,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_MOUSE_EXIT and _is_pressing:
+	if (what == NOTIFICATION_MOUSE_EXIT or what == NOTIFICATION_SCROLL_BEGIN) and _is_pressing:
 		_cancel_press()
 
 
