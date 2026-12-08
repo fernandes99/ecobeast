@@ -50,7 +50,7 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 | A evolução no nível 24 | As linhas Comuns de duas formas evoluem entre 20 (Puffcoo) e 32 (Snekit) |
 | Brisa Ligeira (6) no slot 1 e Instinto (2) oculto no slot 3 | O nervoso que já entra correndo |
 | Nasce na Neve, na Geleira e na Montanha, o dobro no Campo de neve e a metade no Pinheiral nevado, de Manhã, no Final de tarde e à Noite | O frio aberto, onde o pelo junta estática; a aurora da noite |
-| A altura de 0,25 m e 0,9 m e o peso de 1,5 kg e 45 kg | O lêmingue pequeno e o bicho grande e esguio da imagem |
+| A altura de 0,25 m e 0,9 m (o Blizzvolt passou a 1,1 m na [04](04-blizzvolt-height.md), a pedido do dono) e o peso de 1,5 kg e 45 kg | O lêmingue pequeno e o bicho grande e esguio da imagem |
 
 ## Fora do escopo
 
@@ -65,3 +65,4 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 | 1 | [01-fuzzap-line](01-fuzzap-line.md) | As duas espécies, os `front.png`, os `face.png` e as folhas do mapa | concluída |
 | 2 | [02-volt-skills](02-volt-skills.md) | Quatro Técnicas novas nos learnsets | concluída |
 | 3 | [03-fuzzap-rarity](03-fuzzap-rarity.md) | O Fuzzap e o Blizzvolt viram Raros | concluída (aprovada pelo dono em 2026-12-05) |
+| 4 | [04-blizzvolt-height](04-blizzvolt-height.md) | O Blizzvolt com 1,1 m e 20 pixels no mapa | concluída |

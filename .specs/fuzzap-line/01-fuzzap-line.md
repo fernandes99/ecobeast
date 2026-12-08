@@ -73,7 +73,7 @@ A linha nova do dono ([README](README.md#contexto)). Siga a [snelt-line/01](../s
   python -I .claude/skills/creature-sprites/scripts/make_faces.py
   ```
 
-- **RF-09:** As folhas `idle.png` e `walk.png` seguem a skill `creature-sprites`, nas alturas da regra: **8 pixels** para o Fuzzap (0,25 m) e **17** para o Blizzvolt (0,9 m). Os dois andam de quatro, com as diagonais juntas:
+- **RF-09:** As folhas `idle.png` e `walk.png` seguem a skill `creature-sprites`, nas alturas da regra: **8 pixels** para o Fuzzap (0,25 m) e **17** para o Blizzvolt (0,9 m) (depois, a [04](04-blizzvolt-height.md) o fez com 1,1 m e 20 pixels). Os dois andam de quatro, com as diagonais juntas:
   - o **Fuzzap** é uma bola de pelo branco com as pontas azul-lavanda, os olhos azuis grandes, as patinhas curtas embaixo e um raio amarelo que pisca no pelo;
   - o **Blizzvolt** é esguio, de pernas longas, com a juba branca, as mechas azuis e verde-água, a orelha de cristal, o olho azul sério e a cauda grossa enrolada para cima, com um raio amarelo e a ponta de cristal.
 
