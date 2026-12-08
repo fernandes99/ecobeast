@@ -33,14 +33,39 @@ Em 2026-11-28, o dono começou a mandar os zips do PixelLab dos Ecobeasts que j�
 | Crag | 2026-11-28 | 80 (a regra pede 64) | 100 | 58 / 64 px | 66 / 64 px |
 | Clod | 2026-11-28 | 48 | 64 | 40 / 41 px | 43 / 42 px |
 | Tidebud | 2026-11-28 | 48 | 56 | 41 / 41 px | 27 / 27 px |
+| Fuzzap | 2026-12-07 | 48 | 64 | 41 / 41 px | 45 / 46 px |
+| Blizzvolt | 2026-12-07 | 80 | 104 | 64 / 68 px | 67 / 74 px |
+| Snelt | 2026-12-07 | 48 | 56 | 40 / 40 px | 37 / 37 px |
+| Smeltrudge | 2026-12-07 | 64 | 84 | 61 / 60 px | 57 / 57 px |
+| Magmollusk | 2026-12-07 | 80 | 112 | 78 / 78 px | 72 / 74 px |
+| Glimshell | 2026-12-07 | 48 | 64 | 37 / 38 px | 44 / 43 px |
+| Lumoshell | 2026-12-07 | 64 | 80 | 50 / 51 px | 57 / 58 px |
+| Prismback | 2026-12-07 | 80 | 100 | 66 / 66 px | 69 / 69 px |
+| Veilmoth | 2026-12-07 | 48 | 60 | 39 / 39 px | 46 / 46 px |
+| Gatemoth | 2026-12-07 | 80 | 104 | 76 / 76 px | 82 / 82 px |
+| Sandlurk | 2026-12-07 | 48 | 60 | 37 / 37 px | 42 / 43 px |
+| Pouchmend | 2026-12-07 | 80 | 104 | 74 / 74 px | 51 / 55 px |
+| Umbrantis | 2026-12-07 | 80 | 96 | 67 / 68 px | 54 / 56 px |
+| Solantis | 2026-12-07 | 80 | 96 | 70 / 72 px | 56 / 66 px |
+| Hopling | 2026-12-07 | 64 (a regra pede 48) | 84 | 60 / 60 px | 43 / 47 px |
 
 O idle do Tidebud é o walk dele, a pedido do dono ("a mesma animação de walk vai ser para o idle dele"): o `art-source/tidebud/battle.json` aponta as 5 vistas do idle para a animação `walk`, de 9 quadros. Ele flutua, então parado e andando têm o mesmo balanço.
+
+Em 2026-12-07, o dono pediu: "Veja todos que já tem animações do battle do pixellab e coloque no projeto". Claude listou os personagens da conta do PixelLab e baixou o zip de cada um que ainda não tinha folha de luta. Os 15 acima, de Fuzzap a Hopling, entraram com `export_asset`, que dá um link sem chave. Quatro precisaram de um `battle.json`:
+
+- **Fuzzap:** o idle se chama `Stand_in_place_rhythmically_puffing_the_fur_while`, sem "idle" no nome.
+- **Veilmoth e Gatemoth:** só têm uma animação, a de voo (`Flying` e `Slowly_beat_the_wings_in_a_wide_rhythmic_arc_while`, de 9 quadros), usada no idle e no walk, como no Owlume e no Arbornix.
+- **Magmollusk:** o walk veio sem a vista de costas (north), que o tabuleiro não usa; ela fica com a imagem parada (`"rotation"`).
+
+O Hopling veio no canvas de 64, e a regra pede 48 para os 0,6 m dele. O dono decidiu usar assim mesmo ("Usar assim mesmo"), e o `art-source/hopling/battle.json` guarda o canvas aceito. O walk dele de lado (east e west) veio com o fundo cinza-escuro (41, 41, 41) opaco: no zip guardado, essa cor foi tirada dos 16 quadros, partindo das bordas de cada um, sem tocar no desenho.
+
+Ficaram de fora o Dunestrike, que só tem o idle (o dono vai gerar o walk: "Esperar o walk"), e o personagem "Idle" de 48 px, um sapo que ainda não tem o walk.
 
 O zip do Crag veio no canvas de 80, e a regra pede 64 para o 1,0 m dele, então ele fica quase do tamanho do Ingot (66 px). O dono decidiu usar assim mesmo ("Usar assim mesmo"), e o `check_battle.py` dele falha só no canvas, como exceção aceita.
 
 ## Critérios de aceite
 
-- [x] O `check_battle.py` passa em cada Ecobeast da tabela, menos no canvas do Crag (a exceção acima).
+- [x] O `check_battle.py` passa em cada Ecobeast da tabela, menos no canvas do Crag (a exceção acima); o do Hopling passa pelo canvas aceito no `battle.json`.
 - [x] As folhas têm 5 linhas e 8 quadros por linha.
 - [ ] O dono vê cada um na luta (pela luta de teste do F1, para quem não aparece cedo).
 

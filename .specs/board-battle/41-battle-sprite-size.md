@@ -62,6 +62,7 @@ O efeito conhecido: com modelos diferentes, uma evolução pode sair quase da al
 O dono pode aceitar um zip noutro canvas: o `art-source/<slug>/battle.json` guarda o canvas aceito (`"canvas"`), e o `check_battle.py` confere por ele.
 
 - **Kelpcoil, canvas 64** (2026-12-01): pela regra, seriam 80 (1,10 m), mas o zip veio em 64, com 62 px de altura. O dono aceitou ("Aceitar o 64").
+- **Hopling, canvas 64** (2026-12-07): pela regra, seriam 48 (0,60 m), mas o zip veio em 64, com 60 px de altura. O dono aceitou ("Usar assim mesmo"), na [45](45-pixellab-batch.md).
 
 ## Desenho técnico
 
