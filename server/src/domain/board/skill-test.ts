@@ -36,3 +36,13 @@ export function borrowedTeam(
     creatureUid: `${SKILL_TEST_UID}-${index + 1}`,
   }));
 }
+
+export const DEBUG_TEAM_UID = 'debug-team';
+
+/** O lado emprestado da luta de teste do Hub (debug-panels/02), com as Técnicas sorteadas. */
+export function lentTeam(sorted: Combatant[]): Combatant[] {
+  return sorted.map((creature, index) => ({
+    ...structuredClone(creature),
+    creatureUid: `${DEBUG_TEAM_UID}-${index + 1}`,
+  }));
+}

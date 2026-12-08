@@ -19,6 +19,7 @@ import { createTestTokens, TestTokens } from './support/tokens.js';
 import { HERE, placeWild } from './support/wild.js';
 
 const RUVO = 1;
+const INVALID_ENEMY_TEXT = 'Esse inimigo não existe.';
 const NO_BATTLE = 'Nenhuma batalha em andamento.';
 const CANNOT_REACH = 'Não dá para chegar lá.';
 /** Bem mais vezes do que uma luta precisa; só evita um teste sem fim. */
@@ -771,6 +772,68 @@ describe('Rotas da luta no tabuleiro (e2e)', () => {
         enemy_species_id: 999_999,
       }).expect(400);
       expect(res.body.message).toBe('Técnica, espécie ou nível inválidos.');
+    });
+  });
+
+  describe('luta de teste com o lado emprestado (debug-panels/02)', () => {
+    it('com team de 2, luta com os emprestados, gasta PP e não grava nada', async () => {
+      const user = await userWithStarter({ level: 20, currentHp: 30 });
+      const before = await team(user);
+      const coins = await coinsOf(user);
+      const codex = await prisma.codexEntry.findMany({
+        where: { playerId: user.id },
+      });
+      const strong = { species_id: RUVO, level: 100 };
+      const first = await start(user, {
+        team: [strong, strong],
+        enemies: [WEAK_ENEMY, WEAK_ENEMY],
+        slots: 2,
+      });
+      const lent = first.battle.player.team as unknown as { uid: string }[];
+      expect(lent.map(({ uid }) => uid)).toEqual([
+        'debug-team-1',
+        'debug-team-2',
+      ]);
+
+      const last = await playOut(user, first);
+      expect(last.battle.result).toBe('victory');
+      const spent = last.battle.player.team.some((creature, index) =>
+        creature.skills.some(
+          ({ current_pp }, slot) =>
+            current_pp <
+            first.battle.player.team[index]!.skills[slot]!.current_pp,
+        ),
+      );
+      expect(spent).toBe(true);
+      expect(last.progression).toEqual([]);
+      expect(await team(user)).toEqual(before);
+      expect(await coinsOf(user)).toBe(coins);
+      expect(
+        await prisma.codexEntry.findMany({ where: { playerId: user.id } }),
+      ).toEqual(codex);
+    });
+
+    it('uma espécie do lado emprestado que não existe dá 400', async () => {
+      const user = await strongUser();
+      const res = await user
+        .start({
+          team: [{ species_id: 999_999, level: 5 }],
+          enemies: [WEAK_ENEMY],
+        })
+        .expect(400);
+      expect(res.body.message).toBe(INVALID_ENEMY_TEXT);
+    });
+
+    it('team com 4 dá 400', async () => {
+      const user = await strongUser();
+      const strong = { species_id: RUVO, level: 100 };
+      const res = await user
+        .start({
+          team: [strong, strong, strong, strong],
+          enemies: [WEAK_ENEMY],
+        })
+        .expect(400);
+      expect(res.body.message).toBe(INVALID_ENEMY_TEXT);
     });
   });
 

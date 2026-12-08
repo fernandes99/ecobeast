@@ -66,6 +66,8 @@ const BOUNCE_SCALE := 1.04
 const BOUNCE_SECONDS := 0.18
 const BOUNCE_EVERY := 3.0
 const ARRIVAL_FADE_SECONDS := 0.4
+const DEBUG_MARGIN := 24.0
+const DEBUG_TOP := 160.0
 
 var _featured_uid := ""
 var _card := HubCreatureCard.new()
@@ -83,6 +85,7 @@ var _edge_blur := ColorRect.new()
 var _quest_alert := HudIcon.make(HudIcon.Kind.ALERT, ALERT_SIZE)
 ## A chegada (06-starter-island.md), enquanto falta ao Domador o nome ou o inicial.
 var _arrival: HubArrival = null
+var _debug_panel: HubDebugPanel = null
 
 @onready var _home_page: Control = %HomePage
 @onready var _home_safe: SafeArea = %SafeArea
@@ -132,6 +135,9 @@ func _ready() -> void:
 func handle_back() -> bool:
 	if _arrival != null:
 		return _arrival.handle_back()
+	if _debug_panel != null and _debug_panel.visible:
+		_debug_panel.hide()
+		return true
 	return false
 
 
@@ -309,6 +315,8 @@ func _build_shortcuts() -> void:
 	quests.add_child(_quest_alert)
 	_shortcuts.add_child(quests)
 	_shortcuts.add_child(_make_shortcut("chest", Router.push.bind(&"placeholder", {"title": "Recompensas"})))
+	if OS.is_debug_build():
+		_build_debug()
 	_top_bar.resized.connect(_place_shortcuts)
 	_stage.resized.connect(_place_shortcuts)
 	_place_shortcuts.call_deferred()
@@ -334,6 +342,37 @@ func _place_shortcuts() -> void:
 	var top := _top_bar.get_global_rect().end.y - stage.position.y
 	_shortcuts.offset_top = top + SHORTCUT_GAP
 	_shortcuts.offset_right = gear.get_center().x + GEAR_ICON / 2.0 - stage.end.x
+
+
+## O Debug do Hub (debug-panels/02), só na build de depuração e só pelo F5.
+func _build_debug() -> void:
+	_debug_panel = HubDebugPanel.new()
+	_debug_panel.hide()
+	add_child(_debug_panel)
+	_debug_panel.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
+	_debug_panel.offset_left = DEBUG_MARGIN
+	_debug_panel.offset_right = -DEBUG_MARGIN
+	_debug_panel.offset_top = DEBUG_TOP
+	_debug_panel.battle_requested.connect(_open_debug_battle)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if _debug_panel == null or key == null or not key.pressed or key.echo or key.keycode != KEY_F5:
+		return
+	get_viewport().set_input_as_handled()
+	if _arrival != null or not is_visible_in_tree():
+		return
+	if _debug_panel.visible:
+		_debug_panel.hide()
+	else:
+		_debug_panel.open()
+
+
+func _open_debug_battle(params: Dictionary) -> void:
+	var center := get_viewport_rect().size / 2.0
+	if await BattleIntro.cover(center, &"wild"):
+		Router.push(&"board_battle", {"debug_battle": params})
 
 
 func _paint_quest_dot() -> void:

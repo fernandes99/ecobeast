@@ -140,7 +140,8 @@ extends RefCounted
 @abstract func reach_quest_place(coord: Vector2i) -> Result
 
 
-@abstract func start_board_test_battle(enemies: Array[Dictionary], slots: int) -> Result
+## Com `team`, o lado do jogador é emprestado e nada é gravado (debug-panels/02).
+@abstract func start_board_test_battle(enemies: Array[Dictionary], slots: int, team: Array[Dictionary] = []) -> Result
 
 
 ## A luta de teste da Técnica do F1 (skill-test/02): `skill_id`, `species_id`,
@@ -152,6 +153,7 @@ extends RefCounted
 
 
 @abstract func debug_almost_level_up() -> Result
+@abstract func debug_add_coins(amount: int) -> Result
 
 
 @abstract func debug_spawn(species_id: int, coord: Vector2i, hostile: bool = false) -> Result

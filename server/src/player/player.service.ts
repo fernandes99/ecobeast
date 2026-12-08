@@ -270,10 +270,18 @@ export class PlayerService {
     return (await this.get(userId))!;
   }
 
+  async addCoins(userId: string, amount: number): Promise<PlayerDto> {
+    this.requireTestRoutes();
+    const { count } = await this.prisma.player.updateMany({
+      where: { id: userId },
+      data: { coins: { increment: amount } },
+    });
+    if (count === 0) throw new ConflictException(NO_PLAYER);
+    return (await this.get(userId))!;
+  }
+
   async almostLevelUp(userId: string): Promise<PlayerDto> {
-    if (!this.config.get('ENABLE_TEST_BATTLE', { infer: true })) {
-      throw new NotFoundException('Rota não encontrada.');
-    }
+    this.requireTestRoutes();
     const player = await this.prisma.player.findUnique({
       where: { id: userId },
       include: PLAYER_INCLUDE,
@@ -299,6 +307,12 @@ export class PlayerService {
         ),
     );
     return (await this.get(userId))!;
+  }
+
+  private requireTestRoutes(): void {
+    if (!this.config.get('ENABLE_TEST_BATTLE', { infer: true })) {
+      throw new NotFoundException('Rota não encontrada.');
+    }
   }
 
   async remove(userId: string): Promise<void> {

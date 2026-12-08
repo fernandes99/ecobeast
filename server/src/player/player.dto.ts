@@ -6,6 +6,8 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  Max,
+  Min,
   ValidateNested,
 } from 'class-validator';
 import type { StatBlock } from '../domain/rules/types.js';
@@ -50,6 +52,20 @@ export class SetNicknameBodyDto {
   })
   @IsString({ message: INVALID_NAME })
   nickname: string;
+}
+
+export const INVALID_COINS = 'Quantidade inválida.';
+export const MAX_DEBUG_COINS = 1_000_000;
+
+export class AddCoinsBodyDto {
+  @ApiProperty({
+    description: `Moedas somadas, de 1 a ${MAX_DEBUG_COINS}.`,
+    example: 1000,
+  })
+  @IsInt({ message: INVALID_COINS })
+  @Min(1, { message: INVALID_COINS })
+  @Max(MAX_DEBUG_COINS, { message: INVALID_COINS })
+  amount: number;
 }
 
 const integer = (field: string) => ({

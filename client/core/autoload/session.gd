@@ -526,9 +526,9 @@ func forfeit_ranked() -> Result:
 	return await _service.forfeit_ranked()
 
 
-func start_board_test_battle(enemies: Array[Dictionary], slots: int) -> Result:
+func start_board_test_battle(enemies: Array[Dictionary], slots: int, team: Array[Dictionary] = []) -> Result:
 	@warning_ignore("redundant_await")
-	return await _service.start_board_test_battle(enemies, slots)
+	return await _service.start_board_test_battle(enemies, slots, team)
 
 
 func start_board_skill_test(test: Dictionary) -> Result:
@@ -564,6 +564,14 @@ func set_exploration_position(coord: Vector2i) -> Result:
 func debug_almost_level_up() -> Result:
 	@warning_ignore("redundant_await")
 	var result: Result = await _service.debug_almost_level_up()
+	if result.ok:
+		_set_player(result.data)
+	return result
+
+
+func debug_add_coins(amount: int) -> Result:
+	@warning_ignore("redundant_await")
+	var result: Result = await _service.debug_add_coins(amount)
 	if result.ok:
 		_set_player(result.data)
 	return result

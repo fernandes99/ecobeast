@@ -36,7 +36,7 @@ Escolhas de Claude (_a revisar_):
 
 ## Fora do escopo
 
-- Ferramentas novas de depuração.
+- Ferramentas novas de depuração (a [02](02-hub-debug.md) veio depois, a pedido do dono).
 - O F1 e o F2, que são janelas à parte.
 
 ## Fases
@@ -44,3 +44,4 @@ Escolhas de Claude (_a revisar_):
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
 | 1 | [01-tabbed-panels](01-tabbed-panels.md) | Jogo: o Debug de Explorar e o F3 da luta em abas | concluída (aprovada pelo dono em 2026-12-05) |
+| 2 | [02-hub-debug](02-hub-debug.md) | Servidor e jogo: o Debug do Hub, com moedas e a luta de teste 1×1, 2×2 ou 3×3 de Ecobeasts sorteados ou escolhidos | em andamento |

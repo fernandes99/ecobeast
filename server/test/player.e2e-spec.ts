@@ -95,6 +95,8 @@ describe('Rotas do jogador (e2e)', () => {
         server().patch(`/v1/me/creatures/${uid}`).set(auth).send(body),
       appearance: (body: object) =>
         server().put('/v1/me/appearance').set(auth).send(body),
+      addCoins: (body: object) =>
+        server().post('/v1/me/debug/coins').set(auth).send(body),
     };
   }
 
@@ -526,6 +528,33 @@ describe('Rotas do jogador (e2e)', () => {
   it('DELETE /v1/me sem Domador também dá 204', async () => {
     const user = await newUser();
     await user.remove().expect(204);
+  });
+
+  describe('as moedas de depuração (debug-panels/02)', () => {
+    it('somam as moedas e não contam nas moedas ganhas', async () => {
+      const { user } = await userWithStarter();
+      const before = (await user.read().expect(200)).body.player
+        .coins as number;
+      const res = await user.addCoins({ amount: 1000 }).expect(200);
+      expect(res.body.player.coins).toBe(before + 1000);
+      expect(
+        await prisma.playerCounter.findMany({ where: { playerId: user.id } }),
+      ).toEqual([]);
+    });
+
+    it('0 e 1.000.001 dão 400', async () => {
+      const { user } = await userWithStarter();
+      for (const amount of [0, 1_000_001, 1.5]) {
+        const res = await user.addCoins({ amount }).expect(400);
+        expect(res.body.message).toBe('Quantidade inválida.');
+      }
+    });
+
+    it('sem Domador dá 409', async () => {
+      const user = await newUser();
+      const res = await user.addCoins({ amount: 10 }).expect(409);
+      expect(res.body.message).toBe('Crie seu Domador primeiro.');
+    });
   });
 
   describe('a aparência (tamer-appearance/01)', () => {

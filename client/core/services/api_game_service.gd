@@ -33,6 +33,7 @@ const RANKED_FORFEIT_PATH := "/v1/me/ranked/forfeit"
 const BOARD_SKILL_TEST_PATH := "/v1/me/board-battle/skill-test"
 const BOARD_ACTION_PATH := "/v1/me/board-battle/action"
 const DEBUG_XP_PATH := "/v1/me/debug/xp"
+const DEBUG_COINS_PATH := "/v1/me/debug/coins"
 const DEBUG_SPAWNS_PATH := "/v1/me/exploration/spawns"
 const DEBUG_TAMERS_PATH := "/v1/me/exploration/tamers"
 const POSITION_PATH := "/v1/me/exploration/position"
@@ -414,8 +415,10 @@ func _ranked_result(response: ApiResponse) -> Result:
 	return Result.success(RankedProfile.from_dict(data))
 
 
-func start_board_test_battle(enemies: Array[Dictionary], slots: int) -> Result:
+func start_board_test_battle(enemies: Array[Dictionary], slots: int, team: Array[Dictionary] = []) -> Result:
 	var body := {"enemies": enemies, "slots": slots}
+	if not team.is_empty():
+		body["team"] = team
 	return _board_result(await Api.request(HTTPClient.METHOD_POST, BOARD_BATTLE_PATH, body, true))
 
 
@@ -442,6 +445,10 @@ func set_exploration_position(coord: Vector2i) -> Result:
 
 func debug_almost_level_up() -> Result:
 	return _player_result(await Api.request(HTTPClient.METHOD_POST, DEBUG_XP_PATH, null, true))
+
+
+func debug_add_coins(amount: int) -> Result:
+	return _player_result(await Api.request(HTTPClient.METHOD_POST, DEBUG_COINS_PATH, {"amount": amount}, true))
 
 
 func debug_spawn(species_id: int, coord: Vector2i, hostile: bool = false) -> Result:

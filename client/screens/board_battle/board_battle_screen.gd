@@ -103,6 +103,9 @@ var _hostile_spawn := 0
 var _test_slots := 0
 ## A luta de teste da Técnica do F1 (skill-test/02): o corpo da rota, ou vazio.
 var _skill_test: Dictionary = {}
+## A luta do Debug do Hub (debug-panels/02): `slots`, `level` e as espécies de `team` e `enemies`
+## (0 é Sorteado; `team` vazio é a equipe de verdade), ou vazio.
+var _debug_battle: Dictionary = {}
 var _retry_button: Button = null
 var _against_tamer: bool = false
 ## O NPC do Domador da ilha (auralis/04); 0 nas outras lutas.
@@ -242,6 +245,7 @@ func setup(params: Dictionary) -> void:
 	_hostile_spawn = int(params.get("spawn_id", 0))
 	_test_slots = params.get("test_slots", 0)
 	_skill_test = params.get("skill_test", {})
+	_debug_battle = params.get("debug_battle", {})
 	_biome = params.get("biome", BoardView.DEFAULT_BIOME)
 	_zone = params.get("zone", "")
 	_height = params.get("height", BoardView.DEFAULT_HEIGHT)
@@ -257,7 +261,7 @@ func _ready() -> void:
 	_skill_detail.theme_type_variation = BattleTheme.PANEL
 	add_child(_skill_detail)
 	_style_controls()
-	if not _skill_test.is_empty():
+	if not _skill_test.is_empty() or not _debug_battle.is_empty():
 		_add_retry_button()
 	_reserve_bottom()
 	_skill_sound.bus = AudioSettings.SFX_BUS
@@ -462,6 +466,8 @@ func _begin() -> void:
 	var result: Result
 	if not _skill_test.is_empty():
 		result = await Session.start_board_skill_test(_skill_test)
+	elif not _debug_battle.is_empty():
+		result = await Session.start_board_test_battle(_debug_side("enemies"), int(_debug_battle["slots"]), _debug_side("team"))
 	elif _test_slots > 0:
 		result = await Session.start_board_test_battle(_test_enemies(), _test_slots)
 	elif _ranked:
@@ -541,6 +547,20 @@ func _test_enemies() -> Array[Dictionary]:
 		var species: CreatureSpecies = all.pick_random()
 		enemies.append({"species_id": species.id, "level": level})
 	return enemies
+
+
+func _debug_side(key: String) -> Array[Dictionary]:
+	var all := GameData.get_all_species()
+	var side: Array[Dictionary] = []
+	for species_id: int in _debug_battle.get(key, []):
+		var id := species_id if species_id > 0 else (all.pick_random() as CreatureSpecies).id
+		side.append({"species_id": id, "level": int(_debug_battle["level"])})
+	return side
+
+
+## O teste de Técnica e a luta do Debug do Hub com o lado emprestado não gravam nada.
+func _is_sandbox() -> bool:
+	return not _skill_test.is_empty() or not (_debug_battle.get("team", []) as Array).is_empty()
 
 
 func _style_controls() -> void:
@@ -820,7 +840,7 @@ func _exit_text(extra: Array[String]) -> String:
 
 
 func _shows_victory(turn: BoardTurn) -> bool:
-	return _view.result in ["victory", "captured"] and not turn.has_ranked and _skill_test.is_empty()
+	return _view.result in ["victory", "captured"] and not turn.has_ranked and not _is_sandbox()
 
 
 ## A tela de vitória (board-battle/48). Ela pausa em cada nível subido para as telas de nível;
@@ -1998,7 +2018,7 @@ func _play_end_music(result: String) -> void:
 
 func _show_exit(text: String, needs_reload: bool) -> void:
 	# A luta de teste não grava nada: não há o que recarregar.
-	_needs_reload = needs_reload and _skill_test.is_empty()
+	_needs_reload = needs_reload and not _is_sandbox()
 	_exit_button.text = EXIT_TO_HUB_TEXT if _exits_to_hub() else EXIT_TEXT
 	_board.light([], Color.TRANSPARENT)
 	_result_label.text = text
@@ -2047,7 +2067,10 @@ func _retry() -> void:
 		return
 	_leaving = true
 	Music.play_battle(&"wild")
-	Router.replace(&"board_battle", {"skill_test": _skill_test})
+	if not _debug_battle.is_empty():
+		Router.replace(&"board_battle", {"debug_battle": _debug_battle})
+	else:
+		Router.replace(&"board_battle", {"skill_test": _skill_test})
 
 
 func _result_text() -> String:

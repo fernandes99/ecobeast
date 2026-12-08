@@ -2,6 +2,8 @@ import { makeCombatant } from '../battle/testing.js';
 import {
   borrowedCombatant,
   borrowedTeam,
+  DEBUG_TEAM_UID,
+  lentTeam,
   SKILL_TEST_UID,
 } from './skill-test.js';
 
@@ -45,6 +47,27 @@ describe('Ecobeast emprestado da luta de teste (skill-test/01)', () => {
   it('não muda o Ecobeast sorteado', () => {
     borrowedCombatant(sorted, { id: 9, maxPp: 15 });
     expect(sorted.skills).toHaveLength(3);
+    expect(sorted.creatureUid).toBeNull();
+  });
+});
+
+describe('o lado emprestado da luta de teste do Hub (debug-panels/02)', () => {
+  const sorted = makeCombatant({
+    creatureUid: null,
+    skills: [
+      { skillId: 1, currentPp: 35 },
+      { skillId: 2, currentPp: 30 },
+    ],
+  });
+
+  it('cada um ganha o seu uid e fica com as Técnicas sorteadas', () => {
+    const team = lentTeam([sorted, sorted]);
+    expect(team.map(({ creatureUid }) => creatureUid)).toEqual([
+      `${DEBUG_TEAM_UID}-1`,
+      `${DEBUG_TEAM_UID}-2`,
+    ]);
+    expect(team[0]!.skills).toEqual(sorted.skills);
+    expect(team[0]!.skills).not.toBe(sorted.skills);
     expect(sorted.creatureUid).toBeNull();
   });
 });

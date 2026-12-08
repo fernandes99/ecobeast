@@ -74,6 +74,20 @@ export class StartBoardBattleBodyDto {
   @Min(1, { message: INVALID_ENEMY })
   @Max(MAX_SLOTS, { message: INVALID_ENEMY })
   slots?: number;
+
+  @ApiPropertyOptional({
+    description:
+      `O lado do jogador emprestado, de 1 a ${MAX_SLOTS} (debug-panels/02). Com ele, ` +
+      'a luta não usa a equipe nem grava nada; sem ele, usa a equipe e grava o fim.',
+    type: () => [TestEnemyDto],
+  })
+  @IsOptional()
+  @IsArray({ message: INVALID_ENEMY })
+  @ArrayMinSize(1, { message: INVALID_ENEMY })
+  @ArrayMaxSize(MAX_SLOTS, { message: INVALID_ENEMY })
+  @ValidateNested({ each: true })
+  @Type(() => TestEnemyDto)
+  team?: TestEnemyDto[];
 }
 
 export const INVALID_SKILL_TEST = 'Técnica, espécie ou nível inválidos.';

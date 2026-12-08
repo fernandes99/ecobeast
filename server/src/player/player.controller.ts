@@ -28,7 +28,9 @@ import {
 import { AuthGuard } from '../auth/auth.guard.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import {
+  AddCoinsBodyDto,
   AppearanceDto,
+  INVALID_COINS,
   ChooseStarterBodyDto,
   CreatePlayerBodyDto,
   MaybePlayerResponseDto,
@@ -166,6 +168,29 @@ export class PlayerController {
     @CurrentUser() userId: string,
   ): Promise<PlayerResponseDto> {
     return { player: await this.players.almostLevelUp(userId) };
+  }
+
+  @Post('debug/coins')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Depuração: pôr moedas na conta',
+    description:
+      'Soma `amount` às moedas do Domador, sem contar nas moedas ganhas do Perfil ' +
+      '(debug-panels/02). A rota só existe com `ENABLE_TEST_BATTLE` ligada.',
+  })
+  @ApiOkResponse({ type: PlayerResponseDto })
+  @ApiBadRequestResponse({
+    description: `Fora de 1 a 1.000.000: "${INVALID_COINS}"`,
+  })
+  @ApiNotFoundResponse({ description: '`ENABLE_TEST_BATTLE` desligada.' })
+  @ApiConflictResponse({
+    description: 'Sem Domador: "Crie seu Domador primeiro."',
+  })
+  async addCoins(
+    @CurrentUser() userId: string,
+    @Body() body: AddCoinsBodyDto,
+  ): Promise<PlayerResponseDto> {
+    return { player: await this.players.addCoins(userId, body.amount) };
   }
 
   @Put('appearance')

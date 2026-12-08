@@ -48,7 +48,7 @@ import {
   type RoomField,
   roomFieldOf,
 } from '../domain/board/room-field.js';
-import { borrowedTeam } from '../domain/board/skill-test.js';
+import { borrowedTeam, lentTeam } from '../domain/board/skill-test.js';
 import type { BoardInput, BoardState } from '../domain/board/types.js';
 import type { HexCoord } from '../domain/exploration/hex.js';
 import { rollChallenger, type TamerCreature } from '../domain/tamers/tamers.js';
@@ -141,6 +141,8 @@ interface BeginOptions {
   opponent?: Opponent;
   tamer?: BattleTamer | null;
   sandbox?: boolean;
+  /** Sem ela, vale o `sandbox`: o teste de Técnica não gasta PP. */
+  freeSkills?: boolean;
   idleEnemies?: boolean;
   arenaMarks?: ArenaMark[];
   ranked?: { matchId: string } | null;
@@ -202,11 +204,25 @@ export class BoardBattleService {
     userId: string,
     choices: EnemyChoice[],
     slots = 1,
+    lent?: EnemyChoice[],
   ): Promise<BoardBattleResponseDto> {
     this.requireTestBattle();
-    const team = await this.records.loadTeam(userId);
     const enemies = await this.records.createEnemies(choices);
-    return this.begin(userId, team, enemies, { slots });
+    if (!lent) {
+      const team = await this.records.loadTeam(userId);
+      return this.begin(userId, team, enemies, { slots });
+    }
+    const users = await this.records.createEnemies(lent);
+    const team: Team = {
+      creatures: lentTeam(users.map(({ combatant }) => combatant)),
+      bag: [],
+      coins: 0,
+    };
+    return this.begin(userId, team, enemies, {
+      slots,
+      sandbox: true,
+      freeSkills: false,
+    });
   }
 
   /**
@@ -673,6 +689,7 @@ export class BoardBattleService {
       opponent = 'wild',
       tamer = null,
       sandbox = false,
+      freeSkills = sandbox,
       idleEnemies = false,
       arenaMarks = [],
       ranked = null,
@@ -706,7 +723,7 @@ export class BoardBattleService {
         partyFree: sandbox || ranked ? 0 : PARTY_SIZE - team.creatures.length,
         opponent,
         board,
-        freeSkills: sandbox,
+        freeSkills,
         idleEnemies,
         noRewards: sandbox || ranked !== null,
         marks: arenaMarkCells(board, arenaMarks, secureRandom, sides),

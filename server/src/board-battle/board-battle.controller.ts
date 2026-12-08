@@ -68,7 +68,8 @@ export class BoardBattleController {
     summary: 'Começar uma luta de teste no tabuleiro',
     description:
       'Começa uma luta no tabuleiro contra a equipe de `enemies`, com `slots` ' +
-      'vagas de cada lado. A rota só existe com `ENABLE_TEST_BATTLE` ligada. ' +
+      'vagas de cada lado. Com `team`, o lado do jogador é emprestado e nada ' +
+      'é gravado (debug-panels/02). A rota só existe com `ENABLE_TEST_BATTLE` ligada. ' +
       'Uma luta em andamento, de qualquer tipo, é descartada, sem gravar nada.',
   })
   @ApiCreatedResponse({ type: BoardBattleResponseDto })
@@ -88,6 +89,10 @@ export class BoardBattleController {
         level,
       })),
       body.slots ?? 1,
+      body.team?.map(({ species_id, level }) => ({
+        speciesId: species_id,
+        level,
+      })),
     );
   }
 
