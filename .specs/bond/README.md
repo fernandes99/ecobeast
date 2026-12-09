@@ -2,7 +2,7 @@
 
 O Vínculo entre o Domador e cada Ecobeast (`creature_instances.bond`, de 0 a 255) passa a mudar com o jogo: sobe com as vitórias e os níveis e cai quando o Ecobeast desmaia. A evolução por Vínculo passa a valer, o que destrava o Hushling e o Snekit, e a categoria Equipáveis ganha um item que acelera o Vínculo.
 
-- **Status:** em andamento (fase 01 concluída; na 02, falta o ícone do Pingente)
+- **Status:** concluída (falta o dono conferir no jogo)
 
 ## Contexto
 
@@ -74,4 +74,4 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | Fase | Entrega | Status |
 | --- | --- | --- |
 | [01-bond-rules](01-bond-rules.md) | O servidor: o ganho e a perda no fim da luta, o começo sorteado e o do inicial, a evolução por Vínculo e o Pingente do Afeto | concluída |
-| [02-bond-screen](02-bond-screen.md) | O jogo: a linha "Vínculo" no detalhe, o Pingente como equipável e o ícone dele | em andamento (a linha já existia; falta o ícone, que espera o ok do dono para as 10 gerações do PixelLab) |
+| [02-bond-screen](02-bond-screen.md) | O jogo: a linha "Vínculo" no detalhe, o Pingente como equipável e o ícone dele | concluída (a linha já existia; o ícone do PixelLab, candidato 12) |

@@ -1,6 +1,6 @@
 # 02. O Vínculo no jogo
 
-- **Status:** em andamento (falta o ícone do Pingente, que espera o ok do dono para o custo no PixelLab)
+- **Status:** concluída (falta o dono conferir no jogo)
 - **Depende de:** [01-bond-rules](01-bond-rules.md), [creature-details](../creature-details/README.md) (o detalhe do Ecobeast) e [held-items/02](../held-items/02-held-screen.md) (os equipáveis no jogo)
 
 ## Contexto
@@ -42,5 +42,9 @@ Ver o [README](README.md). A regra está toda no servidor ([01](01-bond-rules.md
 
 - [x] O `Item` com `bond_boost`.
 - [x] A linha "Vínculo" no detalhe (já existia).
-- [ ] O custo do ícone, o ok do dono, a geração e a escolha do candidato.
+- [x] O custo do ícone, o ok do dono, a geração e a escolha do candidato.
 - [x] O `SYSTEMS.md`.
+
+## Notas da implementação
+
+- **O ícone vem do PixelLab** (2026-12-09, com o ok do dono para as 10 gerações): uma chamada de `create_1_direction_object` em 32×32 com 8 ícones atuais de referência e `max_colors` 16 deu 64 candidatos do coração-pingente; o dono escolheu o 12 (o coração rosa no aro dourado com asinhas e a argola), guardado na conta com a etiqueta `ecobeast-item-icons` e acabado pelo `tidy.py`.
