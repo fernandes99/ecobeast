@@ -9,6 +9,8 @@ const PART_FOLDER := "res://assets/tamer/parts/%s"
 const CHILD_PART_FOLDER := "res://assets/tamer/parts/%s/child"
 const IDLE := "idle"
 const RUN := "run"
+## O Andando (tamer-looks/10), dos NPCs que passeiam devagar; sem a folha no corpo ou numa peça, eles correm.
+const WALK := "walk"
 const BACK_SUFFIX := "_back"
 const HIGHLIGHT_MIX := 0.4
 const DEEP_MIX := 0.45
@@ -28,6 +30,7 @@ const IDLE_SECONDS := 0.8
 const RUN_SECONDS := 0.36
 ## O Correndo anda a um ritmo por quadro, o das 6 de antes: a corrida do PixelLab tem 8 (tamer-looks/07).
 const RUN_FRAME_SECONDS := RUN_SECONDS / 6.0
+const WALK_SECONDS := 0.8
 const PALETTE_SHADER := preload("res://ui/components/palette_swap.gdshader")
 
 ## As folhas montadas, por pasta e sufixo; null quando falta uma das duas.
@@ -87,6 +90,8 @@ func set_appearance(appearance: TamerAppearance) -> void:
 		if back != null:
 			_add_layer(back, true, part["palette_id"])
 	_sync_layers()
+	if _sheet == WALK and not can_walk():
+		play_run()
 
 
 ## O cabelo cortado só para um chapéu, que fica noutra altura (tamer-looks/07 RF-17).
@@ -130,12 +135,29 @@ func play_run() -> void:
 	play_sheet(RUN)
 
 
+func play_walk() -> void:
+	if can_walk():
+		play_sheet(WALK)
+	else:
+		play_run()
+
+
+func can_walk() -> bool:
+	var clip := _animation_name(WALK, 0)
+	if sprite_frames == null or not sprite_frames.has_animation(clip):
+		return false
+	for child: Node in get_children():
+		if child is TamerLayer and not (child as TamerLayer).sprite_frames.has_animation(clip):
+			return false
+	return true
+
+
 func _play_still() -> void:
 	play_idle()
 
 
 func _play_moving() -> void:
-	play_run()
+	play_walk()
 
 
 static func frames_for(folder: String, suffix: String = "") -> SpriteFrames:
@@ -151,6 +173,9 @@ static func frames_for(folder: String, suffix: String = "") -> SpriteFrames:
 		add_sheet_to(frames, IDLE, load(idle), IDLE_SECONDS)
 		var run_texture: Texture2D = load(run)
 		add_sheet_to(frames, RUN, run_texture, run_seconds(run_texture))
+		var walk := "%s/%s%s.png" % [folder, WALK, suffix]
+		if ResourceLoader.exists(walk):
+			add_sheet_to(frames, WALK, load(walk), WALK_SECONDS)
 	_frames[key] = frames
 	return frames
 

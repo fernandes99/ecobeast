@@ -125,7 +125,10 @@ func play_walk() -> void:
 		super()
 		return
 	_sync_look()
-	_look.play_run()
+	if walk_speed < WalkRoute.WALK_SPEED:
+		_look.play_walk()
+	else:
+		_look.play_run()
 
 
 func face_toward(direction: Vector2) -> void:
