@@ -67,5 +67,6 @@ Tomadas no planejamento (corrigíveis; ao mudar uma, atualize aqui e nas specs a
 | [07-psychic-element](07-psychic-element.md)   | O Elemento Mente passa a se chamar Psíquico                                | concluída |
 | [08-clod-rarity](08-clod-rarity.md)           | O Clod vira Comum e o Ingot Raro                                           | concluída (aprovada pelo dono em 2026-12-05) |
 | [09-rarity-rates](09-rarity-rates.md)         | A escala de nascimento e captura por raridade, nos 10 que mudaram de raridade | concluída (aprovada pelo dono em 2026-12-05) |
+| [10-starter-rarity-rates](10-starter-rarity-rates.md) | Os 9 iniciais entram na escala de Raro: nascem e se capturam como Raros | concluída |
 
 O schema completo está em [architecture.md](architecture.md).
