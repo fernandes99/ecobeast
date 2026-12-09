@@ -39,7 +39,8 @@ const HINT_OUTLINE := 12
 const MARGIN := 24
 const DIALOGUE_DELAY := 0.9
 const MUSIC_FADE := 2.0
-const TURN_SIZE := Vector2(140.0, 68.0)
+const ROUND_BUTTON := 72.0
+const ROUND_GAP := 12.0
 const FLOATING_ALPHA := 0.8
 const FLOATING_RADIUS := 20
 const FLOATING_BORDER := 2
@@ -63,7 +64,8 @@ var _confirm: StarterConfirmPanel = ConfirmScene.instantiate()
 var _greeting := TamerGreetingPanel.new()
 var _hint := Label.new()
 var _skip := Button.new()
-var _turn := Button.new()
+var _turn := TamerEditorIcons.button(TamerEditorIcons.TURN, ROUND_BUTTON)
+var _dice := TamerEditorIcons.button(TamerEditorIcons.DICE, ROUND_BUTTON)
 var _sound := AudioStreamPlayer.new()
 var _step := Step.OPENING
 var _line := -1
@@ -99,19 +101,24 @@ func _ready() -> void:
 	_skip.pressed.connect(_end_opening)
 	_skip.hide()
 	add_child(_skip)
-	_turn.text = "Girar"
-	_paint_floating(_turn)
-	_turn.anchor_left = 1.0
-	_turn.anchor_right = 1.0
-	_turn.anchor_top = TamerCreatorPanel.TOP_RATIO
-	_turn.anchor_bottom = TamerCreatorPanel.TOP_RATIO
-	_turn.offset_left = -(MARGIN + TURN_SIZE.x)
-	_turn.offset_right = -MARGIN
-	_turn.offset_top = -(MARGIN + TURN_SIZE.y)
-	_turn.offset_bottom = -MARGIN
+	for index: int in 2:
+		var button: Button = [_dice, _turn][index]
+		button.tooltip_text = ["Sortear", "Girar"][index]
+		button.anchor_left = 1.0
+		button.anchor_right = 1.0
+		button.anchor_top = TamerCreatorPanel.TOP_RATIO
+		button.anchor_bottom = TamerCreatorPanel.TOP_RATIO
+		var right := MARGIN + index * (ROUND_BUTTON + ROUND_GAP)
+		button.offset_left = -(right + ROUND_BUTTON)
+		button.offset_right = -right
+		button.offset_top = -(MARGIN + ROUND_BUTTON)
+		button.offset_bottom = -MARGIN
+		button.hide()
+		add_child(button)
 	_turn.pressed.connect(_turn_tamer)
-	_turn.hide()
-	add_child(_turn)
+	_dice.pressed.connect(func() -> void:
+		if _creator != null:
+			_creator.randomize_look())
 	_greeting.anchor_left = 0.0
 	_greeting.anchor_right = 1.0
 	_greeting.anchor_top = 1.0
@@ -174,6 +181,8 @@ func focus_area() -> Rect2:
 func handle_back() -> bool:
 	if _confirm.visible:
 		_confirm.close()
+	elif _creator != null:
+		_creator.handle_back()
 	return true
 
 
@@ -225,7 +234,9 @@ func _open_creator() -> void:
 	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_creator, "offset_top", 0.0, PANEL_SLIDE_SECONDS)
 	tween.tween_property(_creator, "offset_bottom", -bottom, PANEL_SLIDE_SECONDS)
-	tween.chain().tween_callback(_turn.show)
+	tween.chain().tween_callback(func() -> void:
+		_turn.show()
+		_dice.show())
 	focus_changed.emit()
 
 
@@ -238,6 +249,7 @@ func _on_creator_done() -> void:
 	_creator.queue_free()
 	_creator = null
 	_turn.hide()
+	_dice.hide()
 	_island.zoom_to(STARTER_ZOOM, STARTER_ZOOM_SECONDS)
 	_show_starters()
 

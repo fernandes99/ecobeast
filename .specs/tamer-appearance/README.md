@@ -47,5 +47,6 @@ A técnica é a **boneca de papel** (paper doll): um corpo base só com roupa í
 | 3 | [03-appearance-screen](03-appearance-screen.md) | Jogo: a tela Aparência, na entrada e pelo avatar do Hub | concluída |
 | 4 | [04-starter-wardrobe](04-starter-wardrobe.md) | Arte: os 2 corpos e o primeiro guarda-roupa, e as folhas que faltam no visualizador (F1) | concluída |
 | 5 | [05-starter-look](05-starter-look.md) | Servidor: o Domador novo nasce vestido (Espetado, camiseta e boné vermelhos, calça preta e tênis) | concluída |
+| 6 | [06-blue-editor](06-blue-editor.md) | Jogo: a criação e a Aparência no padrão azul, com as abas em ícone, as peças em miniatura, o dado e o nome por último | concluída |
 
 O desenho compartilhado está no [architecture.md](architecture.md).
