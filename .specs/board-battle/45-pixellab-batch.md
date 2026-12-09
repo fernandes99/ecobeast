@@ -1,6 +1,6 @@
 # 45. As folhas da luta que chegam do PixelLab
 
-- **Status:** em andamento (o dono manda os zips aos poucos)
+- **Status:** concluída: todo Ecobeast do catálogo tem as folhas da luta desde 2026-12-08, conferidas pelo dono na luta
 - **Depende de:** [07](07-battle-sprites.md), [17](17-idle-facing.md), [41](41-battle-sprite-size.md), [42](42-ruvo-line-pixellab.md)
 
 ## Contexto
@@ -48,6 +48,18 @@ Em 2026-11-28, o dono começou a mandar os zips do PixelLab dos Ecobeasts que j�
 | Umbrantis | 2026-12-07 | 80 | 96 | 67 / 68 px | 54 / 56 px |
 | Solantis | 2026-12-07 | 80 | 96 | 70 / 72 px | 56 / 66 px |
 | Hopling | 2026-12-07 | 64 (a regra pede 48) | 84 | 60 / 60 px | 43 / 47 px |
+| Summitra | 2026-12-08 | 80 | 88 | 63 / 65 px | 54 / 58 px |
+| Mantrock | 2026-12-08 | 64 | 80 | 56 / 58 px | 47 / 63 px |
+| Kidzen | 2026-12-08 | 48 | 64 | 44 / 45 px | 35 / 36 px |
+| Bloomarch | 2026-12-08 | 80 | 92 | 64 / 64 px | 60 / 66 px |
+| Buzzwork | 2026-12-08 | 64 | 76 | 55 / 56 px | 38 / 44 px |
+| Bumbit | 2026-12-08 | 48 | 52 | 35 / 35 px | 34 / 34 px |
+| Galafly | 2026-12-08 | 80 | 100 | 72 / 72 px | 75 / 75 px |
+| Cheerwing | 2026-12-08 | 48 | 64 | 44 / 44 px | 44 / 44 px |
+| Budflit | 2026-12-08 | 48 | 56 | 40 / 40 px | 40 / 40 px |
+| Toxbloom | 2026-12-08 | 64 | 76 | 52 / 53 px | 52 / 56 px |
+| Nectoad | 2026-12-08 | 48 | 56 | 38 / 37 px | 35 / 37 px |
+| Dunestrike | 2026-12-08 | 80 | 112 | 68 / 66 px | 71 / 77 px |
 
 O idle do Tidebud é o walk dele, a pedido do dono ("a mesma animação de walk vai ser para o idle dele"): o `art-source/tidebud/battle.json` aponta as 5 vistas do idle para a animação `walk`, de 9 quadros. Ele flutua, então parado e andando têm o mesmo balanço.
 
@@ -61,13 +73,20 @@ O Hopling veio no canvas de 64, e a regra pede 48 para os 0,6 m dele. O dono dec
 
 Ficaram de fora o Dunestrike, que só tem o idle (o dono vai gerar o walk: "Esperar o walk"), e o personagem "Idle" de 48 px, um sapo que ainda não tem o walk.
 
+Em 2026-12-08, o dono avisou: "finalizei as animações de batalha de todos os ecos que tem no projeto ali no pixellab, pode trazer todos para o projeto?". Claude baixou os 12 que ainda não tinham folha de luta, de Summitra a Dunestrike na tabela, e todos passaram no `check_battle.py` com o canvas da regra. Com eles, todo Ecobeast do catálogo tem as folhas da luta.
+
+- **Budflit, Bumbit, Cheerwing e Galafly:** só têm a animação de voo, de 9 quadros, usada no idle e no walk pelo `battle.json`, como no Veilmoth e no Gatemoth.
+- **Kidzen:** o zip tem dois estados, o `Idle`, só com as imagens paradas, e o `small_young_mountain`, com o `idle_breathing` e o `Walking`. As folhas saem do segundo, sem `battle.json`, porque o `battle_sheets.py` lê as animações de qualquer estado.
+- **Dunestrike:** chegou com o walk que faltava.
+- **Nectoad:** a animação a mais, de agachar, fica de fora. O idle do Bloomarch não tem a vista north-west, que o tabuleiro não usa.
+
 O zip do Crag veio no canvas de 80, e a regra pede 64 para o 1,0 m dele, então ele fica quase do tamanho do Ingot (66 px). O dono decidiu usar assim mesmo ("Usar assim mesmo"), e o `check_battle.py` dele falha só no canvas, como exceção aceita.
 
 ## Critérios de aceite
 
 - [x] O `check_battle.py` passa em cada Ecobeast da tabela, menos no canvas do Crag (a exceção acima); o do Hopling passa pelo canvas aceito no `battle.json`.
 - [x] As folhas têm 5 linhas e 8 quadros por linha.
-- [ ] O dono vê cada um na luta (pela luta de teste do F1, para quem não aparece cedo).
+- [x] O dono vê cada um na luta (pela luta de teste do F1, para quem não aparece cedo); conferido em 2026-12-08.
 
 ## Verificação
 
