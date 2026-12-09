@@ -1,6 +1,6 @@
 # 02. O topo no visual da Home
 
-- **Status:** feita (falta o dono conferir no celular)
+- **Status:** feita (conferida pelo dono no celular)
 - **Depende de:** [01](01-floating-joystick.md), [explore-hud](../explore-hud/) (o topo de hoje), [hub-start/31](../hub-start/) (o `HubQuestCard`)
 
 ## Contexto
@@ -47,15 +47,15 @@ O topo de Explorar tem três placas escuras de larguras diferentes, o quadro de 
 
 ## Critérios de aceite
 
-- [ ] O topo fica igual à prévia: o botão de sair azul, o cartão do bioma e da hora e o minimapa de aro azul.
-- [ ] Andando entre dois biomas, o ícone e o nome trocam com a passagem.
-- [ ] Com uma missão aceita, o cartão mostra o título e a barra; tocar abre a tela de Missões; pronta, mostra "Pronta!".
-- [ ] Sem missão, o cartão não aparece.
-- [ ] Ao derrotar o Ecobeast de uma missão "Derrote" e voltar ao mapa, o cartão pula.
-- [ ] Tocar no minimapa abre o mapa grande.
-- [ ] Perto da borda do mapa, o escuro do não descoberto vai até o aro do minimapa, sem nenhum vão.
-- [ ] Os avisos ("Missão pronta", os erros) aparecem no cartão novo e somem.
-- [ ] Na ilha casa, o botão do Menu tem o mesmo visual.
+- [x] O topo fica igual à prévia: o botão de sair azul, o cartão do bioma e da hora e o minimapa de aro azul.
+- [x] Andando entre dois biomas, o ícone e o nome trocam com a passagem.
+- [x] Com uma missão aceita, o cartão mostra o título e a barra; tocar abre a tela de Missões; pronta, mostra "Pronta!".
+- [x] Sem missão, o cartão não aparece.
+- [x] Ao derrotar o Ecobeast de uma missão "Derrote" e voltar ao mapa, o cartão pula.
+- [x] Tocar no minimapa abre o mapa grande.
+- [x] Perto da borda do mapa, o escuro do não descoberto vai até o aro do minimapa, sem nenhum vão.
+- [x] Os avisos ("Missão pronta", os erros) aparecem no cartão novo e somem.
+- [x] Na ilha casa, o botão do Menu tem o mesmo visual.
 
 ## Desenho técnico
 

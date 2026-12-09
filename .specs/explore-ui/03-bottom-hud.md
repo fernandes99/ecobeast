@@ -1,6 +1,6 @@
 # 03. A parte de baixo e o Enfrentar
 
-- **Status:** feita (falta o dono conferir no celular)
+- **Status:** feita (conferida pelo dono no celular)
 - **Depende de:** [01](01-floating-joystick.md), [02](02-top-hud.md), [joystick-movement/02](../joystick-movement/02-action-button.md) (o botão de ação)
 
 ## Contexto
@@ -52,15 +52,15 @@ Embaixo, o dono quer só o líder da equipe com o "+N" (como na opção B), e o 
 
 ## Critérios de aceite
 
-- [ ] Embaixo, à esquerda, só o líder com o nível e o "+N"; tocar abre a tela Ecobeasts.
-- [ ] A Mochila redonda azul no canto de baixo à direita abre a Mochila.
-- [ ] Sem Ecobeast no hexágono, não há cartão nem balão, e não existe mais o Procurar.
-- [ ] Ao pisar num hexágono com um Ecobeast, o cartão sobe com o rosto e o nome dele, e o balão "?" aparece sobre o Domador, balançando de leve.
-- [ ] Tocar no cartão ou no balão abre a luta com esse Ecobeast; na volta, o cartão some (o Ecobeast saiu do mapa).
-- [ ] Parado na margem, com um Ecobeast na água ao lado, o cartão aparece e a luta é com ele.
-- [ ] Perto de um NPC num hexágono com Ecobeast, o "Falar" e o cartão aparecem juntos, e cada um faz a sua ação.
-- [ ] O botão de ação aparece e some com a animação, em Explorar e na sala.
-- [ ] O F e o Espaço funcionam no computador.
+- [x] Embaixo, à esquerda, só o líder com o nível e o "+N"; tocar abre a tela Ecobeasts.
+- [x] A Mochila redonda azul no canto de baixo à direita abre a Mochila.
+- [x] Sem Ecobeast no hexágono, não há cartão nem balão, e não existe mais o Procurar.
+- [x] Ao pisar num hexágono com um Ecobeast, o cartão sobe com o rosto e o nome dele, e o balão "?" aparece sobre o Domador, balançando de leve.
+- [x] Tocar no cartão ou no balão abre a luta com esse Ecobeast; na volta, o cartão some (o Ecobeast saiu do mapa).
+- [x] Parado na margem, com um Ecobeast na água ao lado, o cartão aparece e a luta é com ele.
+- [x] Perto de um NPC num hexágono com Ecobeast, o "Falar" e o cartão aparecem juntos, e cada um faz a sua ação.
+- [x] O botão de ação aparece e some com a animação, em Explorar e na sala.
+- [x] O F e o Espaço funcionam no computador.
 
 ## Desenho técnico
 

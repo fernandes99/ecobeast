@@ -1,6 +1,6 @@
 # 01. O joystick flutuante
 
-- **Status:** feita (falta o dono conferir no celular)
+- **Status:** feita (conferida pelo dono no celular)
 - **Depende de:** [joystick-movement](../joystick-movement/) (o `WalkJoystick`, o andar a cada quadro e o botão de ação)
 
 ## Contexto
@@ -50,15 +50,15 @@ O dono quer o andar "mais livre": o joystick nasce onde o primeiro toque cai, nu
 
 ## Critérios de aceite
 
-- [ ] Solto, o joystick aparece apagado no meio de baixo da tela.
-- [ ] Tocar em qualquer ponto da parte de baixo do mapa, inclusive perto dos cantos, faz a base nascer ali e o Domador andar para onde o dedo arrasta.
-- [ ] Arrastar o dedo para longe faz a base seguir, sem travar o andar.
-- [ ] Soltar faz a base voltar, apagada, ao lugar de descanso.
-- [ ] Tocar no topo do mapa não faz nascer o joystick.
-- [ ] Pinça com dois dedos quase juntos na parte de baixo muda o zoom; com um dedo andando há mais tempo, o segundo não muda o zoom.
-- [ ] Os botões de baixo (a equipe, a Mochila, o botão de ação) continuam funcionando, sem virar joystick.
-- [ ] Na sala de um prédio, o joystick nasce do mesmo jeito.
-- [ ] O teclado (as setas e o WASD) continua andando.
+- [x] Solto, o joystick aparece apagado no meio de baixo da tela.
+- [x] Tocar em qualquer ponto da parte de baixo do mapa, inclusive perto dos cantos, faz a base nascer ali e o Domador andar para onde o dedo arrasta.
+- [x] Arrastar o dedo para longe faz a base seguir, sem travar o andar.
+- [x] Soltar faz a base voltar, apagada, ao lugar de descanso.
+- [x] Tocar no topo do mapa não faz nascer o joystick.
+- [x] Pinça com dois dedos quase juntos na parte de baixo muda o zoom; com um dedo andando há mais tempo, o segundo não muda o zoom.
+- [x] Os botões de baixo (a equipe, a Mochila, o botão de ação) continuam funcionando, sem virar joystick.
+- [x] Na sala de um prédio, o joystick nasce do mesmo jeito.
+- [x] O teclado (as setas e o WASD) continua andando.
 
 ## Desenho técnico
 

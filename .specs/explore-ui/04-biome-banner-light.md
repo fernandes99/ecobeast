@@ -1,6 +1,6 @@
 # 04. O aviso do bioma e a luz do Domador
 
-- **Status:** feita (falta o dono conferir no celular)
+- **Status:** feita (conferida pelo dono no celular)
 - **Depende de:** [02](02-top-hud.md), [explore-hud/04](../explore-hud/04-top-info.md) (o bioma e a hora do topo), [day-night](../day-night/) (a luz da noite)
 
 ## Contexto
@@ -31,11 +31,11 @@ Da opção B, o dono quis o aviso grande do bioma: "ao trocar de bioma vai apare
 
 ## Critérios de aceite
 
-- [ ] Ao abrir um mapa, o aviso do bioma de partida aparece e some sozinho.
-- [ ] Andando do Boreal para a Planície, o aviso "PLANÍCIE" aparece, com a hora e o clima.
-- [ ] Indo e voltando várias vezes na beira entre dois biomas, o aviso não pisca a cada passo.
-- [ ] O joystick funciona com o aviso à vista.
-- [ ] À noite, o círculo de luz em volta do Domador fica visivelmente maior.
+- [x] Ao abrir um mapa, o aviso do bioma de partida aparece e some sozinho.
+- [x] Andando do Boreal para a Planície, o aviso "PLANÍCIE" aparece, com a hora e o clima.
+- [x] Indo e voltando várias vezes na beira entre dois biomas, o aviso não pisca a cada passo.
+- [x] O joystick funciona com o aviso à vista.
+- [x] À noite, o círculo de luz em volta do Domador fica visivelmente maior.
 
 ## Desenho técnico
 
