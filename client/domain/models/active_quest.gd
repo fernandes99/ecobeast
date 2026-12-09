@@ -83,3 +83,16 @@ func claimed_day() -> String:
 	var bias := Time.get_time_zone_from_system().get("bias", 0) as int
 	var date := Time.get_date_dict_from_unix_time(unix + bias * 60)
 	return "%02d/%02d" % [date["day"], date["month"]]
+
+
+## As da ilha aberta primeiro, cada grupo na ordem da lista.
+static func ordered(quests: Array[ActiveQuest], island_id: int) -> Array[ActiveQuest]:
+	var here: Array[ActiveQuest] = []
+	var others: Array[ActiveQuest] = []
+	for quest in quests:
+		if quest.island_id == island_id:
+			here.append(quest)
+		else:
+			others.append(quest)
+	here.append_array(others)
+	return here

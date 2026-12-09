@@ -94,15 +94,26 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -192.0
-offset_bottom = 192.0
+offset_left = -162.0
+offset_top = 17.0
+offset_bottom = 179.0
 grow_horizontal = 0
 script = ExtResource("10_minimap")
+
+[node name="Joystick" type="Control" parent="SafeArea"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("16_joystick")
 
 [node name="Column" type="VBoxContainer" parent="SafeArea"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
+
+[node name="TopSpace" type="Control" parent="SafeArea/Column"]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+mouse_filter = 2
 
 [node name="TopRow" type="HBoxContainer" parent="SafeArea/Column"]
 unique_name_in_owner = true
@@ -119,16 +130,16 @@ disabled = true
 icon_alignment = 1
 expand_icon = true
 
-[node name="Plates" type="VBoxContainer" parent="SafeArea/Column/TopRow"]
+[node name="Plates" type="PanelContainer" parent="SafeArea/Column/TopRow"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 script = ExtResource("15_plates")
 
 [node name="MinimapSpace" type="Control" parent="SafeArea/Column/TopRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(204, 0)
+custom_minimum_size = Vector2(172, 0)
 layout_mode = 2
-size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="Space" type="Control" parent="SafeArea/Column"]
@@ -153,47 +164,22 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="LeftColumn" type="VBoxContainer" parent="SafeArea/Column/BottomBar"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 8
-mouse_filter = 2
-theme_override_constants/separation = 14
-
-[node name="Party" type="HBoxContainer" parent="SafeArea/Column/BottomBar/LeftColumn"]
+[node name="Party" type="PanelContainer" parent="SafeArea/Column/BottomBar"]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
+size_flags_vertical = 8
 script = ExtResource("13_party")
 
-[node name="Actions" type="HBoxContainer" parent="SafeArea/Column/BottomBar/LeftColumn"]
+[node name="ChallengeSlot" type="Control" parent="SafeArea/Column/BottomBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 92)
 layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 14
-
-[node name="EncounterButton" type="Button" parent="SafeArea/Column/BottomBar/LeftColumn/Actions"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(128, 128)
-layout_mode = 2
-size_flags_vertical = 8
-disabled = true
-text = "Procurar"
-icon_alignment = 1
-vertical_icon_alignment = 0
-expand_icon = true
-
-[node name="BagButton" type="Button" parent="SafeArea/Column/BottomBar/LeftColumn/Actions"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(72, 72)
-layout_mode = 2
-size_flags_vertical = 8
-disabled = true
-icon_alignment = 1
-expand_icon = true
 
 [node name="RightColumn" type="VBoxContainer" parent="SafeArea/Column/BottomBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(176, 176)
+custom_minimum_size = Vector2(112, 0)
 layout_mode = 2
 size_flags_vertical = 8
 mouse_filter = 2
@@ -201,17 +187,16 @@ theme_override_constants/separation = 14
 
 [node name="ActionSlot" type="Control" parent="SafeArea/Column/BottomBar/RightColumn"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(104, 104)
+custom_minimum_size = Vector2(112, 112)
 layout_mode = 2
-size_flags_horizontal = 0
 mouse_filter = 2
-[node name="Joystick" type="Control" parent="SafeArea/Column/BottomBar/RightColumn"]
+
+[node name="BagButton" type="Button" parent="SafeArea/Column/BottomBar/RightColumn"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(176, 176)
+custom_minimum_size = Vector2(84, 84)
 layout_mode = 2
 size_flags_horizontal = 8
-size_flags_vertical = 10
-script = ExtResource("16_joystick")
+disabled = true
 
 [node name="BottomSpace" type="Control" parent="SafeArea/Column"]
 custom_minimum_size = Vector2(0, 8)

@@ -27,6 +27,8 @@ const COUNT_FONT := 17
 const COUNT_RIGHT := 282.0
 const COUNT_BASELINE := 71.0
 const READY := "Pronta!"
+const BUMP_SCALE := 1.04
+const BUMP_SECONDS := 0.25
 
 var _title := Label.new()
 var _count := Label.new()
@@ -84,6 +86,14 @@ func set_quest(quest: ActiveQuest) -> void:
 	_count.reset_size()
 	_at_baseline(_count, COUNT_RIGHT - _count.size.x, COUNT_BASELINE)
 	_bar.size = Vector2(_count.position.x - BAR_GAP - TEXT_X, BAR_HEIGHT)
+
+
+## Um pulo curto, quando a missão avança (explore-ui/02 RF-07).
+func bump() -> void:
+	pivot_offset = size / 2.0
+	var tween := create_tween().set_trans(Tween.TRANS_SINE)
+	tween.tween_property(self, "scale", Vector2.ONE * BUMP_SCALE, BUMP_SECONDS / 2.0).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "scale", Vector2.ONE, BUMP_SECONDS / 2.0).set_ease(Tween.EASE_IN)
 
 
 static func _at_baseline(label: Label, x: float, baseline: float) -> void:

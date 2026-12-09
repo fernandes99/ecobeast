@@ -268,8 +268,10 @@ func _build_controls() -> void:
 	right.add_child(_action_slot)
 	_action_slot.add_child(_action_button)
 	_action_button.pressed.connect(_act)
-	right.add_child(_joystick)
 	_greeting.get_parent().add_child(_controls)
+	var safe_area := _greeting.get_parent().get_parent()
+	safe_area.add_child(_joystick)
+	safe_area.move_child(_joystick, 0)
 	_apply_movement_mode()
 
 
@@ -278,6 +280,7 @@ func _apply_movement_mode() -> void:
 		return
 	_joystick_mode = ViewSettings.uses_joystick()
 	_controls.visible = _joystick_mode and _view.visible
+	_joystick.visible = _controls.visible
 	if not _joystick_mode:
 		_stop_steering()
 		_set_action_target(null, -1)
@@ -290,6 +293,7 @@ func _can_act() -> bool:
 
 func _steer_process(delta: float) -> void:
 	_controls.visible = _view.visible and not _conversing and not _greeting.visible and not _leaving
+	_joystick.visible = _controls.visible
 	if not _can_act():
 		_stop_steering()
 		_set_action_target(null, -1)
@@ -374,13 +378,13 @@ func _set_action_target(npc: NpcSprite, object: int) -> void:
 	_action_npc = npc
 	_action_object = object
 	var kind := &"npc" if npc != null else (&"use" if object >= 0 else &"")
-	_action_button.visible = kind != &""
+	WalkJoystick.pop(_action_button, kind != &"")
 	if kind != &"" and _action_button.text != ACTION_TEXTS[kind]:
 		_action_button.text = ACTION_TEXTS[kind]
 
 
 func _act() -> void:
-	if not _action_button.visible or not _can_act():
+	if not WalkJoystick.is_popped(_action_button) or not _can_act():
 		return
 	var npc := _action_npc
 	var object := _action_object

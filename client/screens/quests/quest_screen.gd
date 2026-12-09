@@ -206,7 +206,7 @@ func _refresh() -> void:
 	for child: Node in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
-	var quests := Session.completed_quests if _show_done else QuestTracker.ordered(Session.quests, _island_id)
+	var quests := Session.completed_quests if _show_done else ActiveQuest.ordered(Session.quests, _island_id)
 	var island := -2
 	for quest: ActiveQuest in quests:
 		if not _show_done and quest.island_id != island:

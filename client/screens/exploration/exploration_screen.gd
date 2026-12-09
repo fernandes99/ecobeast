@@ -15,23 +15,26 @@ const ACTION_TINT_ALPHA := 0.45
 const MAP_MARKER_ACTIONS: Array[String] = ["refuge", "shop", "travel"]
 const MENU_ICON := "res://ui/icons/person.svg"
 const BACK_ICON := "res://ui/icons/back.svg"
-const BAG_ICON := "res://ui/icons/bag.svg"
-const SEARCH_ICON := "res://ui/icons/explore.svg"
-## Os botões redondos de jogo dos cantos (explore-hud/02).
-const ROUND_OUTLINE := 8
-const SEARCH_LIP := 8
-const SMALL_LIP := 6
-const SEARCH_FONT := 22
+const BAG_ICON := preload("res://assets/ui/hud_icons/tab_bag.png")
+const BAG_SIDE := 84.0
+const BAG_ICON_SIDE := 56.0
+## A cabeça do Domador, onde fica o bico do balão "?", na altura do quadro do sprite.
+const BUBBLE_HEAD := 0.72
+const NO_TARGET := Vector2i(-1000000, -1000000)
+const BANNER_GAP := 18.0
 const QUEST_READY_TEXT := "Missão pronta: %s. Fale com %s."
 ## De quanto em quanto tempo o quadro relê as missões "Fique" e "Explore" da ilha (explore-hud/03).
 const QUEST_POLL_SECONDS := 30.0
+const QUEST_SLIDE := 12.0
+const QUEST_SLIDE_SECONDS := 0.2
+const BACK_SIDE := 72.0
+const BACK_ICON_SIDE := 30.0
 const LIVE_QUEST_TYPES: Array[StringName] = [&"stay_minutes", &"explore_percent"]
 ## Na criação, o Domador fica no meio da parte de cima, acima do painel.
 const CREATOR_CENTER := 0.24
 ## Na casa, o campo e a vila em volta do início já vêm descobertos (liora-intro/04). A revisar.
 const HOME_KNOWN_RADIUS := 30
 const EXPLORE_MUSIC_FADE_IN := 1.0
-const NOTHING_HERE_TEXT := "Nada por aqui."
 const NO_PATH_TEXT := "Não dá para chegar lá."
 const ARENA_LOCKED_TEXT := "Essa Arena ainda está trancada."
 const QUEST_REACHED_TEXT := "Você chegou em %s."
@@ -39,7 +42,7 @@ const QUEST_REACHED_TEXT := "Você chegou em %s."
 const TOUCH_REACH := 8.0
 const HIT_ALPHA := 0.5
 const ALMOST_LEVEL_UP_TEXT := "A equipe está a 1 XP do próximo nível."
-const SPAWNED_TEXT := "%s apareceu aqui. Toque em Procurar."
+const SPAWNED_TEXT := "%s apareceu aqui."
 ## Pixels da arte por segundo ao subir ou descer de altura.
 const RISE_SPEED := 160.0
 ## O plano é o da linha um pouco abaixo dos pés, para a linha da frente não cobri-los.
@@ -62,7 +65,7 @@ const DISCOVERY_SYNC_INTERVAL := 5.0
 const CREATURE_RADIUS := 16
 ## A luz em volta do Domador à noite, em pixels da arte (day-night/03). A revisar.
 const TAMER_LIGHT_LIFT := 10.0
-const TAMER_LIGHT_RADIUS := 36.0
+const TAMER_LIGHT_RADIUS := 56.0
 const TAMER_LIGHT_COLOR := Color("ffe8c0")
 const PERF_MARGIN := 16.0
 const PERF_TOP_RATIO := 0.22
@@ -159,7 +162,10 @@ var _weather := WeatherLayer.new()
 var _creature_noise := CreatureNoise.new()
 ## O ouvido do barulho dos Ecobeasts fica no Domador (creature-sounds/04).
 var _ear := AudioListener2D.new()
-var _quest_tracker := QuestTracker.new()
+var _quest_card := HubQuestCard.new()
+## A missão do cartão, para saber quando ele pula (explore-ui/02 RF-07): id, progresso e pronta.
+var _shown_quest := Vector3i(-1, -1, -1)
+var _quest_slide: Tween = null
 var _quest_timer := Timer.new()
 ## As missões prontas avisadas com a tela escondida, para a volta.
 var _ready_quests: Array[ActiveQuest] = []
@@ -177,7 +183,14 @@ var _fought := false
 @onready var _message: MapToast = %Message
 @onready var _bottom_bar: Control = %BottomBar
 @onready var _party: PartyStrip = %Party
-@onready var _encounter_button: Button = %EncounterButton
+@onready var _challenge_slot: Control = %ChallengeSlot
+var _challenge_card := ExploreChallengeCard.new()
+var _challenge_bubble := ChallengeBubble.new()
+## O hexágono do Ecobeast que o cartão Enfrentar mostra (explore-ui/03).
+var _challenge_coord := NO_TARGET
+var _biome_banner := BiomeBanner.new()
+## O último bioma do aviso grande (explore-ui/04); vazio volta a avisar.
+var _announced_biome := ""
 @onready var _bag_button: Button = %BagButton
 @onready var _joystick: WalkJoystick = %Joystick
 @onready var _action_slot: Control = %ActionSlot
@@ -213,13 +226,18 @@ func _ready() -> void:
 	_apply_movement_mode()
 	_action_slot.add_child(_action_button)
 	_action_button.pressed.connect(_act)
-	_encounter_button.pressed.connect(_search)
+	_challenge_slot.add_child(_challenge_card)
+	_challenge_card.pressed.connect(_fight_wild)
+	add_child(_challenge_bubble)
+	move_child(_challenge_bubble, ($SafeArea as Control).get_index())
+	_challenge_bubble.pressed.connect(_fight_wild)
+	add_child(_biome_banner)
+	move_child(_biome_banner, ($SafeArea as Control).get_index())
 	_bag_button.pressed.connect(Router.push.bind(&"bag"))
 	_style_hud()
 	_party.tapped.connect(_open_team)
 	_greeting.visibility_changed.connect(_refresh_bottom_bar)
 	if _at_home():
-		_back_button.icon = load(MENU_ICON) as Texture2D
 		_back_button.pressed.connect(_open_menu)
 	else:
 		_back_button.pressed.connect(_leave)
@@ -334,6 +352,7 @@ func _begin() -> void:
 		_show_message(result.error, &"DangerLabel", true)
 		return
 	_map = result.data
+	_announced_biome = ""
 	_map.set_prop_lines(GameData.prop_blocks_by_key())
 	_player_coord = _map.start
 	_player_point = HexMapView.flat_center(_player_coord)
@@ -371,7 +390,6 @@ func _begin() -> void:
 	_marker.show()
 	_message.hide_now()
 	_update_music()
-	_encounter_button.disabled = false
 	_bag_button.disabled = false
 	if OS.is_debug_build():
 		_debug_panel.fill_species()
@@ -390,6 +408,9 @@ func _input(event: InputEvent) -> void:
 	if _perf != null:
 		_count_fingers(event)
 	var area := _zoom_area()
+	if _hand_to_pinch(event, area):
+		get_viewport().set_input_as_handled()
+		return
 	if _pinch.feed(event, area):
 		get_viewport().set_input_as_handled()
 		return
@@ -397,6 +418,19 @@ func _input(event: InputEvent) -> void:
 	if step != 0:
 		get_viewport().set_input_as_handled()
 		_settle_zoom((_zoom_target if _zoom_tween != null else _map_view.zoom_level) + step)
+
+
+## Um segundo dedo logo depois do primeiro solta o joystick, e os dois viram pinça
+## (explore-ui/01 RF-07).
+func _hand_to_pinch(event: InputEvent, area: Rect2) -> bool:
+	var touch := event as InputEventScreenTouch
+	if touch == null or not touch.pressed or not _joystick.just_grabbed() or touch.index == _joystick.touch_index():
+		return false
+	if not area.has_point(touch.position):
+		return false
+	_pinch.adopt(_joystick.touch_index(), _joystick.touch_position())
+	_halt_steering()
+	return _pinch.feed(event, area, true)
 
 
 ## O mapa acima do painel de botões, quando o toque nele valeria; senão, nenhuma.
@@ -616,7 +650,7 @@ func _enter_hex(coord: Vector2i) -> MapTamer:
 
 func _apply_movement_mode() -> void:
 	_joystick_mode = ViewSettings.uses_joystick()
-	_joystick.visible = _joystick_mode
+	_joystick.visible = _joystick_mode and _bottom_bar.visible
 	_action_slot.visible = _joystick_mode
 	if not _joystick_mode:
 		_stop_steering()
@@ -624,6 +658,10 @@ func _apply_movement_mode() -> void:
 
 
 func _process(delta: float) -> void:
+	_joystick.visible = _joystick_mode and _bottom_bar.visible
+	_refresh_challenge()
+	_place_bubble()
+	_announce_biome()
 	_creature_noise.update(_noise_sources(), _can_hear_creatures(), delta)
 	_hostiles.update(delta, _map, _player_coord, _player_point, _can_act(), _has_team())
 	if not _joystick_mode or _map == null:
@@ -751,14 +789,14 @@ func _set_action_target(npc: NpcSprite, prop: int) -> void:
 	elif prop >= 0:
 		var piece := _map.props[prop]
 		kind = &"enter" if piece.interior_id > 0 or piece.action_type_id > 0 else &"look"
-	_action_button.visible = kind != &""
+	WalkJoystick.pop(_action_button, kind != &"")
 	_action_button.disabled = not _controls_enabled
 	if kind != &"" and _action_button.text != ACTION_TEXTS[kind]:
 		_action_button.text = ACTION_TEXTS[kind]
 
 
 func _act() -> void:
-	if not _action_button.visible or _action_button.disabled or not _can_act() or _walking:
+	if not WalkJoystick.is_popped(_action_button) or _action_button.disabled or not _can_act() or _walking:
 		return
 	var npc := _action_npc
 	var prop := _action_prop
@@ -842,15 +880,14 @@ func _clear_route() -> void:
 	_route.clear()
 
 
-func _search() -> void:
-	if _walking or _challenger != null or not _has_team():
-		return
+## O Ecobeast enfrentável: o do hexágono do Domador ou, como a água bloqueia (bridges/04),
+## o de um hexágono de água vizinho, o mais perto do pé; sem nenhum, `NO_TARGET`.
+func _wild_target() -> Vector2i:
+	if _map == null:
+		return NO_TARGET
 	if _map.has_creature(_player_coord):
-		_open_battle({"coord": _player_coord}, &"wild")
-		return
-	# A água bloqueia (bridges/04): o Ecobeast de um hexágono de água vizinho também
-	# se enfrenta, o mais perto do pé.
-	var nearest := Vector2i.ZERO
+		return _player_coord
+	var nearest := NO_TARGET
 	var best := INF
 	for next: Vector2i in _map.neighbors(_player_coord):
 		if not _map.is_blocked_hex(next) or not _map.has_creature(next):
@@ -859,10 +896,60 @@ func _search() -> void:
 		if gap < best:
 			best = gap
 			nearest = next
-	if best < INF:
-		_open_battle({"coord": nearest}, &"wild")
-	else:
-		_show_message(NOTHING_HERE_TEXT, &"SecondaryLabel")
+	return nearest
+
+
+func _fight_wild() -> void:
+	if _walking or _challenger != null or not _has_team() or not _controls_enabled:
+		return
+	if _challenge_coord == NO_TARGET or not _challenge_card.is_shown():
+		return
+	_open_battle({"coord": _challenge_coord}, &"wild")
+
+
+## O cartão Enfrentar e o balão "?" aparecem com um Ecobeast enfrentável e o mapa livre
+## (explore-ui/03 RF-07 e RF-08).
+func _refresh_challenge() -> void:
+	var target := NO_TARGET
+	if _can_act() and _controls_enabled and not _walking and _has_team() and _bottom_bar.visible:
+		target = _wild_target()
+	_challenge_coord = target
+	if target == NO_TARGET:
+		_challenge_card.vanish()
+		_challenge_bubble.vanish()
+		return
+	var creature := _creature_at(target)
+	if creature != null:
+		_challenge_card.set_species(creature.species_id)
+	_challenge_card.appear()
+	_challenge_bubble.appear()
+
+
+func _creature_at(coord: Vector2i) -> MapCreature:
+	for creature: MapCreature in _map.creatures.values():
+		if creature.coord == coord:
+			return creature
+	return null
+
+
+## O aviso grande do bioma, ao mudar de bioma e ao chegar no mapa (explore-ui/04).
+func _announce_biome() -> void:
+	var biome := _plates.biome()
+	if biome == _announced_biome or biome.is_empty() or _loading or _story_busy() or _greeting.visible or not is_visible_in_tree():
+		return
+	_announced_biome = biome
+	var below := _quest_card if _quest_card.visible else (_top_row as Control)
+	_biome_banner.position = Vector2(0.0, below.get_global_rect().end.y + BANNER_GAP)
+	_biome_banner.size = Vector2(size.x, BiomeBanner.HEIGHT)
+	_biome_banner.show_biome(biome, _plates.biome_title(), _plates.biome_icon(), _plates.time_line())
+
+
+## O bico do balão na cabeça do Domador, na tela.
+func _place_bubble() -> void:
+	if not _challenge_bubble.visible:
+		return
+	var head := _marker.position - Vector2(0.0, Vector2(_marker.cell_size()).y * _marker.scale.y * BUBBLE_HEAD)
+	_challenge_bubble.point_at(_map_area.get_global_transform_with_canvas() * (_map_view.position + head * _map_view.pixel_scale()))
 
 
 ## Depois da luta, ganhando, perdendo ou correndo, o Ecobeast já saiu do mapa, e o
@@ -1409,7 +1496,6 @@ func _set_controls_enabled(enabled: bool) -> void:
 	_controls_enabled = enabled
 	if not enabled:
 		_halt_steering()
-	_encounter_button.disabled = not enabled
 	_bag_button.disabled = not enabled
 	_back_button.disabled = not enabled
 
@@ -1939,10 +2025,9 @@ func _has_team() -> bool:
 	return Session.player != null and Session.player.has_starter()
 
 
-## Sem equipe (liora-intro/03): sem Procurar e sem o Menu; voltam quando o inicial chega.
+## Sem equipe (liora-intro/03): sem o líder, o Enfrentar e o Menu; voltam quando o inicial chega.
 func _refresh_team_controls() -> void:
 	var team := _has_team()
-	_encounter_button.visible = team
 	_party.visible = team
 	var creatures: Array[CreatureInstance] = []
 	if Session.player != null:
@@ -1958,7 +2043,7 @@ func _refresh_bottom_bar() -> void:
 
 
 func _open_team() -> void:
-	if _encounter_button.disabled or _loading or _in_talk() or _story_busy():
+	if not _controls_enabled or _loading or _in_talk() or _story_busy():
 		return
 	Router.push(&"team")
 
@@ -1967,9 +2052,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if _joystick_mode and WalkJoystick.is_action_key(key) and _action_button.is_visible_in_tree():
+	if _joystick_mode and WalkJoystick.is_action_key(key) and WalkJoystick.is_popped(_action_button):
 		get_viewport().set_input_as_handled()
 		_act()
+		return
+	if (key.physical_keycode == KEY_F or WalkJoystick.is_action_key(key)) and _challenge_card.is_shown():
+		get_viewport().set_input_as_handled()
+		_fight_wild()
 		return
 	if key.keycode == KEY_F7 and _perf != null:
 		get_viewport().set_input_as_handled()
@@ -1988,22 +2077,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _build_quests() -> void:
 	var column := _top_row.get_parent()
-	column.add_child(_quest_tracker)
-	column.move_child(_quest_tracker, _top_row.get_index() + 1)
-	_quest_tracker.pressed.connect(_open_quest_list)
+	_quest_card.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_quest_card.visible = false
+	column.add_child(_quest_card)
+	column.move_child(_quest_card, _top_row.get_index() + 1)
+	_quest_card.pressed.connect(_open_quest_list)
 	_quest_timer.wait_time = QUEST_POLL_SECONDS
 	_quest_timer.timeout.connect(_poll_quests)
 	add_child(_quest_timer)
 	Session.quests_changed.connect(_refresh_quests)
 	Session.quest_ready.connect(_on_quest_ready)
-	resized.connect(_fit_quest_tracker)
-	_fit_quest_tracker.call_deferred()
 	_refresh_quests()
-
-
-func _fit_quest_tracker() -> void:
-	var minimap_room := _minimap_space.custom_minimum_size.x + _top_row.get_theme_constant(&"separation")
-	_quest_tracker.set_room(QuestTracker.width_for(_top_row.size.x, minimap_room))
 
 
 ## O mapa grande ou o portão abertos travam o mapa.
@@ -2016,12 +2100,41 @@ func _current_island() -> int:
 
 
 func _refresh_quests() -> void:
-	_quest_tracker.set_quests(Session.quests, _current_island())
-	_quest_tracker.visible = _map != null and _quest_tracker.has_quests() and not _story_busy()
+	_show_quest_card()
 	if _map != null and not _ground_items.is_empty():
 		_check_ground_item(_player_coord)
 	for sprite: NpcSprite in _npc_sprites:
 		sprite.show_quest_offer(Session.has_quest_offer(sprite.npc.npc_id))
+
+
+## A primeira missão, as da ilha aberta primeiro, no cartão da Home (explore-ui/02).
+func _show_quest_card() -> void:
+	var quests := ActiveQuest.ordered(Session.quests, _current_island())
+	var wanted := _map != null and not quests.is_empty() and not _story_busy()
+	if not wanted:
+		_quest_card.visible = false
+		_shown_quest = Vector3i(-1, -1, -1)
+		return
+	var quest := quests[0]
+	_quest_card.set_quest(quest)
+	var key := Vector3i(quest.id, quest.progress, int(quest.done))
+	var arriving := not _quest_card.visible
+	_quest_card.visible = true
+	if arriving:
+		_slide_in(_quest_card)
+	elif key.x == _shown_quest.x and key != _shown_quest:
+		_quest_card.bump()
+	_shown_quest = key
+
+
+## O cartão entra deslizando 12 px da esquerda e aparecendo (explore-ui/02 RF-07).
+func _slide_in(card: Control) -> void:
+	if _quest_slide != null:
+		_quest_slide.kill()
+	card.modulate.a = 0.0
+	_quest_slide = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_quest_slide.tween_property(card, "modulate:a", 1.0, QUEST_SLIDE_SECONDS)
+	_quest_slide.tween_method(func(offset: float) -> void: card.position.x = offset, -QUEST_SLIDE, 0.0, QUEST_SLIDE_SECONDS)
 
 
 func _open_quest_list() -> void:
@@ -2058,17 +2171,9 @@ func _show_ready_quests() -> void:
 
 
 func _style_hud() -> void:
-	var raised := UiPalette.SURFACE_RAISED
-	_round_button(_back_button, raised, BACK_ICON, SMALL_LIP)
-	_round_button(_bag_button, raised, BAG_ICON, SMALL_LIP)
-	_round_button(_encounter_button, UiPalette.ACTION_COLORS[&"explore"][0], SEARCH_ICON, SEARCH_LIP)
-	_encounter_button.add_theme_font_size_override(&"font_size", SEARCH_FONT)
-
-
-func _round_button(button: Button, fill: Color, icon_path: String, lip: int) -> void:
-	var side := roundi(button.custom_minimum_size.x)
-	GameButtonStyle.apply(button, fill, side / 2, ROUND_OUTLINE, lip, side / 8)
-	button.icon = load(icon_path) as Texture2D
+	var back_icon := load(MENU_ICON if _at_home() else BACK_ICON) as Texture2D
+	HubActionButton.dress(_back_button, back_icon, BACK_SIDE, Vector2.ONE * BACK_ICON_SIDE, UiPalette.HUD_ICE)
+	HubActionButton.dress(_bag_button, BAG_ICON, BAG_SIDE, Vector2.ONE * BAG_ICON_SIDE)
 
 
 ## Na casa sem nome e sem cena para dar o nome, a criação abre sozinha.
@@ -2101,7 +2206,11 @@ func story_began() -> void:
 	_message.hide_now()
 	_back_button.hide()
 	_bottom_bar.hide()
-	_quest_tracker.hide()
+	_challenge_card.hide_now()
+	_challenge_bubble.hide_now()
+	_biome_banner.hide_now()
+	_quest_card.hide()
+	_shown_quest = Vector3i(-1, -1, -1)
 	_minimap.hide()
 	# A câmera da cena mostra o mapa inteiro; a névoa volta, como estava, quando ela termina.
 	_fog.visible = false

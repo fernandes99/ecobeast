@@ -18,12 +18,12 @@ var _blocking := false
 
 
 ## Devolve `true` quando o evento é parte de uma pinça. A pinça só começa com os dois
-## dedos dentro de `area`.
-func feed(event: InputEvent, area: Rect2) -> bool:
+## dedos dentro de `area`. Com `force`, o dedo conta mesmo no lugar de outro controle.
+func feed(event: InputEvent, area: Rect2, force := false) -> bool:
 	var touch := event as InputEventScreenTouch
 	if touch != null:
 		if touch.pressed:
-			if excluded.is_valid() and excluded.call(touch.position):
+			if not force and excluded.is_valid() and excluded.call(touch.position):
 				return false
 			_touches[touch.index] = touch.position
 			if _touches.size() == 2 and not _pinching and _all_inside(area):
@@ -66,6 +66,12 @@ func wheel(event: InputEvent, area: Rect2) -> int:
 ## antes do toque de verdade, então soltar os dedos não vira toque.
 func blocks_tap() -> bool:
 	return _blocking
+
+
+## Passa a contar um dedo que já estava na tela, como o que o joystick soltou para a
+## pinça (explore-ui/01 RF-07).
+func adopt(index: int, position: Vector2) -> void:
+	_touches[index] = position
 
 
 func cancel() -> void:

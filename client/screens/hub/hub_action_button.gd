@@ -11,7 +11,7 @@ const ICON := Vector2(77.0, 70.0)
 const PRESSED_SCALE := 0.94
 const DISABLED_TINT := Color(0.55, 0.55, 0.55)
 
-var _art := Control.new()
+var _art: Control = null
 
 
 static func make(title: String, icon_path: String) -> HubActionButton:
@@ -21,32 +21,44 @@ static func make(title: String, icon_path: String) -> HubActionButton:
 
 
 func _build(title: String, icon_path: String) -> void:
-	text = ""
 	tooltip_text = title
-	focus_mode = FOCUS_NONE
-	mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	custom_minimum_size = Vector2(DISC, DISC)
 	size_flags_horizontal = SIZE_SHRINK_CENTER
+	_art = dress(self, load(icon_path) as Texture2D, DISC, ICON)
+
+
+## Veste um botão como o disco da Home (o aro azul, o miolo quase preto e o ícone), de
+## `side` px, que encolhe ao apertar; devolve o nó do desenho.
+static func dress(button: Button, icon_texture: Texture2D, side: float, icon_size: Vector2, tint := Color.WHITE) -> Control:
+	button.text = ""
+	button.icon = null
+	button.focus_mode = FOCUS_NONE
+	button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	button.custom_minimum_size = Vector2(side, side)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"focus", &"disabled"]:
-		add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	_art.mouse_filter = MOUSE_FILTER_IGNORE
-	_art.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_art.pivot_offset = Vector2(DISC, DISC) / 2.0
-	add_child(_art)
-	_art.add_child(HudShape.disc(Rect2(0, 0, DISC, DISC), UiPalette.HUD_BLUE_DISC, EDGE, UiPalette.HUD_NAVY_DEEP))
-	var inner := DISC - INNER_INSET * 2.0
-	_art.add_child(HudShape.disc(Rect2(INNER_INSET, INNER_INSET, inner, inner), UiPalette.HUD_NAVY_DEEP))
+		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	var art := Control.new()
+	art.mouse_filter = MOUSE_FILTER_IGNORE
+	art.size = Vector2(side, side)
+	art.pivot_offset = art.size / 2.0
+	button.add_child(art)
+	art.add_child(HudShape.disc(Rect2(0, 0, side, side), UiPalette.HUD_BLUE_DISC, EDGE, UiPalette.HUD_NAVY_DEEP))
+	var inset := side * INNER_INSET / DISC
+	var inner := side - inset * 2.0
+	art.add_child(HudShape.disc(Rect2(inset, inset, inner, inner), UiPalette.HUD_NAVY_DEEP))
 	var icon := TextureRect.new()
-	icon.texture = load(icon_path) as Texture2D
+	icon.name = "Icon"
+	icon.texture = icon_texture
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	icon.mouse_filter = MOUSE_FILTER_IGNORE
-	icon.position = (Vector2(DISC, DISC) - ICON) / 2.0
-	icon.size = ICON
-	_art.add_child(icon)
-	button_down.connect(func() -> void: _art.scale = Vector2.ONE * PRESSED_SCALE)
-	button_up.connect(func() -> void: _art.scale = Vector2.ONE)
+	icon.modulate = tint
+	icon.position = ((Vector2(side, side) - icon_size) / 2.0).round()
+	icon.size = icon_size
+	art.add_child(icon)
+	button.button_down.connect(func() -> void: art.scale = Vector2.ONE * PRESSED_SCALE)
+	button.button_up.connect(func() -> void: art.scale = Vector2.ONE)
+	return art
 
 
 func _notification(what: int) -> void:
@@ -60,4 +72,5 @@ func set_disabled_look(off: bool) -> void:
 
 
 func _paint_disabled() -> void:
-	_art.modulate = DISABLED_TINT if disabled else Color.WHITE
+	if _art != null:
+		_art.modulate = DISABLED_TINT if disabled else Color.WHITE
