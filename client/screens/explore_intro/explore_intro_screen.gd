@@ -210,6 +210,7 @@ func _show(index: int) -> void:
 	_sprites.clear()
 	_map = showcase.map
 	_map.set_prop_lines(GameData.prop_blocks_by_key())
+	_map_view.chunk_columns = HexMapView.EXPLORE_CHUNK_COLUMNS
 	_map_view.set_map(_map)
 	_map_view.set_props(_map.props)
 	_map_view.show_pixel_art()

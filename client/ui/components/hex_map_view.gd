@@ -30,6 +30,9 @@ const FACE_COLORS: Array[Color] = [Color.WHITE, Color(0.76, 0.76, 0.76)]
 ## Quantas linhas além da borda da tela já ficam montadas: com a altura e as
 ## árvores, uma linha aparece bem antes de a posição dela chegar à tela.
 const ROW_MARGIN := 4
+## Explorar em pedaços de colunas: uma linha da largura da ilha nunca sai da tela, e o Godot
+## desenharia a linha inteira (performance/03).
+const EXPLORE_CHUNK_COLUMNS := 16
 const ART_SCALE := 2.0
 ## Pixels da tela lógica por pixel da arte, só inteiros para não borrar (camera-zoom/01).
 const MIN_ZOOM := 1
@@ -235,7 +238,7 @@ func _process(_delta: float) -> void:
 		_set_map_time(fmod(Time.get_ticks_msec() / 1000.0, TIME_ROLLOVER))
 	if _unbuilt_rows.is_empty():
 		return
-	var height := get_viewport_rect().size.y
+	var height := _screen_size().y
 	var first_row := floori(-position.y / scale.y / STEP_Y) - ROW_MARGIN
 	var last_row := ceili((height - position.y) / scale.y / STEP_Y) + ROW_MARGIN
 	for key: Vector2i in _unbuilt_rows.keys():
@@ -537,6 +540,13 @@ func replace_props(coords: Dictionary[Vector2i, bool], props: Array[MapProp]) ->
 			_prop_slugs[prop.prop_type_id] = PropArt.slug_of(prop.prop_type_id)
 
 
+## Esconde as faixas de decoração, para a placa de desempenho medir o peso delas (performance/02).
+func set_decorations_visible(on: bool) -> void:
+	for band: Dictionary in _bands:
+		for view: HexRowView in band.values():
+			view.visible = on
+
+
 func _bands_of(key: Vector2i) -> Array[HexRowView]:
 	var views: Array[HexRowView] = []
 	for band: Dictionary in _bands:
@@ -744,11 +754,17 @@ static func grid_coord(point: Vector2) -> Vector2i:
 ## Um eixo de cada vez: a tela lógica tem tamanho inteiro, então a escala da
 ## janela nunca é exatamente igual nos dois, e a diferença se acumula no mapa.
 func _update_scale() -> void:
-	_window_scale = Vector2(get_window().size) / get_viewport_rect().size
+	_window_scale = Vector2(get_window().size) / _screen_size()
 	if _whole_map_area.has_area():
 		_fit_whole_map()
 		return
 	scale = Vector2.ONE * fixed_scale if fixed_scale > 0.0 else art_scale()
+
+
+## A tela lógica da janela, e não a da tela onde o mapa está: no teste da resolução da arte,
+## ele fica num SubViewport menor (performance/04).
+func _screen_size() -> Vector2:
+	return get_window().get_visible_rect().size
 
 
 func _fit_whole_map() -> void:

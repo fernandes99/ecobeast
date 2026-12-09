@@ -64,6 +64,9 @@ const CREATURE_RADIUS := 16
 const TAMER_LIGHT_LIFT := 10.0
 const TAMER_LIGHT_RADIUS := 36.0
 const TAMER_LIGHT_COLOR := Color("ffe8c0")
+const PERF_MARGIN := 16.0
+const PERF_TOP_RATIO := 0.22
+const PERF_NIGHT_HOUR := 0.0
 
 var _island_id: int = 0
 var _map: ExplorationMap = null
@@ -148,6 +151,10 @@ var _followers: Array[NpcSprite] = []
 var _trail: Array[Vector2i] = []
 var _teleporting := false
 var _debug_panel := ExplorationDebugPanel.new()
+## A placa de desempenho e o teste da resolução da arte, só na build de depuração (performance/02 e 04).
+var _perf: PerfOverlay = null
+var _art := ArtResolution.new()
+var _touches: Dictionary[int, bool] = {}
 var _weather := WeatherLayer.new()
 var _creature_noise := CreatureNoise.new()
 ## O ouvido do barulho dos Ecobeasts fica no Domador (creature-sounds/04).
@@ -221,6 +228,8 @@ func _ready() -> void:
 	add_child(_sync_timer)
 	_build_debug_panel()
 	_build_weather()
+	if OS.is_debug_build():
+		_build_perf()
 	_build_creature_noise()
 	_build_quests()
 	_greeting.tapped.connect(_on_greeting_tapped)
@@ -307,6 +316,8 @@ func _update_music(fade_in: float = 0.0) -> void:
 
 
 func _exit_tree() -> void:
+	if _perf != null:
+		HexMapView.animated = true
 	if _story_test:
 		Story.end_test()
 	Music.fade_out()
@@ -326,6 +337,7 @@ func _begin() -> void:
 	_map.set_prop_lines(GameData.prop_blocks_by_key())
 	_player_coord = _map.start
 	_player_point = HexMapView.flat_center(_player_coord)
+	_map_view.chunk_columns = HexMapView.EXPLORE_CHUNK_COLUMNS
 	_map_view.set_map(_map)
 	_map_view.set_props(_map.props)
 	_prop_lights = _map_view.prop_lights(_map.props)
@@ -375,6 +387,8 @@ func _begin() -> void:
 func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
+	if _perf != null:
+		_count_fingers(event)
 	var area := _zoom_area()
 	if _pinch.feed(event, area):
 		get_viewport().set_input_as_handled()
@@ -1464,6 +1478,68 @@ func _build_debug_panel() -> void:
 	_debug_panel.hostile_spawn_toggled.connect(func(on: bool) -> void: _hostile_spawn = on)
 
 
+# A placa de desempenho (performance/02) e o teste da resolução da arte (performance/04).
+
+
+func _build_perf() -> void:
+	add_child(_art)
+	_perf = PerfOverlay.new()
+	_perf.hide()
+	add_child(_perf)
+	_perf.layer_toggled.connect(_on_perf_layer)
+	_perf.art_changed.connect(_set_art)
+
+
+func _toggle_perf() -> void:
+	_perf.visible = not _perf.visible
+	_perf.position = Vector2(PERF_MARGIN, size.y * PERF_TOP_RATIO)
+
+
+## Três dedos na tela ao mesmo tempo abrem e fecham a placa: o celular não tem o F7.
+func _count_fingers(event: InputEvent) -> void:
+	var touch := event as InputEventScreenTouch
+	if touch == null:
+		return
+	if not touch.pressed:
+		_touches.erase(touch.index)
+		return
+	_touches[touch.index] = true
+	if _touches.size() == 3:
+		_toggle_perf()
+
+
+func _on_perf_layer(layer: StringName, on: bool) -> void:
+	match layer:
+		&"fog":
+			_fog.visible = on and not _showing_whole_map
+		&"light":
+			_day_light.set_process(on)
+			_day_light.visible = on
+		&"night":
+			_day_light.fixed_hour = PERF_NIGHT_HOUR if on else -1.0
+		&"weather":
+			_weather.set_process(on)
+			_weather.visible = on
+			_weather.flash.visible = on
+		&"decorations":
+			_map_view.set_decorations_visible(on)
+		&"animations":
+			HexMapView.animated = on
+		&"minimap":
+			_minimap.visible = on
+
+
+func _set_art(texels: int) -> void:
+	if texels == 0:
+		_art.disable()
+	else:
+		_art.enable(_map_area, _building_names, texels)
+	_perf.extra_viewport = _art.viewport_rid()
+	if _ear.is_inside_tree():
+		_ear.make_current()
+	_fit_view()
+
+
 func _toggle_debug_menu() -> void:
 	_debug_panel.visible = not _debug_panel.visible
 	_debug_panel.refresh_toggles()
@@ -1515,7 +1591,7 @@ func _open_battle(params: Dictionary, opponent: StringName) -> bool:
 func _cover_battle(params: Dictionary, opponent: StringName) -> bool:
 	if not params.get("league", false) and not await LeagueGuard.confirm(self):
 		return false
-	return await BattleIntro.cover(_marker.get_global_transform_with_canvas().origin, opponent)
+	return await BattleIntro.cover(_map_area.get_global_transform_with_canvas() * (_map_view.position + _marker.position * _map_view.pixel_scale()), opponent)
 
 
 ## O hostil encostou (hostile-creatures/03): o Domador para, os outros voltam para casa
@@ -1727,6 +1803,7 @@ func _sync_view_layers() -> void:
 	_weather.set_view(_map_view.position, _map_view.pixel_scale().x)
 	_weather.set_player(_player_art_point())
 	_fog.set_view(_map_view.position, _map_view.pixel_scale().x)
+	_art.sync(_map_view.position, _map_view.pixel_scale().x, float(get_window().size.y) / get_window().get_visible_rect().size.y)
 	_refresh_lights()
 
 
@@ -1893,6 +1970,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _joystick_mode and WalkJoystick.is_action_key(key) and _action_button.is_visible_in_tree():
 		get_viewport().set_input_as_handled()
 		_act()
+		return
+	if key.keycode == KEY_F7 and _perf != null:
+		get_viewport().set_input_as_handled()
+		_toggle_perf()
 		return
 	if key.keycode != KEY_F4 or not OS.is_debug_build():
 		return

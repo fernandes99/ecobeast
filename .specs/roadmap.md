@@ -126,6 +126,8 @@ O que vem depois do MVP de estrutura (entrada, escolha do inicial e Hub). Cada l
 | 110 | `ranked-rewards` | As recompensas do competitivo (moedas, XP de Domador) e, se preciso, o limite ou o escudo das defesas perdidas | competitive | planejada |
 | 111 | `live-pvp` | A luta em tempo real entre dois jogadores | competitive | planejada |
 | 112 | [`release-flow`](release-flow/) | Versões do app: a `main` como produção (Render, banco de produção e o APK), cada versão nova numa branch `release/X.Y.Z` testada no PC contra um segundo projeto Supabase de dev, o conteúdo dos editores indo para a produção como migration gerada por script, as tags `vX.Y.Z` e o passo a passo de lançamento e de correção urgente | — | planejada (desenho fechado com o dono em 2026-12-06) |
+| 113 | [`performance`](performance/) | O mapa de Explorar e o de Liora mais leves no celular sem perder a arte: 30 s de espera para o mapa, a placa de desempenho da build de depuração (três dedos ou F7), as linhas em pedaços de 16 colunas e o teste do mapa desenhado na resolução da arte; o modo Compatibility fica por último | — | em andamento (fases 1 a 4 feitas; falta o dono medir no celular) |
+| 114 | `daily-maps` | Os mapas sorteados do dia: o servidor deixa 3 mapas prontos e troca os 3 a cada 24 h, apagando os anteriores; o jogador continua de onde parou no último mapa ou explora outro dos 3 (no máximo 3 por dia), e, com a troca, o mapa em que ele estava deixa de existir e ele parte para os novos. A dúvida do dono a fechar: a troca é a cada 24 h ou num horário fixo ("depois das 12h") | performance | planejada (pedida pelo dono em 2026-12-09) |
 
 ## Pós-lançamento (do GDD)
 

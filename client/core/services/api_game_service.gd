@@ -19,6 +19,8 @@ const TEAM_STORE_PATH := "/v1/me/team/store"
 const TEAM_RELEASE_PATH := "/v1/me/team/release"
 const EXPLORATION_PATH := "/v1/me/exploration"
 const EXPLORE_INTRO_PATH := "/v1/explore-intro"
+## O servidor gera o mapa nessas duas rotas, e no Render isso passa dos 10 s do Api (performance/01).
+const MAP_TIMEOUT_SECONDS := 30.0
 const BOARD_BATTLE_PATH := "/v1/me/board-battle"
 const BOARD_WILD_PATH := "/v1/me/board-battle/wild"
 const BOARD_TAMER_PATH := "/v1/me/board-battle/tamer"
@@ -154,7 +156,7 @@ func start_exploration(island_id: int = 0) -> Result:
 	var payload: Variant = null
 	if not body.is_empty():
 		payload = body
-	var response: ApiResponse = await Api.request(HTTPClient.METHOD_POST, EXPLORATION_PATH, payload, true)
+	var response: ApiResponse = await Api.request(HTTPClient.METHOD_POST, EXPLORATION_PATH, payload, true, MAP_TIMEOUT_SECONDS)
 	if not response.ok:
 		return Result.failure(response.error)
 	var map: Variant = response.data.get("map") if response.data is Dictionary else null
@@ -170,7 +172,7 @@ func start_exploration(island_id: int = 0) -> Result:
 
 
 func load_explore_intro() -> Result:
-	var response: ApiResponse = await Api.request(HTTPClient.METHOD_GET, EXPLORE_INTRO_PATH, null, true)
+	var response: ApiResponse = await Api.request(HTTPClient.METHOD_GET, EXPLORE_INTRO_PATH, null, true, MAP_TIMEOUT_SECONDS)
 	if not response.ok:
 		return Result.failure(response.error)
 	if not response.data is Dictionary:
