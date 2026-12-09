@@ -3,7 +3,10 @@ extends Control
 const OFFLINE_MESSAGE := "Não foi possível conectar ao servidor. Confira sua internet e tente de novo."
 const OLD_SAVE_FILES: Array[String] = ["user://save.json", "user://save.tmp.json", "user://save.corrupted.json"]
 
+const CONNECTING_TEXT := "Conectando ao servidor…"
+
 var _catalog_loaded := false
+var _splash := SplashView.new()
 var _content_viewer: ContentViewer = null
 var _map_editor: MapEditor = null
 var _wardrobe_editor: WardrobeEditor = null
@@ -14,6 +17,8 @@ func _ready() -> void:
 	TouchScroll.watch(get_tree())
 	%Background.texture = _background_gradient()
 	Router.set_host(%ScreenHost)
+	add_child(_splash)
+	move_child(_splash, %ScreenHost.get_index() + 1)
 	%RetryButton.pressed.connect(_boot)
 	Session.logged_in.connect(_load_player)
 	Api.session_lost.connect(_open_login)
@@ -108,9 +113,8 @@ func _toggle_wardrobe_editor() -> void:
 func _boot() -> void:
 	_hide_load_error()
 	if not _catalog_loaded:
-		%LoadingLabel.visible = true
+		_splash.show_step(CONNECTING_TEXT, 0.15)
 		var status: int = await GameData.load_catalog()
-		%LoadingLabel.visible = false
 		if status == GameData.LOAD_INVALID:
 			_show_data_errors(GameData.errors)
 			return
@@ -124,6 +128,7 @@ func _boot() -> void:
 		_catalog_loaded = true
 		WorldClock.sync()
 		WorldWeather.sync()
+		_splash.show_step(CONNECTING_TEXT, 0.45)
 
 	if Session.has_auth_session():
 		_load_player()
@@ -132,13 +137,16 @@ func _boot() -> void:
 
 
 func _load_player() -> void:
+	_splash.show_step("Carregando seu Domador…", 0.6)
 	var result: Result = await Session.load_player()
 	if result.ok:
+		_splash.show_step("Preparando a ilha…", 0.8)
 		result = await Session.load_home()
 	if result.ok:
 		result = await Home.start()
 	if result.ok:
 		_hide_load_error()
+		_splash.finish()
 	elif Session.has_auth_session():
 		_show_load_error(result.error)
 	# Sem sessão, o Api.session_lost já levou à tela de login.
@@ -147,9 +155,11 @@ func _load_player() -> void:
 func _open_login() -> void:
 	_hide_load_error()
 	Router.go_to(&"login")
+	_splash.finish()
 
 
 func _show_load_error(message: String) -> void:
+	_splash.hide_now()
 	%LoadErrorMessage.text = message
 	%LoadErrorView.visible = true
 	%ScreenHost.visible = false
@@ -161,6 +171,7 @@ func _hide_load_error() -> void:
 
 
 func _show_data_errors(errors: Array[String]) -> void:
+	_splash.hide_now()
 	for error: String in errors:
 		push_error(error)
 	%ErrorList.text = "\n".join(errors)

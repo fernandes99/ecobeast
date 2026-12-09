@@ -121,6 +121,9 @@ const HUD_BLUE_BRIGHT := Color("#1B7AFF")
 const HUD_ICE := Color("#E2EEFF")
 const HUD_GEAR := Color("#599EFF")
 const HUD_COIN_FILL := Color("#000A12E6")
+## A barra da splash (.specs/visual-theme/05-splash.md), medida na prova do dono.
+const SPLASH_RING: Array[Color] = [Color("#4E89B5"), Color("#34597F")]
+const SPLASH_FILL: Array[Color] = [Color("#14E6F3"), Color("#08BAFF"), Color("#0093FE")]
 ## A tela Ecobeasts na HUD azul (.specs/hub-start/20-ecobeasts-screen.md).
 const HUD_SHOWCASE := Color("#0B3A78")
 const HUD_TRACK := Color("#000A1A")

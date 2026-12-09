@@ -14,6 +14,9 @@ config/name="Ecobeast"
 run/main_scene="res://screens/main/main.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "Mobile")
+boot_splash/bg_color=Color(0, 0.0588235, 0.141176, 1)
+boot_splash/stretch_mode=4
+boot_splash/image="res://assets/backgrounds/splash.png"
 config/icon="res://icon.svg"
 
 [autoload]

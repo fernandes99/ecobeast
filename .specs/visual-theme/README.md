@@ -97,3 +97,4 @@ Os ids das ações estão em [02-hub-layout](02-hub-layout.md). As artes das aç
 | [02-hub-layout](02-hub-layout.md)   | Hub no layout do protótipo: topo, equipe em linha, cards de ação e barra com ícones | concluída |
 | [03-starter-select-art](03-starter-select-art.md) | Escolha do inicial no layout do protótipo, com as peças por Elemento | concluída |
 | [04-figtree](04-figtree.md) | A Figtree no lugar da Nunito no jogo inteiro, nos mesmos três pesos | concluída |
+| [05-splash](05-splash.md) | A splash da abertura: a cena do dono com o logo, no boot splash e com a barra do carregamento | em conferência |
