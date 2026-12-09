@@ -7,6 +7,7 @@ export interface EvolutionRule {
   trigger: string;
   minLevel: number | null;
   timeOfDay?: string | null;
+  minBond?: number | null;
 }
 
 export interface SpeciesTraitRow {
@@ -16,10 +17,11 @@ export interface SpeciesTraitRow {
 }
 
 /**
- * A espécie em que ele pode evoluir, ou nulo. Valem o gatilho de nível e o de
- * horário (na parte do dia `dayPart`), e só para quem subiu de nível; com mais
- * de uma regra, vale a de menor id. Quem cancelou recebe a oferta de novo no
- * próximo nível, porque nada guarda a recusa.
+ * A espécie em que ele pode evoluir, ou nulo. Valem o gatilho de nível, o de
+ * horário (na parte do dia `dayPart`) e o de Vínculo (com o `bond` de depois da
+ * luta), e só para quem subiu de nível; com mais de uma regra, vale a de menor
+ * id. Quem cancelou recebe a oferta de novo no próximo nível, porque nada
+ * guarda a recusa.
  */
 export function evolutionOffer(
   speciesId: number,
@@ -27,6 +29,7 @@ export function evolutionOffer(
   levelAfter: number,
   rules: EvolutionRule[],
   dayPart: DayPart,
+  bond: number | null = null,
 ): number | null {
   if (levelAfter <= levelBefore) return null;
   const rule = rules
@@ -40,6 +43,14 @@ export function evolutionOffer(
     }
     if (row.trigger === 'time_of_day') {
       return row.timeOfDay === dayPart && (row.minLevel ?? 1) <= levelAfter;
+    }
+    if (row.trigger === 'bond') {
+      return (
+        bond !== null &&
+        row.minBond != null &&
+        row.minBond <= bond &&
+        (row.minLevel ?? 1) <= levelAfter
+      );
     }
     return false;
   }

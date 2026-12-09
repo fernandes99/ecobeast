@@ -5,8 +5,10 @@ import { totalXpForLevel } from './xp-curve.js';
 
 const MAX_GENE = 31;
 const MAX_SKILLS = 3;
-const START_BOND = 70;
 const MAX_GENE_ROLLS = 200;
+export const BOND_ROLL_MIN = 40;
+export const BOND_ROLL_MAX = 120;
+export const STARTER_BOND = 120;
 export const HIDDEN_TRAIT_CHANCE = 1 / 20;
 
 export interface LearnsetEntry {
@@ -26,6 +28,8 @@ export interface CreateCreatureParams {
   xpMultiplier: number;
   /** A soma mínima dos Genes (hub-start/21); sem ela, 0. */
   minGenesTotal?: number;
+  /** O Vínculo já decidido (o inicial); sem ele, sorteado (bond/01). */
+  bond?: number;
 }
 
 export interface NewCreature {
@@ -50,7 +54,7 @@ export interface NewCreature {
  * nos testes, de uma sequência fixa. A ordem dos sorteios é: Genes (na ordem de
  * STAT_SLUGS, de novo enquanto a soma ficar abaixo de `minGenesTotal`),
  * Temperamento, chance do Traço oculto (só se a espécie tem um), Traço normal
- * (só sem o oculto) e gênero.
+ * (só sem o oculto), gênero e Vínculo (só sem o `bond` pronto).
  */
 export function createCreature(
   params: CreateCreatureParams,
@@ -70,6 +74,9 @@ export function createCreature(
   const temperament = temperaments[pickInt(temperaments.length, random)]!;
   const traitId = pickTrait(traitIds, params.hiddenTraitId ?? null, random);
   const gender = pickGender(species.genderRatio, random);
+  const bond =
+    params.bond ??
+    BOND_ROLL_MIN + pickInt(BOND_ROLL_MAX - BOND_ROLL_MIN + 1, random);
   const stats = calculateStats(
     species.baseStats,
     genes,
@@ -90,7 +97,7 @@ export function createCreature(
     currentXp: totalXpForLevel(params.xpMultiplier, level),
     stats,
     currentHp: stats.hp,
-    bond: START_BOND,
+    bond,
     isPrismatic: false,
   };
 }

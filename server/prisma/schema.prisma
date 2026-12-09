@@ -1063,6 +1063,8 @@ model Item {
   xpBoost        Float?  @map("xp_boost")
   /// O divisor do HP máximo curado no fim da vez de quem segura (held-items/01). CHECK > 0 (migration held_items)
   endTurnHeal    Int?    @map("end_turn_heal")
+  /// Os pontos somados a cada ganho de Vínculo de quem segura (bond/01). CHECK > 0 (migration bond)
+  bondBoost      Int?    @map("bond_boost")
   /// CHECK ≥ 1 (migration items)
   healAmount     Int?    @map("heal_amount")
   curesStatus    Boolean @default(false) @map("cures_status")

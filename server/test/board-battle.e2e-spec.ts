@@ -359,8 +359,12 @@ describe('Rotas da luta no tabuleiro (e2e)', () => {
     expect(body.captured_to).toBe('party');
     const team = await prisma.creatureInstance.findMany({
       where: { playerId: user.id },
+      orderBy: { partySlot: 'asc' },
     });
     expect(team).toHaveLength(2);
+    // bond/01: o capturado nasce com o Vínculo sorteado de 40 a 120.
+    expect(team[1]!.bond).toBeGreaterThanOrEqual(40);
+    expect(team[1]!.bond).toBeLessThanOrEqual(120);
   });
 
   it('com a equipe cheia, o capturado vai para o Santuário, e a Semente é gasta', async () => {

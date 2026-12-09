@@ -16,6 +16,8 @@ var capture_boost: float = 0.0
 var xp_boost: float = 0.0
 ## O divisor do HP máximo curado no fim da vez de quem segura; 0 sem o efeito (held-items/01).
 var end_turn_heal: int = 0
+## Os pontos somados a cada ganho de Vínculo de quem segura; 0 sem o efeito (bond/01).
+var bond_boost: int = 0
 var heal_amount: int = 0
 var cures_status: bool = false
 ## 0: a Loja vende sempre; senão, só com tantas insígnias (arenas-league/03).
@@ -35,7 +37,7 @@ func can_feed() -> bool:
 
 
 func can_hold() -> bool:
-	return xp_boost > 0.0 or end_turn_heal > 0
+	return xp_boost > 0.0 or end_turn_heal > 0 or bond_boost > 0
 
 
 func for_sale() -> bool:
@@ -62,6 +64,8 @@ static func from_row(row: Dictionary) -> Item:
 		item.xp_boost = row["xp_boost"]
 	if row.get("end_turn_heal") != null:
 		item.end_turn_heal = row["end_turn_heal"]
+	if row.get("bond_boost") != null:
+		item.bond_boost = row["bond_boost"]
 	if row["heal_amount"] != null:
 		item.heal_amount = row["heal_amount"]
 	item.cures_status = row["cures_status"]

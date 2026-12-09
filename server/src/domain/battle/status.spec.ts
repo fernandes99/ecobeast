@@ -103,6 +103,7 @@ describe('dano de status', () => {
       position: 0,
     });
     expect(turn.state.player.team[0]!.statusSlug).toBeNull();
+    expect(turn.state.player.team[0]!.fainted).toBe(true);
   });
 
   it('sem status, não faz nada', () => {

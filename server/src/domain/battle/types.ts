@@ -45,6 +45,8 @@ export interface Combatant {
   berryItemId?: number;
   /** O item equipado (held-items/01). */
   heldItemId?: number;
+  /** Chegou a 0 de HP em algum momento desta luta, mesmo se voltou (bond/01). */
+  fainted?: boolean;
 }
 
 export interface BattleSkillEffect {

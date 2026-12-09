@@ -175,7 +175,7 @@ Separe em duas camadas: a **Espécie** (dados fixos, uma linha do catálogo por 
 | heldItem | Item | Item equipado: 1 por Ecobeast, equipado fora da luta, age sozinho ([held-items](.specs/held-items/README.md)) |
 | gender | enum |  |
 | isPrismatic | bool | Versão rara de cor |
-| bond | int (0–255) | Amizade; pode gatilhar evolução |
+| bond | int (0–255) | O Vínculo com o Domador: o inicial começa com 120 e o capturado com um sorteio de 40 a 120; sobe +3 por vitória em que lutou, +1 por vitória em que estava no time sem lutar e +2 por nível, e cai 5 quando desmaia (sem o bônus da vitória daquela luta); pode gatilhar evolução ([bond](.specs/bond/README.md)) |
 | originalTamer, caughtAt, caughtZone | string/data | Para trocas e histórico |
 
 Stats calculados em batalha (não salvos): HP, Atk, Def, SpAtk, SpDef, Spd + modificadores temporários de -6 a +6, Precisão e Evasão.
@@ -328,7 +328,7 @@ Cada espécie tem uma lista de `EvolutionRule { CreatureSpecies target; Evolutio
 | --- | --- | --- |
 | Nível | Ruvo → Ruvak no nível 16 | MVP |
 | Item | Nilu + Pedra da Maré → Nilgar | Pós-lançamento |
-| Vínculo | Bond ≥ 220 ao subir de nível | Pós-lançamento |
+| Vínculo | Vínculo ≥ 220 ao subir de nível (o Hushling; o Snekit também pede o nível 32) | [bond](.specs/bond/README.md) |
 | Horário | Nível 20 à noite → forma Sombra | Pós-lançamento |
 | Zona | Subir de nível na Caverna Gélida → forma Gelo | Pós-lançamento |
 | Troca | Evolui ao ser trocado com outro jogador | Com trocas |
@@ -386,7 +386,7 @@ Status voláteis (somem ao sair de campo): Confuso (33% de se atingir, 2–5 tur
 | Captura | Semente de Vínculo, Semente Reforçada, Semente Suprema, Semente Noturna |
 | Frutas (lançadas no selvagem) | Amora Silvestre (× 1,1 na captura), Pitanga Doce (× 1,2) |
 | Cura | Tônico Leve (20 HP), Tônico Forte (60), Tônico Total, Bálsamo Puro |
-| Equipáveis (segurados, 1 por Ecobeast) | Fita do Aprendiz (+5% de XP), Seiva Restauradora (1/16 do HP no fim de cada vez na luta); ideias: Amuleto Ígneo (+20% Fogo), Cinto da Resistência |
+| Equipáveis (segurados, 1 por Ecobeast) | Fita do Aprendiz (+5% de XP), Seiva Restauradora (1/16 do HP no fim de cada vez na luta), Pingente do Afeto (+1 em cada ganho de Vínculo); ideias: Amuleto Ígneo (+20% Fogo), Cinto da Resistência |
 | Evolução | Pedra da Maré, Pedra Solar, Cristal Lunar |
 | Treino | Doce Raro (+1 nível), Vitaminas (+Treino), Manual de Técnica |
 

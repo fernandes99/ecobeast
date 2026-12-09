@@ -38,7 +38,8 @@ Com dois participantes, cada um recebe metade, e as vitórias dobram.
 
 ## Evolução
 
-- **Oferta:** quando `level_after > level_before`, a espécie tem uma linha de `evolutions` com o gatilho `level` e `level_after ≥ min_level`. Se houver mais de uma linha, vale a de menor `id`. Quem cancelou numa luta recebe a oferta de novo no próximo nível, porque a regra só olha o nível. Não existe uma recusa gravada.
+- **Oferta:** quando `level_after > level_before`, a espécie tem uma linha de `evolutions` com o gatilho `level` e `level_after ≥ min_level`. Se houver mais de uma linha, vale a de menor `id`. Também valem o gatilho `time_of_day`, na parte do dia certa ([prayling-line](../prayling-line/README.md)), e o `bond`, com o Vínculo de depois da luta ≥ `min_bond` e, se a linha tiver `min_level`, o nível também ([bond](../bond/README.md)). Quem cancelou numa luta recebe a oferta de novo no próximo nível, porque a regra só olha o nível. Não existe uma recusa gravada.
+- **O Vínculo** muda no fim de toda luta do jogador, na mesma transação do HP e do XP: +3 por vitória em que lutou, +1 por vitória em que estava no time de pé sem lutar, +2 por nível subido, cada ganho com o `bond_boost` do item equipado somado, e −5 para quem desmaiou (que perde o bônus da vitória). A luta de teste, o modo deus do F3 e o competitivo não mudam o Vínculo ([bond/01](../bond/01-bond-rules.md)).
 - **Com oferta,** as Técnicas da luta só são calculadas depois da escolha. Por isso, nesse caso, `learned_skill_ids` e `pending_skill_ids` vêm vazios no fim da luta.
 - **Evoluir:**
   - O `species_id` muda para a espécie nova. O apelido, o nível, o XP, os Genes, o Treino, o Temperamento, o Vínculo, o status e as Técnicas continuam.

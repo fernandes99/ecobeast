@@ -225,6 +225,7 @@ export function clearVolatile(creature: Combatant): void {
 export function faintIfDown(context: TurnContext, spot: Spot): void {
   const creature = combatantAt(context.state, spot);
   if (creature.currentHp > 0) return;
+  creature.fainted = true;
   creature.statusSlug = null;
   creature.sleepTurns = 0;
   clearVolatile(creature);

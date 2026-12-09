@@ -2,7 +2,7 @@
 
 O Vínculo entre o Domador e cada Ecobeast (`creature_instances.bond`, de 0 a 255) passa a mudar com o jogo: sobe com as vitórias e os níveis e cai quando o Ecobeast desmaia. A evolução por Vínculo passa a valer, o que destrava o Hushling e o Snekit, e a categoria Equipáveis ganha um item que acelera o Vínculo.
 
-- **Status:** desenhada; fases escritas, nenhuma começada
+- **Status:** em andamento (fase 01 concluída; na 02, falta o ícone do Pingente)
 
 ## Contexto
 
@@ -55,7 +55,8 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | Conta como vitória só o resultado `victory`. A captura (`captured`) e a fuga (`fled`) não dão o bônus da vitória, mas o desmaio nelas tira os 5 | Segue o XP, que também só vem na vitória |
 | "Lutou" é ter enfrentado algum inimigo (estar no `foughtBy` de algum deles); "na equipe sem lutar" é estar no time da luta sem ter lutado nem desmaiado | É a mesma marca que divide o XP |
 | O desmaio tira 5 uma vez por luta, mesmo se ele cair mais de uma vez. O +2 por nível vale mesmo para quem desmaiou | O nível veio do XP que ele ganhou antes de cair |
-| Nada muda na luta de teste (`noRewards`), no modo deus do F3 (`godMode`) nem no time do outro Domador no competitivo | São lutas sem recompensa, ou Ecobeasts de outro jogador |
+| Nada muda na luta de teste (`noRewards`), no modo deus do F3 (`godMode`) nem no competitivo, dos dois lados | São lutas sem recompensa, ou Ecobeasts de outro jogador; a luta competitiva já não grava HP nem XP do time do jogador |
+| O +1 de quem estava no time sem lutar só vale para quem terminou de pé: quem já entrou desmaiado e não lutou não ganha nada | Ele não participou da luta |
 | O sorteio do capturado é uniforme, de 40 a 120 com as duas pontas, no servidor | Pedido do dono, com o servidor como autoridade |
 | O Pingente do Afeto é o item 21, `affection_pendant`, na coluna nova `items.bond_boost` (os pontos somados em cada ganho) | O padrão do `xp_boost` e do `end_turn_heal`: um item novo com esse efeito é só uma linha no painel |
 | O ícone do Pingente vem do PixelLab, com o custo passado ao dono antes | Como os ícones da Fita e da Seiva |
@@ -72,5 +73,5 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 | Fase | Entrega | Status |
 | --- | --- | --- |
-| [01-bond-rules](01-bond-rules.md) | O servidor: o ganho e a perda no fim da luta, o começo sorteado e o do inicial, a evolução por Vínculo e o Pingente do Afeto | não começada |
-| [02-bond-screen](02-bond-screen.md) | O jogo: a linha "Vínculo" no detalhe, o Pingente como equipável e o ícone dele | não começada |
+| [01-bond-rules](01-bond-rules.md) | O servidor: o ganho e a perda no fim da luta, o começo sorteado e o do inicial, a evolução por Vínculo e o Pingente do Afeto | concluída |
+| [02-bond-screen](02-bond-screen.md) | O jogo: a linha "Vínculo" no detalhe, o Pingente como equipável e o ícone dele | em andamento (a linha já existia; falta o ícone, que espera o ok do dono para as 10 gerações do PixelLab) |

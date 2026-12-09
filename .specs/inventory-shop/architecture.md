@@ -30,12 +30,13 @@ No catálogo, editáveis pelo painel do Supabase e espelhadas em `res://core/dat
 | `capture_boost` | float? | `CHECK > 0`; só nas Frutas, o multiplicador da captura depois de lançada ([berries](../berries/README.md)) |
 | `xp_boost` | float? | `CHECK > 0`; só nos equipáveis, o multiplicador do XP de quem segura ([held-items](../held-items/README.md)) |
 | `end_turn_heal` | int? | `CHECK > 0`; só nos equipáveis, o divisor do HP máximo curado no fim da vez de quem segura (16 cura 1/16) |
+| `bond_boost` | int? | `CHECK > 0`; só nos equipáveis, os pontos somados a cada ganho de Vínculo de quem segura ([bond](../bond/README.md)) |
 | `heal_amount` | int? | `CHECK ≥ 1`; HP que o item cura |
 | `cures_status` | bool | Padrão falso; remove o status principal |
 
 `inventory_items` não muda de forma e ganha a FK que faltava: `item_id` → `items`, com `onDelete: Restrict`. A linha só existe com `quantity ≥ 1`, por isso o item some da Mochila ao chegar a zero.
 
-`creature_instances.held_item_id` é uma FK para `items` desde a [held-items/01](../held-items/01-held-rules.md): o item equipado, que tem `xp_boost` ou `end_turn_heal`. `evolutions.item_id` continua nulo, com o `CHECK` atual.
+`creature_instances.held_item_id` é uma FK para `items` desde a [held-items/01](../held-items/01-held-rules.md): o item equipado, que tem `xp_boost`, `end_turn_heal` ou `bond_boost`. `evolutions.item_id` continua nulo, com o `CHECK` atual.
 
 Um item pode ser usado quando tem `heal_amount` ou `cures_status`. A categoria só organiza as abas, sem decidir nenhuma regra.
 
@@ -55,6 +56,7 @@ Tudo _a revisar_. Os valores de `price` e dos efeitos mudam pelo painel.
 | 18 | Frutas | Pitanga Doce | `capture_boost` 1,2 | 120 |
 | 19 | Equipáveis | Fita do Aprendiz | `xp_boost` 1,05 | 1500 |
 | 20 | Equipáveis | Seiva Restauradora | `end_turn_heal` 16 | 2000 |
+| 21 | Equipáveis | Pingente do Afeto | `bond_boost` 1 | 1500 |
 
 Categorias: `1` `capture` "Esferas" e `2` `heal` "Cura" (depois, `3` `quest` "Missão" `4` `berry` "Frutas" e `5` `held` "Equipáveis"). As outras do GDD entram quando tiverem itens.
 

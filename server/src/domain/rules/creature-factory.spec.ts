@@ -1,4 +1,6 @@
 import {
+  BOND_ROLL_MAX,
+  BOND_ROLL_MIN,
   createCreature,
   CreateCreatureParams,
   HIDDEN_TRAIT_CHANCE,
@@ -47,6 +49,7 @@ const PARAMS: CreateCreatureParams = {
     { id: 13, increasedStat: 'spd', decreasedStat: 'sp_def' },
   ],
   xpMultiplier: 1,
+  bond: 70,
 };
 
 // 6 Genes, Temperamento, Traço e gênero, nessa ordem.
@@ -265,6 +268,32 @@ describe('createCreature', () => {
       expect(
         createCreature({ ...PARAMS, minGenesTotal: 0 }, sequence(...DRAWS)),
       ).toEqual(createCreature(PARAMS, sequence(...DRAWS)));
+    });
+  });
+
+  describe('Vínculo (bond/01)', () => {
+    const { bond: _bond, ...ROLLED } = PARAMS;
+
+    it('com o Vínculo pronto (o inicial), não sorteia', () => {
+      const creature = createCreature(
+        { ...PARAMS, bond: 120 },
+        sequence(...DRAWS),
+      );
+      expect(creature.bond).toBe(120);
+    });
+
+    it('sem ele, sorteia de 40 a 120 depois do gênero', () => {
+      expect(createCreature(ROLLED, sequence(...DRAWS, 0)).bond).toBe(40);
+      expect(createCreature(ROLLED, sequence(...DRAWS, 0.5)).bond).toBe(80);
+      expect(createCreature(ROLLED, sequence(...DRAWS, 0.9999)).bond).toBe(120);
+    });
+
+    it('o sorteio fica sempre entre 40 e 120', () => {
+      for (let draw = 0; draw < 1; draw += 0.01) {
+        const { bond } = createCreature(ROLLED, sequence(...DRAWS, draw));
+        expect(bond).toBeGreaterThanOrEqual(BOND_ROLL_MIN);
+        expect(bond).toBeLessThanOrEqual(BOND_ROLL_MAX);
+      }
     });
   });
 

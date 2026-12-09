@@ -95,9 +95,7 @@ describe('evolutionOffer', () => {
     });
 
     it('sem nível mínimo, vale em qualquer nível', () => {
-      const anyLevel: EvolutionRule[] = [
-        { ...branched[1]!, minLevel: null },
-      ];
+      const anyLevel: EvolutionRule[] = [{ ...branched[1]!, minLevel: null }];
       expect(evolutionOffer(MANTORN, 1, 2, anyLevel, 'night')).toBe(28);
       expect(evolutionOffer(MANTORN, 1, 2, anyLevel, 'day')).toBeNull();
     });
@@ -114,6 +112,61 @@ describe('evolutionOffer', () => {
         },
       ];
       expect(evolutionOffer(MANTORN, 35, 36, mixed, 'night')).toBe(28);
+    });
+  });
+
+  describe('por Vínculo', () => {
+    const HUSHLING = 15;
+    const SNEKIT = 23;
+    const bonded: EvolutionRule[] = [
+      {
+        id: 48,
+        speciesId: HUSHLING,
+        evolvedSpeciesId: 16,
+        trigger: 'bond',
+        minLevel: null,
+        minBond: 220,
+      },
+      {
+        id: 56,
+        speciesId: SNEKIT,
+        evolvedSpeciesId: 24,
+        trigger: 'bond',
+        minLevel: 32,
+        minBond: 220,
+      },
+    ];
+
+    it('o Hushling evolui ao subir de nível com 220', () => {
+      expect(evolutionOffer(HUSHLING, 10, 11, bonded, 'day', 220)).toBe(16);
+    });
+
+    it('o Hushling não evolui com 220 sem subir de nível', () => {
+      expect(evolutionOffer(HUSHLING, 11, 11, bonded, 'day', 220)).toBeNull();
+    });
+
+    it('o Hushling não evolui com 219', () => {
+      expect(evolutionOffer(HUSHLING, 10, 11, bonded, 'day', 219)).toBeNull();
+    });
+
+    it('o Snekit não evolui no nível 31 com 255', () => {
+      expect(evolutionOffer(SNEKIT, 30, 31, bonded, 'day', 255)).toBeNull();
+    });
+
+    it('o Snekit não evolui no nível 32 com 219', () => {
+      expect(evolutionOffer(SNEKIT, 31, 32, bonded, 'day', 219)).toBeNull();
+    });
+
+    it('o Snekit evolui no nível 32 com 220', () => {
+      expect(evolutionOffer(SNEKIT, 31, 32, bonded, 'night', 220)).toBe(24);
+    });
+
+    it('sem o Vínculo informado, não evolui', () => {
+      expect(evolutionOffer(SNEKIT, 31, 32, bonded, 'day')).toBeNull();
+    });
+
+    it('as regras de nível continuam iguais com o Vínculo informado', () => {
+      expect(evolutionOffer(RUVO, 15, 16, rules, 'day', 0)).toBe(RUVAK);
     });
   });
 });

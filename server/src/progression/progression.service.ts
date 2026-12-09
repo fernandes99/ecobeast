@@ -48,6 +48,8 @@ export interface LeveledCreature {
   levelBefore: number;
   levelAfter: number;
   skills: { slot: number; skillId: number }[];
+  /** O Vínculo de depois da luta, que a evolução por Vínculo olha (bond/01). */
+  bond: number;
 }
 
 export interface LearnedSkill {
@@ -111,6 +113,7 @@ export class ProgressionService {
         creature.levelAfter,
         learning.evolutions,
         dayPart,
+        creature.bond,
       );
       if (evolutionSpeciesId !== null) {
         plans.set(creature.uid, {
@@ -411,6 +414,7 @@ export class ProgressionService {
         trigger: row.evolutionTrigger.slug,
         minLevel: row.minLevel,
         timeOfDay: row.timeOfDay,
+        minBond: row.minBond,
       })),
     };
   }

@@ -537,6 +537,7 @@ const TABLES := {
 			"capture_boost": {"type": "float", "nullable": true, "min": 0.01},
 			"xp_boost": {"type": "float", "nullable": true, "min": 0.01},
 			"end_turn_heal": {"type": "int", "nullable": true, "min": 1},
+			"bond_boost": {"type": "int", "nullable": true, "min": 1},
 			"heal_amount": {"type": "int", "nullable": true, "min": 1},
 			"cures_status": {"type": "bool"},
 			"required_badges": {"type": "int", "nullable": true, "min": 1},

@@ -325,7 +325,7 @@ describe('Rotas do jogador (e2e)', () => {
     expect(creature.nickname).toBe('');
     expect(creature.level).toBe(5);
     expect(creature.is_prismatic).toBe(false);
-    expect(creature.bond).toBe(70);
+    expect(creature.bond).toBe(120);
     expect(creature.original_player_id).toBe(user.id);
     expect(creature.status_condition_id).toBeNull();
     expect(creature.held_item_id).toBeNull();

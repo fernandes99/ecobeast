@@ -3,6 +3,7 @@ export const NOT_HOLDABLE = 'Esse item não pode ser equipado.';
 export interface HoldableItem {
   xpBoost?: number | null;
   endTurnHeal?: number | null;
+  bondBoost?: number | null;
 }
 
 export interface HoldChange {
@@ -13,7 +14,9 @@ export interface HoldChange {
 }
 
 export function isHoldable(item: HoldableItem): boolean {
-  return (item.xpBoost ?? null) !== null || (item.endTurnHeal ?? null) !== null;
+  return [item.xpBoost, item.endTurnHeal, item.bondBoost].some(
+    (effect) => (effect ?? null) !== null,
+  );
 }
 
 export function holdChange(

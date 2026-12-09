@@ -7,6 +7,7 @@ import {
 import { refreshTeamLevelSum } from '../ranked/team-level.js';
 import { CodexService } from '../codex/codex.service.js';
 import { CountersService } from '../counters/counters.service.js';
+import { type BondRole, bondChange } from '../domain/progression/bond.js';
 import { tamerXpFromBattle } from '../domain/progression/tamer-level.js';
 import type { TamerProgressDto } from '../tamer-level/tamer-level.dto.js';
 import { TamerLevelService } from '../tamer-level/tamer-level.service.js';
@@ -317,6 +318,12 @@ export class BattleRecordsService {
       state,
       islandTamer?.levelCap ?? null,
     );
+    const bonds = await this.teamBonds(userId, state, progressed);
+    for (const creature of leveled) {
+      creature.bond = bonds.get(creature.uid) ?? creature.bond;
+    }
+    const plans = await this.progression.planVictory(leveled);
+    for (const item of progressed) item.plan = plans.get(item.uid) ?? null;
     const {
       capturedTo,
       registeredSpeciesIds,
@@ -325,11 +332,15 @@ export class BattleRecordsService {
       arenaWon,
       milestones,
       league,
-    } = await this.saveTeam(userId, state, wilds, progressed, islandTamer);
+    } = await this.saveTeam(
+      userId,
+      state,
+      wilds,
+      progressed,
+      bonds,
+      islandTamer,
+    );
     if (state.result === 'victory') {
-      const plans = new Map(
-        progressed.flatMap(({ uid, plan }) => (plan ? [[uid, plan]] : [])),
-      );
       this.progression.remember(userId, leveled, plans);
     }
     return {
@@ -405,6 +416,7 @@ export class BattleRecordsService {
           levelBefore: progress.levelBefore,
           levelAfter: progress.levelAfter,
           skills: row.skills,
+          bond: row.bond,
         });
       }
       return [
@@ -417,9 +429,61 @@ export class BattleRecordsService {
         },
       ];
     });
-    const plans = await this.progression.planVictory(leveled);
-    for (const item of progressed) item.plan = plans.get(item.uid) ?? null;
     return { progressed, leveled };
+  }
+
+  /**
+   * O Vínculo de depois da luta de cada Ecobeast do time (bond/01), por uid. Vazio
+   * na luta de teste e no modo deus, que não mudam o Vínculo.
+   */
+  private async teamBonds(
+    userId: string,
+    state: BattleState,
+    progressed: ProgressedCreature[],
+  ): Promise<Map<string, number>> {
+    if (state.godMode || state.noRewards) return new Map();
+    const team = state.player.team.filter(({ creatureUid }) => creatureUid);
+    const rows = await this.prisma.creatureInstance.findMany({
+      where: {
+        playerId: userId,
+        uid: { in: team.map(({ creatureUid }) => creatureUid!) },
+      },
+      select: {
+        uid: true,
+        bond: true,
+        heldItem: { select: { bondBoost: true } },
+      },
+    });
+    const byUid = new Map(rows.map((row) => [row.uid, row]));
+    const fought = new Set(foughtCreatureIndices(state));
+    const levels = new Map(
+      progressed.map(({ uid, progress }) => [
+        uid,
+        progress.levelAfter - progress.levelBefore,
+      ]),
+    );
+    const bonds = new Map<string, number>();
+    state.player.team.forEach((creature, index) => {
+      const row = creature.creatureUid && byUid.get(creature.creatureUid);
+      if (!row) return;
+      const role: BondRole = fought.has(index)
+        ? 'fought'
+        : creature.currentHp > 0
+          ? 'bench'
+          : 'out';
+      bonds.set(
+        row.uid,
+        bondChange({
+          bond: row.bond,
+          won: state.result === 'victory',
+          role,
+          fainted: creature.fainted === true,
+          levelsGained: levels.get(row.uid) ?? 0,
+          bondBoost: row.heldItem?.bondBoost ?? 0,
+        }),
+      );
+    });
+    return bonds;
   }
 
   private async saveTeam(
@@ -427,6 +491,7 @@ export class BattleRecordsService {
     state: BattleState,
     wilds: WildCreature[],
     progressed: ProgressedCreature[],
+    bonds: Map<string, number>,
     islandTamer: IslandTamerRef | null,
   ): Promise<{
     capturedTo: CapturedTo | null;
@@ -496,12 +561,14 @@ export class BattleRecordsService {
         const uid = creature.creatureUid!;
         const statusSlug = creature.statusSlug;
         const progress = progressByUid.get(uid);
+        const bond = bonds.get(uid);
         return [
           this.prisma.creatureInstance.updateMany({
             where: { uid, playerId: userId },
             data: {
               currentHp: progress?.currentHp ?? creature.currentHp,
               statusConditionId: statusSlug ? statusIds.get(statusSlug)! : null,
+              ...(bond !== undefined && { bond }),
               ...(progress && {
                 level: progress.levelAfter,
                 currentXp: progress.currentXp,

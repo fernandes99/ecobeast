@@ -7,6 +7,7 @@ describe('itens equipáveis (held-items/01)', () => {
   it('é equipável com xp_boost ou com end_turn_heal', () => {
     expect(isHoldable({ xpBoost: 1.05, endTurnHeal: null })).toBe(true);
     expect(isHoldable({ xpBoost: null, endTurnHeal: 16 })).toBe(true);
+    expect(isHoldable({ bondBoost: 1 })).toBe(true);
     expect(isHoldable({ xpBoost: null, endTurnHeal: null })).toBe(false);
     expect(isHoldable({})).toBe(false);
   });
