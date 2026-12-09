@@ -15,7 +15,9 @@ Claude recomendou primeiro uma água-viva Psíquica, e o dono não gostou. Depoi
 
 - **Kidzen:** o cabrito sentado de pernas cruzadas, meditando com um olho fechado e o outro espiando, de pelo bege e marrom, com os chifres curvos em caracol, as orelhas caídas, a gola creme, a marca lilás na testa e uma pedrinha e os traços lilases flutuando em volta.
 - **Mantrock:** a cabra jovem de pé, de olhar sério e olho violeta, com os chifres curvados para trás, a gola creme, as pedras grudadas nas patas e várias pedras flutuando com os traços lilases.
-- **Summitra:** a cabra adulta de olhos fechados e queixo erguido, sobre uma laje de pedra, com os chifres longos em arco, a juba creme, a gola dourada com a gema lilás, as faixas douradas nas patas, as placas de pedra no corpo e o anel de pedras e de runas lilases atrás.
+- **Summitra:** a cabra adulta de olhos violeta abertos e queixo erguido, sobre uma laje de pedra, com os chifres longos em arco, a juba creme, a gola dourada com a gema lilás, as faixas douradas nas patas, as placas de pedra no corpo e o anel de pedras e de runas lilases atrás.
+
+Em 2026-12-08, o dono mandou a imagem da linha de novo, com a Summitra de olhos abertos, e pediu para trocar só ela. A imagem fica em `art-source/kidzen/line_v2.webp`, e o Kidzen e o Mantrock continuam vindo da `line.webp`.
 
 ## Objetivos
 

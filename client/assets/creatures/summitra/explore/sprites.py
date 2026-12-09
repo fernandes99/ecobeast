@@ -1,7 +1,7 @@
 """Summitra: as folhas idle.png e walk.png. Uso: python sprites.py <pasta das prévias>
 
 Com 1,40 m, ela tem 25 pixels de altura pela regra do mapa (creature-scale): 23 de desenho
-e o contorno escuro por fora. A cabra adulta de olhos fechados e queixo erguido, com os
+e o contorno escuro por fora. A cabra adulta de olhos violeta e queixo erguido, com os
 chifres longos em arco, a juba e a barba creme, a gola dourada com a gema lilás, as faixas
 douradas nas patas e as pedras do anel flutuando em volta, com o brilho lilás.
 """
@@ -25,8 +25,8 @@ PALETTE = {
     "C": (242, 214, 186),  # creme
     "c": (214, 178, 150),  # creme na sombra
     "m": (222, 140, 230),  # marca lilás
-    "V": (170, 90, 200),   # gema
-    "e": (84, 44, 52),     # olho fechado
+    "V": (170, 90, 200),   # gema e olho violeta
+    "e": (84, 44, 52),     # pupila
     "n": (204, 122, 120),  # focinho
     "E": (196, 120, 100),  # orelha por dentro
     "G": (226, 178, 84),   # ouro
@@ -43,7 +43,7 @@ HEAD_FRONT = [
     "hH....HTmTH....Hh",
     "H....TTTmTTT....H",
     "H.EETTTTTTTTTEE.H",
-    ".hEETTeeTeeTTEEh.",
+    ".hEETTVeTeVTTEEh.",
     "....TTTTTTTTT....",
     ".....tTTCTTt.....",
     "......tCnCt......",
@@ -55,7 +55,7 @@ HEAD_SIDE = [
     "hH...TTmTH...",
     "H...TTTTTT...",
     "H..ETTTTTTT..",
-    ".hEETTTTeeT..",
+    ".hEETTTTVeT..",
     "..EE.TTTTTTC.",
     ".....tTTTCCCn",
     "......tCCCc..",
@@ -67,7 +67,7 @@ HEAD_LOWER = [
     "hH...TTmTT...H.",
     "H...TTTmTTT..H.",
     "H.EETTTTTTTTE..",
-    ".hEETTeeTTeeT..",
+    ".hEETTVeTTVeT..",
     "....TTTTTTTTTC.",
     ".....tTTTTCCCn.",
     "......tCCCCc...",
@@ -77,8 +77,8 @@ HEADS = {
     "front": (HEAD_FRONT, 8, 8),
     "lower": (HEAD_LOWER, 10, 8),
     "side": (HEAD_SIDE, 12, 8),
-    "upper": (recolored(HEAD_LOWER, "Ccenm", "TtTTT"), 10, 8),
-    "back": (recolored(HEAD_FRONT, "Ccenm", "TtTTT"), 8, 8),
+    "upper": (recolored(HEAD_LOWER, "CcVenm", "TtTTTT"), 10, 8),
+    "back": (recolored(HEAD_FRONT, "CcVenm", "TtTTTT"), 8, 8),
 }
 BODY_FRONT = [
     "...CCCCCCC...",

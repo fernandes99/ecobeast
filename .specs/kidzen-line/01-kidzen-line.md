@@ -73,17 +73,18 @@ A linha nova do dono ([README](README.md#contexto)). Siga a [budflit-line/01](..
 
 **Arte**
 
-- **RF-08:** Os `front.png` são de 512×512, recortados pelo `crop_line.py` da imagem do dono (`art-source/kidzen/line.webp`), que tira o fundo branco pela cor dos cantos. O Kidzen e o Mantrock olham quase de frente e a Summitra para a direita, então nenhuma foi espelhada; as pedras e os traços lilases soltos ficam com a forma mais perto, e a laje da Summitra fica com ela. Depois, o `make_faces.py` grava o `face.png` pelo quadrado do `faces.json`, posto à mão nos olhos, na marca e no começo dos chifres: `[145, 105, 230]`, `[185, 60, 230]` e `[225, 50, 190]`.
+- **RF-08:** Os `front.png` são de 512×512, recortados pelo `crop_line.py` da imagem do dono (`art-source/kidzen/line.webp`; a Summitra, desde 2026-12-08, da `line_v2.webp`, de olhos abertos, a pedido do dono), que tira o fundo branco pela cor dos cantos. O Kidzen e o Mantrock olham quase de frente e a Summitra para a direita, então nenhuma foi espelhada; as pedras e os traços lilases soltos ficam com a forma mais perto, e a laje da Summitra fica com ela. Depois, o `make_faces.py` grava o `face.png` pelo quadrado do `faces.json`, posto à mão nos olhos, na marca e no começo dos chifres: `[145, 105, 230]`, `[185, 60, 230]` e `[225, 50, 190]`.
 
   ```bash
-  python -I .claude/skills/creature-sprites/scripts/crop_line.py art-source/kidzen/line.webp kidzen mantrock summitra
+  python -I .claude/skills/creature-sprites/scripts/crop_line.py art-source/kidzen/line.webp kidzen mantrock -
+  python -I .claude/skills/creature-sprites/scripts/crop_line.py art-source/kidzen/line_v2.webp - - summitra
   python -I .claude/skills/creature-sprites/scripts/make_faces.py
   ```
 
 - **RF-09:** As folhas `idle.png` e `walk.png` seguem a skill `creature-sprites`, nas alturas da regra (`height_in_pixels`): **11 pixels** para o Kidzen (0,5 m), **17** para o Mantrock (0,9 m) e **25** para a Summitra (1,4 m). As três ficam de pé e andam nas quatro patas, pelo `rig`, com as diagonais juntas, e têm o contorno escuro por fora (`outline`), com as pedras flutuando contornadas de lilás, que sobem e descem 1 pixel fora do tempo do corpo:
   - o **Kidzen** (como o Ruvo) tem a cabeça grande, com os chifres em caracol para os lados, as orelhas caídas, a marca lilás e o focinho creme, e uma pedrinha ao lado;
   - o **Mantrock** tem as patas finas com uma pedra grudada, a gola creme, os chifres curvados para trás e duas pedras;
-  - a **Summitra** tem os chifres longos em arco, os olhos fechados, a gola dourada com a gema, as faixas douradas nas patas e quatro pedras do anel, duas grandes e duas pequenas.
+  - a **Summitra** tem os chifres longos em arco, os olhos violeta (fechados até 2026-12-08, quando o front mudou), a gola dourada com a gema, as faixas douradas nas patas e quatro pedras do anel, duas grandes e duas pequenas.
 
   O Kidzen fica de pé, e não sentado como na imagem, para andar no mapa como os outros; os pulinhos do walk ficaram de fora, porque o `rig` não sobe o corpo junto das patas.
 
