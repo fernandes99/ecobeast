@@ -1,40 +1,35 @@
 class_name HubProfile
 extends Control
-## O perfil no topo da Home (.specs/hub-start/18-blue-hud.md): o avatar redondo de aro
-## azul com o busto do Domador e o selo do nível, e, ao lado, o nome claro, a barra de XP
-## fina e o "atual / próximo" embaixo dela, sobre o degradê escuro do topo. Tocar abre o
-## Perfil.
+## O perfil no topo da Home (.specs/hub-start/31-home-showcase.md, RF-07): o avatar redondo,
+## sem aro, com o busto do Domador sobre o degradê azul e a pílula do nível no pé, e, ao
+## lado, o nome, a barra de XP fina e o "atual / próximo XP". Tocar abre o Perfil.
 
 signal pressed
 
 const BLACK := preload("res://ui/theme/fonts/figtree_black.tres")
+const EXTRA_BOLD := preload("res://ui/theme/fonts/figtree_extra_bold.tres")
 
-## O avatar começa 13 px abaixo do alto da pílula das moedas.
 const HEIGHT := 131.0
-const AVATAR := 118.0
-const AVATAR_TOP := 13.0
-const AVATAR_EDGE := 2.0
-const AVATAR_INSET := 7.0
-const BADGE := 35.0
-const BADGE_AT := 83.0
-const BADGE_INSET := 2.4
+const AVATAR := 112.0
+const AVATAR_TOP := 15.0
+const RIM := 2
+const RIM_ALPHA := 0.18
+const LEVEL := Vector2(60.0, 28.0)
+const LEVEL_ALPHA := 0.86
+const LEVEL_FONT := 16
 const TAMER_SCALE := 4.0
-const TAMER_TOP := 4.0
-const TAMER_FEET_ART := 34.0
+const TAMER_FEET_BELOW := 34.0
 
-const TEXT_X := 142.0
-const NAME_Y := 33.0
-const NAME_HEIGHT := 44.0
+const TEXT_X := 138.0
+const NAME_BASELINE := 45.0
 const NAME_FONT := 32
 const NAME_GAP := 12.0
-const BAR_Y := 78.0
+const BAR_Y := 70.0
 const BAR_HEIGHT := 8.0
 const BAR_END := 8.0
-const XP_Y := 89.0
-const BAR_TRACK := Color(1.0, 1.0, 1.0, 0.1)
-const XP_FONT := 14
-const LEVEL_FONT := 22
-const LEVEL_FONT_SMALL := 18
+const XP_TOP := 87.0
+const BAR_TRACK := Color(1.0, 1.0, 1.0, 0.15)
+const XP_FONT := 20
 
 var _tamer := TamerSprite.new()
 var _name := Label.new()
@@ -47,30 +42,44 @@ var _reserve_right := 0.0
 func _init() -> void:
 	mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	custom_minimum_size = Vector2(TEXT_X + 200.0, HEIGHT)
-	var side := AVATAR - (AVATAR_INSET - 1.0) * 2.0
-	# O recorte dos filhos usa só o alfa da textura do pai, e não o do shader do HudShape.
+	# O recorte dos filhos usa só o alfa da textura do pai.
 	var inner := TextureRect.new()
-	inner.texture = _disc_texture(int(side) * 2, UiPalette.HUD_NAVY)
+	inner.texture = _disc_texture(int(AVATAR) * 2, UiPalette.HUD_SHOWCASE, UiPalette.HUD_NAVY)
 	inner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	inner.mouse_filter = MOUSE_FILTER_IGNORE
 	inner.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	inner.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_place(inner, Rect2(AVATAR_INSET - 1.0, AVATAR_TOP + AVATAR_INSET - 1.0, side, side))
-	_tamer.position.x = round(side / 2.0)
+	_place(inner, Rect2(0, AVATAR_TOP, AVATAR, AVATAR))
+	_tamer.position.x = AVATAR / 2.0
 	inner.add_child(_tamer)
-	add_child(HudShape.disc(Rect2(0, AVATAR_TOP, AVATAR, AVATAR), UiPalette.HUD_BLUE, AVATAR_EDGE, UiPalette.HUD_NAVY).set_hole(AVATAR_INSET))
-	var badge_y := AVATAR_TOP + BADGE_AT
-	add_child(HudShape.disc(Rect2(BADGE_AT, badge_y, BADGE, BADGE), UiPalette.HUD_BLUE, AVATAR_EDGE, UiPalette.HUD_NAVY))
-	var badge_inner := BADGE - BADGE_INSET * 2.0
-	add_child(HudShape.disc(Rect2(BADGE_AT + BADGE_INSET, badge_y + BADGE_INSET, badge_inner, badge_inner), UiPalette.HUD_NAVY))
-	_style(_level, LEVEL_FONT, UiPalette.HUD_ICE)
+	var rim := Panel.new()
+	var rim_style := StyleBoxFlat.new()
+	rim_style.draw_center = false
+	rim_style.border_color = Color(Color.WHITE, RIM_ALPHA)
+	rim_style.set_border_width_all(RIM)
+	rim_style.set_corner_radius_all(int(AVATAR / 2.0))
+	rim_style.anti_aliasing = true
+	rim.add_theme_stylebox_override(&"panel", rim_style)
+	rim.mouse_filter = MOUSE_FILTER_IGNORE
+	_place(rim, Rect2(0, AVATAR_TOP, AVATAR, AVATAR))
+	var pill := Panel.new()
+	var pill_style := StyleBoxFlat.new()
+	pill_style.bg_color = Color(UiPalette.HUD_NAVY_DEEP, LEVEL_ALPHA)
+	pill_style.set_corner_radius_all(int(LEVEL.y / 2.0))
+	pill_style.anti_aliasing = true
+	pill.add_theme_stylebox_override(&"panel", pill_style)
+	pill.mouse_filter = MOUSE_FILTER_IGNORE
+	var pill_rect := Rect2((AVATAR - LEVEL.x) / 2.0, AVATAR_TOP + AVATAR - LEVEL.y / 2.0, LEVEL.x, LEVEL.y)
+	_place(pill, pill_rect)
+	_style(_level, EXTRA_BOLD, LEVEL_FONT, UiPalette.HUD_ICE)
 	_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_level.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_place(_level, Rect2(BADGE_AT, badge_y - 1.0, BADGE, BADGE))
-	_style(_name, NAME_FONT, UiPalette.HUD_ICE)
+	_place(_level, pill_rect)
+	_style(_name, BLACK, NAME_FONT, UiPalette.HUD_ICE)
 	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_name.clip_text = true
-	_place(_name, Rect2(TEXT_X, NAME_Y, 0, NAME_HEIGHT))
+	add_child(_name)
+	_name.reset_size()
+	_name.position = Vector2(TEXT_X, NAME_BASELINE - _ascent_top(_name))
 	_bar.max_value = 1.0
 	_bar.step = 0.0
 	_bar.show_percentage = false
@@ -78,8 +87,8 @@ func _init() -> void:
 	_bar.add_theme_stylebox_override(&"background", _bar_style(BAR_TRACK))
 	_bar.add_theme_stylebox_override(&"fill", _bar_style(UiPalette.HUD_BLUE_BRIGHT))
 	_place(_bar, Rect2(TEXT_X, BAR_Y, 0, BAR_HEIGHT))
-	_style(_xp, XP_FONT, UiPalette.HUD_BLUE_BRIGHT)
-	_place(_xp, Rect2(TEXT_X, XP_Y, 0, 0))
+	_style(_xp, EXTRA_BOLD, XP_FONT, UiPalette.HUD_GEAR)
+	_place(_xp, Rect2(TEXT_X, XP_TOP, 0, 0))
 	resized.connect(_layout)
 
 
@@ -94,14 +103,13 @@ func _exit_tree() -> void:
 
 func set_player(player: Player) -> void:
 	_name.text = player.name
-	_level.text = str(player.level)
-	_level.add_theme_font_size_override(&"font_size", LEVEL_FONT if player.level < 10 else LEVEL_FONT_SMALL)
+	_level.text = "Nv. %d" % player.level
 	_bar.value = player.level_ratio()
 	_tamer.set_appearance(player.appearance)
 	if player.is_max_level():
 		_xp.text = "Máx."
 	else:
-		_xp.text = "%s / %s" % [NumberFormat.thousands(player.xp - player.level_xp), NumberFormat.thousands(player.next_level_xp - player.level_xp)]
+		_xp.text = "%s / %s XP" % [NumberFormat.thousands(player.xp - player.level_xp), NumberFormat.thousands(player.next_level_xp - player.level_xp)]
 
 
 ## O nome para antes das moedas, que ficam por cima do canto de cima à direita.
@@ -117,7 +125,7 @@ func _layout() -> void:
 
 ## O avatar é tocável inteiro.
 func _has_point(point: Vector2) -> bool:
-	return Rect2(Vector2.ZERO, size).has_point(point) or Rect2(0, AVATAR_TOP, AVATAR, AVATAR).has_point(point)
+	return Rect2(Vector2.ZERO, size).has_point(point) or Rect2(0, AVATAR_TOP, AVATAR, AVATAR + LEVEL.y / 2.0).has_point(point)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -126,17 +134,26 @@ func _gui_input(event: InputEvent) -> void:
 		pressed.emit()
 
 
-## O busto em pixels reais inteiros (ui-pixel-scale/02).
+## O busto em pixels reais inteiros (ui-pixel-scale/02), com o pé abaixo do círculo.
 func _fit_tamer() -> void:
 	var zoom := PixelSnap.zoom(self, TAMER_SCALE)
 	_tamer.scale = Vector2(zoom, zoom)
-	_tamer.position.y = TAMER_TOP + TAMER_FEET_ART * zoom
+	_tamer.position.y = AVATAR + TAMER_FEET_BELOW
 
 
-static func _disc_texture(diameter: int, color: Color) -> ImageTexture:
+## Do alto do rótulo até a linha de base do texto.
+static func _ascent_top(label: Label) -> float:
+	var font := label.get_theme_font(&"font")
+	var font_size := label.get_theme_font_size(&"font_size")
+	return (label.size.y - font.get_height(font_size)) / 2.0 + font.get_ascent(font_size)
+
+
+## O disco com o degradê de cima a baixo, para o recorte do busto.
+static func _disc_texture(diameter: int, top: Color, bottom: Color) -> ImageTexture:
 	var image := Image.create_empty(diameter, diameter, false, Image.FORMAT_RGBA8)
 	var radius := diameter / 2.0
 	for y: int in diameter:
+		var color := top.lerp(bottom, float(y) / diameter)
 		for x: int in diameter:
 			var distance := Vector2(x + 0.5, y + 0.5).distance_to(Vector2(radius, radius))
 			image.set_pixel(x, y, Color(color, clampf(radius - distance, 0.0, 1.0)))
@@ -151,9 +168,9 @@ static func _bar_style(color: Color) -> StyleBoxFlat:
 	return style
 
 
-func _style(label: Label, font_size: int, color: Color) -> void:
+static func _style(label: Label, font: Font, font_size: int, color: Color) -> void:
 	label.mouse_filter = MOUSE_FILTER_IGNORE
-	label.add_theme_font_override(&"font", BLACK)
+	label.add_theme_font_override(&"font", font)
 	label.add_theme_font_size_override(&"font_size", font_size)
 	label.add_theme_color_override(&"font_color", color)
 

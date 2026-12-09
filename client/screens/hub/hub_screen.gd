@@ -1,59 +1,47 @@
 extends Control
 
-## O Hub, a primeira tela do jogo (.specs/hub-start/): a barra de abas embaixo, com a
-## Home no meio, e as outras abas trocando a página dentro dele (03-tab-bar.md). A Home
-## é o céu da parte do dia com a ilhota do Domador e do Ecobeast (04-game-look.md), com o
-## topo e os atalhos do lado (09-top-bar.md), e o perfil no topo desenhado por código
-## (11-hud-code.md), com os ícones pintados (12-hud-icons.md), na HUD azul do protótipo
-## do Figma (18-blue-hud.md).
+## O Hub, a primeira tela do jogo (.specs/hub-start/): a vitrine do Ecobeast em destaque
+## (31-home-showcase.md), com o topo e os atalhos do lado, o Explorar e a Batalha e a barra
+## de baixo. A ilha do Domador (04-game-look.md e 05-island-walk.md) só aparece na chegada
+## de um jogador novo (06-starter-island.md).
 
 const HUD_ICON_PATH := "res://assets/ui/hud_icons/%s.png"
-const HOME := &"home"
 const SHOP := &"shop"
 const BAG := &"bag"
-## As abas, da esquerda para a direita; o id é a tela do Router. Fora a Home, cada aba abre a
-## tela por cima do Hub, com o Voltar, e a Home continua marcada (20-ecobeasts-screen.md,
-## 22-shop-screen.md, 25-bag-screen.md e 26-refuge-screen.md).
-const TABS: Array[Dictionary] = [
+## Os ladrilhos de baixo, da esquerda para a direita; o id é a tela do Router, aberta por
+## cima do Hub, com o Voltar (31-home-showcase.md, RF-09).
+const REFUGE := &"heal_station"
+const TILES: Array[Dictionary] = [
 	{"id": SHOP, "title": "Loja", "icon": "tab_shop"},
-	{"id": &"heal_station", "title": "Refúgio", "icon": "tab_refuge"},
-	{"id": HOME, "title": "Home", "icon": "tab_home"},
+	{"id": REFUGE, "title": "Refúgio", "icon": "tab_refuge"},
 	{"id": &"team", "title": "Ecobeasts", "icon": "tab_team"},
 	{"id": BAG, "title": "Mochila", "icon": "tab_bag"},
 ]
-
-## A barra de abas (27-tab-bar-gradient.md): só os ícones do atlas, sem nome nem fundo, sobre
-## o degradê escuro do pé, com o da Home um pouco maior.
-const PANEL_HEIGHT := 144
+const PANEL_HEIGHT := 124
 const PANEL_SIDE := 24
-const PANEL_BOTTOM := 24
+const PANEL_BOTTOM := 28
 const BAR_HEIGHT := PANEL_HEIGHT + PANEL_BOTTOM
-const TAB_ICON := 72.0
-const TAB_ICON_ON := 80.0
-## A folha termina acima das abas.
-
-const CARD_GAP := 6.0
 
 ## O topo sem faixa (18-blue-hud.md): a folga em volta do perfil, das moedas e da
 ## engrenagem, que tem 8 px de toque além do desenho na direita.
-const TOP_BAR_SIDE := 48
+const TOP_BAR_SIDE := 44
 const TOP_BAR_RIGHT := 40
-const TOP_BAR_TOP := 25
+const TOP_BAR_TOP := 17
+## O cartão da missão, embaixo do avatar (31-home-showcase.md, RF-08).
+const QUEST_CARD_AT := Vector2(24.0, 176.0)
 const GEAR_ICON := 32.0
 
-## Os degradês da Home: o escuro que desce do alto e o que sobe do pé, e o desfoque
-## da ilha em cima e embaixo.
-const TOP_SHADE_HEIGHT := 564.0
-const TOP_SHADE_STOPS: Array[Vector2] = [Vector2(0.0, 0.95), Vector2(0.178, 0.95), Vector2(0.731, 0.0), Vector2(1.0, 0.0)]
-const BOTTOM_SHADE_HEIGHT := 330.0
-const BOTTOM_SHADE_STOPS: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(0.9, 0.95), Vector2(1.0, 0.95)]
-const EDGE_BLUR := preload("res://screens/hub/home_edge_blur.gdshader")
-
-## A equipe em 2 linhas de 3, embaixo à esquerda, e o Explorar e a Batalha à direita, com
-## o meio na linha de baixo da equipe.
-const PARTY_LEFT := PANEL_SIDE
+## O Explorar à direita, logo acima da barra de baixo, e a Batalha à esquerda, na mesma
+## altura, com a pílula da Glória (31-home-showcase.md, RF-05 e RF-06).
 const PARTY_GAP := 32.0
-const ACTION_RIGHT := 44.0
+const EXPLORE_RIGHT := 24.0
+const EXPLORE_GAP := 18.0
+const BATTLE_CENTER_X := 92.0
+const GLORY := Vector2(92.0, 28.0)
+const GLORY_RADIUS := 14
+const GLORY_BORDER := 2
+const GLORY_FONT := 18
+const GLORY_OVERLAP := 14.0
 
 ## O canto direito do topo: a pílula das moedas, a engrenagem e, logo abaixo dela, o
 ## pergaminho de Missões com o "!".
@@ -66,22 +54,26 @@ const BOUNCE_SCALE := 1.04
 const BOUNCE_SECONDS := 0.18
 const BOUNCE_EVERY := 3.0
 const ARRIVAL_FADE_SECONDS := 0.4
+## Deslizar o dedo para o lado no palco troca o Ecobeast em destaque.
+const SWIPE_MIN := 60.0
 const DEBUG_MARGIN := 24.0
 const DEBUG_TOP := 160.0
 
 var _featured_uid := ""
-var _card := HubCreatureCard.new()
-var _explore_button := HubActionButton.make("Explorar", HUD_ICON_PATH % "map")
+var _explore_button := HubExploreButton.new()
 var _battle_button := HubActionButton.make("Batalha", HUD_ICON_PATH % "swords")
+var _glory := Panel.new()
+var _glory_value := Label.new()
 var _bounce: Tween = null
 var _tamer := TamerSprite.new()
-var _creature: Node = null
-var _party_stack := PartyStack.new()
 var _profile := HubProfile.new()
 var _coins := HubCoinPill.new()
-var _top_shade := TextureRect.new()
-var _bottom_shade := TextureRect.new()
-var _edge_blur := ColorRect.new()
+var _quest_card := HubQuestCard.new()
+var _refuge_tile: HubTile = null
+var _showcase := HubShowcase.new()
+var _controls := ShowcaseControls.new()
+var _swipe_from := Vector2.ZERO
+var _swiping := false
 var _quest_alert := HudIcon.make(HudIcon.Kind.ALERT, ALERT_SIZE)
 ## A chegada (06-starter-island.md), enquanto falta ao Domador o nome ou o inicial.
 var _arrival: HubArrival = null
@@ -98,8 +90,6 @@ var _debug_panel: HubDebugPanel = null
 @onready var _stage: Control = %Stage
 @onready var _island: HubIsland = %Island
 @onready var _creature_tap: TapPanel = %CreatureTap
-@onready var _party_row: Control = %PartyRow
-@onready var _action_row: HBoxContainer = %ActionRow
 @onready var _tab_bar: Control = %TabBar
 @onready var _tabs: HBoxContainer = %Tabs
 @onready var _home_padding: MarginContainer = $Pages/HomePage/SafeArea/Padding
@@ -110,11 +100,10 @@ var _debug_panel: HubDebugPanel = null
 func _ready() -> void:
 	_home_safe.bottom_override = 0
 	_settings_button.pressed.connect(Router.push.bind(&"settings"))
-	_build_shades()
+	_build_showcase()
 	_build_top_bar()
 	_build_shortcuts()
 	_build_stage()
-	_build_party()
 	_build_explore()
 	_build_tab_bar()
 	get_viewport().size_changed.connect(_place_tab_bar)
@@ -130,6 +119,8 @@ func _ready() -> void:
 	var player := Session.player
 	if player != null and not (player.has_name() and player.has_starter()):
 		_begin_arrival()
+	else:
+		_show_island(false)
 
 
 func handle_back() -> bool:
@@ -145,8 +136,12 @@ func handle_back() -> bool:
 
 
 func _build_tab_bar() -> void:
-	for tab: Dictionary in TABS:
-		_tabs.add_child(_make_tab(tab))
+	for tile: Dictionary in TILES:
+		var button := HubTile.make(tile["title"], load(HUD_ICON_PATH % tile["icon"]) as Texture2D)
+		button.pressed.connect(Router.push.bind(tile["id"]))
+		_tabs.add_child(button)
+		if tile["id"] == REFUGE:
+			_refuge_tile = button
 
 
 ## As abas ficam acima da área segura de baixo; o Explorar e a Batalha ficam
@@ -160,37 +155,20 @@ func _place_tab_bar() -> void:
 	_tabs.offset_right = -PANEL_SIDE
 	_tabs.offset_top = 0
 	_tabs.offset_bottom = -(PANEL_BOTTOM + bottom)
-	_action_row.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
-	_action_row.offset_right = -ACTION_RIGHT
-	_action_row.offset_top = -PARTY_GAP - PartyBubble.SIZE / 2.0 - HubActionButton.DISC / 2.0
-	_action_row.offset_bottom = _action_row.offset_top + HubActionButton.DISC
-	_action_row.offset_left = _action_row.offset_right - _action_row.get_combined_minimum_size().x
+	var explore := HubExploreButton.SIZE
+	_explore_button.set_anchors_preset(PRESET_TOP_RIGHT)
+	_explore_button.offset_right = -EXPLORE_RIGHT
+	_explore_button.offset_left = -EXPLORE_RIGHT - explore.x
+	_explore_button.offset_bottom = -EXPLORE_GAP
+	_explore_button.offset_top = -EXPLORE_GAP - explore.y
+	var middle := -EXPLORE_GAP - explore.y / 2.0
+	_battle_button.set_anchors_preset(PRESET_TOP_LEFT)
+	_battle_button.offset_left = BATTLE_CENTER_X - HubActionButton.DISC / 2.0
+	_battle_button.offset_right = BATTLE_CENTER_X + HubActionButton.DISC / 2.0
+	_battle_button.offset_top = middle - HubActionButton.DISC / 2.0
+	_battle_button.offset_bottom = middle + HubActionButton.DISC / 2.0
 	var party_bottom := 0.0 if _arrival != null else BAR_HEIGHT + bottom + PARTY_GAP
 	_home_padding.add_theme_constant_override(&"margin_bottom", int(party_bottom))
-
-
-## A aba é o ícone do atlas, sem nome nem fundo; a Home, sempre marcada, tem o ícone maior.
-func _make_tab(tab: Dictionary) -> Button:
-	var button := Button.new()
-	button.tooltip_text = tab["title"]
-	button.size_flags_horizontal = SIZE_EXPAND_FILL
-	button.focus_mode = FOCUS_NONE
-	button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"focus"]:
-		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	var icon := _hud_icon(tab["icon"])
-	icon.name = "Icon"
-	icon.set_anchors_preset(PRESET_CENTER)
-	icon.size = Vector2.ONE * TAB_ICON
-	icon.position = -icon.size / 2.0
-	icon.pivot_offset = icon.size / 2.0
-	button.add_child(icon)
-	button.resized.connect(func() -> void: icon.position = (button.size - icon.size) / 2.0)
-	if tab["id"] == HOME:
-		icon.scale = Vector2.ONE * TAB_ICON_ON / TAB_ICON
-	else:
-		button.pressed.connect(Router.push.bind(tab["id"]))
-	return button
 
 
 # --- A Home ---
@@ -212,6 +190,10 @@ func _build_top_bar() -> void:
 	var right_box := _right_row.get_parent() as Control
 	right_box.resized.connect(func() -> void: _profile.reserve_right(right_box.size.x))
 	_gear_button()
+	_home_page.add_child(_quest_card)
+	_home_page.move_child(_quest_card, _top_bar.get_index() + 1)
+	_quest_card.pressed.connect(_open_quests)
+	_quest_card.hide()
 
 
 ## Um ícone pintado da folha do dono (12-hud-icons.md): não é pixel art, e fica reduzido.
@@ -264,42 +246,26 @@ func _paint_top_bar() -> void:
 	bar.content_margin_top = insets[1] + TOP_BAR_TOP
 	bar.content_margin_right = insets[2] + TOP_BAR_RIGHT
 	_top_bar.add_theme_stylebox_override(&"panel", bar)
-	_top_shade.custom_minimum_size.y = insets[1] + TOP_SHADE_HEIGHT
-	_bottom_shade.custom_minimum_size.y = insets[3] + BOTTOM_SHADE_HEIGHT
-	_top_shade.offset_bottom = _top_shade.custom_minimum_size.y
-	_bottom_shade.offset_top = -_bottom_shade.custom_minimum_size.y
+	_quest_card.position = Vector2(insets[0], insets[1]) + QUEST_CARD_AT
+	_quest_card.size = HubQuestCard.SIZE
 
 
-## Os degradês e o desfoque ficam entre a ilha e a interface da Home.
-func _build_shades() -> void:
-	_edge_blur.material = ShaderMaterial.new()
-	(_edge_blur.material as ShaderMaterial).shader = EDGE_BLUR
-	_top_shade.texture = _vertical(_shade(UiPalette.HUD_NAVY_DEEP, TOP_SHADE_STOPS))
-	_bottom_shade.texture = _vertical(_shade(UiPalette.HUD_NAVY_DEEP, BOTTOM_SHADE_STOPS))
-	var at := _home_safe.get_index()
-	for shade: Control in [_edge_blur, _top_shade, _bottom_shade]:
-		shade.mouse_filter = MOUSE_FILTER_IGNORE
-		_home_page.add_child(shade)
-		_home_page.move_child(shade, at)
-		at += 1
-	_edge_blur.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	for shade: TextureRect in [_top_shade, _bottom_shade]:
-		shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		shade.stretch_mode = TextureRect.STRETCH_SCALE
-	_top_shade.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
-	_bottom_shade.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
+## A vitrine fica por cima da ilha e embaixo da interface da Home.
+func _build_showcase() -> void:
+	_home_page.add_child(_showcase)
+	_home_page.move_child(_showcase, _home_safe.get_index())
+	_showcase.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_showcase.resized.connect(_place_tap)
+	_showcase.art_changed.connect(_place_tap)
 
 
-static func _shade(color: Color, stops: Array[Vector2]) -> Gradient:
-	var gradient := Gradient.new()
-	var offsets := PackedFloat32Array()
-	var colors := PackedColorArray()
-	for stop: Vector2 in stops:
-		offsets.append(stop.x)
-		colors.append(Color(color, stop.y))
-	gradient.offsets = offsets
-	gradient.colors = colors
-	return gradient
+## A ilha só aparece na chegada; no resto do tempo, a vitrine toma o lugar dela.
+func _show_island(on: bool) -> void:
+	for control: Control in [_sky, _back_clouds, _island, _front_clouds]:
+		control.visible = on
+	_island.process_mode = PROCESS_MODE_INHERIT if on else PROCESS_MODE_DISABLED
+	_showcase.visible = not on
+	_place_tap()
 
 
 ## A coluna da Home começa embaixo da faixa.
@@ -380,6 +346,9 @@ func _paint_quest_dot() -> void:
 	for quest: ActiveQuest in Session.quests:
 		any_done = any_done or quest.done
 	_quest_alert.visible = any_done
+	_quest_card.visible = _arrival == null and not Session.quests.is_empty()
+	if _quest_card.visible:
+		_quest_card.set_quest(Session.quests[0])
 
 
 func _open_quests() -> void:
@@ -401,25 +370,50 @@ func _paint_sky() -> void:
 
 func _build_stage() -> void:
 	_island.set_tamer(_tamer)
-	_island.moved.connect(_place_card)
-	_stage.gui_input.connect(_island.handle_touch)
-	_stage.gui_input.connect(_close_card_on_tap)
+	_stage.gui_input.connect(_stage_input)
 	_stage.item_rect_changed.connect(_focus_island.bind(true))
-	_card.hide()
-	_stage.add_child(_card)
-	_card.pressed.connect(_open_featured)
-	_creature_tap.pressed.connect(_toggle_card)
+	_stage.item_rect_changed.connect(_place_tap)
+	_creature_tap.pressed.connect(_open_featured)
+	_creature_tap.gui_input.connect(_swipe_input)
+	_stage.add_child(_controls)
+	_stage.move_child(_controls, _creature_tap.get_index() + 1)
+	_controls.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_controls.plate_pressed.connect(_open_featured)
+	_controls.step.connect(_step)
 
 
-## A equipe numa pilha embaixo à esquerda, que se abre ao toque (19-party-stack.md).
-func _build_party() -> void:
-	_party_stack.left_margin = PARTY_LEFT
-	_party_stack.featured.connect(_feature)
-	_party_stack.opened.connect(_card.close)
-	_party_row.size_flags_horizontal = SIZE_SHRINK_BEGIN
-	_party_row.custom_minimum_size = _party_stack.custom_minimum_size
-	_party_row.add_child(_party_stack)
-	_party_stack.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+## Tocar no chão anda com o Domador só na chegada, com a ilha à vista; fora dela, deslizar
+## troca o Ecobeast em destaque.
+func _stage_input(event: InputEvent) -> void:
+	if _arrival != null:
+		_island.handle_touch(event)
+	else:
+		_swipe_input(event)
+
+
+func _swipe_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button == null or button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if button.pressed:
+		_swiping = true
+		_swipe_from = button.position
+		return
+	if not _swiping:
+		return
+	_swiping = false
+	var moved := button.position - _swipe_from
+	if absf(moved.x) >= SWIPE_MIN and absf(moved.x) > absf(moved.y):
+		_step(-1 if moved.x > 0.0 else 1)
+
+
+## Passa para o próximo (ou o anterior) da equipe, dando a volta no fim.
+func _step(direction: int) -> void:
+	var party := Session.player.party
+	if party.size() < 2 or _arrival != null:
+		return
+	_featured_uid = party[posmod(_featured_index() + direction, party.size())].uid
+	_show_featured(direction)
 
 
 func _show_creature(creature: CreatureInstance) -> void:
@@ -437,35 +431,72 @@ func _focus_island(smooth := false) -> void:
 	_island.set_focus(_island.get_global_transform_with_canvas().affine_inverse() * area.get_center(), smooth)
 
 
-## A etiqueta (só depois do toque, RF-08) e a área de toque acompanham o Ecobeast na ilha.
-func _place_card() -> void:
-	var node := _island.creature_node()
-	_creature_tap.visible = node != null and _arrival == null
+## O toque do Ecobeast fica em cima da arte da vitrine.
+func _place_tap() -> void:
+	var art := _showcase.art_rect()
+	var to_stage := _stage.get_global_transform_with_canvas().affine_inverse()
+	_controls.visible = _showcase.visible and _arrival == null
+	_controls.place((to_stage * _showcase.feet_global()).y)
+	_creature_tap.visible = _controls.visible and art.size != Vector2.ZERO
 	if not _creature_tap.visible:
-		_card.close()
 		return
-	var art_scale := _island.pixel_scale()
-	var feet := _stage.get_global_transform_with_canvas().affine_inverse() * (_island.get_global_transform_with_canvas() * _island.to_local_point(node.position))
-	var top := feet.y - HubIsland.body_height(node) * art_scale
-	var half_width := SheetSprite.CELL_SIZE.x * art_scale / 2.0
-	_card.position = Vector2(feet.x - _card.size.x / 2.0, top - CARD_GAP - _card.size.y).round()
-	_card.position.x = clampf(_card.position.x, 0.0, _stage.size.x - _card.size.x)
-	_card.set_tail(feet.x - _card.position.x)
-	_creature_tap.position = Vector2(feet.x - half_width, top)
-	_creature_tap.size = Vector2(half_width * 2.0, feet.y - top)
+	var local := to_stage * art
+	_creature_tap.position = local.position
+	_creature_tap.size = local.size
 
 
 ## O Explorar e a Batalha redondos, lado a lado embaixo à direita (18-blue-hud.md); o
 ## Explorar dá um pulo leve a cada 3 s.
 func _build_explore() -> void:
-	_action_row.add_child(_explore_button)
-	_action_row.add_child(_battle_button)
+	_tab_bar.add_child(_explore_button)
+	_tab_bar.add_child(_battle_button)
+	_build_glory()
+	Router.screen_changed.connect(_on_screen_changed)
+	_on_screen_changed(&"hub")
 	_explore_button.pressed.connect(_explore)
 	_explore_button.button_down.connect(_stop_bounce)
 	_explore_button.button_up.connect(_start_bounce)
 	_explore_button.pivot_offset = _explore_button.custom_minimum_size / 2.0
 	_start_bounce()
 	_battle_button.pressed.connect(_open_battle)
+
+
+## A pílula da Glória, no pé do disco da Batalha; some até a Glória chegar.
+func _build_glory() -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = UiPalette.RANKED_GLORY_FROM
+	style.border_color = UiPalette.RANKED_GLORY_BORDER
+	style.set_border_width_all(GLORY_BORDER)
+	style.set_corner_radius_all(GLORY_RADIUS)
+	style.anti_aliasing = true
+	_glory.add_theme_stylebox_override(&"panel", style)
+	_glory.mouse_filter = MOUSE_FILTER_IGNORE
+	_glory.size = GLORY
+	_glory.position = Vector2((HubActionButton.DISC - GLORY.x) / 2.0, HubActionButton.DISC - GLORY_OVERLAP)
+	_glory_value.add_theme_font_override(&"font", HubExploreButton.BOLD)
+	_glory_value.add_theme_font_size_override(&"font_size", GLORY_FONT)
+	_glory_value.add_theme_color_override(&"font_color", UiPalette.RANKED_GLORY_TEXT)
+	_glory_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_glory_value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_glory.add_child(_glory_value)
+	_glory_value.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_glory.hide()
+	_battle_button.add_child(_glory)
+
+
+## Na volta ao Hub, o destino do Explorar e a Glória podem ter mudado.
+func _on_screen_changed(id: StringName) -> void:
+	if id != &"hub" or not is_inside_tree():
+		return
+	_explore_button.set_destination(ViewSettings.last_destination())
+	if Session.player == null or Session.player.party.is_empty():
+		return
+	var result: Result = await Session.load_ranked()
+	if not is_inside_tree():
+		return
+	_glory.visible = result.ok
+	if result.ok:
+		_glory_value.text = NumberFormat.thousands((result.data as RankedProfile).glory)
 
 
 func _open_battle() -> void:
@@ -479,6 +510,7 @@ func _start_bounce() -> void:
 		return
 	_bounce = create_tween().set_loops()
 	_bounce.tween_interval(BOUNCE_EVERY)
+	_bounce.tween_callback(_explore_button.shine)
 	_bounce.tween_property(_explore_button, "scale", Vector2.ONE * BOUNCE_SCALE, BOUNCE_SECONDS).set_trans(Tween.TRANS_SINE)
 	_bounce.tween_property(_explore_button, "scale", Vector2.ONE, BOUNCE_SECONDS).set_trans(Tween.TRANS_SINE)
 
@@ -498,6 +530,14 @@ static func _vertical(gradient: Gradient) -> GradientTexture2D:
 	return texture
 
 
+## O selo do Refúgio: algum Ecobeast da equipe ferido ou com um estado.
+static func _needs_care(player: Player) -> bool:
+	for creature: CreatureInstance in player.party:
+		if creature.current_hp < creature.stats.hp or creature.status_condition_id >= 0:
+			return true
+	return false
+
+
 func _refresh() -> void:
 	var player := Session.player
 	# Sem jogador só depois de "Apagar progresso", quando o Router já está
@@ -505,9 +545,9 @@ func _refresh() -> void:
 	if player == null:
 		return
 	_profile.set_player(player)
+	_refuge_tile.set_alert(_needs_care(player))
 	_coins.set_coins(player.coins)
 	_tamer.set_appearance(player.appearance)
-	_party_stack.set_party(player.party, maxi(_featured_index(), 0))
 	_explore_button.set_disabled_look(player.party.is_empty())
 	_battle_button.set_disabled_look(player.party.is_empty())
 	if _explore_button.disabled:
@@ -523,49 +563,25 @@ func _featured_index() -> int:
 	return 0 if not party.is_empty() else -1
 
 
-func _show_featured() -> void:
+func _show_featured(direction := 0) -> void:
 	var index := _featured_index()
 	var party := Session.player.party
 	if index < 0:
 		_featured_uid = ""
 		_show_creature(null)
+		_showcase.set_creature(null)
+		_controls.set_creature(null, 0, 0)
+		_place_tap.call_deferred()
 		return
 	var creature := party[index]
 	_featured_uid = creature.uid
-	_party_stack.set_featured(index)
-	var species := GameData.get_species(creature.species_id)
 	_show_creature(creature)
-	_card.set_creature(creature, species)
-	_place_card.call_deferred()
-
-
-## Só muda quem aparece na ilhota; o líder continua o mesmo.
-func _feature(index: int) -> void:
-	var party := Session.player.party
-	if index >= party.size():
-		return
-	_featured_uid = party[index].uid
-	_show_featured()
-
-
-func _toggle_card() -> void:
-	_party_stack.close()
-	if _card.visible:
-		_card.close()
-		return
-	_place_card()
-	_card.pop()
-
-
-func _close_card_on_tap(event: InputEvent) -> void:
-	var button := event as InputEventMouseButton
-	if button != null and button.button_index == MOUSE_BUTTON_LEFT and not button.pressed:
-		_card.close()
-		_party_stack.close()
+	_showcase.set_creature(creature, direction)
+	_controls.set_creature(creature, index, party.size())
+	_place_tap.call_deferred()
 
 
 func _open_featured() -> void:
-	_card.close()
 	var index := _featured_index()
 	if index >= 0:
 		Router.push(&"creature_details", {"uid": Session.player.party[index].uid})
@@ -575,18 +591,19 @@ func _open_featured() -> void:
 
 
 func _hub_ui() -> Array[Control]:
-	return [_top_bar, _edge_blur, _top_shade, _bottom_shade, _shortcuts, _party_row, _action_row, _tab_bar]
+	return [_top_bar, _quest_card, _shortcuts, _tab_bar]
 
 
 func _begin_arrival() -> void:
 	for control: Control in _hub_ui():
 		control.hide()
+	_show_island(true)
 	_arrival = HubArrival.new()
 	add_child(_arrival)
 	_arrival.focus_changed.connect(_focus_island.bind(true))
 	_arrival.finished.connect(_end_arrival)
 	_place_tab_bar()
-	_place_card()
+	_place_tap()
 	_arrival.begin(_island, _tamer)
 
 
@@ -596,12 +613,15 @@ func _end_arrival() -> void:
 	_arrival = null
 	Music.play_menu()
 	var tween := create_tween().set_parallel()
-	for control: Control in _hub_ui():
+	var fading := _hub_ui()
+	fading.append(_showcase)
+	for control: Control in fading:
 		control.modulate.a = 0.0
 		control.show()
 		tween.tween_property(control, "modulate:a", 1.0, ARRIVAL_FADE_SECONDS)
+	tween.chain().tween_callback(_show_island.bind(false))
+	_paint_quest_dot()
 	_place_tab_bar()
-	_place_card()
 	_start_bounce()
 
 

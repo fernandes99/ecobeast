@@ -49,6 +49,16 @@ static func set_movement(mode: StringName) -> void:
 	_write("movement", String(mode))
 
 
+## O último destino aberto pelo Explorar da Home (hub-start/31); vazio antes do primeiro.
+static func last_destination() -> String:
+	var title: Variant = _read().get("last_destination")
+	return title if title is String else ""
+
+
+static func set_last_destination(title: String) -> void:
+	_write("last_destination", title)
+
+
 static func _write(key: String, value: Variant) -> void:
 	var data := _read()
 	data[key] = value

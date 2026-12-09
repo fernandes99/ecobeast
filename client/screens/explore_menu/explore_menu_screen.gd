@@ -59,8 +59,12 @@ func _ready() -> void:
 	_list.add_theme_constant_override(&"separation", BANNER_GAP)
 	_scroll.add_child(_list)
 	add_child(_scroll)
-	_archipelago.pressed.connect(Router.push.bind(&"archipelago"))
-	_wild.pressed.connect(ExploreEntry.open_random)
+	_archipelago.pressed.connect(func() -> void:
+		ViewSettings.set_last_destination(ARCHIPELAGO_TITLE)
+		Router.push(&"archipelago"))
+	_wild.pressed.connect(func() -> void:
+		ViewSettings.set_last_destination(WILD_TITLE)
+		ExploreEntry.open_random())
 	_list.add_child(_archipelago)
 	_list.add_child(_wild)
 	_footer.back.pressed.connect(Router.back)

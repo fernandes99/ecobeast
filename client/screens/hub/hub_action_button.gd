@@ -4,10 +4,10 @@ extends Button
 ## contorno quase preto, o miolo quase preto e o ícone pintado, sem nome, embaixo à
 ## direita. Apertado, encolhe um pouco; desligado, fica cinza.
 
-const DISC := 96.0
+const DISC := 112.0
 const EDGE := 3.0
 const INNER_INSET := 7.0
-const ICON := Vector2(66.0, 60.0)
+const ICON := Vector2(77.0, 70.0)
 const PRESSED_SCALE := 0.94
 const DISABLED_TINT := Color(0.55, 0.55, 0.55)
 
