@@ -1054,6 +1054,8 @@ model Item {
   itemCategoryId Int     @map("item_category_id")
   /// Vazio: o item não está à venda na Loja (auralis/11). CHECK ≥ 1 (migration items)
   price          Int?
+  /// O preço em Pérolas; vazio não vende em Pérolas (premium-currency/01). CHECK ≥ 1 (migration pearls)
+  pearlPrice     Int?    @map("pearl_price")
   sortOrder      Int     @unique @map("sort_order")
   /// CHECK > 0 (migration items)
   captureBonus   Float?  @map("capture_bonus")
@@ -1079,6 +1081,7 @@ model Item {
   groundItems    IslandGroundItem[]
   milestones     BadgeMilestone[]
   heldBy         CreatureInstance[]
+  pearlEntries   PearlLedgerEntry[]
 
   @@index([itemCategoryId])
   @@map("items")
@@ -1161,6 +1164,8 @@ model Player {
   level         Int       @default(1)
   /// CHECK ≥ 0 (migration init)
   coins         Int       @default(0)
+  /// A moeda paga (premium-currency/01). CHECK ≥ 0 (migration pearls)
+  pearls        Int       @default(0)
   /// O XP total do Domador (tamer-level/01).
   /// CHECK ≥ 0 (migration tamer_level)
   xp            Int       @default(0)
@@ -1193,10 +1198,47 @@ model Player {
   arenas          PlayerArena[]
   quests          PlayerQuest[]
   groundItems     PlayerGroundItem[]
+  pearlLedger     PearlLedgerEntry[]
 
   @@index([bodyTypeId])
   @@index([skinPaletteId])
   @@map("players")
+  @@schema("ecobeasts")
+}
+
+enum PearlReason {
+  purchase
+  spend
+  refund
+  grant
+  debug
+
+  @@map("pearl_reason")
+  @@schema("ecobeasts")
+}
+
+/// Cada mudança no saldo de Pérolas (premium-currency/01).
+model PearlLedgerEntry {
+  id           BigInt      @id @default(autoincrement())
+  playerId     String      @map("player_id") @db.Uuid
+  /// CHECK ≠ 0 (migration pearls)
+  amount       Int
+  balanceAfter Int         @map("balance_after")
+  reason       PearlReason
+  itemId       Int?        @map("item_id")
+  /// CHECK ≥ 1 (migration pearls)
+  quantity     Int?
+  /// O número do pedido do Google (premium-currency/04).
+  storeOrderId String?     @map("store_order_id")
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  item   Item?  @relation(fields: [itemId], references: [id], onDelete: Restrict)
+
+  @@unique([reason, storeOrderId])
+  @@index([playerId, createdAt])
+  @@index([itemId])
+  @@map("pearl_ledger")
   @@schema("ecobeasts")
 }
 

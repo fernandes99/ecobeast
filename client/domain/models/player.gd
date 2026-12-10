@@ -12,6 +12,7 @@ var xp: int = 0
 var level_xp: int = 0
 var next_level_xp: int = -1
 var coins: int = 0
+var pearls: int = 0
 ## As insígnias de Arena (arenas-league/01).
 var badges: int = 0
 ## A luta da vez da tentativa na Liga, ou 0 sem tentativa (arenas-league/04).
@@ -68,6 +69,7 @@ static func from_dict(d: Dictionary) -> Player:
 	player.level_xp = DictFields.get_int(d, "level_xp")
 	player.next_level_xp = DictFields.get_id(d, "next_level_xp")
 	player.coins = DictFields.get_int(d, "coins")
+	player.pearls = DictFields.get_int(d, "pearls")
 	player.badges = DictFields.get_int(d, "badges")
 	player.league_run = DictFields.get_int(d, "league_run")
 	player.created_at = DictFields.get_string(d, "created_at")

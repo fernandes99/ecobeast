@@ -9,6 +9,10 @@ const BUY_QUANTITIES = Array.from(
   (_, index) => index + 1,
 );
 
+export const SHOP_CURRENCIES = ['coins', 'pearls'] as const;
+export type ShopCurrency = (typeof SHOP_CURRENCIES)[number];
+export const INVALID_CURRENCY = 'A moeda é `coins` ou `pearls`.';
+
 export class BuyItemBodyDto {
   @ApiProperty({ description: 'Id do item.', example: 4 })
   @IsInt({ message: INVALID_ITEM })
@@ -25,6 +29,15 @@ export class ShopBuyBodyDto extends BuyItemBodyDto {
   // Uma regra só, para a mensagem não sair repetida.
   @IsIn(BUY_QUANTITIES, { message: INVALID_QUANTITY })
   quantity?: number;
+
+  @ApiProperty({
+    description: 'A moeda da compra. Sem ela, `coins`.',
+    enum: SHOP_CURRENCIES,
+    required: false,
+  })
+  @IsOptional()
+  @IsIn(SHOP_CURRENCIES, { message: INVALID_CURRENCY })
+  currency?: ShopCurrency;
 }
 
 export class UseItemBodyDto extends BuyItemBodyDto {

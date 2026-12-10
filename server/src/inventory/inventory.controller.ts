@@ -16,6 +16,7 @@ import { NOT_HOLDABLE } from '../domain/items/held-item.js';
 import { NO_ITEM } from '../domain/items/use-item.js';
 import { PlayerResponseDto } from '../player/player.dto.js';
 import { CREATURE_NOT_FOUND } from '../player/player.service.js';
+import { NO_PEARL_PRICE, NOT_ENOUGH_PEARLS } from '../pearls/pearls.js';
 import {
   HoldItemBodyDto,
   INVALID_QUANTITY,
@@ -51,21 +52,27 @@ export class InventoryController {
       'Compra `quantity` unidades (1 sem ela), pelo preço × a quantidade. ' +
       'O preço vem do banco, e o jogador recebe o item na ' +
       'Mochila. Moedas e Mochila mudam juntas: ou as duas, ou nenhuma. ' +
-      'Um item sem preço, como os de missão, não está à venda.',
+      'Um item sem preço, como os de missão, não está à venda. Com `currency` ' +
+      '`pearls`, paga com Pérolas pelo `pearl_price` (premium-currency/01).',
   })
   @ApiOkResponse({ type: PlayerResponseDto })
   @ApiBadRequestResponse({
     description: `Item inválido: "${INVALID_ITEM}" Quantidade fora de 1 a 99: "${INVALID_QUANTITY}"`,
   })
   @ApiConflictResponse({
-    description: `Sem Domador ou sem equipe: "${NO_PLAYER}" Sem saldo: "${NOT_ENOUGH_COINS}" Item sem preço, como os de missão: "${NOT_FOR_SALE}"`,
+    description: `Sem Domador ou sem equipe: "${NO_PLAYER}" Sem saldo: "${NOT_ENOUGH_COINS}" Item sem preço, como os de missão: "${NOT_FOR_SALE}" Sem Pérolas: "${NOT_ENOUGH_PEARLS}" Sem preço em Pérolas: "${NO_PEARL_PRICE}"`,
   })
   async buy(
     @CurrentUser() userId: string,
     @Body() body: ShopBuyBodyDto,
   ): Promise<PlayerResponseDto> {
     return {
-      player: await this.inventory.buy(userId, body.item_id, body.quantity),
+      player: await this.inventory.buy(
+        userId,
+        body.item_id,
+        body.quantity,
+        body.currency,
+      ),
     };
   }
 

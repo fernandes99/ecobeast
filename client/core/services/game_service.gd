@@ -24,7 +24,8 @@ extends RefCounted
 @abstract func heal_team() -> Result
 
 
-@abstract func buy_item(item_id: int, quantity: int) -> Result
+## currency: &"coins" ou &"pearls" (premium-currency/01).
+@abstract func buy_item(item_id: int, quantity: int, currency: StringName) -> Result
 
 
 @abstract func use_item(item_id: int, creature_uid: String) -> Result
@@ -158,6 +159,7 @@ extends RefCounted
 
 @abstract func debug_almost_level_up() -> Result
 @abstract func debug_add_coins(amount: int) -> Result
+@abstract func debug_add_pearls(amount: int) -> Result
 
 
 @abstract func debug_spawn(species_id: int, coord: Vector2i, hostile: bool = false) -> Result

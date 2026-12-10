@@ -18,6 +18,7 @@ import { MAX_LEVEL, totalXpForLevel } from '../domain/rules/xp-curve.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { CountersService } from '../counters/counters.service.js';
 import { counterTotal } from '../domain/counters/counters.js';
+import { changePearls } from '../pearls/pearls.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { TamerLevelService } from '../tamer-level/tamer-level.service.js';
 import { checkedAppearance } from './appearance-check.js';
@@ -280,6 +281,17 @@ export class PlayerService {
       data: { coins: { increment: amount } },
     });
     if (count === 0) throw new ConflictException(NO_PLAYER);
+    return (await this.get(userId))!;
+  }
+
+  async addPearls(userId: string, amount: number): Promise<PlayerDto> {
+    this.requireTestRoutes();
+    if (!(await this.prisma.player.findUnique({ where: { id: userId } }))) {
+      throw new ConflictException(NO_PLAYER);
+    }
+    await this.prisma.$transaction((tx) =>
+      changePearls(tx, userId, amount, { reason: 'debug' }),
+    );
     return (await this.get(userId))!;
   }
 

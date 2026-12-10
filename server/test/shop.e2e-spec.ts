@@ -228,6 +228,109 @@ describe('Rota de compra (e2e)', () => {
     expect(await stateOf(user)).toEqual({ coins: item.price, quantities: [] });
   });
 
+  describe('em Pérolas (premium-currency/01)', () => {
+    let pearlItem: Item & { pearlPrice: number };
+    let coinsOnly: Item;
+
+    beforeAll(async () => {
+      const found = await prisma.item.findFirstOrThrow({
+        where: { pearlPrice: { not: null } },
+        orderBy: { id: 'asc' },
+      });
+      if (found.pearlPrice === null) throw new Error('item sem Pérolas');
+      pearlItem = { ...found, pearlPrice: found.pearlPrice };
+      coinsOnly = await prisma.item.findFirstOrThrow({
+        where: { price: { not: null }, pearlPrice: null },
+      });
+    });
+
+    async function userWithPearls(pearls: number): Promise<User> {
+      const user = await userWithCoins(0);
+      await prisma.player.update({ where: { id: user.id }, data: { pearls } });
+      return user;
+    }
+
+    const ledgerOf = (user: User) =>
+      prisma.pearlLedgerEntry.findMany({
+        where: { playerId: user.id },
+        orderBy: { id: 'asc' },
+      });
+
+    it('desconta as Pérolas, põe na Mochila e grava o histórico', async () => {
+      const user = await userWithPearls(pearlItem.pearlPrice * 2 + 3);
+      const res = await user
+        .buy({ item_id: pearlItem.id, quantity: 2, currency: 'pearls' })
+        .expect(200);
+      expect(res.body.player.pearls).toBe(3);
+      expect(res.body.player.coins).toBe(0);
+      expect(res.body.player.inventory).toEqual([
+        { item_id: pearlItem.id, quantity: 2 },
+      ]);
+      expect(await ledgerOf(user)).toMatchObject([
+        {
+          amount: -pearlItem.pearlPrice * 2,
+          balanceAfter: 3,
+          reason: 'spend',
+          itemId: pearlItem.id,
+          quantity: 2,
+          storeOrderId: null,
+        },
+      ]);
+      const spent = await prisma.playerCounter.findFirst({
+        where: { playerId: user.id, counter: { slug: 'pearls_spent' } },
+      });
+      expect(spent?.value).toBe(pearlItem.pearlPrice * 2);
+    });
+
+    it('com uma Pérola a menos, dá 409 e nada muda', async () => {
+      const user = await userWithPearls(pearlItem.pearlPrice - 1);
+      const res = await user
+        .buy({ item_id: pearlItem.id, currency: 'pearls' })
+        .expect(409);
+      expect(res.body.message).toBe('Pérolas insuficientes.');
+      const { pearls } = await prisma.player.findUniqueOrThrow({
+        where: { id: user.id },
+      });
+      expect(pearls).toBe(pearlItem.pearlPrice - 1);
+      expect((await stateOf(user)).quantities).toEqual([]);
+      expect(await ledgerOf(user)).toEqual([]);
+    });
+
+    it('um item sem preço em Pérolas dá 409', async () => {
+      const user = await userWithPearls(1000);
+      const res = await user
+        .buy({ item_id: coinsOnly.id, currency: 'pearls' })
+        .expect(409);
+      expect(res.body.message).toBe('Esse item não se compra com Pérolas.');
+    });
+
+    it('uma moeda que não existe dá 400', async () => {
+      const user = await userWithPearls(1000);
+      const res = await user
+        .buy({ item_id: pearlItem.id, currency: 'gems' })
+        .expect(400);
+      expect(res.body.message).toBe('A moeda é `coins` ou `pearls`.');
+    });
+
+    it('com `coins`, compra em moedas como sempre', async () => {
+      const user = await userWithCoins(item.price);
+      const res = await user
+        .buy({ item_id: item.id, currency: 'coins' })
+        .expect(200);
+      expect(res.body.player.coins).toBe(0);
+      expect(await ledgerOf(user)).toEqual([]);
+    });
+
+    it('duas compras ao mesmo tempo, com Pérolas para uma, viram uma só', async () => {
+      const user = await userWithPearls(pearlItem.pearlPrice);
+      const body = { item_id: pearlItem.id, currency: 'pearls' };
+      const results = await Promise.all([user.buy(body), user.buy(body)]);
+      expect(results.map((res) => res.status).sort()).toEqual([200, 409]);
+      expect((await stateOf(user)).quantities).toEqual([1]);
+      expect(await ledgerOf(user)).toHaveLength(1);
+    });
+  });
+
   it('a rota aparece no OpenAPI, com o cadeado', async () => {
     const res = await request(app.getHttpServer())
       .get('/docs/openapi.json')

@@ -162,9 +162,9 @@ func heal_team() -> Result:
 	return result
 
 
-func buy_item(item_id: int, quantity: int = 1) -> Result:
+func buy_item(item_id: int, quantity: int = 1, currency: StringName = &"coins") -> Result:
 	@warning_ignore("redundant_await")
-	var result: Result = await _service.buy_item(item_id, quantity)
+	var result: Result = await _service.buy_item(item_id, quantity, currency)
 	if result.ok:
 		_set_player(result.data)
 	return result
@@ -578,6 +578,14 @@ func debug_almost_level_up() -> Result:
 func debug_add_coins(amount: int) -> Result:
 	@warning_ignore("redundant_await")
 	var result: Result = await _service.debug_add_coins(amount)
+	if result.ok:
+		_set_player(result.data)
+	return result
+
+
+func debug_add_pearls(amount: int) -> Result:
+	@warning_ignore("redundant_await")
+	var result: Result = await _service.debug_add_pearls(amount)
 	if result.ok:
 		_set_player(result.data)
 	return result

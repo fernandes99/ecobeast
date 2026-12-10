@@ -92,6 +92,7 @@ export function toPlayerDto(
     level_xp: bounds.levelXp,
     next_level_xp: bounds.nextLevelXp,
     coins: row.coins,
+    pearls: row.pearls,
     badges: row._count.arenas,
     league_run:
       row.leagueRun && !row.leagueRun.fighting

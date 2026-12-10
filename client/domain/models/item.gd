@@ -8,6 +8,8 @@ var description: String
 var item_category_id: int
 ## 0: sem preço, fora da Loja (auralis/11).
 var price: int = 0
+## 0: não se compra com Pérolas (premium-currency/01).
+var pearl_price: int = 0
 var sort_order: int
 var capture_bonus: float = 0.0
 ## O multiplicador da Fruta lançada no selvagem; 0 no que não é fruta (berries/01).
@@ -44,6 +46,10 @@ func for_sale() -> bool:
 	return price > 0
 
 
+func for_pearls() -> bool:
+	return pearl_price > 0
+
+
 static func from_row(row: Dictionary) -> Item:
 	var item := Item.new()
 	item.id = row["id"]
@@ -53,6 +59,8 @@ static func from_row(row: Dictionary) -> Item:
 	item.item_category_id = row["item_category_id"]
 	if row["price"] != null:
 		item.price = row["price"]
+	if row.get("pearl_price") != null:
+		item.pearl_price = row["pearl_price"]
 	if row.get("required_badges") != null:
 		item.required_badges = row["required_badges"]
 	item.sort_order = row["sort_order"]

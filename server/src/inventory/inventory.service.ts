@@ -20,7 +20,8 @@ import { CountersService } from '../counters/counters.service.js';
 import { counterTotal } from '../domain/counters/counters.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { itemQuestWrite } from '../quests/item-quests.js';
-import { INVALID_ITEM } from './inventory.dto.js';
+import { changePearls, NO_PEARL_PRICE } from '../pearls/pearls.js';
+import { INVALID_ITEM, ShopCurrency } from './inventory.dto.js';
 
 export const NO_PLAYER = 'Crie seu Domador primeiro.';
 
@@ -53,25 +54,43 @@ export class InventoryService {
     private readonly counters: CountersService,
   ) {}
 
-  async buy(userId: string, itemId: number, quantity = 1): Promise<PlayerDto> {
+  async buy(
+    userId: string,
+    itemId: number,
+    quantity = 1,
+    currency: ShopCurrency = 'coins',
+  ): Promise<PlayerDto> {
     await this.requireTeam(userId);
-    const { price: unitPrice, requiredBadges } = await this.findItem(itemId);
-    if (unitPrice === null) throw new ConflictException(NOT_FOR_SALE);
+    const item = await this.findItem(itemId);
+    const unitPrice = currency === 'pearls' ? item.pearlPrice : item.price;
+    if (unitPrice === null) {
+      throw new ConflictException(
+        currency === 'pearls' ? NO_PEARL_PRICE : NOT_FOR_SALE,
+      );
+    }
     const price = unitPrice * quantity;
     if (
-      requiredBadges !== null &&
+      item.requiredBadges !== null &&
       (await this.prisma.playerArena.count({ where: { playerId: userId } })) <
-        requiredBadges
+        item.requiredBadges
     ) {
-      throw new ConflictException(needsBadges(requiredBadges));
+      throw new ConflictException(needsBadges(item.requiredBadges));
     }
 
     await this.prisma.$transaction(async (tx) => {
-      const { count } = await tx.player.updateMany({
-        where: { id: userId, coins: { gte: price } },
-        data: { coins: { decrement: price } },
-      });
-      if (count === 0) throw new ConflictException(NOT_ENOUGH_COINS);
+      if (currency === 'pearls') {
+        await changePearls(tx, userId, -price, {
+          reason: 'spend',
+          itemId,
+          quantity,
+        });
+      } else {
+        const { count } = await tx.player.updateMany({
+          where: { id: userId, coins: { gte: price } },
+          data: { coins: { decrement: price } },
+        });
+        if (count === 0) throw new ConflictException(NOT_ENOUGH_COINS);
+      }
       await tx.inventoryItem.upsert({
         where: { playerId_itemId: { playerId: userId, itemId } },
         create: { playerId: userId, itemId, quantity },
@@ -81,7 +100,12 @@ export class InventoryService {
       await Promise.all(
         this.counters.increments(
           userId,
-          [counterTotal('coins_spent', price)],
+          [
+            counterTotal(
+              currency === 'pearls' ? 'pearls_spent' : 'coins_spent',
+              price,
+            ),
+          ],
           tx,
         ),
       );

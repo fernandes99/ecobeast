@@ -37,6 +37,7 @@ const BOARD_SKILL_TEST_PATH := "/v1/me/board-battle/skill-test"
 const BOARD_ACTION_PATH := "/v1/me/board-battle/action"
 const DEBUG_XP_PATH := "/v1/me/debug/xp"
 const DEBUG_COINS_PATH := "/v1/me/debug/coins"
+const DEBUG_PEARLS_PATH := "/v1/me/debug/pearls"
 const DEBUG_SPAWNS_PATH := "/v1/me/exploration/spawns"
 const DEBUG_TAMERS_PATH := "/v1/me/exploration/tamers"
 const POSITION_PATH := "/v1/me/exploration/position"
@@ -92,8 +93,8 @@ func heal_team() -> Result:
 	return _player_result(await Api.request(HTTPClient.METHOD_POST, HEAL_PATH, null, true))
 
 
-func buy_item(item_id: int, quantity: int) -> Result:
-	var body := {"item_id": item_id, "quantity": quantity}
+func buy_item(item_id: int, quantity: int, currency: StringName) -> Result:
+	var body := {"item_id": item_id, "quantity": quantity, "currency": String(currency)}
 	return _player_result(await Api.request(HTTPClient.METHOD_POST, SHOP_BUY_PATH, body, true))
 
 
@@ -461,6 +462,10 @@ func debug_almost_level_up() -> Result:
 
 func debug_add_coins(amount: int) -> Result:
 	return _player_result(await Api.request(HTTPClient.METHOD_POST, DEBUG_COINS_PATH, {"amount": amount}, true))
+
+
+func debug_add_pearls(amount: int) -> Result:
+	return _player_result(await Api.request(HTTPClient.METHOD_POST, DEBUG_PEARLS_PATH, {"amount": amount}, true))
 
 
 func debug_spawn(species_id: int, coord: Vector2i, hostile: bool = false) -> Result:

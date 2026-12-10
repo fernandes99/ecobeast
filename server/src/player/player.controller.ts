@@ -29,6 +29,7 @@ import { AuthGuard } from '../auth/auth.guard.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import {
   AddCoinsBodyDto,
+  AddPearlsBodyDto,
   AppearanceDto,
   INVALID_COINS,
   ChooseStarterBodyDto,
@@ -191,6 +192,29 @@ export class PlayerController {
     @Body() body: AddCoinsBodyDto,
   ): Promise<PlayerResponseDto> {
     return { player: await this.players.addCoins(userId, body.amount) };
+  }
+
+  @Post('debug/pearls')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Depuração: pôr Pérolas na conta',
+    description:
+      'Soma `amount` às Pérolas do Domador, com a linha `debug` no histórico ' +
+      '(premium-currency/01). A rota só existe com `ENABLE_TEST_BATTLE` ligada.',
+  })
+  @ApiOkResponse({ type: PlayerResponseDto })
+  @ApiBadRequestResponse({
+    description: `Fora de 1 a 100.000: "${INVALID_COINS}"`,
+  })
+  @ApiNotFoundResponse({ description: '`ENABLE_TEST_BATTLE` desligada.' })
+  @ApiConflictResponse({
+    description: 'Sem Domador: "Crie seu Domador primeiro."',
+  })
+  async addPearls(
+    @CurrentUser() userId: string,
+    @Body() body: AddPearlsBodyDto,
+  ): Promise<PlayerResponseDto> {
+    return { player: await this.players.addPearls(userId, body.amount) };
   }
 
   @Put('appearance')

@@ -68,6 +68,19 @@ export class AddCoinsBodyDto {
   amount: number;
 }
 
+export const MAX_DEBUG_PEARLS = 100_000;
+
+export class AddPearlsBodyDto {
+  @ApiProperty({
+    description: `Pérolas somadas, de 1 a ${MAX_DEBUG_PEARLS}.`,
+    example: 100,
+  })
+  @IsInt({ message: INVALID_COINS })
+  @Min(1, { message: INVALID_COINS })
+  @Max(MAX_DEBUG_PEARLS, { message: INVALID_COINS })
+  amount: number;
+}
+
 const integer = (field: string) => ({
   message: `\`${field}\` deve ser um número inteiro.`,
 });
@@ -295,6 +308,9 @@ export class PlayerDto {
 
   @ApiProperty({ example: 1000 })
   coins: number;
+
+  @ApiProperty({ description: 'A moeda paga.', example: 0 })
+  pearls: number;
 
   @ApiProperty({
     description: 'Quantas insígnias de Arena o Domador tem.',

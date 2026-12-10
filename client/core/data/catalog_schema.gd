@@ -532,6 +532,7 @@ const TABLES := {
 			"description": TEXT,
 			"item_category_id": {"type": "int", "fk": "item_categories"},
 			"price": {"type": "int", "nullable": true, "min": 1},
+			"pearl_price": {"type": "int", "nullable": true, "min": 1},
 			"sort_order": {"type": "int", "unique": true},
 			"capture_bonus": {"type": "float", "nullable": true, "min": 0.01},
 			"capture_boost": {"type": "float", "nullable": true, "min": 0.01},

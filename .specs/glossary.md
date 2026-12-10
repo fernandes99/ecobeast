@@ -34,6 +34,7 @@ O jogador nunca vê a coluna "Referência": ela só existe para quem implementa 
 | —                   | Ilha casa (Liora)                | `Home`\*                               | `islands.is_home`                                 |
 | —                   | Viagem                           | ação `travel`\*                        | `action_types.slug = "travel"`                    |
 | —                   | Menu do Domador                  | `hub`\*                                | `res://screens/hub/`                              |
+| Gemas / diamantes   | Pérola (a moeda paga, só com dinheiro de verdade) | `pearls`\*                             | `players.pearls`, `items.pearl_price`, `pearl_ledger` |
 
 ## Por que alguns nomes mudaram
 

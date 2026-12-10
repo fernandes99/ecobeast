@@ -97,6 +97,8 @@ describe('Rotas do jogador (e2e)', () => {
         server().put('/v1/me/appearance').set(auth).send(body),
       addCoins: (body: object) =>
         server().post('/v1/me/debug/coins').set(auth).send(body),
+      addPearls: (body: object) =>
+        server().post('/v1/me/debug/pearls').set(auth).send(body),
     };
   }
 
@@ -175,6 +177,7 @@ describe('Rotas do jogador (e2e)', () => {
       level_xp: 0,
       next_level_xp: expect.any(Number) as number,
       coins: 1000,
+      pearls: 0,
       badges: 0,
       league_run: null,
       created_at: expect.stringMatching(
@@ -553,6 +556,38 @@ describe('Rotas do jogador (e2e)', () => {
     it('sem Domador dá 409', async () => {
       const user = await newUser();
       const res = await user.addCoins({ amount: 10 }).expect(409);
+      expect(res.body.message).toBe('Crie seu Domador primeiro.');
+    });
+  });
+
+  describe('as Pérolas de depuração (premium-currency/01)', () => {
+    it('um Domador novo tem 0 Pérolas', async () => {
+      const { user } = await userWithStarter();
+      expect((await user.read().expect(200)).body.player.pearls).toBe(0);
+    });
+
+    it('somam as Pérolas e gravam a linha debug', async () => {
+      const { user } = await userWithStarter();
+      const res = await user.addPearls({ amount: 100 }).expect(200);
+      expect(res.body.player.pearls).toBe(100);
+      expect(
+        await prisma.pearlLedgerEntry.findMany({
+          where: { playerId: user.id },
+        }),
+      ).toMatchObject([{ amount: 100, balanceAfter: 100, reason: 'debug' }]);
+    });
+
+    it('0 e 100.001 dão 400', async () => {
+      const { user } = await userWithStarter();
+      for (const amount of [0, 100_001, 1.5]) {
+        const res = await user.addPearls({ amount }).expect(400);
+        expect(res.body.message).toBe('Quantidade inválida.');
+      }
+    });
+
+    it('sem Domador dá 409', async () => {
+      const user = await newUser();
+      const res = await user.addPearls({ amount: 10 }).expect(409);
       expect(res.body.message).toBe('Crie seu Domador primeiro.');
     });
   });
