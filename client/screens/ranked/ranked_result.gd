@@ -30,10 +30,16 @@ var _from := 0
 var _to := 0
 var _buttons: Array[Button] = []
 var _error := Label.new()
+var _division_before: Dictionary = {}
+var _division: Dictionary = {}
+var _change: Control = null
 
 
-func open(won: bool, headline: String, delta: int, glory: int, team: Array[Dictionary], extra: Array[String], animate := true) -> void:
+## `division_before` e `division` são `{division_id, step}` do servidor (ranked-ladder/03).
+func open(won: bool, headline: String, delta: int, glory: int, team: Array[Dictionary], extra: Array[String], animate := true, division_before: Dictionary = {}, division: Dictionary = {}) -> void:
 	_won = won
+	_division_before = division_before
+	_division = division
 	_from = glory - delta
 	_to = glory
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -80,6 +86,9 @@ func open(won: bool, headline: String, delta: int, glory: int, team: Array[Dicti
 	column.add_child(row)
 
 	column.add_child(_glory_card(delta))
+	_change = _division_change()
+	if _change != null:
+		column.add_child(_change)
 	for line: String in extra:
 		var label := RankedStyle.label(line, 21, UiPalette.HUD_DIM, true)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -113,6 +122,8 @@ func open(won: bool, headline: String, delta: int, glory: int, team: Array[Dicti
 	if animate:
 		_glory.text = NumberFormat.thousands(_from)
 		_delta.modulate.a = 0.0
+		if _change != null:
+			_change.modulate.a = 0.0
 		_play.call_deferred()
 	else:
 		_glory.text = NumberFormat.thousands(_to)
@@ -138,10 +149,7 @@ func _glory_card(delta: int) -> PanelContainer:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override(&"separation", 18)
 	panel.add_child(row)
-	var shield := PixelArtRect.new()
-	shield.side = 96.0
-	shield.texture = RankedStyle.BADGE
-	row.add_child(shield)
+	row.add_child(DivisionBadge.make(DictFields.get_int(_division, "division_id"), DictFields.get_int(_division, "step"), 92.0))
 	var middle := VBoxContainer.new()
 	middle.alignment = BoxContainer.ALIGNMENT_CENTER
 	middle.add_theme_constant_override(&"separation", -8)
@@ -157,6 +165,41 @@ func _glory_card(delta: int) -> PanelContainer:
 	_delta.add_child(_delta_label)
 	row.add_child(_delta)
 	return panel
+
+
+## "Subiu para Prata III!" dourado ou "Caiu para Bronze I" vermelho, com o escudo novo; nulo
+## sem mudança de divisão.
+func _division_change() -> Control:
+	var before_id := DictFields.get_int(_division_before, "division_id")
+	var before_step := DictFields.get_int(_division_before, "step")
+	var after_id := DictFields.get_int(_division, "division_id")
+	var after_step := DictFields.get_int(_division, "step")
+	if after_id == 0 or before_id == after_id and before_step == after_step:
+		return null
+	var up := _rank_of(after_id, after_step) > _rank_of(before_id, before_step)
+	var title := RankedStyle.division_name(after_id, after_step)
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = SIZE_SHRINK_CENTER
+	var color := UiPalette.HUD_GOLD if up else UiPalette.HUD_DOWN
+	var body: Array[Color] = [color.darkened(0.35), color.darkened(0.65)]
+	panel.add_theme_stylebox_override(&"panel", ShopStyle.card_box(color, body, 22.0, 6.0).with_margins(20, 10))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 14)
+	panel.add_child(row)
+	row.add_child(DivisionBadge.make(after_id, after_step, 52.0))
+	var text := RankedStyle.label(("Subiu para %s!" if up else "Caiu para %s") % title, 28, Color.WHITE)
+	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(text)
+	return panel
+
+
+## A ordem do degrau entre todos: a divisão pela `min_glory` e o III antes do I.
+static func _rank_of(division_id: int, step: int) -> int:
+	var rows := GameData.ranked_divisions()
+	for index: int in rows.size():
+		if int(rows[index]["id"]) == division_id:
+			return index * 10 + (10 - step)
+	return -1
 
 
 ## A faixa dourada da vitória ou vermelha da derrota, desenhada no `canvas` (também a da VictoryResult).
@@ -198,3 +241,8 @@ func _play() -> void:
 	tween.tween_interval(COUNT_DELAY)
 	tween.tween_method(func(value: float) -> void: _glory.text = NumberFormat.thousands(roundi(value)), float(_from), float(_to), COUNT_SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(_delta, ^"modulate:a", 1.0, POP)
+	if _change != null:
+		_change.pivot_offset = _change.size / 2.0
+		_change.scale = Vector2(0.6, 0.6)
+		tween.tween_property(_change, ^"modulate:a", 1.0, POP)
+		tween.parallel().tween_property(_change, ^"scale", Vector2.ONE, POP).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

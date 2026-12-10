@@ -526,6 +526,12 @@ func forfeit_ranked() -> Result:
 	return await _service.forfeit_ranked()
 
 
+## O ranking (ranked-ladder/04); `data` é `RankedLeaderboard`.
+func load_ranked_leaderboard() -> Result:
+	@warning_ignore("redundant_await")
+	return await _service.load_ranked_leaderboard()
+
+
 func start_board_test_battle(enemies: Array[Dictionary], slots: int, team: Array[Dictionary] = []) -> Result:
 	@warning_ignore("redundant_await")
 	return await _service.start_board_test_battle(enemies, slots, team)

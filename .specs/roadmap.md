@@ -14,7 +14,7 @@ O que vem depois do MVP de estrutura (entrada, escolha do inicial e Hub). Cada l
 | 4b  | [`heal-station`](heal-station/) | Refúgio: curar HP, PP e status da equipe (TELAS.md #14); vem logo depois da tela de batalha, porque a luta mantém HP e PP e uma derrota total impede lutar de novo | battle-core                | concluída |
 | 5   | [`wild-battle`](wild-battle/) | Mapa hexagonal gerado a cada exploração, com o jogador andando por ele; substitui a seleção de zonas (TELAS.md #4) | battle-screen, heal-station | concluída |
 | 5b  | [`biome-encounters`](biome-encounters/) | Ecobeasts nascem no mapa por taxa de bioma, e Procurar enfrenta um do hexágono do Domador | wild-battle, capture       | concluída |
-| 5d  | `biome-terrain`     | O bioma do hexágono decide o Campo; regiões fundas de água e montanha só com Ecobeasts que voem ou nadem  | biome-encounters           | planejada |
+| 5d  | `biome-terrain`     | O bioma do hexágono decide o Campo da luta, que veio com a [board-battle/08](board-battle/08-board-ground.md) (o chão da luta é o do hexágono do Domador). A ideia de entrar na água funda e no alto da montanha com um Ecobeast que nade ou voe, como uma montaria, ficou para depois, a pedido do dono, em 2026-12-09: a água continua bloqueando | biome-encounters           | concluída |
 | 6   | [`capture`](capture/) | Esferas de Vínculo, fórmula de captura e o carregamento do Ecobeast entrando na Esfera (TELAS.md #6); o capturado vai para a equipe de 6 ou para o Santuário | wild-battle, inventory-shop | concluída |
 | 7   | [`progression`](progression/) | XP dividido entre quem lutou, subir de nível, aprender/esquecer Técnica e Evolução por nível, que pode ser cancelada (TELAS.md #7), e moedas contra o selvagem | battle-core, team-and-storage | concluída |
 | 7b  | [`battle-slots`](battle-slots/) | Lutas de até 3 contra 3 no motor e na tela (por enquanto, toda luta de verdade é 1 contra 1), e a cena da batalha dos mockups do dono. Substituída pela luta no tabuleiro; só o motor foi feito | progression | substituída |
@@ -122,7 +122,7 @@ O que vem depois do MVP de estrutura (entrada, escolha do inicial e Hub). Cada l
 | 106 | `wild-arenas` | Arenas e insígnias que só existem no mapa sorteado, raras de achar, fora das 12 da Liga | explore-intro, arenas-league | planejada |
 | 107 | `wild-tamers` | Domadores únicos do mapa sorteado: raros, com nome, equipe e fala próprios, além dos sorteados de hoje | explore-intro, npc-tamers | planejada |
 | 108 | [`competitive`](competitive/) | O competitivo assíncrono: o botão Batalha, o time de batalha de 3, a Glória, a busca por Glória e nível com o Domador sombra, a luta 3×3 contra o time de outro jogador jogado pela IA e o histórico de ataques e defesas | board-battle, npc-tamers, arenas-league | concluída (aprovada pelo dono em 2026-12-05) |
-| 109 | `ranked-ladder` | O ranking dos melhores em Glória, as divisões (Bronze, Prata...) e as temporadas | competitive | planejada |
+| 109 | [`ranked-ladder`](ranked-ladder/) | As divisões de Glória (Bronze III a Diamante I, em degraus de 100), com a derrota tirando de 40% da perda no Bronze a 125% no Diamante, o "+34 / −26" no VS, o subir ou cair no resultado e o Ranking dos 50 melhores com a sua posição presa embaixo e o Como funciona; sem temporadas, a pedido do dono | competitive | concluída (falta o dono conferir no jogo) |
 | 110 | `ranked-rewards` | As recompensas do competitivo (moedas, XP de Domador) e, se preciso, o limite ou o escudo das defesas perdidas | competitive | planejada |
 | 111 | `live-pvp` | A luta em tempo real entre dois jogadores | competitive | planejada |
 | 112 | [`release-flow`](release-flow/) | Versões do app: a `main` como produção (Render, banco de produção e o APK), cada versão nova numa branch `release/X.Y.Z` testada no PC contra um segundo projeto Supabase de dev, o conteúdo dos editores indo para a produção como migration gerada por script, as tags `vX.Y.Z` e o passo a passo de lançamento e de correção urgente | — | planejada (desenho fechado com o dono em 2026-12-06) |
@@ -131,7 +131,7 @@ O que vem depois do MVP de estrutura (entrada, escolha do inicial e Hub). Cada l
 
 ## Pós-lançamento (do GDD)
 
-Evoluções por item, vínculo, horário, zona e troca; criação (breeding) e herança de Genes; Prismáticos (1/2048) e eventos sazonais; PvP assíncrono e ranking; torre de batalhas / modo roguelike; apostas com moeda do jogo; batalha automática e velocidade 2x; trocas entre jogadores; conquistas e missões diárias; monetização sem pay-to-win (anúncio recompensado, passe cosmético, remover anúncios, skins).
+Entrar na água funda e no alto da montanha com um Ecobeast que nade ou voe, como uma montaria (a ideia que saiu da `biome-terrain`; o dono ainda não decidiu como); evoluções por item, vínculo, horário, zona e troca; criação (breeding) e herança de Genes; Prismáticos (1/2048) e eventos sazonais; PvP assíncrono e ranking; torre de batalhas / modo roguelike; apostas com moeda do jogo; batalha automática e velocidade 2x; trocas entre jogadores; conquistas e missões diárias; monetização sem pay-to-win (anúncio recompensado, passe cosmético, remover anúncios, skins).
 
 ## Decisões globais já tomadas
 

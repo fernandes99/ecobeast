@@ -806,7 +806,7 @@ func _show_turn(turn: BoardTurn) -> void:
 			await _celebrate(turn.progression)
 			await _celebrate_tamer(turn.tamer_progress)
 			if turn.has_ranked:
-				_show_ranked_result(_view.result == "victory", _result_text(), turn.ranked_glory_delta, turn.ranked_glory, highlights)
+				_show_ranked_result(_view.result == "victory", _result_text(), turn.ranked_glory_delta, turn.ranked_glory, highlights, turn.ranked_division_before, turn.ranked_division)
 			else:
 				_show_exit(_exit_text(highlights), true)
 
@@ -916,7 +916,7 @@ func _victory_headline() -> String:
 
 
 ## O fim da luta competitiva (competitive/06): a tela de resultado por cima do tabuleiro.
-func _show_ranked_result(won: bool, headline: String, delta: int, glory: int, extra: Array[String]) -> void:
+func _show_ranked_result(won: bool, headline: String, delta: int, glory: int, extra: Array[String], division_before: Dictionary = {}, division: Dictionary = {}) -> void:
 	_needs_reload = true
 	_board.light([], Color.TRANSPARENT)
 	_show_controls(false)
@@ -924,7 +924,7 @@ func _show_ranked_result(won: bool, headline: String, delta: int, glory: int, ex
 	add_child(_ranked_result)
 	_ranked_result.back_pressed.connect(_leave_ranked)
 	_ranked_result.again_pressed.connect(_leave_ranked)
-	_ranked_result.open(won, headline, delta, glory, _ranked_team, extra)
+	_ranked_result.open(won, headline, delta, glory, _ranked_team, extra, true, division_before, division)
 
 
 func _leave_ranked() -> void:
@@ -1839,7 +1839,7 @@ func _forfeit() -> void:
 	var data: Dictionary = result.data
 	Music.fade_out()
 	var no_lines: Array[String] = []
-	_show_ranked_result(false, FORFEIT_RESULT_TEXT, DictFields.get_int(data, "glory_delta"), DictFields.get_int(data, "glory"), no_lines)
+	_show_ranked_result(false, FORFEIT_RESULT_TEXT, DictFields.get_int(data, "glory_delta"), DictFields.get_int(data, "glory"), no_lines, DictFields.get_dict(data, "division_before"), DictFields.get_dict(data, "division"))
 
 
 func _disarm_flee() -> void:

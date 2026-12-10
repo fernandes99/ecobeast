@@ -17,7 +17,7 @@ const table = (
 });
 
 /**
- * As 60 tabelas do catálogo em ordem de dependência: cada FK aponta para uma
+ * As 61 tabelas do catálogo em ordem de dependência: cada FK aponta para uma
  * tabela que vem antes (a autorreferência de species é tratada no seed).
  * Usada pelo seed e pelo catálogo inteiro (GET /v1/catalog).
  */
@@ -109,6 +109,7 @@ export const CATALOG_TABLES: readonly CatalogTable[] = [
   table('items', 'item'),
   table('tamer_levels', 'tamerLevel', ['level']),
   table('tamer_xp_sources', 'tamerXpSource'),
+  table('ranked_divisions', 'rankedDivision'),
   table('starter_options', 'starterOption', ['species_id']),
 ];
 

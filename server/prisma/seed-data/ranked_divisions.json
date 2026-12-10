@@ -1,0 +1,7 @@
+[
+	{ "id": 1, "slug": "bronze", "name": "Bronze", "min_glory": 0, "step_glory": 100, "loss_percent": 40, "color_hex": "#C07A45" },
+	{ "id": 2, "slug": "silver", "name": "Prata", "min_glory": 300, "step_glory": 100, "loss_percent": 60, "color_hex": "#A9B6C4" },
+	{ "id": 3, "slug": "gold", "name": "Ouro", "min_glory": 600, "step_glory": 100, "loss_percent": 80, "color_hex": "#E8B830" },
+	{ "id": 4, "slug": "platinum", "name": "Platina", "min_glory": 900, "step_glory": 100, "loss_percent": 100, "color_hex": "#4FC3B8" },
+	{ "id": 5, "slug": "diamond", "name": "Diamante", "min_glory": 1200, "step_glory": 100, "loss_percent": 125, "color_hex": "#7FA8FF" }
+]

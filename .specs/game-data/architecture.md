@@ -129,6 +129,8 @@ temperaments ──> stats (aumentado, diminuído)
 
 **`tamer_xp_sources`** — `id`, `slug`, `name`, `amount`. Quanto XP de Domador cada fonte dá; `battle_xp_percent` é uma porcentagem do XP bruto da luta ([tamer-level](../tamer-level/README.md)).
 
+**`ranked_divisions`** — `id`, `slug`, `name`, `min_glory` (o começo da divisão, único, 0 na primeira), `step_glory` (o tamanho de cada um dos 3 degraus), `loss_percent` (quanto da perda normal uma derrota tira, de 1 a 300) e `color_hex`. As divisões do competitivo, do Bronze ao Diamante ([ranked-ladder](../ranked-ladder/README.md)).
+
 **`evolution_triggers`** — `id`, `slug` (`level`, `item`, `bond`, `time_of_day`, `zone`, `trade`, `temperament`), `name`. No MVP só `level` é usado em `evolutions`.
 
 ### Conteúdo (preenchidas em [03-starter-content](03-starter-content.md))

@@ -52,7 +52,7 @@ O jogador nunca vê a coluna "Referência": ela só existe para quem implementa 
 - **Som do Ecobeast:** o som característico de cada espécie, no arquivo `call.wav` da pasta dela. Não se chama `cry`, o termo do Pokémon. Ver [creature-sounds](creature-sounds/).
 - **Tempo:** o tempo atmosférico do mundo (`weather`), que muda com o relógio e é igual para todos. Não confundir com o **clima** do mapa sorteado (Temperado, Frio, Quente ou Úmido), que decide os biomas. Ver [weather](weather/).
 - **Mapa de exploração:** a região hexagonal gerada a cada Explorar zona (`ExplorationMap`). Ver [wild-battle](wild-battle/).
-- **Bioma:** o tipo de terreno de um hexágono (`biome`), como `temperate` ou `boreal`. Mais tarde, ele decide o Campo.
+- **Bioma:** o tipo de terreno de um hexágono (`biome`), como `temperate` ou `boreal`. Ele decide o chão da luta (o Campo).
 - **Bioma de encontro:** um dos 7 da tabela `biomes`, que recebem as taxas de `species_biomes`. São os 5 biomas de terreno, em hexágono plano, mais `hill` e `mountain`, que valem para qualquer colina ou montanha.
 - **Relógio do mundo:** a hora do jogo, a mesma para todos os jogadores, calculada pelo servidor; um dia dura 24 minutos reais (`WorldClock`, `GET /v1/world-clock`). Ver [day-night](day-night/).
 - **Parte do dia:** Manhã, Tarde, Final de tarde ou Noite (`DayPhase`, tabela `day_phases`). Ver [day-night](day-night/).

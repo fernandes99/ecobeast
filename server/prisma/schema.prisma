@@ -1118,6 +1118,25 @@ model TamerXpSource {
   @@schema("ecobeasts")
 }
 
+/// As divisões do competitivo pela Glória (ranked-ladder/01), cada uma com 3 degraus.
+model RankedDivision {
+  id          Int    @id @default(autoincrement())
+  /// CHECK ^[a-z0-9_]+$ (migration ranked_divisions)
+  slug        String @unique
+  name        String
+  /// CHECK ≥ 0 (migration ranked_divisions)
+  minGlory    Int    @unique @map("min_glory")
+  /// CHECK ≥ 1 (migration ranked_divisions)
+  stepGlory   Int    @map("step_glory")
+  /// CHECK 1–300 (migration ranked_divisions)
+  lossPercent Int    @map("loss_percent")
+  /// CHECK ^#[0-9A-Fa-f]{6}$ (migration ranked_divisions)
+  colorHex    String @map("color_hex")
+
+  @@map("ranked_divisions")
+  @@schema("ecobeasts")
+}
+
 enum Gender {
   male
   female

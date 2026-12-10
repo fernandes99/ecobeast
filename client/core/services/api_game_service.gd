@@ -32,6 +32,7 @@ const RANKED_TEAM_PATH := "/v1/me/ranked/team"
 const RANKED_HISTORY_PATH := "/v1/me/ranked/history"
 const RANKED_MATCH_PATH := "/v1/me/ranked/match"
 const RANKED_FORFEIT_PATH := "/v1/me/ranked/forfeit"
+const RANKED_LEADERBOARD_PATH := "/v1/me/ranked/leaderboard"
 const BOARD_SKILL_TEST_PATH := "/v1/me/board-battle/skill-test"
 const BOARD_ACTION_PATH := "/v1/me/board-battle/action"
 const DEBUG_XP_PATH := "/v1/me/debug/xp"
@@ -406,6 +407,15 @@ func forfeit_ranked() -> Result:
 	if not response.ok:
 		return Result.failure(response.error)
 	return Result.success(response.data) if response.data is Dictionary else Result.failure(ApiResponse.SERVER_ERROR)
+
+
+func load_ranked_leaderboard() -> Result:
+	var response: ApiResponse = await Api.request(HTTPClient.METHOD_GET, RANKED_LEADERBOARD_PATH, null, true)
+	if not response.ok:
+		return Result.failure(response.error)
+	if not response.data is Dictionary:
+		return Result.failure(ApiResponse.SERVER_ERROR)
+	return Result.success(RankedLeaderboard.from_dict(response.data))
 
 
 func _ranked_result(response: ApiResponse) -> Result:

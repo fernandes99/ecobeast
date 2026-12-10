@@ -12,10 +12,16 @@ import { BattleStore } from '../battle/battle.store.js';
 import { secureRandom } from '../common/secure-random.js';
 import type { Combatant } from '../domain/battle/types.js';
 import {
+  divisionOf,
+  type DivisionPlace,
+  type DivisionRow,
+} from '../domain/ranked/division.js';
+import {
   applyGlory,
   defaultTeam,
   gloryResult,
   MATCH_BANDS,
+  matchStake,
   pickOpponent,
   RANKED_TEAM_SIZE,
   shadowTeam,
@@ -26,7 +32,9 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import {
   INVALID_TEAM,
   type RankedCreatureDto,
+  type RankedDivisionDto,
   type RankedHistoryEntryDto,
+  type RankedLeaderboardResponseDto,
   type RankedMatchResponseDto,
   type RankedProfileDto,
   type RankedResultDto,
@@ -41,6 +49,7 @@ export const NO_PENDING = 'Busque uma batalha antes.';
 export const NO_FIGHT = 'Nenhuma batalha em andamento.';
 
 const HISTORY_SIZE = 30;
+const LEADERBOARD_SIZE = 50;
 const RECENT_OPPONENTS = 3;
 const CANDIDATES = 10;
 const INT_MIN = -2147483648;
@@ -124,9 +133,10 @@ export class RankedService {
 
   /** A busca (competitive/02, RF-01 a RF-05). */
   async match(userId: string): Promise<RankedMatchResponseDto> {
-    const [species, names] = await Promise.all([
+    const [species, names, divisions] = await Promise.all([
       loadSpawnSpecies(this.prisma),
       this.prisma.npcTamerName.findMany({ select: { name: true } }),
+      this.divisions(this.prisma),
     ]);
     const match = await this.prisma.$transaction(async (tx) => {
       const profile = await this.lockProfile(tx, userId);
@@ -136,7 +146,7 @@ export class RankedService {
       const open = await this.openMatch(tx, userId);
       if (open?.state === 'pending') return open;
       if (open) {
-        await this.close(tx, open.id, false);
+        await this.close(tx, open.id, false, divisions);
         this.discardBattle(userId, open.id);
       }
       const attacker = await tx.rankedProfile.findUniqueOrThrow({
@@ -203,6 +213,11 @@ export class RankedService {
         is_shadow: match.isShadow,
         team: match.defenderTeam as unknown as RankedCreatureDto[],
       },
+      stake: matchStake(
+        match.attackerGlory,
+        match.defenderGlory,
+        divisionOf(match.attackerGlory, divisions).lossPercent,
+      ),
     };
   }
 
@@ -252,23 +267,25 @@ export class RankedService {
     matchId: string,
     won: boolean,
   ): Promise<RankedResultDto> {
+    const divisions = await this.divisions(this.prisma);
     return this.prisma.$transaction(async (tx) => {
       const owned = await tx.rankedMatch.count({
         where: { id: matchId, attackerId: userId },
       });
       if (owned === 0) throw new ConflictException(NO_FIGHT);
-      return this.close(tx, matchId, won);
+      return this.close(tx, matchId, won, divisions);
     });
   }
 
   async forfeit(userId: string): Promise<RankedResultDto> {
+    const divisions = await this.divisions(this.prisma);
     const result = await this.prisma.$transaction(async (tx) => {
       const match = await tx.rankedMatch.findFirst({
         where: { attackerId: userId, state: 'fighting' },
         select: { id: true },
       });
       if (!match) throw new ConflictException(NO_FIGHT);
-      const closed = await this.close(tx, match.id, false);
+      const closed = await this.close(tx, match.id, false, divisions);
       return { closed, matchId: match.id };
     });
     this.discardBattle(userId, result.matchId);
@@ -308,6 +325,67 @@ export class RankedService {
     });
   }
 
+  /** O ranking (ranked-ladder/02): os 50 primeiros e a posição de quem pede. */
+  async leaderboard(userId: string): Promise<RankedLeaderboardResponseDto> {
+    const [top, mine, divisions] = await Promise.all([
+      this.prisma.$queryRaw<Candidate[]>`
+        SELECT profile."player_id", profile."glory", player."name"
+        FROM "ecobeasts"."ranked_profiles" profile
+        JOIN "ecobeasts"."players" player ON player."id" = profile."player_id"
+        WHERE profile."team_level_sum" IS NOT NULL
+        ORDER BY profile."glory" DESC, profile."player_id"
+        LIMIT ${LEADERBOARD_SIZE}`,
+      this.prisma.rankedProfile.findUnique({ where: { playerId: userId } }),
+      this.divisions(this.prisma),
+    ]);
+    const slots = await this.prisma.rankedTeamSlot.findMany({
+      where: { playerId: { in: top.map((row) => row.player_id) } },
+      orderBy: { slot: 'asc' },
+      select: {
+        playerId: true,
+        creature: { select: { speciesId: true, level: true } },
+      },
+    });
+    const entries = top.map((row, index) => {
+      const first = top.findIndex((other) => other.glory === row.glory);
+      return {
+        position: (first === -1 ? index : first) + 1,
+        name: row.name || DEFAULT_NAME,
+        glory: row.glory,
+        ...divisionDto(divisionOf(row.glory, divisions)),
+        team: slots
+          .filter((slot) => slot.playerId === row.player_id)
+          .map(({ creature }) => ({
+            species_id: creature.speciesId,
+            level: creature.level,
+          })),
+        is_me: row.player_id === userId,
+      };
+    });
+    if (!mine || mine.teamLevelSum === null) return { entries, me: null };
+    const [above, ahead] = await Promise.all([
+      this.prisma.rankedProfile.count({
+        where: { teamLevelSum: { not: null }, glory: { gt: mine.glory } },
+      }),
+      this.prisma.rankedProfile.findFirst({
+        where: { teamLevelSum: { not: null }, glory: { gt: mine.glory } },
+        orderBy: [{ glory: 'asc' }, { playerId: 'asc' }],
+        select: { glory: true, player: { select: { name: true } } },
+      }),
+    ]);
+    return {
+      entries,
+      me: {
+        position: above + 1,
+        glory: mine.glory,
+        ...divisionDto(divisionOf(mine.glory, divisions)),
+        ahead: ahead
+          ? { name: ahead.player.name || DEFAULT_NAME, glory: ahead.glory }
+          : null,
+      },
+    };
+  }
+
   private async createProfile(userId: string): Promise<void> {
     const creatures = await this.prisma.creatureInstance.findMany({
       where: { playerId: userId },
@@ -337,30 +415,33 @@ export class RankedService {
     const profile = await this.prisma.rankedProfile.findUniqueOrThrow({
       where: { playerId: userId },
     });
-    const [slots, unseen, attacksWon, defensesHeld] = await Promise.all([
-      this.prisma.rankedTeamSlot.findMany({
-        where: { playerId: userId },
-        orderBy: { slot: 'asc' },
-        select: {
-          slot: true,
-          creatureUid: true,
-          creature: { select: { speciesId: true, level: true } },
-        },
-      }),
-      this.prisma.rankedMatch.count({
-        where: {
-          defenderId: userId,
-          state: 'done',
-          finishedAt: { gt: profile.defensesSeenAt },
-        },
-      }),
-      this.prisma.rankedMatch.count({
-        where: { attackerId: userId, state: 'done', attackerWon: true },
-      }),
-      this.prisma.rankedMatch.count({
-        where: { defenderId: userId, state: 'done', attackerWon: false },
-      }),
-    ]);
+    const [slots, unseen, attacksWon, defensesHeld, divisions] =
+      await Promise.all([
+        this.prisma.rankedTeamSlot.findMany({
+          where: { playerId: userId },
+          orderBy: { slot: 'asc' },
+          select: {
+            slot: true,
+            creatureUid: true,
+            creature: { select: { speciesId: true, level: true } },
+          },
+        }),
+        this.prisma.rankedMatch.count({
+          where: {
+            defenderId: userId,
+            state: 'done',
+            finishedAt: { gt: profile.defensesSeenAt },
+          },
+        }),
+        this.prisma.rankedMatch.count({
+          where: { attackerId: userId, state: 'done', attackerWon: true },
+        }),
+        this.prisma.rankedMatch.count({
+          where: { defenderId: userId, state: 'done', attackerWon: false },
+        }),
+        this.divisions(this.prisma),
+      ]);
+    const place = divisionOf(profile.glory, divisions);
     return {
       glory: profile.glory,
       team: slots.map(({ slot, creatureUid, creature }) => ({
@@ -377,6 +458,11 @@ export class RankedService {
       unseen_defenses: unseen,
       wins: attacksWon + defensesHeld,
       defenses_held: defensesHeld,
+      division: {
+        ...divisionDto(place),
+        step_min: place.stepMin,
+        next_glory: place.nextGlory,
+      },
     };
   }
 
@@ -447,6 +533,7 @@ export class RankedService {
     tx: Tx,
     matchId: string,
     won: boolean,
+    divisions: readonly DivisionRow[],
   ): Promise<RankedResultDto> {
     const match = await tx.rankedMatch.findUniqueOrThrow({
       where: { id: matchId },
@@ -456,11 +543,12 @@ export class RankedService {
       ? await tx.rankedProfile.findUnique({ where: { playerId: attackerId } })
       : null;
     if (match.state !== 'fighting' || !attacker) {
-      return {
-        won: match.attackerWon === true,
-        glory_delta: match.attackerDelta ?? 0,
-        glory: attacker?.glory ?? 0,
-      };
+      return resultDto(
+        match.attackerWon === true,
+        match.attackerDelta ?? 0,
+        attacker?.glory ?? 0,
+        divisions,
+      );
     }
     const defender =
       match.defenderId && !match.isShadow
@@ -468,11 +556,16 @@ export class RankedService {
             where: { playerId: match.defenderId },
           })
         : null;
+    // A conta usa a Glória da busca, para valer o que o VS mostrou.
     const { attackerDelta, defenderDelta } = gloryResult(
-      attacker.glory,
-      defender?.glory ?? attacker.glory,
+      match.attackerGlory,
+      match.defenderGlory,
       won,
       match.isShadow,
+      {
+        attacker: divisionOf(match.attackerGlory, divisions).lossPercent,
+        defender: divisionOf(defender?.glory ?? 0, divisions).lossPercent,
+      },
     );
     const attackerGlory = applyGlory(attacker.glory, attackerDelta);
     const defenderGlory = defender
@@ -498,11 +591,19 @@ export class RankedService {
         finishedAt: new Date(),
       },
     });
-    return {
+    return resultDto(
       won,
-      glory_delta: attackerGlory - attacker.glory,
-      glory: attackerGlory,
-    };
+      attackerGlory - attacker.glory,
+      attackerGlory,
+      divisions,
+    );
+  }
+
+  private divisions(db: Pick<Tx, 'rankedDivision'>): Promise<DivisionRow[]> {
+    return db.rankedDivision.findMany({
+      orderBy: { minGlory: 'asc' },
+      select: { id: true, minGlory: true, stepGlory: true, lossPercent: true },
+    });
   }
 
   /** O time de batalha com o HP e o PP cheios e sem estado; nulo sem os 3. */
@@ -540,4 +641,23 @@ export class RankedService {
 function bounds(center: number, band: number): [number, number] {
   if (!Number.isFinite(band)) return [INT_MIN, INT_MAX];
   return [center - band, center + band];
+}
+
+function divisionDto(place: DivisionPlace): RankedDivisionDto {
+  return { division_id: place.divisionId, step: place.step };
+}
+
+function resultDto(
+  won: boolean,
+  delta: number,
+  glory: number,
+  divisions: readonly DivisionRow[],
+): RankedResultDto {
+  return {
+    won,
+    glory_delta: delta,
+    glory,
+    division_before: divisionDto(divisionOf(glory - delta, divisions)),
+    division: divisionDto(divisionOf(glory, divisions)),
+  };
 }

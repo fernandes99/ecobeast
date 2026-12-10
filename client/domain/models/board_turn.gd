@@ -26,6 +26,9 @@ var has_ranked := false
 var ranked_won := false
 var ranked_glory_delta := 0
 var ranked_glory := 0
+## A divisão antes e depois da luta: `division_id` e `step` (ranked-ladder/03).
+var ranked_division_before: Dictionary = {}
+var ranked_division: Dictionary = {}
 
 
 static func from_dict(d: Dictionary) -> BoardTurn:
@@ -58,6 +61,8 @@ static func from_dict(d: Dictionary) -> BoardTurn:
 		turn.ranked_won = DictFields.get_bool(ranked, "won")
 		turn.ranked_glory_delta = DictFields.get_int(ranked, "glory_delta")
 		turn.ranked_glory = DictFields.get_int(ranked, "glory")
+		turn.ranked_division_before = DictFields.get_dict(ranked, "division_before")
+		turn.ranked_division = DictFields.get_dict(ranked, "division")
 	var league: Variant = d.get("league")
 	if league is Dictionary:
 		turn.league_result = true

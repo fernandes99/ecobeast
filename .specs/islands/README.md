@@ -55,7 +55,7 @@ Escolhas do planejamento (corrigíveis; ao mudar uma, atualize aqui e no [archit
 - Os Domadores NPC sorteados nas ilhas, e os Domadores fixos (`npc-fixed-teams`).
 - Um mapa-múndi desenhado e a ordem de liberação das ilhas pela história.
 - A arte das construções e a Arena funcionando (`arenas-league`).
-- O Campo da luta pelo bioma do hexágono (`biome-terrain`).
+- O Campo da luta pelo bioma do hexágono (veio com a [board-battle/08](../board-battle/08-board-ground.md)).
 - Entrar na ilha por outro lugar que não a chegada.
 
 ## Pré-requisitos

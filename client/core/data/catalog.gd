@@ -239,6 +239,15 @@ func get_row(table_name: String, id: int) -> Dictionary:
 	return by_id[id]
 
 
+## As divisões do competitivo, da primeira à última (ranked-ladder/01).
+func ranked_divisions() -> Array[Dictionary]:
+	return _sorted(_rows("ranked_divisions"), "min_glory")
+
+
+func ranked_division(id: int) -> Dictionary:
+	return _rows_by_id.get("ranked_divisions", {}).get(id, {})
+
+
 ## As músicas das áreas, na ordem dos ids (area-music/01).
 func music_tracks() -> Array[Dictionary]:
 	return _rows("music_tracks")

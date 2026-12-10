@@ -23,6 +23,12 @@ interface Profile {
   unseen_defenses: number;
   wins: number;
   defenses_held: number;
+  division: {
+    division_id: number;
+    step: number;
+    step_min: number;
+    next_glory: number | null;
+  };
 }
 
 interface MatchBody {
@@ -33,6 +39,7 @@ interface MatchBody {
     is_shadow: boolean;
     team: { species_id: number; level: number }[];
   };
+  stake: { win: number; loss: number };
 }
 
 interface FightBody {
@@ -42,7 +49,13 @@ interface FightBody {
     queue: { position: number }[];
     tamer: { source: string; name: string | null } | null;
   };
-  ranked: { won: boolean; glory_delta: number; glory: number } | null;
+  ranked: {
+    won: boolean;
+    glory_delta: number;
+    glory: number;
+    division_before: { division_id: number; step: number };
+    division: { division_id: number; step: number };
+  } | null;
 }
 
 describe('O competitivo (e2e)', () => {
@@ -153,12 +166,25 @@ describe('O competitivo (e2e)', () => {
     const ana = await player('Ana', 3, 100);
     const bia = await player('Bia', 3, 100);
     const caio = await player('Caio', 3, 1);
+    // A Glória alta fica no último degrau da última divisão; os números vêm do catálogo.
+    const divisions = await prisma.rankedDivision.findMany({
+      orderBy: { minGlory: 'asc' },
+    });
+    const top = divisions[divisions.length - 1];
+    const loss = (value: number) =>
+      Math.max(1, Math.round((value * top.lossPercent) / 100));
 
     const first = await ana.get();
     expect(first.glory).toBe(0);
     expect(first.team).toHaveLength(3);
     expect(first.team_complete).toBe(true);
     expect(first.team_level_average).toBe(100);
+    expect(first.division).toEqual({
+      division_id: divisions[0].id,
+      step: 3,
+      step_min: 0,
+      next_glory: divisions[0].stepGlory,
+    });
     expect(await ana.get()).toEqual(first);
     await bia.get();
     await caio.get();
@@ -226,6 +252,8 @@ describe('O competitivo (e2e)', () => {
       glory: HIGH + 20,
       is_shadow: false,
     });
+    const lost = loss(29);
+    expect(found.stake).toEqual({ win: 31, loss: lost });
     expect((await ana.match()).match_id).toBe(found.match_id);
     await http()
       .put('/v1/me/ranked/team')
@@ -233,7 +261,7 @@ describe('O competitivo (e2e)', () => {
       .send({ creature_uids: uids })
       .expect(409);
 
-    // Desistir: −29 (perder para quem tem mais custa menos) e Caio não muda.
+    // Desistir: 29 pela divisão (perder para quem tem mais custa menos) e Caio não muda.
     const started = await http()
       .post('/v1/me/board-battle/ranked')
       .set(ana.auth)
@@ -248,8 +276,10 @@ describe('O competitivo (e2e)', () => {
       .expect(200);
     expect(forfeit.body).toEqual({
       won: false,
-      glory_delta: -29,
-      glory: HIGH - 29,
+      glory_delta: -lost,
+      glory: HIGH - lost,
+      division_before: { division_id: top.id, step: 1 },
+      division: { division_id: top.id, step: 1 },
     });
     expect((await caio.get()).glory).toBe(HIGH + 20);
     await http()
@@ -261,6 +291,10 @@ describe('O competitivo (e2e)', () => {
     // Agora só Bia sobra (Caio foi o último): a vitória e a metade dela.
     const second = await ana.match();
     expect(second.opponent.name).toBe('Bia');
+    const stake = Math.round(30 + (HIGH + 50 - (HIGH - lost)) / 20);
+    expect(second.stake.win).toBe(stake);
+    // A Glória de Bia muda depois da busca: Ana ganha o que o VS mostrou.
+    await bia.setGlory(HIGH + 500);
     const fight = await http()
       .post('/v1/me/board-battle/ranked')
       .set(ana.auth)
@@ -268,13 +302,13 @@ describe('O competitivo (e2e)', () => {
     const end = await playOut(ana.act as never, fight.body as never);
     const ended = end as unknown as FightBody;
     expect(ended.battle.result).toBe('victory');
-    const stake = Math.round(30 + (HIGH + 50 - (HIGH - 29)) / 20);
-    expect(ended.ranked).toEqual({
+    expect(ended.ranked).toMatchObject({
       won: true,
       glory_delta: stake,
-      glory: HIGH - 29 + stake,
+      glory: HIGH - lost + stake,
     });
-    expect((await bia.get()).glory).toBe(HIGH + 50 - Math.floor(stake / 2));
+    const biaLost = loss(Math.floor(stake / 2));
+    expect((await bia.get()).glory).toBe(HIGH + 500 - biaLost);
 
     // A luta não grava nada nos Ecobeasts.
     const creatures = await prisma.creatureInstance.findMany({
@@ -293,7 +327,7 @@ describe('O competitivo (e2e)', () => {
       side: 'defense',
       opponent_name: 'Ana',
       won: false,
-      glory_delta: -Math.floor(stake / 2),
+      glory_delta: -biaLost,
     });
     expect((await bia.get()).unseen_defenses).toBe(0);
 
@@ -320,7 +354,7 @@ describe('O competitivo (e2e)', () => {
     await http().post('/v1/me/board-battle/ranked').set(ana.auth).expect(201);
     const glory = (await ana.get()).glory;
     await ana.match();
-    expect((await ana.get()).glory).toBe(glory - 30);
+    expect((await ana.get()).glory).toBe(glory - loss(30));
 
     // Apagar o progresso de Bia deixa a luta no histórico de Ana, com o nome.
     await prisma.player.delete({ where: { id: bia.id } });
@@ -351,4 +385,63 @@ describe('O competitivo (e2e)', () => {
     });
     expect(after.teamLevelSum).toBe(36);
   });
+
+  it('o ranking: as posições, os empates e quem está à frente', async () => {
+    const TOP = 950_000;
+    const eva = await player('Eva');
+    const fabi = await player('Fabi');
+    const gil = await player('Gil');
+    const hugo = await player('Hugo');
+    for (const someone of [eva, fabi, gil, hugo]) await someone.get();
+    await eva.setGlory(TOP + 500);
+    await fabi.setGlory(TOP + 500);
+    await gil.setGlory(TOP + 300);
+    await hugo.setGlory(TOP + 900);
+    await prisma.rankedTeamSlot.deleteMany({ where: { playerId: hugo.id } });
+    await refreshTeamLevelSum(prisma, hugo.id);
+
+    interface Board {
+      entries: {
+        position: number;
+        name: string;
+        glory: number;
+        team: unknown[];
+        is_me: boolean;
+      }[];
+      me: {
+        position: number;
+        glory: number;
+        ahead: { name: string; glory: number } | null;
+      } | null;
+    }
+    const board = async (auth: object) =>
+      (
+        await http()
+          .get('/v1/me/ranked/leaderboard')
+          .set(auth as Record<string, string>)
+          .expect(200)
+      ).body as Board;
+
+    const seen = await board(gil.auth);
+    expect(
+      seen.entries.slice(0, 3).map((entry) => [entry.position, entry.glory]),
+    ).toEqual([
+      [1, TOP + 500],
+      [1, TOP + 500],
+      [3, TOP + 300],
+    ]);
+    expect(seen.entries.map((entry) => entry.name)).not.toContain('Hugo');
+    expect(seen.entries[2]).toMatchObject({ name: 'Gil', is_me: true });
+    expect(seen.entries[2].team).toHaveLength(3);
+    expect(seen.me).toMatchObject({
+      position: 3,
+      glory: TOP + 300,
+      ahead: { glory: TOP + 500 },
+    });
+    expect((await board(eva.auth)).me).toMatchObject({
+      position: 1,
+      ahead: null,
+    });
+    expect((await board(hugo.auth)).me).toBeNull();
+  }, 120_000);
 });

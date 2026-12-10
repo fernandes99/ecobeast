@@ -5,9 +5,9 @@ import { CATALOG_TABLES, SEED_DATA_DIR } from './catalog-tables.js';
 describe('CATALOG_TABLES', () => {
   const names = CATALOG_TABLES.map((table) => table.name);
 
-  it('tem as 60 tabelas, sem repetição', () => {
-    expect(names).toHaveLength(60);
-    expect(new Set(names).size).toBe(60);
+  it('tem as 61 tabelas, sem repetição', () => {
+    expect(names).toHaveLength(61);
+    expect(new Set(names).size).toBe(61);
   });
 
   it('casa com os arquivos .json da pasta de dados do seed', () => {
@@ -1014,5 +1014,35 @@ describe('carga inicial do nível do Domador (tamer-level/01)', () => {
       [7, 'arena'],
       [8, 'island_unlocked'],
     ]);
+  });
+});
+
+describe('carga inicial das divisões (ranked-ladder/01)', () => {
+  const divisions = JSON.parse(
+    readFileSync(join(SEED_DATA_DIR, 'ranked_divisions.json'), 'utf8'),
+  ) as {
+    id: number;
+    slug: string;
+    min_glory: number;
+    step_glory: number;
+    loss_percent: number;
+  }[];
+
+  it('tem as 5 divisões, do Bronze em 0 ao Diamante em 1.200, em degraus de 100', () => {
+    expect(
+      divisions.map(({ id, slug, min_glory, loss_percent }) => [
+        id,
+        slug,
+        min_glory,
+        loss_percent,
+      ]),
+    ).toEqual([
+      [1, 'bronze', 0, 40],
+      [2, 'silver', 300, 60],
+      [3, 'gold', 600, 80],
+      [4, 'platinum', 900, 100],
+      [5, 'diamond', 1200, 125],
+    ]);
+    expect(divisions.every(({ step_glory }) => step_glory === 100)).toBe(true);
   });
 });

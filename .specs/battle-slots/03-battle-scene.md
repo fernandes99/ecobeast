@@ -26,7 +26,7 @@ As regras não mudam. É a mesma tela, com o mesmo caminho de uma ação e os me
 ## Fora do escopo
 
 - **Animações:** golpe, piscar ao apanhar, desmaio, entrada e respiração. Decisão do dono: "sem animação ainda, pode manter estático por enquanto". A barra de XP que enche na vitória ([progression/03](../progression/03-level-up-screen.md)) e o carregamento da Esfera ([capture](../capture/README.md)) continuam como estão.
-- **Um fundo por bioma:** a escolha pelo bioma do hexágono vem com a `biome-terrain` do [roadmap](../roadmap.md).
+- **Um fundo por bioma:** a escolha pelo bioma do hexágono veio com a [board-battle/08](../board-battle/08-board-ground.md).
 - **As imagens de costas:** o dono vai gerá-las, uma por Ecobeast. Esta fase só as lê quando existirem.
 - **O visual novo dos painéis por cima da tela:** Mochila, Equipe e troca, próximo Ecobeast, captura, comemoração, evolução e Técnica nova continuam como estão e funcionando.
 - **Ícones que faltam:** os ícones de Técnica que faltam (15 das 38) e os de Elemento que faltam (11 dos 14).

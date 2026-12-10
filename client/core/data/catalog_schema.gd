@@ -557,6 +557,18 @@ const TABLES := {
 		"key": ["id"],
 		"columns": {"id": ID, "slug": SLUG, "name": TEXT, "amount": {"type": "int", "min": 0}},
 	},
+	"ranked_divisions": {
+		"key": ["id"],
+		"columns": {
+			"id": ID,
+			"slug": SLUG,
+			"name": TEXT,
+			"min_glory": {"type": "int", "unique": true, "min": 0},
+			"step_glory": {"type": "int", "min": 1},
+			"loss_percent": {"type": "int", "min": 1, "max": 300},
+			"color_hex": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+		},
+	},
 	"starter_options": {
 		"key": ["species_id"],
 		"columns": {

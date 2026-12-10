@@ -22,6 +22,7 @@ import { CurrentUser } from '../auth/current-user.decorator.js';
 import {
   INVALID_TEAM,
   RankedHistoryResponseDto,
+  RankedLeaderboardResponseDto,
   RankedMatchResponseDto,
   RankedProfileResponseDto,
   RankedResultDto,
@@ -130,5 +131,20 @@ export class RankedController {
     @CurrentUser() userId: string,
   ): Promise<RankedHistoryResponseDto> {
     return { matches: await this.ranked.history(userId) };
+  }
+
+  @Get('leaderboard')
+  @ApiOperation({
+    summary: 'Ler o ranking',
+    description:
+      'Os 50 primeiros em Glória entre os Domadores com o time de batalha ' +
+      'completo, a posição de quem pede e quem está logo à frente. Não cria ' +
+      'o perfil nem muda nada.',
+  })
+  @ApiOkResponse({ type: RankedLeaderboardResponseDto })
+  async leaderboard(
+    @CurrentUser() userId: string,
+  ): Promise<RankedLeaderboardResponseDto> {
+    return this.ranked.leaderboard(userId);
   }
 }

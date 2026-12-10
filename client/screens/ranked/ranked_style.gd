@@ -57,21 +57,23 @@ static func card(ring := UiPalette.HUD_BLUE, padding := ProfileStyle.PADDING) ->
 	return panel
 
 
-## O cartão dourado da Glória: o escudo, o número grande e, à direita, Vitórias e Defesas.
+## O cartão dourado da Glória: o escudo da divisão, o número grande, a divisão e, à direita,
+## Vitórias e Defesas; embaixo, a barra do degrau (ranked-ladder/03).
 static func glory_card() -> Dictionary:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var body: Array[Color] = [UiPalette.RANKED_GLORY_TO, UiPalette.RANKED_GLORY_FROM]
-	panel.add_theme_stylebox_override(&"panel", ShopStyle.card_box(UiPalette.RANKED_GLORY_BORDER, body, CARD_RADIUS, CARD_STEP).with_margins(24, 20))
+	panel.add_theme_stylebox_override(&"panel", ShopStyle.card_box(UiPalette.RANKED_GLORY_BORDER, body, CARD_RADIUS, CARD_STEP).with_margins(24, 18))
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override(&"separation", 10)
+	panel.add_child(column)
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override(&"separation", 20)
-	panel.add_child(row)
-	var shield := PixelArtRect.new()
-	shield.side = 120.0
-	shield.texture = BADGE
-	shield.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(shield)
+	column.add_child(row)
+	var badge := DivisionBadge.make(0, 0, 104.0)
+	row.add_child(badge)
 	var middle := VBoxContainer.new()
 	middle.alignment = BoxContainer.ALIGNMENT_CENTER
 	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -80,7 +82,8 @@ static func glory_card() -> Dictionary:
 	row.add_child(middle)
 	var glory := label("…", 74, UiPalette.RANKED_GLORY_TEXT)
 	middle.add_child(glory)
-	middle.add_child(label("GLÓRIA", 21, UiPalette.RANKED_GLORY_LABEL))
+	var division := label("GLÓRIA", 21, UiPalette.RANKED_GLORY_LABEL)
+	middle.add_child(division)
 	var right := VBoxContainer.new()
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
 	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -88,7 +91,41 @@ static func glory_card() -> Dictionary:
 	row.add_child(right)
 	var wins := _stat(right, "Vitórias")
 	var defenses := _stat(right, "Defesas")
-	return {"panel": panel, "glory": glory, "wins": wins, "defenses": defenses}
+	var progress := HBoxContainer.new()
+	progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	progress.add_theme_constant_override(&"separation", 14)
+	column.add_child(progress)
+	var bar_slot := HBoxContainer.new()
+	bar_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	progress.add_child(bar_slot)
+	var step := label("", 19, UiPalette.RANKED_GLORY_LABEL, true)
+	progress.add_child(step)
+	return {"panel": panel, "glory": glory, "wins": wins, "defenses": defenses, "badge": badge, "division": division, "bar": bar_slot, "step": step}
+
+
+## Preenche a divisão do cartão da Glória: o escudo, "GLÓRIA · PRATA II" e a barra até o
+## próximo degrau, ou "A divisão mais alta." no último.
+static func fill_division(block: Dictionary, profile: RankedProfile) -> void:
+	(block["badge"] as DivisionBadge).set_division(profile.division_id, profile.division_step)
+	var name := division_name(profile.division_id, profile.division_step)
+	(block["division"] as Label).text = "GLÓRIA · %s" % name.to_upper() if not name.is_empty() else "GLÓRIA"
+	var slot: HBoxContainer = block["bar"]
+	for child: Node in slot.get_children():
+		slot.remove_child(child)
+		child.queue_free()
+	var step: Label = block["step"]
+	if profile.next_glory < 0:
+		step.text = "A divisão mais alta."
+		step.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		step.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		return
+	var size := profile.next_glory - profile.step_min
+	var done := clampi(profile.glory - profile.step_min, 0, size)
+	slot.add_child(QuestStyle.progress_bar(float(done) / maxf(size, 1.0), 16.0, UiPalette.RANKED_GLORY_BORDER))
+	step.size_flags_horizontal = Control.SIZE_FILL
+	step.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	step.text = "%d / %d até %s" % [done, size, next_division_name(profile.division_id, profile.division_step)]
 
 
 static func _stat(column: VBoxContainer, caption: String) -> Label:
@@ -200,6 +237,23 @@ static func icon_disc(texture: Texture2D, side: float, fill: Color, tint := Colo
 	picture.size = Vector2(inner, inner)
 	disc.add_child(picture)
 	return disc
+
+
+## "Prata II": o nome da divisão do catálogo e o degrau.
+static func division_name(division_id: int, step: int) -> String:
+	var name := String(GameData.ranked_division(division_id).get("name", ""))
+	return "%s %s" % [name, DivisionBadge.ROMAN[clampi(step, 0, 3)]] if not name.is_empty() else ""
+
+
+## O próximo degrau de quem está em `division_id` e `step`: o I sobe para o III da seguinte.
+static func next_division_name(division_id: int, step: int) -> String:
+	if step > 1:
+		return division_name(division_id, step - 1)
+	var rows := GameData.ranked_divisions()
+	for index: int in rows.size() - 1:
+		if int(rows[index]["id"]) == division_id:
+			return division_name(int(rows[index + 1]["id"]), DivisionBadge.ROMAN.size() - 1)
+	return ""
 
 
 static func delta_text(delta: int) -> String:

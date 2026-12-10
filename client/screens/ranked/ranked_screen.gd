@@ -26,6 +26,7 @@ var _search_id := 0
 
 var _title := RankedStyle.title("Batalha")
 var _column := VBoxContainer.new()
+var _glory_block: Dictionary = {}
 var _glory: Label
 var _wins: Label
 var _defenses: Label
@@ -59,6 +60,8 @@ func _ready() -> void:
 func handle_back() -> bool:
 	if _overlay is RankedMatchCard:
 		return true
+	if _overlay is RankedLeaderboardPanel:
+		return (_overlay as RankedLeaderboardPanel).handle_back()
 	if _overlay is RankedSearch:
 		(_overlay as RankedSearch).cancel()
 		return true
@@ -78,10 +81,16 @@ func _build() -> void:
 	_column.add_theme_constant_override(&"separation", GAP)
 	add_child(_column)
 	var block := RankedStyle.glory_card()
+	_glory_block = block
 	_glory = block["glory"]
 	_wins = block["wins"]
 	_defenses = block["defenses"]
-	_column.add_child(block["panel"])
+	var glory_panel: PanelContainer = block["panel"]
+	glory_panel.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	glory_panel.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			_open_leaderboard())
+	_column.add_child(glory_panel)
 	_column.add_child(_build_defense_card())
 	var team := VBoxContainer.new()
 	team.add_theme_constant_override(&"separation", 12)
@@ -100,6 +109,8 @@ func _build() -> void:
 	_search.pressed.connect(_on_search)
 	add_child(_search)
 	_footer.back.pressed.connect(Router.back)
+	var ranking := _footer.add_button("Ranking")
+	ranking.pressed.connect(_open_leaderboard)
 	_history = _footer.add_button("Histórico")
 	_history.pressed.connect(_open_history.bind(0))
 	_badge.add_theme_stylebox_override(&"panel", ProfileHeroCard._pill_style(UiPalette.HUD_ALERT[1], UiPalette.HUD_NAVY_DEEP, BADGE_HEIGHT, 10))
@@ -225,6 +236,7 @@ func _fill(profile: RankedProfile) -> void:
 	_glory.text = NumberFormat.thousands(profile.glory)
 	_wins.text = NumberFormat.thousands(profile.wins)
 	_defenses.text = NumberFormat.thousands(profile.defenses_held)
+	RankedStyle.fill_division(_glory_block, profile)
 	_clear_team()
 	for index: int in profile.team.size():
 		var entry := profile.team[index]
@@ -341,6 +353,16 @@ func _open_history(tab: int) -> void:
 	panel.open(tab)
 	_set_unseen(0)
 	_defense_card.hide()
+
+
+func _open_leaderboard() -> void:
+	if _overlay != null or _searching:
+		return
+	var panel := RankedLeaderboardPanel.new()
+	_overlay = panel
+	add_child(panel)
+	panel.closed.connect(_overlay_closed)
+	panel.open()
 
 
 func _overlay_closed() -> void:

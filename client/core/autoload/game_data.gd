@@ -161,6 +161,15 @@ func get_npc(id: int) -> Dictionary:
 	return catalog.get_row("npcs", id)
 
 
+## As divisões (`name`, `min_glory`, `step_glory`, `loss_percent`, `color_hex`), da primeira à última.
+func ranked_divisions() -> Array[Dictionary]:
+	return catalog.ranked_divisions()
+
+
+func ranked_division(id: int) -> Dictionary:
+	return catalog.ranked_division(id)
+
+
 func music_tracks() -> Array[Dictionary]:
 	return catalog.music_tracks()
 

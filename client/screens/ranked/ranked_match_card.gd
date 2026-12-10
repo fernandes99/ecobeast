@@ -26,9 +26,13 @@ var _slots: Array[RankedSlot] = []
 var _medal: Control
 var _bar := Control.new()
 var _ratio := 0.0
+var _stake_win := 0
+var _stake_loss := 0
 
 
 func open(opponent: RankedOpponent, profile: RankedProfile, start := true) -> void:
+	_stake_win = opponent.stake_win
+	_stake_loss = opponent.stake_loss
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var back := RankedStyle.backdrop(self)
 	var top := UiPalette.RANKED_ATTACKER.darkened(TOP_SHADE)
@@ -117,6 +121,7 @@ func _middle() -> VBoxContainer:
 	_dots = RankedStyle.label("Iniciando batalha", 28, UiPalette.HUD_ICE)
 	_dots.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	middle.add_child(_dots)
+	middle.add_child(_stake_row())
 	_bar.custom_minimum_size = Vector2(BAR_WIDTH, BAR_HEIGHT)
 	_bar.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_bar.draw.connect(func() -> void:
@@ -125,6 +130,19 @@ func _middle() -> VBoxContainer:
 		TeamRow.draw_bar(_bar, track, UiPalette.HUD_GOLD, _ratio))
 	middle.add_child(_bar)
 	return middle
+
+
+## "Vitória +34 · Derrota −26": o que a luta vale, pela conta do servidor (ranked-ladder/03).
+func _stake_row() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override(&"separation", 8)
+	row.add_child(RankedStyle.label("Vitória", 24, UiPalette.HUD_ICE, true))
+	row.add_child(RankedStyle.label(RankedStyle.delta_text(_stake_win), 28, UiPalette.HUD_UP))
+	row.add_child(RankedStyle.label("·", 24, UiPalette.HUD_DIM, true))
+	row.add_child(RankedStyle.label("Derrota", 24, UiPalette.HUD_ICE, true))
+	row.add_child(RankedStyle.label(RankedStyle.delta_text(-_stake_loss), 28, UiPalette.HUD_DOWN))
+	return row
 
 
 ## A medalha dourada com o VS e os riscos de lado, que separam as duas metades.

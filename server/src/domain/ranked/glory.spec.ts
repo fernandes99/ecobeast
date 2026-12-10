@@ -4,6 +4,8 @@ import {
   defaultTeam,
   gloryResult,
   gloryStake,
+  matchStake,
+  scaledLoss,
   MATCH_BANDS,
   pickOpponent,
   shadowTeam,
@@ -24,26 +26,65 @@ describe('gloryStake', () => {
 });
 
 describe('gloryResult', () => {
+  const full = { attacker: 100, defender: 100 };
+
   it('o defensor vencido perde metade', () => {
-    expect(gloryResult(1000, 1000, true, false)).toEqual({
+    expect(gloryResult(1000, 1000, true, false, full)).toEqual({
       attackerDelta: 30,
       defenderDelta: -15,
     });
   });
 
   it('a metade arredonda para baixo', () => {
-    expect(gloryResult(1000, 1010, true, false).defenderDelta).toBe(-15);
+    expect(gloryResult(1000, 1010, true, false, full).defenderDelta).toBe(-15);
   });
 
   it('o Domador sombra não perde nada', () => {
-    expect(gloryResult(1000, 1000, true, true).defenderDelta).toBe(0);
+    expect(gloryResult(1000, 1000, true, true, full).defenderDelta).toBe(0);
   });
 
   it('na derrota do atacante, o defensor não ganha', () => {
-    expect(gloryResult(1000, 1000, false, false)).toEqual({
+    expect(gloryResult(1000, 1000, false, false, full)).toEqual({
       attackerDelta: -30,
       defenderDelta: 0,
     });
+  });
+  it('a derrota do atacante pesa pela divisão dele', () => {
+    expect(
+      gloryResult(100, 100, false, false, { attacker: 40, defender: 40 }),
+    ).toEqual({ attackerDelta: -12, defenderDelta: 0 });
+  });
+
+  it('a perda do defensor vencido pesa pela divisão dele', () => {
+    expect(
+      gloryResult(1300, 1300, true, false, { attacker: 125, defender: 125 }),
+    ).toEqual({ attackerDelta: 30, defenderDelta: -19 });
+    expect(
+      gloryResult(100, 100, true, false, { attacker: 40, defender: 40 })
+        .defenderDelta,
+    ).toBe(-6);
+    expect(
+      gloryResult(100, 100, true, true, { attacker: 40, defender: 40 })
+        .defenderDelta,
+    ).toBe(0);
+  });
+});
+
+describe('scaledLoss', () => {
+  it('tira a porcentagem da perda, arredondada', () => {
+    expect(scaledLoss(30, 40)).toBe(12);
+    expect(scaledLoss(30, 125)).toBe(38);
+  });
+
+  it('nunca tira menos de 1', () => {
+    expect(scaledLoss(2, 40)).toBe(1);
+  });
+});
+
+describe('matchStake', () => {
+  it('mostra o ganho e a perda pela divisão do atacante', () => {
+    expect(matchStake(1000, 1000, 100)).toEqual({ win: 30, loss: 30 });
+    expect(matchStake(100, 100, 40)).toEqual({ win: 30, loss: 12 });
   });
 });
 

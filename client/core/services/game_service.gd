@@ -110,8 +110,12 @@ extends RefCounted
 @abstract func start_ranked_battle() -> Result
 
 
-## `data` é o `Dictionary` com `won`, `glory_delta` e `glory`.
+## `data` é o `Dictionary` com `won`, `glory_delta`, `glory`, `division_before` e `division`.
 @abstract func forfeit_ranked() -> Result
+
+
+## O ranking (ranked-ladder/04); `data` é `RankedLeaderboard`.
+@abstract func load_ranked_leaderboard() -> Result
 
 
 ## O Domador fixo do NPC da ilha explorada (auralis/04).
