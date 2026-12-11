@@ -13,6 +13,8 @@ const envSchema = z.object({
   SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
   PUBLIC_BASE_URL: httpUrl.optional(),
   ENABLE_TEST_BATTLE: z.stringbool().default(false),
+  GOOGLE_PLAY_PACKAGE_NAME: z.string().optional(),
+  GOOGLE_PLAY_SERVICE_ACCOUNT: z.string().optional(),
   MAP_EDITOR_USER_IDS: z
     .string()
     .default('')

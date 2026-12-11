@@ -170,6 +170,14 @@ func buy_item(item_id: int, quantity: int = 1, currency: StringName = &"coins") 
 	return result
 
 
+func purchase_pearls(product_id: String, purchase_token: String) -> Result:
+	@warning_ignore("redundant_await")
+	var result: Result = await _service.purchase_pearls(product_id, purchase_token)
+	if result.ok:
+		_set_player(result.data)
+	return result
+
+
 func use_item(item_id: int, creature_uid: String) -> Result:
 	@warning_ignore("redundant_await")
 	var result: Result = await _service.use_item(item_id, creature_uid)

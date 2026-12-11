@@ -558,6 +558,16 @@ const TABLES := {
 		"key": ["id"],
 		"columns": {"id": ID, "slug": SLUG, "name": TEXT, "amount": {"type": "int", "min": 0}},
 	},
+	"pearl_packs": {
+		"key": ["id"],
+		"columns": {
+			"id": ID,
+			"product_id": {"type": "string", "unique": true, "pattern": "^[a-z0-9][a-z0-9_.]*$"},
+			"pearls": {"type": "int", "min": 1},
+			"bonus_pearls": {"type": "int", "min": 0},
+			"sort_order": {"type": "int"},
+		},
+	},
 	"ranked_divisions": {
 		"key": ["id"],
 		"columns": {

@@ -4,6 +4,7 @@ extends Control
 ## a grade de 3 colunas, que rola; e o rodapé com o Voltar e a Mochila (HudFooter). Tocar num item (ou no
 ## banner) abre o detalhe com o contador e o Comprar. O topo mostra as moedas e as Pérolas, e o
 ## filtro Pérolas, logo depois do Todos, lista o que se compra com elas (premium-currency/03).
+## Tocar no saldo abre os pacotes de Pérolas da Google Play (premium-currency/04).
 
 const SIDE := 32.0
 const TOP_GAP := 24.0
@@ -29,6 +30,8 @@ const ALL_TEXT := "Todos"
 const PEARLS_TEXT := "Pérolas"
 const PILL_ICON := 26.0
 const PILL_PAD := 20.0
+const PLUS := 30.0
+const PLUS_FONT := 26
 const PURCHASED_ONE := "Item comprado!"
 const PURCHASED_MANY := "%d itens comprados!"
 const SECONDS_PER_DAY := 86400.0
@@ -53,6 +56,7 @@ var _grid := GridContainer.new()
 var _fade := TextureRect.new()
 var _footer := HudFooter.new()
 var _detail := ShopItemPanel.new()
+var _packs := PearlPacksPanel.new()
 
 
 ## params.filter = &"pearls" abre no filtro Pérolas (a pílula das Pérolas da Home).
@@ -102,6 +106,7 @@ func _ready() -> void:
 	add_child(_footer)
 	_detail.buy_pressed.connect(_buy)
 	add_child(_detail)
+	add_child(_packs)
 	_filters.append(null)
 	for category: ItemCategory in GameData.get_item_categories():
 		if not _items_of(category).is_empty():
@@ -121,6 +126,9 @@ func _ready() -> void:
 func handle_back() -> bool:
 	if _buying:
 		return true
+	if _packs.visible:
+		_packs.close()
+		return true
 	if _detail.visible:
 		_detail.close()
 		return true
@@ -136,28 +144,49 @@ func _build_top_bar() -> void:
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(_title)
-	_coins.mouse_filter = MOUSE_FILTER_IGNORE
+	_coins.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	_coins.gui_input.connect(_on_balance_input)
 	var style := StyleBoxFlat.new()
 	style.bg_color = UiPalette.HUD_COIN_FILL
 	style.border_color = UiPalette.HUD_BLUE_BRIGHT
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(roundi(COINS_HEIGHT / 2.0))
 	style.content_margin_left = 8
-	style.content_margin_right = 20
+	style.content_margin_right = 8
 	style.anti_aliasing = true
 	_coins.add_theme_stylebox_override(&"panel", style)
 	var row := ShopStyle.row(10)
 	row.add_child(ShopStyle.coin(COINS_ICON))
 	ShopStyle.text(_coins_label, COINS_FONT, Color.WHITE)
 	row.add_child(_coins_label)
-	var gap := Control.new()
-	gap.custom_minimum_size.x = 8
-	row.add_child(gap)
 	row.add_child(ShopStyle.coin(COINS_ICON, ShopStyle.PEARL))
 	ShopStyle.text(_pearls_label, COINS_FONT, Color.WHITE)
 	row.add_child(_pearls_label)
+	row.add_child(_make_plus())
 	_coins.add_child(row)
 	add_child(_coins)
+
+
+func _make_plus() -> Label:
+	var plus := Label.new()
+	ShopStyle.text(plus, PLUS_FONT, UiPalette.HUD_BROWN)
+	plus.text = "+"
+	plus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	plus.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	plus.custom_minimum_size = Vector2(PLUS, PLUS)
+	plus.size_flags_vertical = SIZE_SHRINK_CENTER
+	var style := StyleBoxFlat.new()
+	style.bg_color = UiPalette.HUD_COIN[1]
+	style.set_corner_radius_all(roundi(PLUS / 2.0))
+	style.anti_aliasing = true
+	plus.add_theme_stylebox_override(&"normal", style)
+	return plus
+
+
+func _on_balance_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button != null and button.button_index == MOUSE_BUTTON_LEFT and not button.pressed and not _buying:
+		_packs.open()
 
 
 func _make_pill(index: int) -> Button:

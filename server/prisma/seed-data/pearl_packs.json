@@ -1,0 +1,6 @@
+[
+	{ "id": 1, "product_id": "pearls_50", "pearls": 50, "bonus_pearls": 0, "sort_order": 1 },
+	{ "id": 2, "product_id": "pearls_100", "pearls": 100, "bonus_pearls": 10, "sort_order": 2 },
+	{ "id": 3, "product_id": "pearls_250", "pearls": 250, "bonus_pearls": 40, "sort_order": 3 },
+	{ "id": 4, "product_id": "pearls_500", "pearls": 500, "bonus_pearls": 100, "sort_order": 4 }
+]

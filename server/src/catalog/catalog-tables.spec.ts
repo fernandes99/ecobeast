@@ -5,9 +5,9 @@ import { CATALOG_TABLES, SEED_DATA_DIR } from './catalog-tables.js';
 describe('CATALOG_TABLES', () => {
   const names = CATALOG_TABLES.map((table) => table.name);
 
-  it('tem as 61 tabelas, sem repetição', () => {
-    expect(names).toHaveLength(61);
-    expect(new Set(names).size).toBe(61);
+  it('tem as 62 tabelas, sem repetição', () => {
+    expect(names).toHaveLength(62);
+    expect(new Set(names).size).toBe(62);
   });
 
   it('casa com os arquivos .json da pasta de dados do seed', () => {
@@ -1044,5 +1044,33 @@ describe('carga inicial das divisões (ranked-ladder/01)', () => {
       [5, 'diamond', 1200, 125],
     ]);
     expect(divisions.every(({ step_glory }) => step_glory === 100)).toBe(true);
+  });
+});
+
+describe('carga inicial dos pacotes de Pérolas (premium-currency/04)', () => {
+  const packs = JSON.parse(
+    readFileSync(join(SEED_DATA_DIR, 'pearl_packs.json'), 'utf8'),
+  ) as {
+    id: number;
+    product_id: string;
+    pearls: number;
+    bonus_pearls: number;
+    sort_order: number;
+  }[];
+
+  it('tem os 4 pacotes, do menor ao maior, com o bônus crescendo', () => {
+    expect(
+      packs.map(({ product_id, pearls, bonus_pearls, sort_order }) => [
+        product_id,
+        pearls,
+        bonus_pearls,
+        sort_order,
+      ]),
+    ).toEqual([
+      ['pearls_50', 50, 0, 1],
+      ['pearls_100', 100, 10, 2],
+      ['pearls_250', 250, 40, 3],
+      ['pearls_500', 500, 100, 4],
+    ]);
   });
 });

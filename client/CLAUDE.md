@@ -6,7 +6,7 @@ O jogo, em **Godot 4.7 com GDScript**. Esta pasta é o projeto Godot: `res://` a
 
 ```
 res://
-  core/autoload/   GameData (catálogo), Router (telas), Api (HTTP e sessão), Session (jogador e login), Music (música, no canal Music), BattleIntro (transição da luta), WorldClock (a hora do mundo), WorldWeather (o tempo do mundo), Story (as cenas da história e os Marcos)
+  core/autoload/   GameData (catálogo), Router (telas), Api (HTTP e sessão), Session (jogador e login), Music (música, no canal Music), BattleIntro (transição da luta), WorldClock (a hora do mundo), WorldWeather (o tempo do mundo), Story (as cenas da história e os Marcos), PearlStore (a compra de Pérolas pela Google Play)
   core/auth/       AuthSession (a sessão no aparelho) e AuthService (login pelo navegador)
   core/data/       leitura do catálogo (da API) e validação
   core/story/      StoryLibrary (lê res://story/scenes/), StoryValidator e StoryGraph (a Linha da história)
@@ -37,7 +37,7 @@ Detalhes em `.specs/foundation/architecture.md`.
 - **Voltar para casa:** sempre pelo `Home.go()`, que usa o `Router.go_to`, porque o servidor guarda uma exploração só.
 - **História:** uma cena nunca entrega item, moeda ou Ecobeast; o servidor só guarda os Marcos.
 - **Arte gerada por script:** as músicas saem do `assets/music/compose.py` (mude a partitura lá e rode de novo), e o terreno e as peças dos `make_*` de cada pasta, citados no `client/SYSTEMS.md`. O `make_wardrobe.gd` não regrava as folhas listadas em `assets/tamer/hand_drawn.json`, que o dono edita à mão no F6.
-- **Referência dos sistemas:** antes de mexer num destes, leia a seção dele no `client/SYSTEMS.md`: Visual, Ecobeasts do mapa, Domadores NPC do mapa, Bestiário, Entrar na luta, Música, Editor de roupas, Editor de ilhas, Zoom de Explorar, Ilhas, Dia e noite, Tempo, Névoa de Explorar, Desempenho de Explorar, Minimapa e mapa grande, História, Hub, Interface de Explorar, Competitivo, Apresentação do mapa sorteado, Ilha casa, Insígnias e Liga, Interiores, Vozes das falas, Papéis, Detalhe do Ecobeast, Interface da luta.
+- **Referência dos sistemas:** antes de mexer num destes, leia a seção dele no `client/SYSTEMS.md`: Visual, Ecobeasts do mapa, Domadores NPC do mapa, Bestiário, Entrar na luta, Música, Editor de roupas, Editor de ilhas, Zoom de Explorar, Ilhas, Dia e noite, Tempo, Névoa de Explorar, Desempenho de Explorar, Minimapa e mapa grande, História, Hub, Interface de Explorar, Competitivo, Apresentação do mapa sorteado, Ilha casa, Insígnias e Liga, Interiores, Vozes das falas, Papéis, Detalhe do Ecobeast, Interface da luta, Pérolas.
 - Versione os arquivos `.uid` que o Godot cria ao lado dos scripts; `.godot/` fica fora do git.
 
 ## Editando dados do catálogo

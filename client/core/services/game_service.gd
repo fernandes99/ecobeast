@@ -28,6 +28,10 @@ extends RefCounted
 @abstract func buy_item(item_id: int, quantity: int, currency: StringName) -> Result
 
 
+## Entrega ao servidor uma compra de Pérolas da Google Play (premium-currency/04).
+@abstract func purchase_pearls(product_id: String, purchase_token: String) -> Result
+
+
 @abstract func use_item(item_id: int, creature_uid: String) -> Result
 
 

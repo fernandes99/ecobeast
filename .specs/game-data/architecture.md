@@ -131,6 +131,8 @@ temperaments ──> stats (aumentado, diminuído)
 
 **`ranked_divisions`** — `id`, `slug`, `name`, `min_glory` (o começo da divisão, único, 0 na primeira), `step_glory` (o tamanho de cada um dos 3 degraus), `loss_percent` (quanto da perda normal uma derrota tira, de 1 a 300) e `color_hex`. As divisões do competitivo, do Bronze ao Diamante ([ranked-ladder](../ranked-ladder/README.md)).
 
+**`pearl_packs`** — `id`, `product_id` (o id do produto na Play Console, único), `pearls` (≥ 1), `bonus_pearls` (≥ 0) e `sort_order`. Os pacotes de Pérolas vendidos pela Google Play; o preço não fica no banco, vem do Google na moeda do jogador ([premium-currency/04](../premium-currency/04-google-play.md)).
+
 **`evolution_triggers`** — `id`, `slug` (`level`, `item`, `bond`, `time_of_day`, `zone`, `trade`, `temperament`), `name`. No MVP só `level` é usado em `evolutions`.
 
 ### Conteúdo (preenchidas em [03-starter-content](03-starter-content.md))

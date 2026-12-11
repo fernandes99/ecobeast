@@ -170,6 +170,11 @@ func ranked_division(id: int) -> Dictionary:
 	return catalog.ranked_division(id)
 
 
+## Os pacotes (`product_id`, `pearls`, `bonus_pearls`), na ordem da loja.
+func pearl_packs() -> Array[Dictionary]:
+	return catalog.pearl_packs()
+
+
 func music_tracks() -> Array[Dictionary]:
 	return catalog.music_tracks()
 
