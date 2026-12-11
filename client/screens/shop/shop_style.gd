@@ -5,7 +5,7 @@ extends RefCounted
 
 const BLACK := preload("res://ui/theme/fonts/figtree_black.tres")
 const BOLD := preload("res://ui/theme/fonts/figtree_bold.tres")
-const COIN := preload("res://assets/ui/hud_icons/coin.png")
+const COIN := preload("res://assets/ui/hud_icons/coin_pixel.png")
 const PEARL := preload("res://assets/ui/hud_icons/pearl.png")
 
 const BAR_RADIUS := 22.0

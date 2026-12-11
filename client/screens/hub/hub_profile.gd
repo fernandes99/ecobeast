@@ -51,15 +51,11 @@ func _init() -> void:
 	_place(inner, Rect2(0, AVATAR_TOP, AVATAR, AVATAR))
 	_tamer.position.x = AVATAR / 2.0
 	inner.add_child(_tamer)
-	var rim := Panel.new()
-	var rim_style := StyleBoxFlat.new()
-	rim_style.draw_center = false
-	rim_style.border_color = Color(Color.WHITE, RIM_ALPHA)
-	rim_style.set_border_width_all(RIM)
-	rim_style.set_corner_radius_all(int(AVATAR / 2.0))
-	rim_style.anti_aliasing = true
-	rim.add_theme_stylebox_override(&"panel", rim_style)
+	# Desenhado à mão: o StyleBoxFlat redondo clareia a borda nos pontos de 90°.
+	var rim := Control.new()
 	rim.mouse_filter = MOUSE_FILTER_IGNORE
+	rim.draw.connect(func() -> void:
+		rim.draw_circle(Vector2.ONE * AVATAR / 2.0, (AVATAR - RIM) / 2.0, Color(Color.WHITE, RIM_ALPHA), false, RIM, true))
 	_place(rim, Rect2(0, AVATAR_TOP, AVATAR, AVATAR))
 	var pill := Panel.new()
 	var pill_style := StyleBoxFlat.new()

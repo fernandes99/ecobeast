@@ -5,7 +5,7 @@ extends Control
 
 const SPHERE := preload("res://assets/items/bond_sphere.png")
 const SWORDS := preload("res://assets/ui/hud_icons/swords.png")
-const COIN := preload("res://assets/ui/hud_icons/coin.png")
+const COIN := preload("res://assets/ui/hud_icons/coin_pixel.png")
 const PHASE_ICON := "res://assets/ui/hud_icons/phase_%s.png"
 
 const SIDE := 32.0

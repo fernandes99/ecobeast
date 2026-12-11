@@ -6,7 +6,7 @@ extends Button
 
 const BLACK := preload("res://ui/theme/fonts/figtree_black.tres")
 const BOLD := preload("res://ui/theme/fonts/figtree_bold.tres")
-const MAP := preload("res://assets/ui/hud_icons/map.png")
+const MAP := preload("res://assets/ui/hud_icons/map_pixel.png")
 
 const SIZE := Vector2(396.0, 118.0)
 const RADIUS := 30.0

@@ -12,23 +12,26 @@ const BAG := &"bag"
 ## cima do Hub, com o Voltar (31-home-showcase.md, RF-09).
 const REFUGE := &"heal_station"
 const TILES: Array[Dictionary] = [
-	{"id": SHOP, "title": "Loja", "icon": "tab_shop"},
-	{"id": REFUGE, "title": "Refúgio", "icon": "tab_refuge"},
-	{"id": &"team", "title": "Ecobeasts", "icon": "tab_team"},
-	{"id": BAG, "title": "Mochila", "icon": "tab_bag"},
+	{"id": SHOP, "title": "Loja", "icon": "tab_shop_pixel"},
+	{"id": REFUGE, "title": "Refúgio", "icon": "tab_refuge_pixel"},
+	{"id": &"team", "title": "Ecobeasts", "icon": "tab_team_pixel"},
+	{"id": BAG, "title": "Mochila", "icon": "tab_bag_pixel"},
 ]
 const PANEL_HEIGHT := 124
 const PANEL_SIDE := 24
 const PANEL_BOTTOM := 28
 const BAR_HEIGHT := PANEL_HEIGHT + PANEL_BOTTOM
 
-## O topo sem faixa (18-blue-hud.md): a folga em volta do perfil, das moedas e da
-## engrenagem, que tem 8 px de toque além do desenho na direita.
-const TOP_BAR_SIDE := 44
-const TOP_BAR_RIGHT := 40
-const TOP_BAR_TOP := 17
-## O cartão da missão, embaixo do avatar (31-home-showcase.md, RF-08).
-const QUEST_CARD_AT := Vector2(24.0, 176.0)
+## O topo (32-top-resources.md): a faixa da energia, do dinheiro e da engrenagem, com o
+## ícone da energia saindo 16 px pela esquerda, e o perfil embaixo dela.
+const TOP_BAR_SIDE := 34
+const TOP_BAR_RIGHT := 22
+const TOP_BAR_TOP := 22
+const PROFILE_LEFT := 10
+const PROFILE_RIGHT := 18
+## O cartão da missão e os efeitos do Domador, embaixo do perfil (RF-06).
+const LEFT_COLUMN_X := 24.0
+const LEFT_COLUMN_GAP := 28.0
 const GEAR_ICON := 32.0
 
 ## O Explorar à direita, logo acima da barra de baixo, e a Batalha à esquerda, na mesma
@@ -43,12 +46,11 @@ const GLORY_BORDER := 2
 const GLORY_FONT := 18
 const GLORY_OVERLAP := 14.0
 
-## O canto direito do topo: a pílula das moedas, a engrenagem e, logo abaixo dela, o
+## O canto direito: a engrenagem no fim da faixa e, abaixo do perfil, o
 ## pergaminho de Missões com o "!".
 const PRESSED_DARKEN := 0.25
 const SHORTCUT_SIZE := 72.0
 const SHORTCUT_GAP := 5.0
-const ENERGY_GAP := 6.0
 const ALERT_SIZE := 26.0
 
 const BOUNCE_SCALE := 1.04
@@ -62,18 +64,19 @@ const DEBUG_TOP := 160.0
 
 var _featured_uid := ""
 var _explore_button := HubExploreButton.new()
-var _battle_button := HubActionButton.make("Batalha", HUD_ICON_PATH % "swords")
+var _battle_button := HubActionButton.make("Batalha", HUD_ICON_PATH % "swords_pixel")
 var _glory := Panel.new()
 var _glory_value := Label.new()
 var _bounce: Tween = null
 var _tamer := TamerSprite.new()
 var _profile := HubProfile.new()
-var _coins := HubCoinPill.new()
-var _pearls := HubCoinPill.new(HubCoinPill.PEARL)
-var _effects := TamerEffectsRow.new(true)
+var _money := HubMoneyPill.new()
+var _packs := PearlPacksPanel.new()
+var _effects := TamerEffectsRow.new()
 var _energy := HubEnergy.new()
 var _energy_panel := EnergyPanel.new()
 var _quest_card := HubQuestCard.new()
+var _left_column := VBoxContainer.new()
 var _refuge_tile: HubTile = null
 var _showcase := HubShowcase.new()
 var _controls := ShowcaseControls.new()
@@ -90,7 +93,8 @@ var _debug_panel: HubDebugPanel = null
 @onready var _back_clouds: HubClouds = %BackClouds
 @onready var _front_clouds: HubClouds = %FrontClouds
 @onready var _top_bar: PanelContainer = %TopBar
-@onready var _right_row: HBoxContainer = %RightRow
+@onready var _resource_row: HBoxContainer = %ResourceRow
+@onready var _top_column: VBoxContainer = %TopColumn
 @onready var _settings_button: Button = %SettingsButton
 @onready var _stage: Control = %Stage
 @onready var _island: HubIsland = %Island
@@ -132,6 +136,9 @@ func handle_back() -> bool:
 	if _arrival != null:
 		return _arrival.handle_back()
 	if _energy_panel.handle_back():
+		return true
+	if _packs.visible:
+		_packs.close()
 		return true
 	if _debug_panel != null and _debug_panel.visible:
 		_debug_panel.hide()
@@ -186,37 +193,40 @@ func _build_top_bar() -> void:
 	_paint_top_bar()
 	_top_bar.resized.connect(_fit_top_space)
 	_fit_top_space.call_deferred()
-	_profile.size_flags_vertical = SIZE_SHRINK_BEGIN
-	_profile.pressed.connect(Router.push.bind(&"profile"))
-	_top_bar.add_child(_profile)
-	_top_bar.move_child(_profile, 0)
-	_coins.size_flags_vertical = SIZE_SHRINK_CENTER
-	_coins.pressed.connect(Router.push.bind(SHOP))
-	_right_row.add_child(_coins)
-	_right_row.move_child(_coins, 0)
-	_pearls.size_flags_vertical = SIZE_SHRINK_CENTER
-	_pearls.pressed.connect(Router.push.bind(SHOP, {"filter": &"pearls"}))
-	_right_row.add_child(_pearls)
-	_right_row.move_child(_pearls, 1)
-	var right_box := _right_row.get_parent() as Control
-	var right_column := VBoxContainer.new()
-	right_column.mouse_filter = MOUSE_FILTER_IGNORE
-	right_column.add_theme_constant_override(&"separation", 8)
-	right_box.remove_child(_right_row)
-	right_column.add_child(_right_row)
-	right_column.add_child(_effects)
-	right_box.add_child(right_column)
-	right_box.resized.connect(func() -> void: _profile.reserve_right(right_box.size.x))
-	_home_page.add_child(_energy)
+	_energy.size_flags_vertical = SIZE_SHRINK_CENTER
 	_energy.pressed.connect(_open_energy)
-	_top_bar.resized.connect(_place_energy)
-	_coins.resized.connect(_place_energy)
-	_place_energy.call_deferred()
+	_resource_row.add_child(_energy)
+	_resource_row.move_child(_energy, 0)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = SIZE_EXPAND_FILL
+	spacer.mouse_filter = MOUSE_FILTER_IGNORE
+	_resource_row.add_child(spacer)
+	_resource_row.move_child(spacer, 1)
+	_money.size_flags_vertical = SIZE_SHRINK_CENTER
+	_money.coins_pressed.connect(Router.push.bind(SHOP))
+	_money.pearls_pressed.connect(Router.push.bind(SHOP, {"filter": &"pearls"}))
+	_money.plus_pressed.connect(_open_packs)
+	_resource_row.add_child(_money)
+	_resource_row.move_child(_money, 2)
+	var profile_box := MarginContainer.new()
+	profile_box.mouse_filter = MOUSE_FILTER_IGNORE
+	profile_box.add_theme_constant_override(&"margin_left", PROFILE_LEFT)
+	profile_box.add_theme_constant_override(&"margin_right", PROFILE_RIGHT)
+	_profile.pressed.connect(Router.push.bind(&"profile"))
+	profile_box.add_child(_profile)
+	_top_column.add_child(profile_box)
 	_gear_button()
-	_home_page.add_child(_quest_card)
-	_home_page.move_child(_quest_card, _top_bar.get_index() + 1)
+	_left_column.mouse_filter = MOUSE_FILTER_IGNORE
+	_left_column.add_theme_constant_override(&"separation", 8)
+	_quest_card.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	_quest_card.pressed.connect(_open_quests)
 	_quest_card.hide()
+	_left_column.add_child(_quest_card)
+	_left_column.add_child(_effects)
+	_home_page.add_child(_left_column)
+	_home_page.move_child(_left_column, _top_bar.get_index() + 1)
+	_top_bar.resized.connect(_place_left_column)
+	_place_left_column.call_deferred()
 
 
 ## Um ícone pintado da folha do dono (12-hud-icons.md): não é pixel art, e fica reduzido.
@@ -269,8 +279,15 @@ func _paint_top_bar() -> void:
 	bar.content_margin_top = insets[1] + TOP_BAR_TOP
 	bar.content_margin_right = insets[2] + TOP_BAR_RIGHT
 	_top_bar.add_theme_stylebox_override(&"panel", bar)
-	_quest_card.position = Vector2(insets[0], insets[1]) + QUEST_CARD_AT
-	_quest_card.size = HubQuestCard.SIZE
+	_place_left_column()
+
+
+## O cartão da missão e os efeitos descem junto com o fim do perfil.
+func _place_left_column() -> void:
+	var insets := SafeArea.screen_insets(get_viewport())
+	var top := _top_bar.get_global_rect().end.y - _home_page.get_global_rect().position.y
+	_left_column.position = Vector2(insets[0] + LEFT_COLUMN_X, top + LEFT_COLUMN_GAP)
+	_left_column.size = _left_column.get_combined_minimum_size()
 
 
 ## A vitrine fica por cima da ilha e embaixo da interface da Home.
@@ -299,11 +316,11 @@ func _fit_top_space() -> void:
 
 ## A coluna da direita (13-figma-hud.md): Missões e, embaixo, o baú das Recompensas.
 func _build_shortcuts() -> void:
-	var quests := _make_shortcut("scroll", _open_quests)
+	var quests := _make_shortcut("scroll_pixel", _open_quests)
 	_quest_alert.position = Vector2(SHORTCUT_SIZE - ALERT_SIZE * 0.8, -ALERT_SIZE * 0.2)
 	quests.add_child(_quest_alert)
 	_shortcuts.add_child(quests)
-	_shortcuts.add_child(_make_shortcut("chest", Router.push.bind(&"placeholder", {"title": "Recompensas"})))
+	_shortcuts.add_child(_make_shortcut("gift", Router.push.bind(&"placeholder", {"title": "Recompensas"})))
 	if OS.is_debug_build():
 		_build_debug()
 	_top_bar.resized.connect(_place_shortcuts)
@@ -333,14 +350,10 @@ func _place_shortcuts() -> void:
 	_shortcuts.offset_right = gear.get_center().x + GEAR_ICON / 2.0 - stage.end.x
 
 
-## A energia logo abaixo da pílula das moedas, alinhada a ela (energy/02).
-func _place_energy() -> void:
-	var page := _home_page.get_global_rect()
-	_energy.position = Vector2(
-		_coins.get_global_rect().position.x - page.position.x,
-		_top_bar.get_global_rect().end.y - page.position.y + ENERGY_GAP,
-	)
-	_energy.size = _energy.get_combined_minimum_size()
+func _open_packs() -> void:
+	if _packs.get_parent() == null:
+		add_child(_packs)
+	_packs.open()
 
 
 func _open_energy(empty := false) -> void:
@@ -585,11 +598,9 @@ func _refresh() -> void:
 		return
 	_profile.set_player(player)
 	_refuge_tile.set_alert(_needs_care(player))
-	_coins.set_value(player.coins)
-	_pearls.set_value(player.pearls)
+	_money.set_values(player.coins, player.pearls)
 	_effects.set_effects(player.tamer_effects)
 	_energy.set_player(player)
-	_energy.visible = _arrival == null
 	_tamer.set_appearance(player.appearance)
 	_explore_button.set_disabled_look(player.party.is_empty() or not Session.has_battle_energy(), not player.party.is_empty())
 	_battle_button.set_disabled_look(player.party.is_empty())
@@ -634,7 +645,7 @@ func _open_featured() -> void:
 
 
 func _hub_ui() -> Array[Control]:
-	return [_top_bar, _quest_card, _shortcuts, _tab_bar]
+	return [_top_bar, _left_column, _shortcuts, _tab_bar]
 
 
 func _begin_arrival() -> void:

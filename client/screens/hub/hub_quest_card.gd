@@ -5,7 +5,7 @@ extends TapPanel
 ## a barra enche e o número vira "Pronta!". Tocar abre a tela de Missões.
 
 const EXTRA_BOLD := preload("res://ui/theme/fonts/figtree_extra_bold.tres")
-const SCROLL := preload("res://assets/ui/hud_icons/scroll.png")
+const SCROLL := preload("res://assets/ui/hud_icons/scroll_pixel.png")
 
 const SIZE := Vector2(300.0, 92.0)
 const RADIUS := 20
