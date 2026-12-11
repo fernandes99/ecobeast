@@ -141,5 +141,5 @@ Uma espécie nova criada pelo painel nasce com `herd_min` e `herd_max` em 1 (o p
 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
-| 1 | [01-herd-data](01-herd-data.md) | As colunas `herd_min`, `herd_max` e `max_herd` no banco, na carga inicial e no catálogo | concluída |
-| 2 | [02-herd-spawns](02-herd-spawns.md) | O sorteio em grupos, com menos selvagens, o afastamento e a área livre no início, no mapa sorteado e nas ilhas | concluída (falta o dono conferir no jogo) |
+| 1 | [01-herd-data](01-herd-data.md) | As colunas `herd_min`, `herd_max` e `max_herd` no banco, na carga inicial e no catálogo | concluída (aprovada pelo dono em 2026-12-11) |
+| 2 | [02-herd-spawns](02-herd-spawns.md) | O sorteio em grupos, com menos selvagens, o afastamento e a área livre no início, no mapa sorteado e nas ilhas | concluída (aprovada pelo dono em 2026-12-11) |

@@ -1,6 +1,6 @@
 # 01. O tamanho do bando no catálogo
 
-- **Status:** concluída
+- **Status:** concluída (aprovada pelo dono em 2026-12-11)
 - **Depende de:** [game-data/02-core-tables](../game-data/02-core-tables.md)
 
 ## Contexto

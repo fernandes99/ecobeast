@@ -1,6 +1,6 @@
 # 02. Os selvagens em grupos
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (aprovada pelo dono em 2026-12-11)
 - **Depende de:** [01-herd-data](01-herd-data.md)
 
 ## Contexto
@@ -43,8 +43,8 @@ Com o tamanho do bando no catálogo ([01](01-herd-data.md)), esta fase troca os 
 - [x] Os testes de `area-spawns.spec.ts` mostram o total de cada área igual ao `spawn_count` quando cabe, o último bando cortado, a área livre no início e o afastamento entre áreas.
 - [x] Os testes que dependiam de `count` (os de `spawns.spec.ts` e os e2e da exploração que contam selvagens) passam a usar o alvo novo.
 - [x] Num mapa sorteado de 10.000 hexágonos, nascem por volta de 330 selvagens (uns 210 em terra), contra 500 hoje.
-- [ ] No jogo, ao entrar num mapa sorteado, a primeira tela abre sem selvagens. Andando, aparecem Puffcoos, Bumbits ou Budflits em bandos de hexágonos vizinhos, Snekits e Praylings sozinhos e Veilmoths em par, com trechos vazios entre eles. Encostar num membro do bando abre a luta 1 contra 1 só com ele.
-- [ ] Numa ilha com área configurada, o número de selvagens da área continua o do editor, agora em grupos, e nenhum perto do início.
+- [x] No jogo, ao entrar num mapa sorteado, a primeira tela abre sem selvagens. Andando, aparecem Puffcoos, Bumbits ou Budflits em bandos de hexágonos vizinhos, Snekits e Praylings sozinhos e Veilmoths em par, com trechos vazios entre eles. Encostar num membro do bando abre a luta 1 contra 1 só com ele.
+- [x] Numa ilha com área configurada, o número de selvagens da área continua o do editor, agora em grupos, e nenhum perto do início.
 - [x] `npm run lint`, `npm run typecheck`, `npm test` e os e2e tocados passam, e a suíte inteira antes do commit.
 
 ## Desenho técnico
@@ -84,4 +84,4 @@ Em 2026-12-11:
 - **Desvio da spec:** `SpawnSpecies.herd` ficou opcional (sem ele, 1–1), no lugar de obrigatório. A decisão está no README.
 - **E2e:** a ilha do `islands.e2e-spec.ts` tem as áreas a até 2 hexágonos da chegada, então agora nasce vazia, e o teste passou a conferir isso. Uma ilha nova no mesmo arquivo, `herdDraft` (raio 12, área só na borda), confere os 7 Ecobeasts da área em bandos longe da chegada e o Procurar, com o Domador posto no hexágono de um deles pela memória da exploração. O `exploration.e2e-spec.ts` confere a área livre no lugar dos 500.
 - **Os 3 mapas** de um script temporário, com as espécies do banco e equipe no nível 12: 326, 326 e 329 selvagens, em 177, 154 e 162 grupos (média de 1,8 a 2,1 por grupo, bandos de até 5, como Puffcoo e Bumbit); o mais perto do início a 9, 15 e 10 hexágonos; a menor distância entre grupos, 4.
-- **Não conferido:** o mapa e uma ilha no jogo aberto, e no celular.
+- **Conferido pelo dono** no jogo em 2026-12-11: "eu testei aqui e ta ok". Ele também decidiu manter as solitárias com a mesma chance de grupo, mesmo aparecendo menos que as espécies de bando (achado da revisão: a taxa decide quantos grupos nascem, e não quantos Ecobeasts).
