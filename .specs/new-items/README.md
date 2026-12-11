@@ -46,6 +46,7 @@ Do dono, em 2026-12-10:
 | Sem Esferas novas; o Apito Manso entra na captura | "Não fazemos esferas" e "pode adicionar o Apito Manso" |
 | Ficam para depois: Isca Perfumada e Repelente, e a Bússola (com a `hidden-items`). Botas de Musgo e Luneta de Caça saíram | Pedido do dono |
 | Fazer os itens agora e decidir a origem e os valores depois | "podemos fazer também já os itens e depois decidir os valores e onde serão originados" |
+| 8 itens na Loja em moedas, escolhidos por Claude pela regra "o que só ajuda numa luta ou num passeio vai; o que fortalece para sempre, adianta o progresso ou faz moeda fica fora": Néctar das Técnicas 1.000, Pó de Fúria 450, Pó de Escudo 450, Fumaça de Fuga 400, Apito Manso 500, Flor da Memória 1.500, Sandálias do Vento 1.000 e Lanterna 1.000 (preços a revisar). Os outros 23 continuam sem `price`, para virem de baús, Arenas, Liga e missões | "quero que os itens sejam dificeis de conseguir, depois vamos equilibrando os preços" e "Sim, põe na loja" |
 
 Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
@@ -73,7 +74,7 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
 ## Fora do escopo
 
-- A origem, os preços e a moeda paga ([roadmap](../roadmap.md), linhas 116 e 119).
+- A origem dos 23 itens que não estão na Loja, os preços em Pérolas e a moeda paga ([roadmap](../roadmap.md), linhas 116 e 119).
 - Isca Perfumada, Repelente, Bússola e outros itens de captura além do Apito Manso.
 - Empurrar e puxar no tabuleiro.
 - Itens nos selvagens e nos Domadores NPC.
