@@ -116,5 +116,6 @@ Escolhas de Claude (_a revisar_):
 | 2 | [02-top-hud](02-top-hud.md) | Jogo: o botão de sair, o cartão do bioma e da hora, o cartão de missão, o minimapa azul e o aviso no visual azul, com as animações | feita |
 | 3 | [03-bottom-hud](03-bottom-hud.md) | Jogo: o líder com o "+N", a Mochila, o botão de ação azul, o cartão Enfrentar e o balão "?", com as animações; o Procurar sai | feita |
 | 4 | [04-biome-banner-light](04-biome-banner-light.md) | Jogo: o aviso grande do bioma e a luz maior do Domador | feita |
+| 5 | [05-unknown-challenger](05-unknown-challenger.md) | Jogo: o cartão Enfrentar com a sombra e "?" no rosto e "???" no nome para a espécie nunca vista | feita |
 
 Cada fase é aplicada e mostrada ao dono (uma captura do jogo) antes da próxima.

@@ -1,12 +1,12 @@
 class_name ExploreChallengeCard
 extends TapPanel
 ## O cartão Enfrentar de Explorar (explore-ui/03): o rosto do Ecobeast selvagem do
-## hexágono, "<Nome> selvagem", "Enfrentar" e as espadas soltas. Ele entra subindo e sai
+## hexágono (a sombra com "?", se nunca visto), "<Nome> selvagem", "Enfrentar" e as espadas soltas. Ele entra subindo e sai
 ## descendo, no pé do pai, e encolhe para caber na largura dele.
 
 const BLACK := preload("res://ui/theme/fonts/figtree_black.tres")
 const EXTRA_BOLD := preload("res://ui/theme/fonts/figtree_extra_bold.tres")
-const SWORDS := preload("res://assets/ui/hud_icons/swords.png")
+const SWORDS := preload("res://assets/ui/hud_icons/swords_pixel.png")
 const WIDTH := 400.0
 const HEIGHT := 92.0
 const CARD_ALPHA := 0.72
@@ -15,13 +15,19 @@ const SWORDS_SIDE := 52.0
 const NAME_FONT := 17
 const TITLE_FONT := 28
 const WILD := "%s selvagem"
+const UNKNOWN := "???"
+const MARK := "?"
+const MARK_FONT := 40
+const MARK_OUTLINE := 8
 const RISE := 24.0
 const IN_SECONDS := 0.2
 const OUT_SECONDS := 0.15
 
 var _face := CreatureFace.new()
+var _mark := Label.new()
 var _name := Label.new()
 var _species_id := -1
+var _known := false
 var _shown := false
 var _tween: Tween = null
 
@@ -43,6 +49,16 @@ func _init() -> void:
 	_face.face_size = FACE
 	_face.size_flags_vertical = SIZE_SHRINK_CENTER
 	row.add_child(_face)
+	_label(_mark, BLACK, MARK_FONT, UiPalette.HUD_ICE)
+	_mark.text = MARK
+	_mark.clip_text = false
+	_mark.add_theme_constant_override(&"outline_size", MARK_OUTLINE)
+	_mark.add_theme_color_override(&"font_outline_color", UiPalette.HUD_NAVY_DEEP)
+	_mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_mark.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_mark.visible = false
+	_face.add_child(_mark)
 	var texts := VBoxContainer.new()
 	texts.size_flags_horizontal = SIZE_EXPAND_FILL
 	texts.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -75,14 +91,21 @@ func is_shown() -> bool:
 	return _shown
 
 
-## O Ecobeast do cartão; trocar com ele à vista só troca o rosto e o nome.
-func set_species(species_id: int) -> void:
-	if species_id == _species_id:
+## O Ecobeast do cartão; trocar com ele à vista só troca o rosto e o nome. Nunca visto,
+## ele aparece às cegas: a sombra com "?" no rosto e "???" no nome (explore-ui/05).
+func set_species(species_id: int, known: bool) -> void:
+	if species_id == _species_id and known == _known:
 		return
 	_species_id = species_id
+	_known = known
+	_face.set_silhouette(not known)
 	_face.set_species(species_id)
+	_mark.visible = not known
 	var species := GameData.get_species(species_id)
-	_name.text = WILD % species.name if species != null else ""
+	if species == null:
+		_name.text = ""
+	else:
+		_name.text = WILD % (species.name if known else UNKNOWN)
 
 
 func appear() -> void:

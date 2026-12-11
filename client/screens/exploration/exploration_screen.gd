@@ -177,6 +177,7 @@ var _hostile_spawn := false
 var _opening_battle := false
 ## Houve luta desde que a tela escondeu: na volta, os hostis voltam para casa.
 var _fought := false
+var _codex: Codex = null
 
 @onready var _map_area: Control = %MapArea
 @onready var _map_view: HexMapView = %MapView
@@ -263,6 +264,7 @@ func _ready() -> void:
 	visibility_changed.connect(_on_visibility_changed)
 	WorldClock.sync()
 	WorldWeather.sync()
+	_load_codex()
 	_begin()
 
 
@@ -925,9 +927,24 @@ func _refresh_challenge() -> void:
 		return
 	var creature := _creature_at(target)
 	if creature != null:
-		_challenge_card.set_species(creature.species_id)
+		_challenge_card.set_species(creature.species_id, _knows(creature.species_id))
 	_challenge_card.appear()
 	_challenge_bubble.appear()
+
+
+func _knows(species_id: int) -> bool:
+	return _codex != null and _codex.status(species_id) != Codex.Status.UNKNOWN
+
+
+## O Bestiário diz quem aparece às cegas no Enfrentar (explore-ui/05).
+func _load_codex() -> void:
+	var result: Result = await Session.load_codex()
+	if not result.ok or not is_inside_tree():
+		return
+	_codex = result.data
+	var creature := _creature_at(_challenge_coord) if _challenge_coord != NO_TARGET else null
+	if creature != null:
+		_challenge_card.set_species(creature.species_id, _knows(creature.species_id))
 
 
 func _creature_at(coord: Vector2i) -> MapCreature:
@@ -980,6 +997,7 @@ func _on_visibility_changed() -> void:
 		_refresh_wild_sprites()
 		if _fought:
 			_fought = false
+			_load_codex()
 			_hostiles.return_from_battle()
 		_refresh_team_controls()
 		Session.load_quests()
