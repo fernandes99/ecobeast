@@ -18,6 +18,13 @@ Em 2026-12-11, o dono pediu: "Bora melhorar a caixa de dialogo, ta muito pequena
 
 O dono viu as duas numa prévia renderizada no Godot, ao lado da caixa de hoje, e escolheu a A.
 
+Depois, ele achou os botões de escolha "bem ruins" ao lado da caixa nova (22 px, fonte fina) e viu outra prévia:
+
+| Abordagem | Troca | Escolha |
+| --- | --- | --- |
+| A, botões grandes | Os botões azuis de hoje com letra de 30 px em negrito e 84 px de altura | descartada |
+| **B, menu de RPG** | As opções juntas num painel como a caixa, à direita, com a setinha dourada e o texto à esquerda | **escolhida pelo dono** |
+
 ## Objetivos
 
 1. O texto da fala em 34 px, em negrito com contorno, lido sem esforço no celular.
@@ -26,7 +33,7 @@ O dono viu as duas numa prévia renderizada no Godot, ao lado da caixa de hoje, 
 
 ## Antiobjetivos
 
-- Mudar a caixa da luta (o registro da `BoardBattleScreen`) ou os botões de escolha.
+- Mudar a caixa da luta (o registro da `BoardBattleScreen`).
 - A plaquinha cobrir os botões de escolha logo acima da caixa.
 
 ## Decisões
@@ -44,3 +51,4 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
 | 1 | [01-bigger-box](01-bigger-box.md) | A caixa nova e o nome separado nas chamadas | em andamento |
+| 2 | [02-choice-menu](02-choice-menu.md) | As escolhas num menu como a caixa | em andamento |

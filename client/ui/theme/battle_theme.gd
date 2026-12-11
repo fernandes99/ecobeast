@@ -7,6 +7,9 @@ const PILL := &"BattlePill"
 const BUTTON := &"BattleButton"
 const DIALOG := &"DialogPanel"
 const NAME_TAG := &"DialogNameTag"
+const CHOICE_MENU := &"ChoiceMenu"
+const CHOICE_ROW := &"ChoiceRow"
+const CHOICE_ROW_PRESSED := &"ChoiceRowPressed"
 
 const ICONS_DIR := "res://assets/ui/battle/icons/%s.png"
 
@@ -41,6 +44,9 @@ const DIALOG_MARGIN_BOTTOM := 30
 ## O espaço acima da borda da caixa de fala, onde a plaquinha do nome sobe.
 const DIALOG_TAG_ROOM := 28
 const NAME_TAG_RADIUS := 16
+const CHOICE_ROW_RADIUS := 18
+## A borda das opções paradas, mais apagada que a do painel.
+const CHOICE_ROW_BORDER_ALPHA := 0.55
 
 static var _theme: Theme = null
 
@@ -79,6 +85,25 @@ static func _build() -> Theme:
 	_margins(tag, 20, 4)
 	tag.content_margin_bottom = 6
 	theme.set_stylebox(&"panel", NAME_TAG, tag)
+
+	theme.set_type_variation(CHOICE_MENU, &"PanelContainer")
+	var menu := _flat(PANEL_FILL, PANEL_BORDER, DIALOG_BORDER_WIDTH, DIALOG_RADIUS)
+	menu.shadow_color = PANEL_SHADOW
+	menu.shadow_size = 8
+	menu.shadow_offset = Vector2(0, 6)
+	_margins(menu, 12, 12)
+	theme.set_stylebox(&"panel", CHOICE_MENU, menu)
+
+	theme.set_type_variation(CHOICE_ROW, &"PanelContainer")
+	var row := _flat(BUTTON_FILL, Color(PANEL_BORDER, CHOICE_ROW_BORDER_ALPHA), 2, CHOICE_ROW_RADIUS)
+	row.draw_center = false
+	_margins(row, 18, 16)
+	theme.set_stylebox(&"panel", CHOICE_ROW, row)
+
+	theme.set_type_variation(CHOICE_ROW_PRESSED, &"PanelContainer")
+	var row_pressed := _flat(BUTTON_FILL, BUTTON_BORDER, BUTTON_BORDER_WIDTH, CHOICE_ROW_RADIUS)
+	_margins(row_pressed, 18, 16)
+	theme.set_stylebox(&"panel", CHOICE_ROW_PRESSED, row_pressed)
 
 	theme.set_type_variation(PILL, &"PanelContainer")
 	var pill := _flat(PILL_FILL, PILL_BORDER, 2, 12)
