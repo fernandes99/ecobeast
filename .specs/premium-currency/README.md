@@ -2,7 +2,7 @@
 
 A segunda moeda do jogo, ao lado das moedas: as **Pérolas**, que só se conseguem pagando com dinheiro de verdade. Elas compram coisas visuais, de conforto e também itens de jogo, mas nunca algo que só quem paga consegue ter: todo item vendido em Pérolas também se ganha jogando, e pagar só encurta o caminho.
 
-- **Status:** em andamento (spec aprovada pelo dono em 2026-12-10; fases 1 a 3 feitas; a 4 tem o código pronto e espera o dono)
+- **Status:** em andamento (spec aprovada pelo dono em 2026-12-10; fases 1 a 3 feitas; a 4 tem o código pronto, e a configuração dos pagamentos fica para antes de publicar)
 - **Roadmap:** linha 116
 
 ## Contexto
@@ -90,7 +90,7 @@ No detalhe de um item que tem os dois preços, o jogador escolhe a moeda antes d
 | 01 | [pearl-balance](01-pearl-balance.md) | O saldo, o histórico, o preço em Pérolas no catálogo, a compra em Pérolas e a rota de teste | concluída |
 | 02 | [pearl-hud](02-pearl-hud.md) | O ícone da Pérola, a pílula no topo da Home e o botão do F5, com prévia antes | concluída |
 | 03 | [pearl-shop](03-pearl-shop.md) | A Loja com o filtro Pérolas, os dois preços e a escolha da moeda | concluída |
-| 04 | [google-play](04-google-play.md) | Os pacotes de Pérolas pelo Google Play, com o servidor conferindo cada compra e os reembolsos | código pronto (falta o dono: plugin, Play Console e chave) |
+| 04 | [google-play](04-google-play.md) | Os pacotes de Pérolas pelo Google Play, com o servidor conferindo cada compra e os reembolsos | código pronto (a configuração fica para antes de publicar) |
 
 Desenho comum em [architecture.md](architecture.md).
 

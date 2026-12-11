@@ -1,6 +1,6 @@
 # 04. Comprar Pérolas pelo Google Play
 
-- **Status:** código pronto (falta o dono: o plugin, a Play Console e a chave no Render)
+- **Status:** código pronto; o plugin, a Play Console e a chave no Render ficam para as últimas etapas, antes de publicar o app
 - **Depende de:** [01](01-pearl-balance.md), [02](02-pearl-hud.md), [release-flow](../release-flow/README.md)
 
 ## Contexto
@@ -68,6 +68,8 @@ Nada disso entra no repositório:
 - **O plugin não foi baixado:** baixar arquivos pede o ok do dono. O `PearlStore` foi escrito pelo LEIA-ME do plugin oficial (a classe `BillingClient`, os sinais `connected`, `query_product_details_response`, `query_purchases_response` e `on_purchase_updated`, e as chaves `product_details`, `purchases`, `purchase_token`, `product_ids` e `purchase_state`). Ao instalar, confira esses nomes na versão baixada; tudo o que fala com o plugin está nesse arquivo.
 
 ## O que falta o dono fazer
+
+O dono decidiu em 2026-12-11 deixar isto para as últimas etapas, antes da publicação: a conta de desenvolvedor da Play Console custa US$ 25, e os produtos só se criam com ela e com o app já enviado.
 
 1. Baixar o plugin oficial [godot-google-play-billing](https://github.com/godot-sdk-integrations/godot-google-play-billing) para o Godot 4, pôr a pasta em `client/addons/GodotGooglePlayBilling/`, ligar em Projeto > Configurações do Projeto > Plugins e marcar o plugin na exportação Android.
 2. Os itens de "O que o dono precisa ter antes", lá em cima, e criar os 4 produtos com os ids de `pearl_packs` (`pearls_50`, `pearls_100`, `pearls_250` e `pearls_500`, a revisar), com os preços em reais.

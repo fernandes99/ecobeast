@@ -164,3 +164,4 @@ Entrar na água funda e no alto da montanha com um Ecobeast que nade ou voe, com
 - **Tradução:** textos em pt-BR direto nas cenas e scripts (decisão do MVP). Se o jogo for traduzido, os textos migram para o sistema de tradução do Godot e o catálogo ganha tabelas de nomes por idioma.
 - **Licença dos sprites de terreno:** confirmar se o pacote usado na [wild-battle](wild-battle/) permite uso comercial antes do lançamento.
 - **Nome e marca:** checar "Ecobeast" no INPI, USPTO/EUIPO, lojas e domínio antes do lançamento (GDD, "Próximos passos").
+- **Pagamento das Pérolas:** o código da [premium-currency/04](premium-currency/04-google-play.md) está pronto, mas o plugin de pagamentos, a conta da Play Console (US$ 25), os produtos e a chave no Render ficam para as últimas etapas antes da publicação. Até lá, as Pérolas só vêm do F5.
