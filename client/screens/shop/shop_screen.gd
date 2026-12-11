@@ -2,7 +2,8 @@ extends Control
 ## A Loja azul (.specs/hub-start/22-shop-screen.md), aberta por cima do Hub ou por uma
 ## construção de Explorar: o título e as moedas; o banner de destaque; o filtro em pílulas;
 ## a grade de 3 colunas, que rola; e o rodapé com o Voltar e a Mochila (HudFooter). Tocar num item (ou no
-## banner) abre o detalhe com o contador e o Comprar.
+## banner) abre o detalhe com o contador e o Comprar. O topo mostra as moedas e as Pérolas, e o
+## filtro Pérolas, logo depois do Todos, lista o que se compra com elas (premium-currency/03).
 
 const SIDE := 32.0
 const TOP_GAP := 24.0
@@ -25,24 +26,38 @@ const GRID_BLEED_BOTTOM := 12
 const FADE := 60.0
 const FOOTER_GAP := 16.0
 const ALL_TEXT := "Todos"
+const PEARLS_TEXT := "Pérolas"
+const PILL_ICON := 26.0
+const PILL_PAD := 20.0
 const PURCHASED_ONE := "Item comprado!"
 const PURCHASED_MANY := "%d itens comprados!"
 const SECONDS_PER_DAY := 86400.0
 
-## Os filtros: null é a Todos.
+## Os filtros: null é a Todos (e a Pérolas, no _pearl_index).
 var _filters: Array[ItemCategory] = []
 var _buying := false
+## O índice do filtro Pérolas; -1 sem nada à venda em Pérolas.
+var _pearl_index := -1
+var _pearls_on := false
+var _start_pearls := false
 
 var _title := Label.new()
 var _coins := PanelContainer.new()
 var _coins_label := Label.new()
+var _pearls_label := Label.new()
 var _feature := ShopFeature.new()
+var _pill_scroll := ScrollContainer.new()
 var _pill_row := HBoxContainer.new()
 var _scroll := ScrollContainer.new()
 var _grid := GridContainer.new()
 var _fade := TextureRect.new()
 var _footer := HudFooter.new()
 var _detail := ShopItemPanel.new()
+
+
+## params.filter = &"pearls" abre no filtro Pérolas (a pílula das Pérolas da Home).
+func setup(params: Dictionary) -> void:
+	_start_pearls = params.get("filter", &"") == &"pearls"
 
 
 func _ready() -> void:
@@ -54,7 +69,16 @@ func _ready() -> void:
 	_feature.opened.connect(_open_detail)
 	add_child(_feature)
 	_pill_row.add_theme_constant_override(&"separation", PILL_GAP)
-	add_child(_pill_row)
+	_pill_row.size_flags_horizontal = SIZE_EXPAND_FILL
+	_pill_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_pill_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	var glow_room := MarginContainer.new()
+	glow_room.size_flags_horizontal = SIZE_EXPAND_FILL
+	for side: StringName in [&"margin_left", &"margin_right", &"margin_top", &"margin_bottom"]:
+		glow_room.add_theme_constant_override(side, PILL_GLOW)
+	glow_room.add_child(_pill_row)
+	_pill_scroll.add_child(glow_room)
+	add_child(_pill_scroll)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	var bleed := MarginContainer.new()
@@ -82,13 +106,16 @@ func _ready() -> void:
 	for category: ItemCategory in GameData.get_item_categories():
 		if not _items_of(category).is_empty():
 			_filters.append(category)
+	if not _items_of(null, true).is_empty():
+		_pearl_index = 1
+		_filters.insert(_pearl_index, null)
 	for index: int in _filters.size():
 		_pill_row.add_child(_make_pill(index))
 	_pick_feature()
 	resized.connect(_layout)
 	Session.player_changed.connect(_refresh)
 	_layout()
-	_show_filter(0)
+	_show_filter(_pearl_index if _start_pearls and _pearl_index >= 0 else 0)
 
 
 func handle_back() -> bool:
@@ -123,6 +150,12 @@ func _build_top_bar() -> void:
 	row.add_child(ShopStyle.coin(COINS_ICON))
 	ShopStyle.text(_coins_label, COINS_FONT, Color.WHITE)
 	row.add_child(_coins_label)
+	var gap := Control.new()
+	gap.custom_minimum_size.x = 8
+	row.add_child(gap)
+	row.add_child(ShopStyle.coin(COINS_ICON, ShopStyle.PEARL))
+	ShopStyle.text(_pearls_label, COINS_FONT, Color.WHITE)
+	row.add_child(_pearls_label)
 	_coins.add_child(row)
 	add_child(_coins)
 
@@ -135,7 +168,9 @@ func _make_pill(index: int) -> Button:
 	pill.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	var content := ShopStyle.row(8)
 	var category := _filters[index]
-	if category != null:
+	if index == _pearl_index:
+		content.add_child(ShopStyle.coin(PILL_ICON, ShopStyle.PEARL))
+	elif category != null:
 		var dot := Control.new()
 		dot.custom_minimum_size = Vector2(PILL_DOT, PILL_DOT)
 		dot.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -146,10 +181,15 @@ func _make_pill(index: int) -> Button:
 	var label := Label.new()
 	label.name = "Text"
 	ShopStyle.text(label, PILL_FONT, UiPalette.HUD_DIM)
-	label.text = ALL_TEXT if category == null else category.name
+	if index == _pearl_index:
+		label.text = PEARLS_TEXT
+	else:
+		label.text = ALL_TEXT if category == null else category.name
 	content.add_child(label)
 	pill.add_child(content)
 	content.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	# Sem caber todos, a fileira rola para o lado em vez de cortar os textos.
+	pill.custom_minimum_size.x = content.get_combined_minimum_size().x + PILL_PAD * 2.0
 	pill.pressed.connect(_show_filter.bind(index))
 	return pill
 
@@ -181,7 +221,7 @@ func _layout() -> void:
 	if _feature.visible:
 		_place(_feature, Rect2(SIDE, y, width, ShopFeature.HEIGHT))
 		y += ShopFeature.HEIGHT + GAP
-	_place(_pill_row, Rect2(SIDE, y, width, PILL_HEIGHT))
+	_place(_pill_scroll, Rect2(SIDE, y, width, PILL_HEIGHT).grow(PILL_GLOW))
 	y += PILL_HEIGHT + GAP - GRID_BLEED
 	var footer_top := size.y - insets[3] - HudFooter.BAR_HEIGHT
 	var grid := Rect2(SIDE - GRID_BLEED, y, width + GRID_BLEED * 2.0, footer_top - FOOTER_GAP - y)
@@ -197,17 +237,18 @@ static func _place(node: Control, rect: Rect2) -> void:
 # --- Conteúdo ---
 
 
-func _items_of(category: ItemCategory) -> Array[Item]:
+func _items_of(category: ItemCategory, pearls_only := false) -> Array[Item]:
 	var items: Array[Item] = []
 	for item: Item in GameData.get_items():
-		if (category == null or item.item_category_id == category.id) and item.for_sale() and item.required_badges <= Session.player.badges:
+		var sold := item.for_pearls() if pearls_only else item.for_sale() or item.for_pearls()
+		if (category == null or item.item_category_id == category.id) and sold and item.required_badges <= Session.player.badges:
 			items.append(item)
 	return items
 
 
 ## Um item à venda por dia, na ordem do catálogo, até as ofertas usarem o banner.
 func _pick_feature() -> void:
-	var items := _items_of(null)
+	var items := _items_of(null).filter(func(item: Item) -> bool: return item.for_sale())
 	_feature.visible = not items.is_empty()
 	if items.is_empty():
 		return
@@ -221,8 +262,10 @@ func _show_filter(index: int) -> void:
 	for card: Node in _grid.get_children():
 		_grid.remove_child(card)
 		card.queue_free()
-	for item: Item in _items_of(_filters[index]):
-		var card := ShopItemCard.make(item)
+	_pearls_on = index == _pearl_index
+	var items := _items_of(null, true) if _pearls_on else _items_of(_filters[index])
+	for item: Item in items:
+		var card := ShopItemCard.make(item, _pearls_on)
 		card.pressed.connect(_open_detail.bind(item))
 		_grid.add_child(card)
 	_scroll.scroll_vertical = 0
@@ -230,15 +273,15 @@ func _show_filter(index: int) -> void:
 
 
 func _open_detail(item: Item) -> void:
-	_detail.open(item)
+	_detail.open(item, _pearls_on)
 	_refresh()
 
 
-func _buy(item_id: int, quantity: int) -> void:
+func _buy(item_id: int, quantity: int, currency: StringName) -> void:
 	_buying = true
 	_footer.back.disabled = true
 	_refresh()
-	var result: Result = await Session.buy_item(item_id, quantity)
+	var result: Result = await Session.buy_item(item_id, quantity, currency)
 	_buying = false
 	_footer.back.disabled = false
 	if result.ok:
@@ -254,8 +297,10 @@ func _refresh() -> void:
 	if player == null:
 		return
 	_coins_label.text = NumberFormat.thousands(player.coins)
+	_pearls_label.text = NumberFormat.thousands(player.pearls)
 	_layout()
 	for card: ShopItemCard in _grid.get_children():
-		card.set_state(player.quantity_of(card.item.id), player.coins >= card.item.price)
+		var balance := player.pearls if card.currency == &"pearls" else player.coins
+		card.set_state(player.quantity_of(card.item.id), balance >= card.price())
 	if _detail.item != null:
-		_detail.set_state(player.quantity_of(_detail.item.id), player.coins, _buying)
+		_detail.set_state(player.quantity_of(_detail.item.id), player.coins, player.pearls, _buying)

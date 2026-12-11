@@ -2,7 +2,7 @@
 
 A segunda moeda do jogo, ao lado das moedas: as **Pérolas**, que só se conseguem pagando com dinheiro de verdade. Elas compram coisas visuais, de conforto e também itens de jogo, mas nunca algo que só quem paga consegue ter: todo item vendido em Pérolas também se ganha jogando, e pagar só encurta o caminho.
 
-- **Status:** em andamento (spec aprovada pelo dono em 2026-12-10; fases 1 e 2 feitas)
+- **Status:** em andamento (spec aprovada pelo dono em 2026-12-10; fases 1 a 3 feitas)
 - **Roadmap:** linha 116
 
 ## Contexto
@@ -72,7 +72,7 @@ A Loja, com o filtro Pérolas e o preço nas duas moedas:
 ```
 ┌────────────────────────────────┐
 │ Loja        [● 1.250] [◌ 40]   │
-│ (Todos)(Esferas)(Cura)(◌ Pérolas)
+│ (Todos)(◌ Pérolas)(Sementes)(Cura)…
 │ ╭──────╮ ╭──────╮ ╭──────╮     │
 │ │Esfera│ │Tônico│ │ Fita │     │
 │ │Supre.│ │Forte │ │Aprend│     │
@@ -89,7 +89,7 @@ No detalhe de um item que tem os dois preços, o jogador escolhe a moeda antes d
 | --- | --- | --- | --- |
 | 01 | [pearl-balance](01-pearl-balance.md) | O saldo, o histórico, o preço em Pérolas no catálogo, a compra em Pérolas e a rota de teste | concluída |
 | 02 | [pearl-hud](02-pearl-hud.md) | O ícone da Pérola, a pílula no topo da Home e o botão do F5, com prévia antes | concluída |
-| 03 | [pearl-shop](03-pearl-shop.md) | A Loja com o filtro Pérolas, os dois preços e a escolha da moeda | planejada |
+| 03 | [pearl-shop](03-pearl-shop.md) | A Loja com o filtro Pérolas, os dois preços e a escolha da moeda | concluída |
 | 04 | [google-play](04-google-play.md) | Os pacotes de Pérolas pelo Google Play, com o servidor conferindo cada compra e os reembolsos | planejada (espera a Play Console) |
 
 Desenho comum em [architecture.md](architecture.md).

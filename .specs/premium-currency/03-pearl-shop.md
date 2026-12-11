@@ -1,6 +1,6 @@
 # 03. A Loja em Pérolas
 
-- **Status:** planejada
+- **Status:** concluída (falta o dono conferir no jogo)
 - **Depende de:** [01](01-pearl-balance.md), [02](02-pearl-hud.md), [hub-start/22](../hub-start/22-shop-screen.md)
 
 ## Contexto
@@ -9,7 +9,10 @@ Com o saldo e a pílula prontos, a Loja passa a vender em Pérolas os itens que 
 
 ## Escopo
 
-- `client/screens/shop/shop_screen.gd`: o saldo de Pérolas no topo, o filtro Pérolas e os preços nos cartões.
+- `client/screens/shop/shop_screen.gd`: o saldo de Pérolas no topo, o filtro Pérolas e a compra com a moeda.
+- `client/screens/shop/shop_item_card.gd`: os preços no cartão.
+- `client/screens/shop/shop_style.gd`: o ícone de cada moeda.
+- `client/screens/hub/hub_screen.gd`: a pílula das Pérolas abre a Loja no filtro Pérolas.
 - `client/screens/shop/shop_item_panel.gd`: o detalhe com a escolha da moeda.
 
 ## Fora do escopo
@@ -29,8 +32,15 @@ Com o saldo e a pílula prontos, a Loja passa a vender em Pérolas os itens que 
 
 ## Critérios de aceite
 
-- [ ] O filtro Pérolas mostra os 6 itens do conteúdo inicial e nenhum outro.
-- [ ] A Esfera Suprema mostra 600 moedas e 10 Pérolas.
-- [ ] Com 20 Pérolas, comprar 2 Esferas Supremas em Pérolas deixa 0, e as moedas não mudam.
-- [ ] Com 5 Pérolas, o Comprar em Pérolas da Esfera Suprema fica desativado e o em moedas não.
-- [ ] Prévia da Loja nova mandada ao dono antes de aplicar.
+- [x] O filtro Pérolas mostra os 6 itens do conteúdo inicial e nenhum outro.
+- [x] A Semente Suprema mostra 600 moedas e 10 Pérolas.
+- [ ] Com 20 Pérolas, comprar 2 Sementes Supremas em Pérolas deixa 0, e as moedas não mudam. (O servidor já passa no e2e da fase 1; falta o dono conferir no jogo.)
+- [ ] Com 5 Pérolas, o Comprar em Pérolas da Semente Suprema fica desativado e o em moedas não. (Falta o dono conferir no jogo.)
+- [ ] Prévia da Loja nova mandada ao dono antes de aplicar. (O dono deixou fazer todas as fases sem esperar; a prévia foi mandada junto, para ele revisar na volta.)
+
+## O que mudou na implementação
+
+- **O filtro Pérolas vem logo depois do Todos,** não depois das categorias: com 7 pílulas a fileira não cabe em 720, e no fim ele ficaria fora da tela. A fileira agora rola para o lado quando não cabe, em vez de cortar os nomes.
+- **O cartão mostra um preço só na pílula de baixo,** o de moedas (ou o de Pérolas, no filtro Pérolas e nos itens só em Pérolas). O outro preço vai numa etiqueta pequena no canto de cima, à esquerda, porque duas linhas de preço não cabiam sem encolher o nome do item.
+- **O saldo do topo é uma pílula só,** com as moedas e as Pérolas lado a lado.
+- **O destaque do dia** continua só entre os itens vendidos em moedas.
