@@ -1140,6 +1140,29 @@ model RankedDivision {
   @@schema("ecobeasts")
 }
 
+/// Os números da energia do Domador (energy/01), numa linha só (id 1).
+model EnergyRule {
+  /// CHECK id = 1 (migration energy)
+  id               Int @id @default(1)
+  /// CHECK ≥ 1 (migration energy)
+  maxEnergy        Int @map("max_energy")
+  /// CHECK ≥ 1 (migration energy)
+  regenSeconds     Int @map("regen_seconds")
+  /// CHECK ≥ 1 (migration energy)
+  battleCost       Int @map("battle_cost")
+  /// CHECK ≥ 0 (migration energy)
+  levelUpEnergy    Int @map("level_up_energy")
+  /// CHECK ≥ 1 (migration energy)
+  refillEnergy     Int @map("refill_energy")
+  /// CHECK ≥ 1 (migration energy)
+  refillPearlPrice Int @map("refill_pearl_price")
+  /// CHECK ≥ max_energy (migration energy)
+  energyCap        Int @map("energy_cap")
+
+  @@map("energy_rules")
+  @@schema("ecobeasts")
+}
+
 enum Gender {
   male
   female
@@ -1169,6 +1192,10 @@ model Player {
   /// O XP total do Domador (tamer-level/01).
   /// CHECK ≥ 0 (migration tamer_level)
   xp            Int       @default(0)
+  /// A energia guardada, sem o tempo desde `energy_at` (energy/01). CHECK ≥ 0 (migration energy)
+  energy        Int       @default(10)
+  /// A hora a partir da qual o tempo recarrega a energia (energy/01).
+  energyAt      DateTime  @default(now()) @map("energy_at") @db.Timestamptz(3)
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   bodyTypeId    Int       @default(1) @map("body_type_id")
   skinPaletteId Int       @default(1) @map("skin_palette_id")
@@ -1212,6 +1239,8 @@ enum PearlReason {
   refund
   grant
   debug
+  /// A recarga de energia (energy/03), sem item.
+  energy
 
   @@map("pearl_reason")
   @@schema("ecobeasts")

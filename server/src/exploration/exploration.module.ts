@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { EnergyModule } from '../energy/energy.module.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { CountersModule } from '../counters/counters.module.js';
 import { GroundItemsModule } from '../ground-items/ground-items.module.js';
@@ -20,6 +21,7 @@ import { ExploreIntroService } from './explore-intro.service.js';
     QuestsModule,
     GroundItemsModule,
     WeatherModule,
+    EnergyModule,
   ],
   controllers: [ExplorationController, ExploreIntroController],
   providers: [ExplorationService, ExploreIntroService],

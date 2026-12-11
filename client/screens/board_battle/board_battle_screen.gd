@@ -41,6 +41,7 @@ const TAMER_RESULT_TEXTS: Dictionary[String, String] = {
 }
 const EXIT_TEXT := "Voltar"
 const EXIT_TO_HUB_TEXT := "Voltar ao Hub"
+const NO_ENERGY_TEXT := "Sem energia."
 const RETRY_TEXT := "Testar de novo"
 const DAZED_TEXT := "Atordoado: não dá para andar nesta vez."
 const TRAPPED_TEXT := "Preso: não dá para andar nesta vez."
@@ -488,6 +489,10 @@ func _begin() -> void:
 		BattleIntro.reveal()
 		Music.fade_out()
 		_show_exit(result.error, false)
+		if Session.is_no_energy(result):
+			var panel := EnergyPanel.new()
+			add_child(panel)
+			panel.open(true)
 		return
 	var turn: BoardTurn = result.data
 	_remember_xp(turn.view)
@@ -2021,6 +2026,8 @@ func _show_exit(text: String, needs_reload: bool) -> void:
 	_needs_reload = needs_reload and not _is_sandbox()
 	_exit_button.text = EXIT_TO_HUB_TEXT if _exits_to_hub() else EXIT_TEXT
 	_board.light([], Color.TRANSPARENT)
+	if _out_of_energy():
+		text = NO_ENERGY_TEXT if text.is_empty() else "%s\n%s" % [text, NO_ENERGY_TEXT]
 	_result_label.text = text
 	_result_label.visible = not text.is_empty()
 	_show_controls(false)
@@ -2080,7 +2087,22 @@ func _result_text() -> String:
 
 
 func _exits_to_hub() -> bool:
+	if _out_of_energy():
+		return true
 	return _view != null and _view.phase == "ended" and _view.result == "defeat" and _view.tamer_source in ["map", "island", "league"]
+
+
+## A luta de Explorar acabou e deixou a energia sem o bastante para outra: o
+## Explorar fecha, e a saída é o Hub (energy/02, RF-06).
+func _out_of_energy() -> bool:
+	if _view == null or _view.phase != "ended" or not _from_exploration():
+		return false
+	return not Session.has_battle_energy()
+
+
+## Selvagem, hostil, Domador do mapa ou da ilha: as lutas abertas de dentro de Explorar.
+func _from_exploration() -> bool:
+	return not (_is_sandbox() or _ranked or _league or _challenge or _test_slots > 0 or not _skill_test.is_empty() or not _debug_battle.is_empty())
 
 
 func _set_busy(busy: bool) -> void:

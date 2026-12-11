@@ -1,3 +1,4 @@
+import { NO_ENERGY } from '../energy/energy.service.js';
 import { Body, Controller, Delete, Post, Put, UseGuards } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -87,7 +88,8 @@ export class ExplorationController {
   })
   @ApiConflictResponse({
     description:
-      `Sem Domador: "${NO_PLAYER}"; sem equipe, fora da ilha casa: "${NO_TEAM}". ` +
+      `Sem Domador: "${NO_PLAYER}"; sem equipe, fora da ilha casa: "${NO_TEAM}"; ` +
+      `sem energia para uma luta, antes de gerar o mapa: "${NO_ENERGY}" (energy/01). ` +
       'Sem equipe, a ilha casa abre (é onde a introdução escolhe o primeiro Ecobeast).',
   })
   start(

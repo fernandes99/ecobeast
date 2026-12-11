@@ -28,6 +28,7 @@ const LEVEL_UP_TEXT := "SUBIU DE NÍVEL!"
 const COINS_TEXT := "MOEDAS"
 const TAMER_TEXT := "DOMADOR · NV %d"
 const TAMER_UP_TEXT := "DOMADOR · NV %d → %d"
+const ENERGY_UP_TEXT := " · +%d DE ENERGIA"
 const CONTINUE_TEXT := "Continuar"
 
 const POP := 0.25
@@ -324,6 +325,8 @@ func _play() -> void:
 		if _tamer.level_after > _tamer.level_before:
 			_tween.tween_callback(func() -> void:
 				_tamer_level.text = TAMER_UP_TEXT % [_tamer.level_before, _tamer.level_after]
+				if _tamer.energy_gained > 0:
+					_tamer_level.text += ENERGY_UP_TEXT % _tamer.energy_gained
 				_play_jingle(LEVEL_UP))
 			_tween.tween_interval(LEVEL_PAUSE)
 			_tween.tween_callback(_hold.bind(tamer_leveled.emit))

@@ -16,6 +16,7 @@ signal quest_ready(quest: ActiveQuest)
 
 const DISCOVERY_BATCH := 1000
 const PING_INTERVAL := 60.0
+const NO_ENERGY_ERROR := "Sem energia."
 
 var player: Player = null
 ## A ilha casa, onde o jogo abre; 0 sem casa (home-island/02).
@@ -37,6 +38,7 @@ var _quests_loaded := false
 
 var _service: GameService = ApiGameService.new()
 var _auth := AuthService.new()
+var _energy_loading := false
 var _fought_spawn := 0
 var _fought_tamer := 0
 var debug_god := false
@@ -464,7 +466,7 @@ func start_board_wild_battle(coord: Vector2i, spawn_id: int = 0) -> Result:
 	var result: Result = await _service.start_board_wild_battle(coord, debug_god, spawn_id)
 	if result.ok:
 		_fought_spawn = (result.data as BoardTurn).spawn_id
-	return result
+	return _take_energy(result)
 
 
 func start_board_tamer_battle(coord: Vector2i) -> Result:
@@ -472,7 +474,7 @@ func start_board_tamer_battle(coord: Vector2i) -> Result:
 	var result: Result = await _service.start_board_tamer_battle(coord, debug_god)
 	if result.ok:
 		_fought_tamer = (result.data as BoardTurn).tamer_id
-	return result
+	return _take_energy(result)
 
 
 func take_fought_tamer() -> int:
@@ -483,12 +485,12 @@ func take_fought_tamer() -> int:
 
 func start_board_island_tamer(npc_id: int) -> Result:
 	@warning_ignore("redundant_await")
-	return await _service.start_board_island_tamer(npc_id, debug_god)
+	return _take_energy(await _service.start_board_island_tamer(npc_id, debug_god))
 
 
 func start_board_challenge() -> Result:
 	@warning_ignore("redundant_await")
-	return await _service.start_board_challenge()
+	return _take_energy(await _service.start_board_challenge())
 
 
 ## A Glória e o time de batalha (competitive/03); `data` é `RankedProfile`.
@@ -544,7 +546,7 @@ func start_board_skill_test(test: Dictionary) -> Result:
 
 func board_action(body: Dictionary) -> Result:
 	@warning_ignore("redundant_await")
-	return await _service.board_action(body)
+	return _take_energy(await _service.board_action(body))
 
 
 func debug_spawn(species_id: int, coord: Vector2i, hostile: bool = false) -> Result:
@@ -580,6 +582,56 @@ func debug_add_coins(amount: int) -> Result:
 	var result: Result = await _service.debug_add_coins(amount)
 	if result.ok:
 		_set_player(result.data)
+	return result
+
+
+func debug_set_energy(energy: int) -> Result:
+	@warning_ignore("redundant_await")
+	var result: Result = await _service.debug_set_energy(energy)
+	if result.ok:
+		_set_player(result.data)
+	return result
+
+
+## A recarga com Pérolas (energy/03).
+func refill_energy() -> Result:
+	@warning_ignore("redundant_await")
+	var result: Result = await _service.refill_energy()
+	if result.ok:
+		_set_player(result.data)
+	return result
+
+
+## O jogador tem energia para uma luta, pelo último saldo do servidor (energy/01).
+func has_battle_energy() -> bool:
+	return player != null and player.energy >= battle_energy_cost()
+
+
+func battle_energy_cost() -> int:
+	return int(GameData.energy_rules().get("battle_cost", 1))
+
+
+## A resposta de uma rota que recusou por falta de energia.
+static func is_no_energy(result: Result) -> bool:
+	return not result.ok and result.error == NO_ENERGY_ERROR
+
+
+## Pede o jogador de novo quando o relógio do próximo ponto chega a zero; o ponto
+## quem soma é o servidor.
+func refresh_energy_if_due() -> void:
+	if player == null or _energy_loading or player.energy_seconds_left() != 0:
+		return
+	_energy_loading = true
+	await load_player()
+	_energy_loading = false
+
+
+func _take_energy(result: Result) -> Result:
+	var turn := result.data as BoardTurn if result.ok else null
+	if turn != null and turn.energy >= 0 and player != null:
+		player.energy = turn.energy
+		player.energy_next_at = turn.energy_next_at
+		player_changed.emit()
 	return result
 
 

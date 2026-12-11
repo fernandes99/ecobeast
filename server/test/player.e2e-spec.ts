@@ -178,6 +178,8 @@ describe('Rotas do jogador (e2e)', () => {
       next_level_xp: expect.any(Number) as number,
       coins: 1000,
       pearls: 0,
+      energy: 10,
+      energy_next_at: null,
       badges: 0,
       league_run: null,
       created_at: expect.stringMatching(

@@ -6,6 +6,7 @@ import { BattleModule } from '../battle/battle.module.js';
 import { PlayerController } from './player.controller.js';
 import { PlayerService } from './player.service.js';
 import { TamerLevelModule } from '../tamer-level/tamer-level.module.js';
+import { EnergyModule } from '../energy/energy.module.js';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { TamerLevelModule } from '../tamer-level/tamer-level.module.js';
     BattleModule,
     CountersModule,
     TamerLevelModule,
+    EnergyModule,
   ],
   controllers: [PlayerController],
   providers: [PlayerService],

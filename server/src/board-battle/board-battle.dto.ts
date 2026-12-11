@@ -657,4 +657,25 @@ export class BoardBattleResponseDto {
     nullable: true,
   })
   ranked: RankedResultDto | null;
+
+  @ApiProperty({
+    description:
+      'A energia depois do começo de uma luta que gasta (selvagem e Domadores ' +
+      'NPC) e depois do fim de toda luta que grava, já com os pontos do nível ' +
+      '(energy/01). Nula nas outras respostas.',
+    type: 'integer',
+    nullable: true,
+    example: 9,
+  })
+  energy: number | null;
+
+  @ApiProperty({
+    description:
+      'Junto com `energy`: quando volta o próximo ponto (ISO 8601 em UTC); ' +
+      'nulo no máximo ou acima e quando `energy` é nula.',
+    type: String,
+    nullable: true,
+    example: '2026-12-11T12:10:00.000Z',
+  })
+  energy_next_at: string | null;
 }

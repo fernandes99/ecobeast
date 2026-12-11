@@ -1,3 +1,4 @@
+import { INVALID_ENERGY } from '../energy/energy.service.js';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
@@ -79,6 +80,20 @@ export class AddPearlsBodyDto {
   @Min(1, { message: INVALID_COINS })
   @Max(MAX_DEBUG_PEARLS, { message: INVALID_COINS })
   amount: number;
+}
+
+export const MAX_DEBUG_ENERGY = 999;
+
+export class SetEnergyBodyDto {
+  @ApiProperty({
+    description:
+      'O saldo de energia gravado, de 0 ao teto do catálogo (`energy_rules.energy_cap`).',
+    example: 0,
+  })
+  @IsInt({ message: INVALID_ENERGY })
+  @Min(0, { message: INVALID_ENERGY })
+  @Max(MAX_DEBUG_ENERGY, { message: INVALID_ENERGY })
+  energy: number;
 }
 
 const integer = (field: string) => ({
@@ -311,6 +326,23 @@ export class PlayerDto {
 
   @ApiProperty({ description: 'A moeda paga.', example: 0 })
   pearls: number;
+
+  @ApiProperty({
+    description:
+      'A energia agora, com o tempo que passou (energy/01). Pode passar do ' +
+      'máximo depois de uma recarga com Pérolas.',
+    example: 7,
+  })
+  energy: number;
+
+  @ApiProperty({
+    description:
+      'Quando volta o próximo ponto de energia (ISO 8601 em UTC); nulo no máximo ou acima.',
+    type: String,
+    nullable: true,
+    example: '2026-12-11T12:10:00.000Z',
+  })
+  energy_next_at: string | null;
 
   @ApiProperty({
     description: 'Quantas insígnias de Arena o Domador tem.',

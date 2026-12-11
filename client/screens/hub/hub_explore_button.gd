@@ -31,6 +31,8 @@ const SHINE_SECONDS := 0.6
 const PRESSED_SCALE := 0.96
 const DISABLED_TINT := Color(0.55, 0.55, 0.55)
 
+## O visual apagado, com ou sem o toque.
+var looks_off := false
 var _art := Control.new()
 var _mask := Panel.new()
 var _shine := ColorRect.new()
@@ -101,14 +103,16 @@ func set_destination(title: String) -> void:
 	_place_text()
 
 
-func set_disabled_look(off: bool) -> void:
-	disabled = off
+## `tappable` deixa o toque passar com o visual apagado, como sem energia (energy/02).
+func set_disabled_look(off: bool, tappable := false) -> void:
+	disabled = off and not tappable
+	looks_off = off
 	_art.modulate = DISABLED_TINT if off else Color.WHITE
 
 
 ## A faixa de brilho atravessa o botão da esquerda para a direita.
 func shine() -> void:
-	if disabled:
+	if looks_off:
 		return
 	if _shine_tween != null:
 		_shine_tween.kill()

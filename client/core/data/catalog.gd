@@ -248,6 +248,11 @@ func ranked_division(id: int) -> Dictionary:
 	return _rows_by_id.get("ranked_divisions", {}).get(id, {})
 
 
+## Os números da energia, a linha 1 de `energy_rules` (energy/01).
+func energy_rules() -> Dictionary:
+	return _rows_by_id.get("energy_rules", {}).get(1, {})
+
+
 ## As músicas das áreas, na ordem dos ids (area-music/01).
 func music_tracks() -> Array[Dictionary]:
 	return _rows("music_tracks")

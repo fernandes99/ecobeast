@@ -3,12 +3,14 @@ extends Control
 ## A pílula de uma moeda no topo da Home (.specs/hub-start/31-home-showcase.md, RF-07): o
 ## fundo azul-marinho translúcido, sem borda, o ícone na esquerda e o número branco. Há
 ## duas, lado a lado: a das moedas e a das Pérolas (premium-currency/02). Tocar abre a Loja.
+## A `HubEnergy` usa uma terceira, com o raio (energy/02).
 
 signal pressed
 
 const EXTRA_BOLD := preload("res://ui/theme/fonts/figtree_extra_bold.tres")
 const COIN := preload("res://assets/ui/hud_icons/coin.png")
 const PEARL := preload("res://assets/ui/hud_icons/pearl.png")
+const ENERGY := preload("res://assets/ui/hud_icons/energy.png")
 
 const SIZE := Vector2(120.0, 42.0)
 const FILL_ALPHA := 0.6
@@ -54,7 +56,11 @@ func _init(icon: Texture2D = COIN) -> void:
 
 
 func set_value(value: int) -> void:
-	_value.text = NumberFormat.thousands(value)
+	set_text(NumberFormat.thousands(value))
+
+
+func set_text(text: String) -> void:
+	_value.text = text
 	var font_size := VALUE_FONT
 	while font_size > VALUE_FONT_MIN and EXTRA_BOLD.get_string_size(_value.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > VALUE_TEXT.size.x:
 		font_size -= 1

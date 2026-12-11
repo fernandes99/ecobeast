@@ -61,6 +61,8 @@ function player(creatures: CreatureRow[] = []): PlayerRow {
     xp: 0,
     coins: 1000,
     pearls: 0,
+    energy: 4,
+    energyAt: new Date('2026-10-30T12:00:00.000Z'),
     createdAt: new Date('2026-10-30T12:00:00.000Z'),
     bodyTypeId: 1,
     skinPaletteId: 1,
@@ -86,6 +88,8 @@ describe('toPlayerDto', () => {
       next_level_xp: null,
       coins: 1000,
       pearls: 0,
+      energy: 4,
+      energy_next_at: null,
       badges: 0,
       league_run: null,
       created_at: '2026-10-30T12:00:00.000Z',
@@ -157,6 +161,26 @@ describe('toPlayerDto', () => {
 
   it('devolve o número de insígnias', () => {
     expect(toPlayerDto({ ...player(), _count: { arenas: 7 } }).badges).toBe(7);
+  });
+
+  it('mostra a energia com o tempo que passou e a hora do próximo ponto', () => {
+    const rules = {
+      maxEnergy: 10,
+      regenSeconds: 600,
+      battleCost: 1,
+      levelUpEnergy: 5,
+      refillEnergy: 10,
+      refillPearlPrice: 20,
+      energyCap: 99,
+    };
+    const dto = toPlayerDto(
+      player(),
+      [],
+      rules,
+      new Date('2026-10-30T12:25:00.000Z'),
+    );
+    expect(dto.energy).toBe(6);
+    expect(dto.energy_next_at).toBe('2026-10-30T12:30:00.000Z');
   });
 
   it('converte a Mochila para o contrato do cliente', () => {

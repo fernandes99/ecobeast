@@ -48,6 +48,7 @@ const GLORY_OVERLAP := 14.0
 const PRESSED_DARKEN := 0.25
 const SHORTCUT_SIZE := 72.0
 const SHORTCUT_GAP := 5.0
+const ENERGY_GAP := 6.0
 const ALERT_SIZE := 26.0
 
 const BOUNCE_SCALE := 1.04
@@ -69,6 +70,8 @@ var _tamer := TamerSprite.new()
 var _profile := HubProfile.new()
 var _coins := HubCoinPill.new()
 var _pearls := HubCoinPill.new(HubCoinPill.PEARL)
+var _energy := HubEnergy.new()
+var _energy_panel := EnergyPanel.new()
 var _quest_card := HubQuestCard.new()
 var _refuge_tile: HubTile = null
 var _showcase := HubShowcase.new()
@@ -127,6 +130,8 @@ func _ready() -> void:
 func handle_back() -> bool:
 	if _arrival != null:
 		return _arrival.handle_back()
+	if _energy_panel.handle_back():
+		return true
 	if _debug_panel != null and _debug_panel.visible:
 		_debug_panel.hide()
 		return true
@@ -194,6 +199,11 @@ func _build_top_bar() -> void:
 	_right_row.move_child(_pearls, 1)
 	var right_box := _right_row.get_parent() as Control
 	right_box.resized.connect(func() -> void: _profile.reserve_right(right_box.size.x))
+	_home_page.add_child(_energy)
+	_energy.pressed.connect(_open_energy)
+	_top_bar.resized.connect(_place_energy)
+	_coins.resized.connect(_place_energy)
+	_place_energy.call_deferred()
 	_gear_button()
 	_home_page.add_child(_quest_card)
 	_home_page.move_child(_quest_card, _top_bar.get_index() + 1)
@@ -313,6 +323,22 @@ func _place_shortcuts() -> void:
 	var top := _top_bar.get_global_rect().end.y - stage.position.y
 	_shortcuts.offset_top = top + SHORTCUT_GAP
 	_shortcuts.offset_right = gear.get_center().x + GEAR_ICON / 2.0 - stage.end.x
+
+
+## A energia logo abaixo da pílula das moedas, alinhada a ela (energy/02).
+func _place_energy() -> void:
+	var page := _home_page.get_global_rect()
+	_energy.position = Vector2(
+		_coins.get_global_rect().position.x - page.position.x,
+		_top_bar.get_global_rect().end.y - page.position.y + ENERGY_GAP,
+	)
+	_energy.size = _energy.get_combined_minimum_size()
+
+
+func _open_energy(empty := false) -> void:
+	if _energy_panel.get_parent() == null:
+		add_child(_energy_panel)
+	_energy_panel.open(empty)
 
 
 ## O Debug do Hub (debug-panels/02), só na build de depuração e só pelo F5.
@@ -511,7 +537,7 @@ func _open_battle() -> void:
 
 func _start_bounce() -> void:
 	_stop_bounce()
-	if _explore_button.disabled:
+	if _explore_button.looks_off:
 		return
 	_bounce = create_tween().set_loops()
 	_bounce.tween_interval(BOUNCE_EVERY)
@@ -553,10 +579,12 @@ func _refresh() -> void:
 	_refuge_tile.set_alert(_needs_care(player))
 	_coins.set_value(player.coins)
 	_pearls.set_value(player.pearls)
+	_energy.set_player(player)
+	_energy.visible = _arrival == null
 	_tamer.set_appearance(player.appearance)
-	_explore_button.set_disabled_look(player.party.is_empty())
+	_explore_button.set_disabled_look(player.party.is_empty() or not Session.has_battle_energy(), not player.party.is_empty())
 	_battle_button.set_disabled_look(player.party.is_empty())
-	if _explore_button.disabled:
+	if _explore_button.looks_off:
 		_stop_bounce()
 	_show_featured()
 
@@ -632,5 +660,9 @@ func _end_arrival() -> void:
 
 
 func _explore() -> void:
-	if not Session.player.party.is_empty():
-		Router.push(&"explore_menu")
+	if Session.player.party.is_empty():
+		return
+	if not Session.has_battle_energy():
+		_open_energy(true)
+		return
+	Router.push(&"explore_menu")

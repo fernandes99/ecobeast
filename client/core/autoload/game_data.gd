@@ -170,6 +170,11 @@ func ranked_division(id: int) -> Dictionary:
 	return catalog.ranked_division(id)
 
 
+## `max_energy`, `regen_seconds`, `battle_cost`, `level_up_energy`, `refill_energy`, `refill_pearl_price` e `energy_cap`.
+func energy_rules() -> Dictionary:
+	return catalog.energy_rules()
+
+
 func music_tracks() -> Array[Dictionary]:
 	return catalog.music_tracks()
 

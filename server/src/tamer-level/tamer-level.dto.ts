@@ -29,6 +29,13 @@ export class TamerProgressDto {
   @ApiProperty({ example: 5 })
   level_after: number;
 
+  @ApiProperty({
+    description:
+      'A energia que os níveis subidos deram, sem passar do máximo (energy/01); 0 sem nível novo.',
+    example: 5,
+  })
+  energy_gained: number;
+
   @ApiProperty({ description: 'O XP total do Domador depois.', example: 250 })
   current_xp: number;
 

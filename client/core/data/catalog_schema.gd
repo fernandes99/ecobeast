@@ -570,6 +570,19 @@ const TABLES := {
 			"color_hex": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
 		},
 	},
+	"energy_rules": {
+		"key": ["id"],
+		"columns": {
+			"id": {"type": "int", "min": 1, "max": 1},
+			"max_energy": {"type": "int", "min": 1},
+			"regen_seconds": {"type": "int", "min": 1},
+			"battle_cost": {"type": "int", "min": 1},
+			"level_up_energy": {"type": "int", "min": 0},
+			"refill_energy": {"type": "int", "min": 1},
+			"refill_pearl_price": {"type": "int", "min": 1},
+			"energy_cap": {"type": "int", "min": 1},
+		},
+	},
 	"starter_options": {
 		"key": ["species_id"],
 		"columns": {

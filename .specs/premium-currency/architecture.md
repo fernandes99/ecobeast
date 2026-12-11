@@ -16,7 +16,7 @@ Estado do jogador, não catálogo. Uma linha para cada vez que o saldo muda:
 | `player_id` | uuid | FK para `players`, `onDelete: Cascade` |
 | `amount` | int | `CHECK ≠ 0`; positivo entra, negativo sai |
 | `balance_after` | int | O saldo depois da linha |
-| `reason` | enum `pearl_reason` | `purchase` (compra no Google), `spend` (gasto no jogo), `refund` (reembolso do Google), `grant` (dado pelo dono, à mão), `debug` (rota de teste) |
+| `reason` | enum `pearl_reason` | `purchase` (compra no Google), `spend` (gasto no jogo), `refund` (reembolso do Google), `grant` (dado pelo dono, à mão), `debug` (rota de teste), `energy` (a recarga de energia, [energy/03](../energy/03-energy-refill.md), sem `item_id` nem `quantity`) |
 | `item_id` | int? | FK para `items`, `onDelete: Restrict`; só no `spend` da Loja |
 | `quantity` | int? | `CHECK ≥ 1`; junto com o `item_id` |
 | `store_order_id` | string? | O número do pedido do Google, no `purchase` e no `refund`; único junto com o `reason` (uma compra tem no máximo uma linha `purchase` e uma `refund`) |

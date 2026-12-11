@@ -4,6 +4,8 @@ extends RefCounted
 var xp_gained: int = 0
 var level_before: int = 1
 var level_after: int = 1
+## A energia que os níveis deram (energy/01).
+var energy_gained: int = 0
 ## Cada nível subido: `level`, `reward_coins`, `reward_item_id` (-1 sem item) e `reward_item_quantity`.
 var levels: Array[Dictionary] = []
 
@@ -35,6 +37,7 @@ static func from_dict(d: Dictionary) -> TamerProgress:
 	progress.xp_gained = DictFields.get_int(d, "xp_gained")
 	progress.level_before = DictFields.get_int(d, "level_before", 1)
 	progress.level_after = DictFields.get_int(d, "level_after", 1)
+	progress.energy_gained = DictFields.get_int(d, "energy_gained")
 	for row: Variant in DictFields.get_array(d, "levels"):
 		if row is Dictionary:
 			progress.levels.append({

@@ -19,6 +19,8 @@ export const COUNTER_IDS = {
   play_days: 17,
   play_streak: 18,
   pearls_spent: 19,
+  energy_spent: 20,
+  energy_bought: 21,
 } as const;
 
 export type CounterSlug = keyof typeof COUNTER_IDS;

@@ -35,6 +35,7 @@ O jogador nunca vê a coluna "Referência": ela só existe para quem implementa 
 | —                   | Viagem                           | ação `travel`\*                        | `action_types.slug = "travel"`                    |
 | —                   | Menu do Domador                  | `hub`\*                                | `res://screens/hub/`                              |
 | Gemas / diamantes   | Pérola (a moeda paga, só com dinheiro de verdade) | `pearls`\*                             | `players.pearls`, `items.pearl_price`, `pearl_ledger` |
+| Estamina / vigor    | Energia (o freio das lutas: cada luta gasta, o tempo devolve) | `energy`\*                   | `players.energy`, `energy_rules`                  |
 
 ## Por que alguns nomes mudaram
 

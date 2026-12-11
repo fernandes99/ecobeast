@@ -6,6 +6,10 @@ import {
   type TamerLevelRow,
 } from '../domain/progression/tamer-level.js';
 import { MAX_LEVEL, totalXpForLevel } from '../domain/rules/xp-curve.js';
+import {
+  currentEnergy,
+  type EnergyRules,
+} from '../domain/energy/energy.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { CreatureDto, PlayerDto } from './player.dto.js';
 
@@ -82,8 +86,13 @@ export function creatureStats(
 export function toPlayerDto(
   row: PlayerRow,
   tamerLevels: readonly TamerLevelRow[] = [],
+  energyRules: EnergyRules | null = null,
+  now = new Date(),
 ): PlayerDto {
   const bounds = levelBounds(row.level, tamerLevels);
+  const energy = energyRules
+    ? currentEnergy({ energy: row.energy, at: row.energyAt }, now, energyRules)
+    : { energy: row.energy, nextAt: null };
   return {
     id: row.id,
     name: row.name,
@@ -93,6 +102,8 @@ export function toPlayerDto(
     next_level_xp: bounds.nextLevelXp,
     coins: row.coins,
     pearls: row.pearls,
+    energy: energy.energy,
+    energy_next_at: energy.nextAt?.toISOString() ?? null,
     badges: row._count.arenas,
     league_run:
       row.leagueRun && !row.leagueRun.fighting

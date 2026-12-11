@@ -23,6 +23,7 @@ interface TamerProgressBody {
   xp_gained: number;
   level_before: number;
   level_after: number;
+  energy_gained: number;
   current_xp: number;
   level_xp: number;
   next_level_xp: number | null;
@@ -38,6 +39,7 @@ interface BoardBody {
   battle: PlayableBattle & { result: string | null };
   events: { type: string; amount?: number }[];
   tamer_progress: TamerProgressBody | null;
+  energy: number | null;
 }
 
 interface MeBody {
@@ -265,7 +267,10 @@ describe('Nível do Domador (e2e)', () => {
     const startXp = fifth.xpTotal - 1;
     await prisma.player.update({
       where: { id: user.id },
-      data: { xp: startXp, level: 4 },
+      data: { xp: startXp, level: 4, energy: 2, energyAt: new Date() },
+    });
+    const energyRules = await prisma.energyRule.findUniqueOrThrow({
+      where: { id: 1 },
     });
     const before = (await user.me()).player;
     const items = await prisma.inventoryItem.findMany({
@@ -287,6 +292,12 @@ describe('Nível do Domador (e2e)', () => {
     expect(last.tamer_progress!.levels.map(({ level }) => level)).toEqual(
       reached.map(({ level }) => level),
     );
+    const energyAfter = Math.min(
+      energyRules.maxEnergy,
+      2 + reached.length * energyRules.levelUpEnergy,
+    );
+    expect(last.tamer_progress!.energy_gained).toBe(energyAfter - 2);
+    expect(last.energy).toBe(energyAfter);
 
     const after = (await user.me()).player;
     expect(after.level).toBe(reached.at(-1)!.level);

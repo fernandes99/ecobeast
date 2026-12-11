@@ -13,6 +13,9 @@ var level_xp: int = 0
 var next_level_xp: int = -1
 var coins: int = 0
 var pearls: int = 0
+## A energia de quando o servidor respondeu (energy/01), e a hora Unix do próximo ponto; 0 sem próximo.
+var energy: int = 0
+var energy_next_at: float = 0.0
 ## As insígnias de Arena (arenas-league/01).
 var badges: int = 0
 ## A luta da vez da tentativa na Liga, ou 0 sem tentativa (arenas-league/04).
@@ -51,6 +54,24 @@ func quantity_of(item_id: int) -> int:
 	return 0
 
 
+## Os segundos até o próximo ponto de energia, contados pelo relógio do aparelho; -1 sem próximo.
+func energy_seconds_left() -> int:
+	if energy_next_at <= 0.0:
+		return -1
+	return maxi(0, ceili(energy_next_at - Time.get_unix_time_from_system()))
+
+
+## A hora Unix de um ISO 8601 em UTC, ou 0 vazia.
+static func unix_of(iso: String) -> float:
+	if iso.is_empty():
+		return 0.0
+	var seconds := float(Time.get_unix_time_from_datetime_string(iso.left(19)))
+	var dot := iso.find(".")
+	if dot >= 0:
+		seconds += float("0" + iso.substr(dot, 4))
+	return seconds
+
+
 static func normalize_name(raw_name: String) -> String:
 	var spaces := RegEx.create_from_string("\\s+")
 	return spaces.sub(raw_name.strip_edges(), " ", true)
@@ -70,6 +91,8 @@ static func from_dict(d: Dictionary) -> Player:
 	player.next_level_xp = DictFields.get_id(d, "next_level_xp")
 	player.coins = DictFields.get_int(d, "coins")
 	player.pearls = DictFields.get_int(d, "pearls")
+	player.energy = DictFields.get_int(d, "energy")
+	player.energy_next_at = Player.unix_of(DictFields.get_string(d, "energy_next_at"))
 	player.badges = DictFields.get_int(d, "badges")
 	player.league_run = DictFields.get_int(d, "league_run")
 	player.created_at = DictFields.get_string(d, "created_at")

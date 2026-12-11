@@ -38,6 +38,8 @@ const BOARD_ACTION_PATH := "/v1/me/board-battle/action"
 const DEBUG_XP_PATH := "/v1/me/debug/xp"
 const DEBUG_COINS_PATH := "/v1/me/debug/coins"
 const DEBUG_PEARLS_PATH := "/v1/me/debug/pearls"
+const DEBUG_ENERGY_PATH := "/v1/me/debug/energy"
+const ENERGY_REFILL_PATH := "/v1/me/energy/refill"
 const DEBUG_SPAWNS_PATH := "/v1/me/exploration/spawns"
 const DEBUG_TAMERS_PATH := "/v1/me/exploration/tamers"
 const POSITION_PATH := "/v1/me/exploration/position"
@@ -466,6 +468,14 @@ func debug_add_coins(amount: int) -> Result:
 
 func debug_add_pearls(amount: int) -> Result:
 	return _player_result(await Api.request(HTTPClient.METHOD_POST, DEBUG_PEARLS_PATH, {"amount": amount}, true))
+
+
+func debug_set_energy(energy: int) -> Result:
+	return _player_result(await Api.request(HTTPClient.METHOD_POST, DEBUG_ENERGY_PATH, {"energy": energy}, true))
+
+
+func refill_energy() -> Result:
+	return _player_result(await Api.request(HTTPClient.METHOD_POST, ENERGY_REFILL_PATH, null, true))
 
 
 func debug_spawn(species_id: int, coord: Vector2i, hostile: bool = false) -> Result:

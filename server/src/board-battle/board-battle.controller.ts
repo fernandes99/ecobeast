@@ -1,3 +1,4 @@
+import { NO_ENERGY } from '../energy/energy.service.js';
 import { NO_PENDING, TEAM_INCOMPLETE } from '../ranked/ranked.service.js';
 import { Body, Controller, HttpCode, Post, UseGuards } from '@nestjs/common';
 import {
@@ -142,6 +143,7 @@ export class BoardBattleController {
   @ApiNotFoundResponse({ description: `Sem exploração: "${NO_EXPLORATION}"` })
   @ApiConflictResponse({
     description:
+      `Sem energia, antes das outras conferências e sem tirar nada do mapa (energy/01): "${NO_ENERGY}" ` +
       `${NO_TEAM_RESPONSES} Longe demais para o tempo que passou: "${UNREACHABLE}" ` +
       `Nenhum Ecobeast no hexágono: "${NOTHING_HERE}" ` +
       `Um Domador NPC no hexágono, que vem primeiro: "${TAMER_WAITING}" ` +
@@ -178,6 +180,7 @@ export class BoardBattleController {
   @ApiNotFoundResponse({ description: `Sem exploração: "${NO_EXPLORATION}"` })
   @ApiConflictResponse({
     description:
+      `Sem energia, antes das outras conferências e sem tirar nada do mapa (energy/01): "${NO_ENERGY}" ` +
       `${NO_TEAM_RESPONSES} Longe demais para o tempo que passou: "${UNREACHABLE}" ` +
       `Nenhum Domador no hexágono: "${NO_TAMER_HERE}"`,
   })
@@ -211,6 +214,7 @@ export class BoardBattleController {
   })
   @ApiConflictResponse({
     description:
+      `Sem energia (energy/01): "${NO_ENERGY}" ` +
       `${NO_TEAM_RESPONSES} Sem exploração numa ilha, ou o NPC não é um ` +
       `Domador dela na versão publicada, ou sem equipe: "${NO_ISLAND_TAMER}" ` +
       `O NPC está na sala de uma Arena trancada: "${ARENA_LOCKED}"`,
@@ -239,6 +243,7 @@ export class BoardBattleController {
   @ApiCreatedResponse({ type: BoardBattleResponseDto })
   @ApiConflictResponse({
     description:
+      `Sem energia (energy/01): "${NO_ENERGY}" ` +
       `${NO_TEAM_RESPONSES} Nenhuma espécie com taxa, ou sem nomes ou falas: ` +
       `"${NO_CHALLENGER}"`,
   })

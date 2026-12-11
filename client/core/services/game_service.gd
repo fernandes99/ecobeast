@@ -160,6 +160,11 @@ extends RefCounted
 @abstract func debug_almost_level_up() -> Result
 @abstract func debug_add_coins(amount: int) -> Result
 @abstract func debug_add_pearls(amount: int) -> Result
+@abstract func debug_set_energy(energy: int) -> Result
+
+
+## Troca Pérolas por energia (energy/03); `data` é o `Player`.
+@abstract func refill_energy() -> Result
 
 
 @abstract func debug_spawn(species_id: int, coord: Vector2i, hostile: bool = false) -> Result

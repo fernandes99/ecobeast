@@ -29,6 +29,9 @@ var ranked_glory := 0
 ## A divisão antes e depois da luta: `division_id` e `step` (ranked-ladder/03).
 var ranked_division_before: Dictionary = {}
 var ranked_division: Dictionary = {}
+## A energia depois do começo de uma luta que gasta ou do fim (energy/01); -1 quando não veio.
+var energy: int = -1
+var energy_next_at: float = 0.0
 
 
 static func from_dict(d: Dictionary) -> BoardTurn:
@@ -39,6 +42,9 @@ static func from_dict(d: Dictionary) -> BoardTurn:
 	turn.captured_to = DictFields.get_string(d, "captured_to")
 	turn.spawn_id = DictFields.get_int(d, "spawn_id")
 	turn.tamer_id = DictFields.get_int(d, "tamer_id")
+	if d.get("energy") is int or d.get("energy") is float:
+		turn.energy = int(d["energy"])
+		turn.energy_next_at = Player.unix_of(DictFields.get_string(d, "energy_next_at"))
 	for event: Variant in d["events"]:
 		if event is Dictionary:
 			turn.events.append(event)

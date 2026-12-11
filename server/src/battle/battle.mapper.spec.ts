@@ -98,6 +98,8 @@ describe('toCombatant', () => {
       xp: 0,
       coins: 0,
       pearls: 0,
+      energy: 10,
+      energyAt: new Date(),
       createdAt: new Date(),
       bodyTypeId: 1,
       skinPaletteId: 1,

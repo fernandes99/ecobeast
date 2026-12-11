@@ -19,6 +19,7 @@ static var _last_tab := 0
 var _tabs := DebugTabs.new()
 var _coins := Label.new()
 var _pearls := Label.new()
+var _energy := Label.new()
 var _coin_buttons: Array[Button] = []
 var _sizes := ButtonGroup.new()
 var _own_team := CheckButton.new()
@@ -39,6 +40,7 @@ func _init() -> void:
 	column.add_child(_header())
 	column.add_child(_tabs)
 	_build_coins(_tabs.add_page("Moedas"))
+	_build_energy(_tabs.add_page("Energia"))
 	_build_battle(_tabs.add_page("Luta"))
 	_tabs.show_page(_last_tab)
 	_tabs.tab_changed.connect(func(index: int) -> void: _last_tab = index)
@@ -92,6 +94,31 @@ func _build_coins(page: VBoxContainer) -> void:
 		button.pressed.connect(_add_coins.bind(amount, true))
 		pearl_row.add_child(button)
 		_coin_buttons.append(button)
+
+
+## Zerar, 1 e Encher gravam o saldo pela rota de teste (energy/02, RF-08).
+func _build_energy(page: VBoxContainer) -> void:
+	page.add_child(_energy)
+	var row := _row(page)
+	for pair: Array in [["Zerar", 0], ["1", 1], ["Encher", -1]]:
+		var button := _button(pair[0])
+		button.pressed.connect(_set_energy.bind(int(pair[1])))
+		row.add_child(button)
+		_coin_buttons.append(button)
+
+
+func _set_energy(energy: int) -> void:
+	if energy < 0:
+		energy = int(GameData.energy_rules().get("max_energy", 10))
+	for button: Button in _coin_buttons:
+		button.disabled = true
+	_message.hide()
+	var result: Result = await Session.debug_set_energy(energy)
+	for button: Button in _coin_buttons:
+		button.disabled = false
+	if not result.ok:
+		_message.text = result.error
+		_message.show()
 
 
 func _build_battle(page: VBoxContainer) -> void:
@@ -215,6 +242,7 @@ func _show_coins() -> void:
 	var player := Session.player
 	_coins.text = "Moedas: %s" % NumberFormat.thousands(player.coins if player != null else 0)
 	_pearls.text = "Pérolas: %s" % NumberFormat.thousands(player.pearls if player != null else 0)
+	_energy.text = "Energia: %d" % (player.energy if player != null else 0)
 
 
 func _section(text: String) -> Label:

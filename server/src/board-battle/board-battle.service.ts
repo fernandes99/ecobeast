@@ -64,6 +64,11 @@ import {
   NO_ISLAND_TAMER,
 } from '../islands/island-tamers.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import {
+  EnergyService,
+  toEnergyView,
+  type EnergyView,
+} from '../energy/energy.service.js';
 import type { RankedResultDto } from '../ranked/ranked.dto.js';
 import { RankedService } from '../ranked/ranked.service.js';
 import { RANKED_TEAM_SIZE } from '../domain/ranked/glory.js';
@@ -99,9 +104,12 @@ function toResponse(
     league,
   }: BattleFinish = NOT_FINISHED,
   ranked: RankedResultDto | null = null,
+  energy: EnergyView | null = null,
 ): BoardBattleResponseDto {
   return {
     ranked,
+    energy: energy?.energy ?? null,
+    energy_next_at: energy?.energy_next_at ?? null,
     battle: toBoardBattleDto(state, tamer),
     events,
     captured_to: capturedTo,
@@ -137,6 +145,8 @@ export const overLevelCap = (name: string, cap: number) =>
 
 interface BeginOptions {
   godMode?: boolean;
+  /** Gasta a energia de uma luta antes de começar (energy/01). */
+  spendsEnergy?: boolean;
   slots?: number;
   opponent?: Opponent;
   tamer?: BattleTamer | null;
@@ -198,6 +208,7 @@ export class BoardBattleService {
     private readonly islandTamers: IslandTamersService,
     private readonly ranked: RankedService,
     private readonly weather: WeatherService,
+    private readonly energy: EnergyService,
   ) {}
 
   async start(
@@ -274,6 +285,8 @@ export class BoardBattleService {
     debugWeatherId: number | null = null,
     hostileSpawnId: number | null = null,
   ): Promise<BoardBattleResponseDto> {
+    const godMode = this.godMode(god);
+    if (!godMode) await this.energy.requireBattle(userId);
     const team = await this.records.loadTeam(userId);
     const spawn =
       hostileSpawnId === null
@@ -289,7 +302,8 @@ export class BoardBattleService {
     );
     return {
       ...(await this.begin(userId, team, [enemy], {
-        godMode: this.godMode(god),
+        godMode,
+        spendsEnergy: !godMode,
         weather: await this.exploreWeather(userId, debugWeatherId),
       })),
       spawn_id: spawn.id,
@@ -302,12 +316,15 @@ export class BoardBattleService {
     god = false,
     debugWeatherId: number | null = null,
   ): Promise<BoardBattleResponseDto> {
+    const godMode = this.godMode(god);
+    if (!godMode) await this.energy.requireBattle(userId);
     const team = await this.records.loadTeam(userId);
     const tamer = this.records.takeTamer(userId, position);
     const enemies = await this.tamerTeam(tamer.team);
     return {
       ...(await this.begin(userId, team, enemies, {
-        godMode: this.godMode(god),
+        godMode,
+        spendsEnergy: !godMode,
         weather: await this.exploreWeather(userId, debugWeatherId),
         slots: tamer.size,
         opponent: 'tamer',
@@ -324,6 +341,8 @@ export class BoardBattleService {
     god = false,
     debugWeatherId: number | null = null,
   ): Promise<BoardBattleResponseDto> {
+    const godMode = this.godMode(god);
+    if (!godMode) await this.energy.requireBattle(userId);
     const team = await this.records.loadTeam(userId);
     const islandId = this.records.currentIslandId(userId);
     const tamer =
@@ -335,7 +354,8 @@ export class BoardBattleService {
     const enemies = await this.tamerTeam(tamer.team);
     const room = await this.npcRoom(npcId);
     return this.begin(userId, team, enemies, {
-      godMode: this.godMode(god),
+      godMode,
+      spendsEnergy: !godMode,
       weather: room ? null : await this.exploreWeather(userId, debugWeatherId),
       slots: tamer.size,
       opponent: 'tamer',
@@ -473,6 +493,7 @@ export class BoardBattleService {
   }
 
   async startChallenge(userId: string): Promise<BoardBattleResponseDto> {
+    await this.energy.requireBattle(userId);
     const team = await this.records.loadTeam(userId);
     const [species, texts, teamAverage] = await Promise.all([
       loadSpawnSpecies(this.prisma),
@@ -488,6 +509,7 @@ export class BoardBattleService {
     if (!tamer) throw new ConflictException(NO_CHALLENGER);
     const enemies = await this.tamerTeam(tamer.team);
     return this.begin(userId, team, enemies, {
+      spendsEnergy: true,
       slots: tamer.size,
       opponent: 'tamer',
       tamer: { nameId: tamer.nameId, source: 'challenge' },
@@ -575,7 +597,14 @@ export class BoardBattleService {
       battle.wilds,
       tamer,
     );
-    return toResponse(outcome.state, outcome.events, tamer, finish);
+    return toResponse(
+      outcome.state,
+      outcome.events,
+      tamer,
+      finish,
+      null,
+      toEnergyView(await this.energy.read(userId)),
+    );
   }
 
   /**
@@ -685,6 +714,7 @@ export class BoardBattleService {
     enemies: BeginEnemy[],
     {
       godMode = false,
+      spendsEnergy = false,
       slots = 1,
       opponent = 'wild',
       tamer = null,
@@ -697,6 +727,10 @@ export class BoardBattleService {
       weather = null,
     }: BeginOptions = {},
   ): Promise<BoardBattleResponseDto> {
+    // Logo antes da luta: as conferências de cada rota já passaram e não gastam nada.
+    const spent = spendsEnergy
+      ? toEnergyView(await this.energy.spendBattle(userId))
+      : null;
     if (!sandbox && tamer?.source !== 'league') {
       await this.prisma.playerLeagueRun.deleteMany({
         where: { playerId: userId },
@@ -743,7 +777,14 @@ export class BoardBattleService {
       }
       await this.recordSeen(userId, events);
       const finish = await this.finish(userId, state, wilds, tamer);
-      return toResponse(state, events, tamer, finish);
+      return toResponse(
+        state,
+        events,
+        tamer,
+        finish,
+        null,
+        toEnergyView(await this.energy.read(userId)),
+      );
     }
     this.store.set(userId, {
       state,
@@ -754,6 +795,6 @@ export class BoardBattleService {
       ...(ranked && { ranked }),
     });
     if (!sandbox && !ranked) await this.recordSeen(userId, events);
-    return toResponse(state, events, tamer);
+    return toResponse(state, events, tamer, NOT_FINISHED, null, spent);
   }
 }

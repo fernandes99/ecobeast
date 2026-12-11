@@ -158,6 +158,7 @@ O Ecobeast é um jogo mobile (Android/iOS, retrato): o cliente em **Godot 4.7 co
 | [explore-ui](explore-ui/) | A tela Explorar na linguagem azul da Home: o cartão do bioma e da hora, o cartão de missão, o minimapa azul, o líder com o "+N", o Enfrentar com o balão "?" só com um Ecobeast no hexágono, o aviso grande do bioma, o joystick que nasce onde o dedo toca, as animações e a luz maior do Domador |
 | [ranked-ladder](ranked-ladder/) | As divisões de Glória, com a derrota pesando mais nas divisões altas, o que a luta vale no VS, o subir ou cair no resultado e o Ranking dos melhores |
 | [premium-currency](premium-currency/) | As Pérolas, a moeda paga: o saldo e o histórico no servidor, a Loja nas duas moedas e os pacotes pelo Google Play |
+| [energy](energy/) | A energia do Domador: o gasto nas lutas contra selvagens e Domadores NPC, o tempo de recarga, o Explorar fechado com 0, os pontos do nível e a recarga com Pérolas |
 
 As próximas iniciativas estão no [roadmap.md](roadmap.md).
 

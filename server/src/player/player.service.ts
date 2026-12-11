@@ -19,6 +19,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { CountersService } from '../counters/counters.service.js';
 import { counterTotal } from '../domain/counters/counters.js';
 import { changePearls } from '../pearls/pearls.js';
+import { EnergyService } from '../energy/energy.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { TamerLevelService } from '../tamer-level/tamer-level.service.js';
 import { checkedAppearance } from './appearance-check.js';
@@ -29,7 +30,12 @@ import {
   NAME_TAKEN,
   PlayerDto,
 } from './player.dto.js';
-import { creatureStats, PLAYER_INCLUDE, toPlayerDto } from './player.mapper.js';
+import {
+  creatureStats,
+  PLAYER_INCLUDE,
+  type PlayerRow,
+  toPlayerDto,
+} from './player.mapper.js';
 
 const NAME_PATTERN = /^[\p{L}\p{N} ]{2,16}$/u;
 const START_COINS = 1000;
@@ -86,6 +92,7 @@ export class PlayerService {
     private readonly config: ConfigService<Env, true>,
     private readonly counters: CountersService,
     private readonly tamerLevel: TamerLevelService,
+    private readonly energy: EnergyService,
   ) {}
 
   async get(userId: string): Promise<PlayerDto | null> {
@@ -93,7 +100,15 @@ export class PlayerService {
       where: { id: userId },
       include: PLAYER_INCLUDE,
     });
-    return player ? toPlayerDto(player, await this.tamerLevel.levels()) : null;
+    return player ? this.toDto(player) : null;
+  }
+
+  private async toDto(player: PlayerRow): Promise<PlayerDto> {
+    const [levels, rules] = await Promise.all([
+      this.tamerLevel.levels(),
+      this.energy.rules(),
+    ]);
+    return toPlayerDto(player, levels, rules);
   }
 
   /** Sem nome, o Domador nasce com `""`, e a introdução o nomeia (liora-intro/01). */
@@ -109,7 +124,7 @@ export class PlayerService {
         },
         include: PLAYER_INCLUDE,
       });
-      return toPlayerDto(player, await this.tamerLevel.levels());
+      return await this.toDto(player);
     } catch (error) {
       if (isUniqueViolation(error)) throw new ConflictException(PLAYER_EXISTS);
       throw error;
@@ -292,6 +307,17 @@ export class PlayerService {
     await this.prisma.$transaction((tx) =>
       changePearls(tx, userId, amount, { reason: 'debug' }),
     );
+    return (await this.get(userId))!;
+  }
+
+  async setEnergy(userId: string, energy: number): Promise<PlayerDto> {
+    this.requireTestRoutes();
+    await this.energy.set(userId, energy);
+    return (await this.get(userId))!;
+  }
+
+  async refillEnergy(userId: string): Promise<PlayerDto> {
+    await this.energy.refill(userId);
     return (await this.get(userId))!;
   }
 

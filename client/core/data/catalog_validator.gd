@@ -44,6 +44,7 @@ func _run(tables: Dictionary) -> Array[String]:
 	_check_music()
 	_check_biome_zones()
 	_check_tamer_levels()
+	_check_energy_rules()
 	return _errors
 
 
@@ -556,6 +557,15 @@ func _check_biome_zones() -> void:
 			return zone["slug"] == biome["slug"] and zone["biome_id"] == biome["id"])
 		if not common:
 			_row_error("biomes", lines[i], "bioma '%s' sem a zona Comum em biome_zones.json" % biome["slug"])
+
+
+func _check_energy_rules() -> void:
+	var rows: Array = _rows["energy_rules"]
+	if rows.size() != 1:
+		_table_error("energy_rules", "deve ter uma linha só, a de id 1")
+		return
+	if int(rows[0]["energy_cap"]) < int(rows[0]["max_energy"]):
+		_table_error("energy_rules", "energy_cap deve ser pelo menos max_energy")
 
 
 func _check_tamer_levels() -> void:

@@ -31,6 +31,7 @@ import {
   AddCoinsBodyDto,
   AddPearlsBodyDto,
   AppearanceDto,
+  SetEnergyBodyDto,
   INVALID_COINS,
   ChooseStarterBodyDto,
   CreatePlayerBodyDto,
@@ -40,6 +41,11 @@ import {
   SetNicknameBodyDto,
 } from './player.dto.js';
 import { CREATURE_NOT_FOUND, PlayerService } from './player.service.js';
+import {
+  ENERGY_FULL,
+  INVALID_ENERGY,
+} from '../energy/energy.service.js';
+import { NOT_ENOUGH_PEARLS } from '../pearls/pearls.js';
 
 @ApiTags('Jogador')
 @ApiBearerAuth()
@@ -215,6 +221,50 @@ export class PlayerController {
     @Body() body: AddPearlsBodyDto,
   ): Promise<PlayerResponseDto> {
     return { player: await this.players.addPearls(userId, body.amount) };
+  }
+
+  @Post('debug/energy')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Depuração: gravar a energia',
+    description:
+      'Grava `energy` como o saldo de energia, contando o tempo a partir de agora, ' +
+      'sem mexer nos contadores (energy/01). A rota só existe com `ENABLE_TEST_BATTLE` ligada.',
+  })
+  @ApiOkResponse({ type: PlayerResponseDto })
+  @ApiBadRequestResponse({
+    description: `Fora de 0 ao teto do catálogo: "${INVALID_ENERGY}"`,
+  })
+  @ApiNotFoundResponse({ description: '`ENABLE_TEST_BATTLE` desligada.' })
+  @ApiConflictResponse({
+    description: 'Sem Domador: "Crie seu Domador primeiro."',
+  })
+  async setEnergy(
+    @CurrentUser() userId: string,
+    @Body() body: SetEnergyBodyDto,
+  ): Promise<PlayerResponseDto> {
+    return { player: await this.players.setEnergy(userId, body.energy) };
+  }
+
+  @Post('energy/refill')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Recarregar a energia com Pérolas',
+    description:
+      'Troca `energy_rules.refill_pearl_price` Pérolas por `refill_energy` de ' +
+      'energia, que pode passar do máximo até `energy_cap` (energy/03). Grava a ' +
+      'linha `energy` no histórico das Pérolas e soma o contador `energy_bought`.',
+  })
+  @ApiOkResponse({ type: PlayerResponseDto })
+  @ApiConflictResponse({
+    description:
+      `Pérolas a menos: "${NOT_ENOUGH_PEARLS}"; a recarga passaria do teto: ` +
+      `"${ENERGY_FULL}"; sem Domador: "Crie seu Domador primeiro."`,
+  })
+  async refillEnergy(
+    @CurrentUser() userId: string,
+  ): Promise<PlayerResponseDto> {
+    return { player: await this.players.refillEnergy(userId) };
   }
 
   @Put('appearance')

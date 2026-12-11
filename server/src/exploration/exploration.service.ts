@@ -40,6 +40,7 @@ import {
 import { CountersService } from '../counters/counters.service.js';
 import { counterTotal } from '../domain/counters/counters.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { EnergyService } from '../energy/energy.service.js';
 import {
   DebugClearResponseDto,
   DebugSpawnBodyDto,
@@ -100,6 +101,7 @@ export class ExplorationService {
     private readonly quests: QuestsService,
     private readonly groundItems: GroundItemsService,
     private readonly weather: WeatherService,
+    private readonly energy: EnergyService,
   ) {}
 
   async start(
@@ -121,6 +123,9 @@ export class ExplorationService {
       ) {
         throw new ConflictException(NO_TEAM);
       }
+    } else {
+      // Antes de gerar o mapa, o pedido mais pesado do servidor (energy/01).
+      await this.energy.requireBattle(userId);
     }
     const minute =
       debugMinute !== undefined &&

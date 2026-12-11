@@ -5,6 +5,7 @@ extends Control
 
 const LOADING_TEXT := "Carregando ilhas..."
 const CARD_HEIGHT := 88.0
+const OFF_ALPHA := 0.45
 ## Os destinos fixos, depois das ilhas; os subtítulos são os do Hub de antes.
 const DESTINATIONS: Array[Dictionary] = [
 	{"id": &"zone", "title": "Explorar zona", "subtitle": "Conheça novas áreas e capture criaturas."},
@@ -13,6 +14,7 @@ const DESTINATIONS: Array[Dictionary] = [
 ]
 
 var _loading: bool = true
+var _energy_panel := EnergyPanel.new()
 
 @onready var _list: VBoxContainer = %DestinationList
 @onready var _message: Label = %Message
@@ -25,7 +27,7 @@ func _ready() -> void:
 
 
 func handle_back() -> bool:
-	return _loading
+	return _loading or _energy_panel.handle_back()
 
 
 func _load() -> void:
@@ -43,7 +45,10 @@ func _load() -> void:
 			if not island.home:
 				_list.add_child(_card(island.name, "", _go_island.bind(island.id)))
 	for destination: Dictionary in DESTINATIONS:
-		_list.add_child(_card(destination["title"], destination["subtitle"], _go.bind(destination["id"])))
+		var card := _card(destination["title"], destination["subtitle"], _go.bind(destination["id"]))
+		if destination["id"] == &"challenge" and not Session.has_battle_energy():
+			card.modulate.a = OFF_ALPHA
+		_list.add_child(card)
 
 
 func _card(title: String, subtitle: String, action: Callable) -> TapPanel:
@@ -79,6 +84,11 @@ func _go(id: StringName) -> void:
 		&"zone":
 			ExploreEntry.open_random()
 		&"challenge":
+			if not Session.has_battle_energy():
+				if _energy_panel.get_parent() == null:
+					add_child(_energy_panel)
+				_energy_panel.open(true)
+				return
 			if not await LeagueGuard.confirm(self):
 				return
 			var center := get_viewport().get_visible_rect().size / 2.0

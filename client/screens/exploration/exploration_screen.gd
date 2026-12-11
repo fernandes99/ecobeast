@@ -350,6 +350,10 @@ func _begin() -> void:
 	_back_button.disabled = false
 	if not result.ok:
 		_show_message(result.error, &"DangerLabel", true)
+		if Session.is_no_energy(result):
+			var panel := EnergyPanel.new()
+			add_child(panel)
+			panel.open(true)
 		return
 	_map = result.data
 	_announced_biome = ""

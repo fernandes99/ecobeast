@@ -17,5 +17,7 @@
 	{ "id": 16, "slug": "play_seconds", "name": "Tempo jogado", "subject": "none" },
 	{ "id": 17, "slug": "play_days", "name": "Dias jogados", "subject": "none" },
 	{ "id": 18, "slug": "play_streak", "name": "Dias seguidos", "subject": "none" },
-	{ "id": 19, "slug": "pearls_spent", "name": "Pérolas gastas", "subject": "none" }
+	{ "id": 19, "slug": "pearls_spent", "name": "Pérolas gastas", "subject": "none" },
+	{ "id": 20, "slug": "energy_spent", "name": "Energia gasta", "subject": "none" },
+	{ "id": 21, "slug": "energy_bought", "name": "Energia comprada", "subject": "none" }
 ]

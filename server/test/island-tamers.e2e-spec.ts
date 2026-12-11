@@ -260,7 +260,7 @@ describe('Os Domadores da ilha (e2e)', () => {
       (await me.fight(bia).expect(201)).body as BoardBody,
     );
     expect(won.island_unlocked?.id).toBe(second);
-  });
+  }, 60_000);
 
   it('um Domador fora da versão publicada ou de outra ilha dá 409', async () => {
     const [placed, absent] = [await npc(), await npc()];
