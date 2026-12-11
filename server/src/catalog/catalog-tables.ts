@@ -17,7 +17,7 @@ const table = (
 });
 
 /**
- * As 62 tabelas do catálogo em ordem de dependência: cada FK aponta para uma
+ * As 63 tabelas do catálogo em ordem de dependência: cada FK aponta para uma
  * tabela que vem antes (a autorreferência de species é tratada no seed).
  * Usada pelo seed e pelo catálogo inteiro (GET /v1/catalog).
  */
