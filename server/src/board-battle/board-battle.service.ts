@@ -32,6 +32,7 @@ import type {
 import { dayPhaseAt, minuteOfDay } from '../domain/world-clock/world-clock.js';
 import { WeatherService } from '../weather/weather.service.js';
 import { enemySpeciesEntered } from '../domain/codex/codex.js';
+import { NO_SEEN, type SeenResult } from '../codex/codex.service.js';
 import {
   applyBoardVez,
   startBoardBattle,
@@ -118,6 +119,8 @@ function toResponse(
     tamer_id: null,
     progression,
     registered_species_ids: registeredSpeciesIds,
+    discovered_species_ids: [],
+    codex_seen_count: null,
     tamer_progress: tamerProgress,
     island_unlocked: islandUnlocked,
     arena_won: arenaWon && {
@@ -194,6 +197,17 @@ export interface SkillTest {
   level: number;
   enemyIdle: boolean;
   slots: number;
+}
+
+function withSeen(
+  response: BoardBattleResponseDto,
+  seen: SeenResult,
+): BoardBattleResponseDto {
+  return {
+    ...response,
+    discovered_species_ids: seen.discovered,
+    codex_seen_count: seen.seenCount,
+  };
 }
 
 @Injectable()
@@ -575,10 +589,11 @@ export class BoardBattleService {
 
     if (outcome.state.phase !== 'ended') {
       this.store.set(userId, { ...battle, state: outcome.state });
-      if (!battle.sandbox && !battle.ranked) {
-        await this.recordSeen(userId, outcome.events);
-      }
-      return toResponse(outcome.state, outcome.events, tamer);
+      const seen =
+        battle.sandbox || battle.ranked
+          ? NO_SEEN
+          : await this.recordSeen(userId, outcome.events);
+      return withSeen(toResponse(outcome.state, outcome.events, tamer), seen);
     }
     this.store.delete(userId);
     if (battle.sandbox) return toResponse(outcome.state, outcome.events, tamer);
@@ -591,20 +606,23 @@ export class BoardBattleService {
         tamer,
       );
     }
-    await this.recordSeen(userId, outcome.events);
+    const seen = await this.recordSeen(userId, outcome.events);
     const finish = await this.finish(
       userId,
       outcome.state,
       battle.wilds,
       tamer,
     );
-    return toResponse(
-      outcome.state,
-      outcome.events,
-      tamer,
-      finish,
-      null,
-      toEnergyView(await this.energy.read(userId)),
+    return withSeen(
+      toResponse(
+        outcome.state,
+        outcome.events,
+        tamer,
+        finish,
+        null,
+        toEnergyView(await this.energy.read(userId)),
+      ),
+      seen,
     );
   }
 
@@ -616,11 +634,12 @@ export class BoardBattleService {
   private async recordSeen(
     userId: string,
     events: BattleEvent[],
-  ): Promise<void> {
+  ): Promise<SeenResult> {
     try {
-      await this.codex.recordSeen(userId, enemySpeciesEntered(events));
+      return await this.codex.recordSeen(userId, enemySpeciesEntered(events));
     } catch (error) {
       this.logger.error('Não deu para gravar o visto no Bestiário.', error);
+      return NO_SEEN;
     }
   }
 
@@ -777,15 +796,18 @@ export class BoardBattleService {
       if (ranked) {
         return this.finishRanked(userId, ranked.matchId, state, events, tamer);
       }
-      await this.recordSeen(userId, events);
+      const seen = await this.recordSeen(userId, events);
       const finish = await this.finish(userId, state, wilds, tamer);
-      return toResponse(
-        state,
-        events,
-        tamer,
-        finish,
-        null,
-        toEnergyView(await this.energy.read(userId)),
+      return withSeen(
+        toResponse(
+          state,
+          events,
+          tamer,
+          finish,
+          null,
+          toEnergyView(await this.energy.read(userId)),
+        ),
+        seen,
       );
     }
     this.store.set(userId, {
@@ -796,7 +818,11 @@ export class BoardBattleService {
       sandbox,
       ...(ranked && { ranked }),
     });
-    if (!sandbox && !ranked) await this.recordSeen(userId, events);
-    return toResponse(state, events, tamer, NOT_FINISHED, null, spent);
+    const seen =
+      sandbox || ranked ? NO_SEEN : await this.recordSeen(userId, events);
+    return withSeen(
+      toResponse(state, events, tamer, NOT_FINISHED, null, spent),
+      seen,
+    );
   }
 }

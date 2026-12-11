@@ -119,6 +119,9 @@ var _ranked_team: Array[Dictionary] = []
 var _ranked_result: RankedResult = null
 var _tamer_name := ""
 var _coins_won := 0
+## As espécies novas que ainda vão ganhar o aviso (codex/04): id -> o total de vistas a mostrar.
+var _seen_pending: Dictionary[int, int] = {}
+var _seen_entered: Array[int] = []
 var _captured_key := ""
 var _victory: VictoryResult = null
 var _biome := BoardView.DEFAULT_BIOME
@@ -232,6 +235,7 @@ var _wait_face := CreatureFace.new()
 @onready var _tamer_level_overlay: TamerLevelOverlay = %TamerLevelOverlay
 @onready var _evolution_overlay: EvolutionOverlay = %EvolutionOverlay
 @onready var _codex_overlay: CodexRegisteredOverlay = %CodexRegisteredOverlay
+@onready var _codex_seen_overlay: CodexSeenOverlay = %CodexSeenOverlay
 @onready var _skill_overlay: SkillLearnOverlay = %SkillLearnOverlay
 @onready var _history: BattleHistoryPanel = %HistoryPanel
 
@@ -368,7 +372,7 @@ func _input(event: InputEvent) -> void:
 func _zoom_area() -> Rect2:
 	if _board.board_size() == Vector2.ZERO or _leaving:
 		return Rect2()
-	for panel: Control in [_history, _codex_overlay, _level_up_overlay, _tamer_level_overlay, _evolution_overlay, _skill_overlay, _next_panel, _items_panel]:
+	for panel: Control in [_history, _codex_overlay, _codex_seen_overlay, _level_up_overlay, _tamer_level_overlay, _evolution_overlay, _skill_overlay, _next_panel, _items_panel]:
 		if panel.visible:
 			return Rect2()
 	return _board_area.get_global_rect()
@@ -439,6 +443,8 @@ func handle_back() -> bool:
 		_history.close()
 	elif _codex_overlay.visible:
 		_codex_overlay.close()
+	elif _codex_seen_overlay.visible:
+		_codex_seen_overlay.close()
 	elif _level_up_overlay.visible:
 		_level_up_overlay.close()
 	elif _tamer_level_overlay.visible:
@@ -784,12 +790,18 @@ func _show_turn(turn: BoardTurn) -> void:
 	_incoming = turn.view
 	_board.light([], Color.TRANSPARENT)
 	_narrator.set_team_names(_team_names(turn.view))
+	_queue_discovered(turn)
 	for event: Dictionary in turn.events:
 		if _opening_pending and not OPENING_SETUP.has(DictFields.get_string(event, "type")):
 			await _play_opening(_first_actor(turn.events))
+			await _announce_seen()
 		await _play_event(event)
+		_note_entered(event)
+		if not _opening_pending:
+			await _announce_seen()
 	if _opening_pending:
 		await _play_opening(_first_actor(turn.events))
+	await _announce_seen()
 	if turn.view.phase == "ended":
 		_play_end_music(turn.view.result)
 	var destination := _narrator.describe_captured_to(turn.captured_to)
@@ -954,6 +966,32 @@ static func league_text(turn: BoardTurn) -> String:
 	if turn.league_next_position > 1:
 		return "Guardião %d de 4 vencido" % (turn.league_next_position - 1)
 	return "A sua tentativa na Liga acabou."
+
+
+func _queue_discovered(turn: BoardTurn) -> void:
+	var count := turn.discovered_species_ids.size()
+	for index: int in count:
+		var species_id := turn.discovered_species_ids[index]
+		if not _seen_pending.has(species_id):
+			_seen_pending[species_id] = turn.codex_seen_count - count + index + 1
+
+
+func _note_entered(event: Dictionary) -> void:
+	if DictFields.get_string(event, "type") != "creature_entered" or DictFields.get_string(event, "side") != "enemy":
+		return
+	var species_id := DictFields.get_int(event, "species_id")
+	if _seen_pending.get(species_id, 0) > 0 and not _seen_entered.has(species_id):
+		_seen_entered.append(species_id)
+
+
+## Um aviso por espécie nova que já está no tabuleiro; ela sai da lista e não volta.
+func _announce_seen() -> void:
+	var total := GameData.get_all_species().size()
+	while not _seen_entered.is_empty():
+		var species_id: int = _seen_entered.pop_front()
+		var seen: int = _seen_pending[species_id]
+		_seen_pending[species_id] = 0
+		await _codex_seen_overlay.play(species_id, seen, total)
 
 
 func _play_event(event: Dictionary) -> void:

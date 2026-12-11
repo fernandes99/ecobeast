@@ -5,6 +5,13 @@ import { uniqueIds } from '../domain/codex/codex.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
+export interface SeenResult {
+  discovered: number[];
+  seenCount: number | null;
+}
+
+export const NO_SEEN: SeenResult = { discovered: [], seenCount: null };
+
 export interface CodexEntryView {
   speciesId: number;
   caught: boolean;
@@ -29,9 +36,21 @@ export class CodexService {
     }));
   }
 
-  async recordSeen(userId: string, speciesIds: number[]): Promise<void> {
-    if (speciesIds.length === 0) return;
-    await this.seenWrite(userId, speciesIds);
+  /** O visto da luta (codex/04): devolve as espécies que o jogador ainda não tinha visto. */
+  async recordSeen(userId: string, speciesIds: number[]): Promise<SeenResult> {
+    if (speciesIds.length === 0) return NO_SEEN;
+    const written = await this.prisma.$queryRaw<{ species_id: number }[]>`
+      INSERT INTO "ecobeasts"."codex_entries" ("player_id", "species_id", "seen_at")
+      SELECT ${userId}::uuid, species_id, now()
+      FROM unnest(${uniqueIds(speciesIds)}::int[]) AS species_id
+      ON CONFLICT ("player_id", "species_id") DO NOTHING
+      RETURNING "species_id"`;
+    const discovered = this.newlyCaught(speciesIds, written);
+    if (discovered.length === 0) return NO_SEEN;
+    const seenCount = await this.prisma.codexEntry.count({
+      where: { playerId: userId },
+    });
+    return { discovered, seenCount };
   }
 
   seenWrite(

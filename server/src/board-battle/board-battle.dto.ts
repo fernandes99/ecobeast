@@ -620,6 +620,25 @@ export class BoardBattleResponseDto {
 
   @ApiProperty({
     description:
+      'As espécies inimigas que entraram em campo nesta resposta e foram vistas ' +
+      'pela primeira vez no Bestiário (codex/04). Vazio nas outras.',
+    type: [Number],
+    example: [],
+  })
+  discovered_species_ids: number[];
+
+  @ApiProperty({
+    description:
+      'Quantas espécies o jogador já viu, contando as de discovered_species_ids. ' +
+      'Nulo quando a lista vem vazia.',
+    type: 'integer',
+    nullable: true,
+    example: null,
+  })
+  codex_seen_count: number | null;
+
+  @ApiProperty({
+    description:
       'No fim da luta, o XP que o Domador ganhou e os níveis que subiu. Nulo ' +
       'nas outras respostas e quando ele não ganhou XP.',
     type: () => TamerProgressDto,

@@ -85,12 +85,20 @@ const DUST_COUNT := 12
 const DUST_SIZE := 4.0
 const DUST_RISE := 40.0
 const DUST_SPREAD := 24.0
-const COIN_PATH := "res://ui/icons/coin.svg"
-const COIN_SIZE := 40.0
-const COIN_RISE := 70.0
+const COIN_PATH := "res://assets/ui/hud_icons/coin_pixel.png"
+const COIN_SOUND := "res://assets/sounds/victory/coin_pop.wav"
+const COIN_SIZE := 56.0
+const COIN_RISE := 84.0
 const COIN_SECONDS := 1.1
-const COIN_SPINS := 3.0
+const COIN_SPINS := 2.0
 const COIN_FADE_FROM := 0.55
+const COIN_POP_UNTIL := 0.15
+const COIN_POP_FROM := 0.6
+const COIN_POP_PEAK := 1.15
+const COIN_SPARKS: Array[Vector2] = [Vector2(-26.0, -18.0), Vector2(24.0, -6.0), Vector2(-14.0, 20.0)]
+const COIN_SPARK_SIZE := 7.0
+const COIN_SPARK_FROM := 0.35
+const COIN_SPARK_UNTIL := 0.85
 ## O dono pediu o golpe mais lento, com tempo de ver: era 0,05.
 const EFFECT_FRAME_SECONDS := 0.07
 const EFFECT_SCALE := 1.5
@@ -676,12 +684,7 @@ func throw_berry(from_key: String, to_key: String, texture: Texture2D) -> void:
 	fruit.scale = Vector2.ONE * BERRY_SCALE
 	fruit.position = start
 	add_child(fruit)
-	var sound := AudioStreamPlayer.new()
-	sound.stream = load(BERRY_SOUND) as AudioStream
-	sound.bus = AudioSettings.SFX_BUS
-	sound.finished.connect(sound.queue_free)
-	add_child(sound)
-	sound.play()
+	_play_sound(BERRY_SOUND)
 	var lift := maxf(BERRY_ARC, absf(end.x - start.x) * 0.35)
 	var flight := create_tween()
 	flight.tween_method(func(t: float) -> void:
@@ -754,17 +757,59 @@ func _puff(at: Vector2) -> void:
 func _pop_coin(at: Vector2) -> void:
 	var coin := Sprite2D.new()
 	coin.texture = load(COIN_PATH) as Texture2D
+	coin.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	var coin_scale := COIN_SIZE / coin.texture.get_height()
-	coin.scale = Vector2.ONE * coin_scale
 	coin.position = at
 	add_child(coin)
+	var sparks: Array[Polygon2D] = []
+	for offset: Vector2 in COIN_SPARKS:
+		var spark := Polygon2D.new()
+		spark.polygon = _star(COIN_SPARK_SIZE)
+		spark.color = UiPalette.HUD_COIN[0]
+		spark.visible = false
+		add_child(spark)
+		sparks.append(spark)
+	_play_sound(COIN_SOUND)
 	var rise := create_tween()
 	rise.tween_method(func(t: float) -> void:
-		coin.position = at - Vector2(0.0, COIN_RISE * (1.0 - pow(1.0 - t, 2.0)))
-		coin.scale.x = coin_scale * cos(t * TAU * COIN_SPINS)
-		coin.modulate.a = 1.0 - clampf((t - COIN_FADE_FROM) / (1.0 - COIN_FADE_FROM), 0.0, 1.0), 0.0, 1.0, COIN_SECONDS)
-	rise.finished.connect(coin.queue_free)
+		coin.position = at - Vector2(0.0, COIN_RISE * (1.0 - pow(1.0 - minf(t * 1.25, 1.0), 3.0)))
+		coin.scale = Vector2(cos(t * TAU * COIN_SPINS), 1.0) * coin_scale * _coin_pop(t)
+		coin.modulate.a = 1.0 - clampf((t - COIN_FADE_FROM) / (1.0 - COIN_FADE_FROM), 0.0, 1.0)
+		var middle := (COIN_SPARK_FROM + COIN_SPARK_UNTIL) / 2.0
+		var glow := clampf(1.0 - absf(t - middle) / (middle - COIN_SPARK_FROM), 0.0, 1.0)
+		for index: int in sparks.size():
+			sparks[index].visible = glow > 0.0
+			sparks[index].position = coin.position + COIN_SPARKS[index]
+			sparks[index].scale = Vector2.ONE * glow
+			sparks[index].modulate.a = glow, 0.0, 1.0, COIN_SECONDS)
+	rise.finished.connect(func() -> void:
+		coin.queue_free()
+		for spark: Polygon2D in sparks:
+			spark.queue_free())
 
+
+## Nasce pequena, passa do tamanho e volta a ele, no dobro do tempo de crescer.
+func _coin_pop(t: float) -> float:
+	if t < COIN_POP_UNTIL:
+		return lerpf(COIN_POP_FROM, COIN_POP_PEAK, t / COIN_POP_UNTIL)
+	return lerpf(COIN_POP_PEAK, 1.0, minf((t - COIN_POP_UNTIL) / COIN_POP_UNTIL, 1.0))
+
+
+func _star(radius: float) -> PackedVector2Array:
+	var waist := radius * 0.25
+	return PackedVector2Array([
+		Vector2(0.0, -radius), Vector2(waist, -waist), Vector2(radius, 0.0), Vector2(waist, waist),
+		Vector2(0.0, radius), Vector2(-waist, waist), Vector2(-radius, 0.0), Vector2(-waist, -waist),
+	])
+
+
+func _play_sound(path: String) -> void:
+	var sound := AudioStreamPlayer.new()
+	sound.stream = load(path) as AudioStream
+	sound.bus = AudioSettings.SFX_BUS
+	sound.finished.connect(sound.queue_free)
+	add_child(sound)
+	sound.play()
 
 func fade(key: String) -> void:
 	if _tokens.has(key):

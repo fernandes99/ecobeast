@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://screens/board_battle/battle_history_panel.tscn" id="9_history"]
 [ext_resource type="PackedScene" path="res://screens/board_battle/battle_items_panel.tscn" id="10_items"]
 [ext_resource type="PackedScene" path="res://screens/codex/codex_registered_overlay.tscn" id="12_codex"]
+[ext_resource type="PackedScene" path="res://screens/codex/codex_seen_overlay.tscn" id="12_codex_seen"]
 [ext_resource type="PackedScene" path="res://screens/board_battle/tamer_level_overlay.tscn" id="13_tamer_level"]
 [ext_resource type="Script" path="res://screens/board_battle/battle_log_lines.gd" id="14_log_lines"]
 
@@ -230,6 +231,10 @@ unique_name_in_owner = true
 layout_mode = 1
 
 [node name="CodexRegisteredOverlay" parent="." instance=ExtResource("12_codex")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="CodexSeenOverlay" parent="." instance=ExtResource("12_codex_seen")]
 unique_name_in_owner = true
 layout_mode = 1
 

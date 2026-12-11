@@ -5,11 +5,12 @@ No mesmo chip de videogame antigo do success.wav:
 - coin_tick.wav: o tilintar curto de cada passo da contagem das moedas (o jogo sobe o tom);
 - coin_total.wav: as duas notas da moeda com brilho, quando a contagem termina;
 - xp_tick.wav: o bipe suave de cada passo da barra de XP (o jogo sobe o tom);
-- level_up.wav: o arpejo e o acorde de quando um Ecobeast sobe de nível.
+- level_up.wav: o arpejo e o acorde de quando um Ecobeast sobe de nível;
+- coin_pop.wav: o tilintar da moedinha que sobe quando o último Ecobeast cai (board-battle/52).
 
     python client/assets/sounds/victory/make_victory_sounds.py
 
-Gera os 4 arquivos ao lado deste: mono, 22.050 Hz, 16 bits. Só usa a biblioteca
+Gera os 5 arquivos ao lado deste: mono, 22.050 Hz, 16 bits. Só usa a biblioteca
 padrão do Python, e rodar de novo dá os mesmos arquivos.
 """
 
@@ -31,6 +32,9 @@ COIN_TICK_VOLUME = 0.21
 COIN_TOTAL = [(1975.5, 0.07), (2637.0, 0.42)]
 COIN_SHIMMER = [(3951.0, 0.04), (3520.0, 0.04)] * 4
 COIN_SHIMMER_VOLUME = 0.25
+# Mi, sol sustenido, si e mi agudo, bem rápidos, segurando o último.
+COIN_POP = [(1318.5, 0.04), (1661.2, 0.04), (1975.5, 0.04), (2637.0, 0.26)]
+COIN_POP_VOLUME = 0.9
 XP_TICK = (659.25, 0.05)
 XP_TICK_VOLUME = 0.22
 # Mi maior subindo (mi, sol sustenido, si, mi) e o acorde segurado com o baixo.
@@ -84,6 +88,13 @@ def coin_total() -> list[float]:
     return samples
 
 
+def coin_pop() -> list[float]:
+    samples: list[float] = []
+    for hz, seconds in COIN_POP:
+        samples += note(hz, seconds, VOLUME * COIN_POP_VOLUME, 0.25, 3.0)
+    return samples
+
+
 def xp_tick() -> list[float]:
     return note(XP_TICK[0], XP_TICK[1], XP_TICK_VOLUME, 0.5, 3.0, "triangle")
 
@@ -115,6 +126,7 @@ SOUNDS = {
     "coin_total.wav": coin_total,
     "xp_tick.wav": xp_tick,
     "level_up.wav": level_up,
+    "coin_pop.wav": coin_pop,
 }
 
 

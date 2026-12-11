@@ -24,6 +24,8 @@ interface Entry {
 interface Body {
   battle: PlayableBattle & { result: string | null };
   registered_species_ids: number[];
+  discovered_species_ids: number[];
+  codex_seen_count: number | null;
 }
 
 describe('Bestiário (e2e)', () => {
@@ -184,10 +186,29 @@ describe('Bestiário (e2e)', () => {
     placeWild(app, user.id, [{ speciesId: stranger, level: 1 }]);
     const { body } = await user.wild().expect(201);
     expect(body.registered_species_ids).toEqual([]);
-    expect(entryOf(await user.codex(), stranger)).toEqual({
+    expect(body.discovered_species_ids).toEqual([stranger]);
+    const entries = await user.codex();
+    expect(body.codex_seen_count).toBe(entries.length);
+    expect(entryOf(entries, stranger)).toEqual({
       species_id: stranger,
       caught: false,
     });
+  });
+
+  it('a segunda luta contra a mesma espécie não a descobre de novo', async () => {
+    const user = await strongUser();
+    const first = await user.start({
+      enemies: [
+        { species_id: stranger, level: 1 },
+        { species_id: stranger, level: 1 },
+      ],
+    });
+    expect(first.discovered_species_ids).toEqual([stranger]);
+    const again = await user.start({
+      enemies: [{ species_id: stranger, level: 1 }],
+    });
+    expect(again.discovered_species_ids).toEqual([]);
+    expect(again.codex_seen_count).toBeNull();
   });
 
   it('a luta contra um Domador deixa as espécies dele vistas', async () => {
@@ -198,7 +219,8 @@ describe('Bestiário (e2e)', () => {
       [],
       [{ team: [{ speciesId: stranger, level: 1 }] }],
     );
-    await user.tamer().expect(201);
+    const { body } = await user.tamer().expect(201);
+    expect(body.discovered_species_ids).toEqual([stranger]);
     expect(entryOf(await user.codex(), stranger)).toEqual({
       species_id: stranger,
       caught: false,

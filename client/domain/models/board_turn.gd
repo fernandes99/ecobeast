@@ -8,6 +8,9 @@ var spawn_id: int = 0
 var tamer_id: int = 0
 var progression: Array[CreatureProgress] = []
 var registered_species_ids: Array[int] = []
+## As espécies vistas pela primeira vez nesta resposta e o total de vistas depois dela (codex/04).
+var discovered_species_ids: Array[int] = []
+var codex_seen_count: int = 0
 ## O XP do Domador no fim da luta; nulo nas outras respostas (tamer-level/02).
 var tamer_progress: TamerProgress = null
 ## A ilha que a vitória contra o Domador da ilha abriu (auralis/04); vazio sem.
@@ -54,6 +57,10 @@ static func from_dict(d: Dictionary) -> BoardTurn:
 	for value: Variant in DictFields.get_array(d, "registered_species_ids"):
 		if value is int or value is float:
 			turn.registered_species_ids.append(int(value))
+	for value: Variant in DictFields.get_array(d, "discovered_species_ids"):
+		if value is int or value is float:
+			turn.discovered_species_ids.append(int(value))
+	turn.codex_seen_count = DictFields.get_int(d, "codex_seen_count")
 	var tamer: Variant = d.get("tamer_progress")
 	if tamer is Dictionary:
 		turn.tamer_progress = TamerProgress.from_dict(tamer)

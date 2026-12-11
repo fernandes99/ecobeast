@@ -54,6 +54,7 @@ Escolhas do planejamento (corrigíveis; ao mudar uma, atualize aqui e nas specs 
 | Na linha evolutiva, cada espécie segue a regra da grade (colorida, sombra ou "???"), e tocar numa que não seja "???" mostra o detalhe dela | O jogador não descobre uma Evolução que ainda não viu |
 | O habitat lista os biomas de `species_biomes` com taxa acima de 0, do mais comum para o mais raro, sem a taxa | É o que o jogador precisa para procurar o Ecobeast |
 | Só em build de debug, o Bestiário ganha o botão "Limpar Bestiário", que apaga os registros do jogador (`DELETE /v1/me/codex`, só com `ENABLE_TEST_BATTLE`) | O dono testa o aviso de registro de novo sem apagar o progresso |
+| (2026-12-11, do dono) Quando uma espécie nunca vista entra em campo, aparece o aviso "Um novo Ecobeast apareceu!", e o servidor diz quais são novas (`discovered_species_ids`). A regra do visto não muda | O dono quer "mais a sensação de que estamos completando o Bestiário" |
 
 ## Fora do escopo
 
@@ -76,5 +77,6 @@ Escolhas do planejamento (corrigíveis; ao mudar uma, atualize aqui e nas specs 
 | 1 | [01-codex-records](01-codex-records.md) | Servidor: a tabela `codex_entries` com a carga de quem já joga, o registro do visto e do capturado nas lutas, na Evolução e no inicial, e as rotas do Bestiário | concluída |
 | 2 | [02-codex-screen](02-codex-screen.md) | Jogo: a tela do Bestiário, com a grade, a contagem e o detalhe, aberta pelo Hub | concluída |
 | 3 | [03-codex-registered](03-codex-registered.md) | Jogo: o aviso "Novo registro no Bestiário!" depois da captura e da Evolução | concluída |
+| 4 | [04-codex-first-seen](04-codex-first-seen.md) | Servidor e jogo: o aviso "Um novo Ecobeast apareceu!" quando uma espécie nunca vista entra em campo, com a contagem do Bestiário | concluída |
 
 O desenho compartilhado está no [architecture.md](architecture.md).
