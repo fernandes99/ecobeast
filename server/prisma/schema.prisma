@@ -101,6 +101,8 @@ model Rarity {
   slug      String @unique
   name      String
   sortOrder Int    @unique @map("sort_order")
+  /// O maior bando de uma espécie da raridade. CHECK ≥ 1 (migration wild_herds)
+  maxHerd   Int    @default(1) @map("max_herd")
 
   species Species[]
 
@@ -750,6 +752,9 @@ model Species {
   evolvesFromSpeciesId Int?    @map("evolves_from_species_id")
   subRoleId            Int     @map("sub_role_id")
   hostile              Boolean @default(false)
+  /// CHECK herd_min ≥ 1 e herd_max ≥ herd_min (migration wild_herds)
+  herdMin              Int     @default(1) @map("herd_min")
+  herdMax              Int     @default(1) @map("herd_max")
 
   growthRate     GrowthRate            @relation(fields: [growthRateId], references: [id], onDelete: Restrict)
   rarity         Rarity                @relation(fields: [rarityId], references: [id], onDelete: Restrict)

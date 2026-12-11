@@ -1,5 +1,6 @@
 import type { Biome } from '../domain/exploration/map-generator.js';
 import type { MapZone } from '../domain/exploration/map-zones.js';
+import { type HerdRange, herdRange } from '../domain/exploration/herds.js';
 import { DEFAULT_SPAWN_CONFIG } from '../domain/exploration/spawn-config.js';
 import {
   type EncounterBiome,
@@ -13,7 +14,7 @@ import type { PrismaService } from '../prisma/prisma.service.js';
 export async function loadSpawnSpecies(
   prisma: PrismaService,
 ): Promise<SpawnSpecies[]> {
-  const [rows, evolutions, zoneRows] = await Promise.all([
+  const [rows, evolutions, zoneRows, herds] = await Promise.all([
     prisma.speciesBiome.findMany({ include: { biome: true } }),
     prisma.evolution.findMany({
       select: { speciesId: true, evolvedSpeciesId: true, minLevel: true },
@@ -21,6 +22,7 @@ export async function loadSpawnSpecies(
     prisma.speciesBiomeZone.findMany({
       select: { speciesId: true, ratePercent: true, biomeZone: true },
     }),
+    loadHerdRanges(prisma),
   ]);
   const bySpecies = new Map<number, SpawnSpecies>();
   for (const { speciesId, biome, rate } of rows) {
@@ -28,6 +30,7 @@ export async function loadSpawnSpecies(
       speciesId,
       naturalLevel: naturalLevel(speciesId, evolutions, DEFAULT_SPAWN_CONFIG),
       rates: {},
+      herd: herds.get(speciesId),
     };
     species.rates[biome.slug as EncounterBiome] = rate;
     bySpecies.set(speciesId, species);
@@ -38,6 +41,26 @@ export async function loadSpawnSpecies(
     species.zoneRates = { ...species.zoneRates, [biomeZone.slug]: ratePercent };
   }
   return [...bySpecies.values()];
+}
+
+/** O bando de cada espécie, com o teto da raridade (wild-herds/02 RF-02). */
+export async function loadHerdRanges(
+  prisma: PrismaService,
+): Promise<Map<number, HerdRange>> {
+  const rows = await prisma.species.findMany({
+    select: {
+      id: true,
+      herdMin: true,
+      herdMax: true,
+      rarity: { select: { maxHerd: true } },
+    },
+  });
+  return new Map(
+    rows.map(({ id, herdMin, herdMax, rarity }) => [
+      id,
+      herdRange(herdMin, herdMax, rarity.maxHerd),
+    ]),
+  );
 }
 
 export async function loadHostileSpeciesIds(

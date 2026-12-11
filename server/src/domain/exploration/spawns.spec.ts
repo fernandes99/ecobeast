@@ -1,24 +1,47 @@
 import { generateMap, MapTile } from './map-generator.js';
 import { seededRandom } from './seeded-random.js';
-import { DEFAULT_SPAWN_CONFIG, SpawnConfig } from './spawn-config.js';
+import type { SpawnConfig } from './spawn-config.js';
+import { hexDistance, hexKey } from './hex.js';
 import {
   bornIn,
   EvolutionLevel,
   naturalLevel,
+  type MapSpawn,
   rollSpawns,
   spawnWeight,
   SpawnSpecies,
   wildLevel,
 } from './spawns.js';
 
-const CONFIG: SpawnConfig = {
+const FAR = { q: 100_000, r: 100_000 };
+
+/** O sorteio de hoje sem afastamento nem área livre, para medir as taxas. */
+const CONFIG: SpawnConfig & { count: number } = {
   count: 500,
+  hexesPerCreature: 1,
+  groupSpacing: 0,
+  startClearRadius: -1,
   missingLevelFactor: 0.5,
   pullBelow: 0.25,
   pullAbove: 0.75,
   levelSpread: 5,
   unleveledEvolutionGap: 20,
 };
+
+/** `count` selvagens sobre os hexágonos do mapa, como no sorteio de antes de wild-herds. */
+function roll(
+  map: MapTile[],
+  species: SpawnSpecies[],
+  teamAverage: number,
+  random: () => number,
+  config: Partial<typeof CONFIG> = CONFIG,
+) {
+  const { count, ...rest } = { ...CONFIG, ...config };
+  return rollSpawns(map, species, teamAverage, FAR, random, {
+    ...rest,
+    hexesPerCreature: map.length / count,
+  });
+}
 
 const RUVO = 1;
 const RUVAK = 2;
@@ -50,7 +73,7 @@ function count<T>(items: T[], matches: (item: T) => boolean): number {
 
 describe('bioma de encontro', () => {
   it('é o próprio bioma, em qualquer altura', () => {
-    const spawns = rollSpawns(
+    const spawns = roll(
       [
         ...tiles('hill', 20, 0).map((tile) => ({ ...tile, height: 0 })),
         ...tiles('wdeep', 20, 1).map((tile) => ({ ...tile, height: 4 })),
@@ -169,7 +192,7 @@ describe('rollSpawns', () => {
   };
 
   it('devolve a quantidade da configuração, com ids de 1 em diante', () => {
-    const spawns = rollSpawns(
+    const spawns = roll(
       tiles('boreal', 50),
       [SEEDLET],
       10,
@@ -182,20 +205,118 @@ describe('rollSpawns', () => {
     );
   });
 
-  it('usa a configuração do jogo quando nenhuma é dada', () => {
-    const spawns = rollSpawns(
-      tiles('boreal', 50),
-      [SEEDLET],
-      10,
-      seededRandom(1),
-    );
-    expect(spawns).toHaveLength(DEFAULT_SPAWN_CONFIG.count);
+  describe('em grupos, com a configuração do jogo (wild-herds/02)', () => {
+    const map = generateMap(4321);
+    const everywhere: Partial<Record<MapTile['biome'], number>> = {
+      temperate: 10,
+      boreal: 10,
+      stone: 10,
+      hill: 10,
+      mountain: 10,
+      desert: 10,
+      beach: 10,
+      wshallow: 10,
+    };
+    const solo: SpawnSpecies = {
+      speciesId: 1,
+      naturalLevel: 1,
+      rates: everywhere,
+    };
+    const flock: SpawnSpecies = {
+      speciesId: 2,
+      naturalLevel: 1,
+      rates: everywhere,
+      herd: { min: 3, max: 3 },
+    };
+
+    it('põe 1 selvagem a cada 30 hexágonos onde algum nasce, longe do início', () => {
+      const spawns = rollSpawns(
+        map.tiles,
+        [solo],
+        10,
+        map.start,
+        seededRandom(31),
+      );
+      const eligible = map.tiles.filter(
+        (tile) => tile.biome !== 'wdeep' && hexDistance(tile, map.start) > 8,
+      ).length;
+      expect(spawns).toHaveLength(Math.round(eligible / 30));
+      expect(spawns.length).toBeGreaterThan(150);
+      expect(spawns.length).toBeLessThan(260);
+      for (const spawn of spawns) {
+        expect(hexDistance(spawn, map.start)).toBeGreaterThan(8);
+      }
+    });
+
+    it('afasta quem anda sozinho em pelo menos 4 hexágonos', () => {
+      const spawns = rollSpawns(
+        map.tiles,
+        [solo],
+        10,
+        map.start,
+        seededRandom(32),
+      );
+      for (const [index, a] of spawns.entries()) {
+        for (const b of spawns.slice(index + 1)) {
+          expect(hexDistance(a, b)).toBeGreaterThanOrEqual(4);
+        }
+      }
+    });
+
+    it('junta o bando em hexágonos vizinhos da mesma zona, um por hexágono', () => {
+      const spawns = rollSpawns(
+        map.tiles,
+        [flock],
+        10,
+        map.start,
+        seededRandom(33),
+      );
+      const zoneOf = new Map(
+        map.tiles.map((tile) => [hexKey(tile), tile.zone ?? tile.biome]),
+      );
+      expect(new Set(spawns.map(hexKey)).size).toBe(spawns.length);
+      const near = (a: MapSpawn, b: MapSpawn) => hexDistance(a, b) < 4;
+      const seen = new Set<number>();
+      const sizes: number[] = [];
+      for (const first of spawns) {
+        if (seen.has(first.id)) continue;
+        const group = [first];
+        seen.add(first.id);
+        for (let index = 0; index < group.length; index++) {
+          for (const other of spawns) {
+            if (!seen.has(other.id) && near(group[index]!, other)) {
+              seen.add(other.id);
+              group.push(other);
+            }
+          }
+        }
+        sizes.push(group.length);
+        expect(new Set(group.map((one) => zoneOf.get(hexKey(one)))).size).toBe(
+          1,
+        );
+      }
+      expect(sizes.every((size) => size <= 3)).toBe(true);
+      expect(sizes.filter((size) => size === 3).length).toBeGreaterThan(
+        sizes.length / 2,
+      );
+    });
+
+    it('com o afastamento do jogo, cada hexágono tem no máximo um selvagem', () => {
+      const spawns = rollSpawns(
+        tiles('boreal', 50),
+        [SEEDLET],
+        10,
+        FAR,
+        seededRandom(34),
+      );
+      expect(new Set(spawns.map(hexKey)).size).toBe(spawns.length);
+    });
   });
 
   it('todo Ecobeast fica em um hexágono do mapa', () => {
     const map = tiles('boreal', 10, 3);
     const keys = new Set(map.map(({ q, r }) => `${q},${r}`));
-    const spawns = rollSpawns(map, [SEEDLET], 10, seededRandom(2), CONFIG);
+    const spawns = roll(map, [SEEDLET], 10, seededRandom(2), CONFIG);
     expect(spawns.every(({ q, r }) => keys.has(`${q},${r}`))).toBe(true);
   });
 
@@ -205,7 +326,7 @@ describe('rollSpawns', () => {
       naturalLevel: 16,
       rates: { temperate: 100 },
     };
-    const spawns = rollSpawns(
+    const spawns = roll(
       tiles('temperate', 20),
       [ruvak],
       10,
@@ -223,7 +344,7 @@ describe('rollSpawns', () => {
       rates: { temperate: 100, stone: 10 },
     };
     const map = [...tiles('temperate', 100, 0), ...tiles('stone', 100, 1)];
-    const spawns = rollSpawns(map, [species], 10, seededRandom(4), {
+    const spawns = roll(map, [species], 10, seededRandom(4), {
       ...CONFIG,
       count: 110_000,
     });
@@ -240,7 +361,7 @@ describe('rollSpawns', () => {
       rates: { temperate: 50, stone: 50 },
     };
     const map = [...tiles('temperate', 200, 0), ...tiles('stone', 100, 1)];
-    const spawns = rollSpawns(map, [species], 10, seededRandom(5), {
+    const spawns = roll(map, [species], 10, seededRandom(5), {
       ...CONFIG,
       count: 60_000,
     });
@@ -262,7 +383,7 @@ describe('rollSpawns', () => {
       rates: { stone: 90 },
     };
     const map = [...tiles('temperate', 100, 0), ...tiles('stone', 100, 1)];
-    const spawns = rollSpawns(map, [seedlet, rival], 10, seededRandom(6), {
+    const spawns = roll(map, [seedlet, rival], 10, seededRandom(6), {
       ...CONFIG,
       count: 200_000,
     }).filter(({ speciesId }) => speciesId === 1);
@@ -283,7 +404,7 @@ describe('rollSpawns', () => {
       naturalLevel: 1,
       rates: { boreal: 50 },
     };
-    const spawns = rollSpawns(
+    const spawns = roll(
       tiles('boreal', 30),
       [strong, weak],
       10,
@@ -308,7 +429,7 @@ describe('rollSpawns', () => {
     };
     const share = (average: number) =>
       count(
-        rollSpawns(
+        roll(
           tiles('temperate', 30),
           [base, evolved],
           average,
@@ -324,7 +445,7 @@ describe('rollSpawns', () => {
   });
 
   it('dois Ecobeasts podem cair no mesmo hexágono', () => {
-    const spawns = rollSpawns(
+    const spawns = roll(
       tiles('boreal', 5),
       [SEEDLET],
       10,
@@ -335,7 +456,7 @@ describe('rollSpawns', () => {
   });
 
   it('ninguém nasce onde não tem taxa', () => {
-    const spawns = rollSpawns(
+    const spawns = roll(
       [...tiles('boreal', 50, 0), ...tiles('wshallow', 50, 1)],
       [SEEDLET, NILU],
       10,
@@ -365,7 +486,7 @@ describe('rollSpawns', () => {
         naturalLevel: 1,
         rates: { temperate: 50 },
       };
-      const spawns = rollSpawns(
+      const spawns = roll(
         [...tiles('temperate', 100, 0), ...woods(1)],
         [species],
         10,
@@ -383,7 +504,7 @@ describe('rollSpawns', () => {
         rates: { temperate: 50 },
         zoneRates: { temperate_woods: 200 },
       };
-      const spawns = rollSpawns(
+      const spawns = roll(
         [...tiles('temperate', 100, 0), ...woods(1)],
         [species],
         10,
@@ -406,7 +527,7 @@ describe('rollSpawns', () => {
         naturalLevel: 1,
         rates: { temperate: 50 },
       };
-      const spawns = rollSpawns(
+      const spawns = roll(
         [...tiles('temperate', 50, 0), ...woods(1)],
         [banned, other],
         10,
@@ -426,7 +547,7 @@ describe('rollSpawns', () => {
       naturalLevel: 1,
       rates: { temperate: 0, stone: 10 },
     };
-    const spawns = rollSpawns(
+    const spawns = roll(
       [...tiles('temperate', 50, 0), ...tiles('stone', 50, 1)],
       [species],
       10,
@@ -438,16 +559,10 @@ describe('rollSpawns', () => {
 
   it('nenhum Seedlet nasce na água de um mapa gerado, ilhas à parte', () => {
     const map = generateMap(1234);
-    const spawns = rollSpawns(
-      map.tiles,
-      [SEEDLET, NILU],
-      10,
-      seededRandom(12),
-      {
-        ...CONFIG,
-        count: 5000,
-      },
-    );
+    const spawns = roll(map.tiles, [SEEDLET, NILU], 10, seededRandom(12), {
+      ...CONFIG,
+      count: 5000,
+    });
     const byKey = new Map(
       map.tiles.map((tile) => [`${tile.q},${tile.r}`, tile]),
     );
@@ -462,37 +577,36 @@ describe('rollSpawns', () => {
   it('sem nenhuma taxa, o mapa nasce vazio', () => {
     const none: SpawnSpecies = { speciesId: 1, naturalLevel: 1, rates: {} };
     expect(
-      rollSpawns(tiles('boreal', 5), [none], 10, seededRandom(13), CONFIG),
+      roll(tiles('boreal', 5), [none], 10, seededRandom(13), CONFIG),
     ).toEqual([]);
-    expect(rollSpawns(tiles('boreal', 5), [], 10, ALWAYS_LOW, CONFIG)).toEqual(
-      [],
-    );
+    expect(roll(tiles('boreal', 5), [], 10, ALWAYS_LOW, CONFIG)).toEqual([]);
   });
 
   it('sem hexágono do bioma da espécie, o mapa nasce vazio', () => {
     expect(
-      rollSpawns(tiles('stone', 5), [SEEDLET], 10, seededRandom(14), CONFIG),
+      roll(tiles('stone', 5), [SEEDLET], 10, seededRandom(14), CONFIG),
     ).toEqual([]);
   });
 
   it('não altera o que recebe', () => {
     const map = tiles('boreal', 5);
     const copy = structuredClone(map);
-    rollSpawns(map, [SEEDLET], 10, seededRandom(15), CONFIG);
+    roll(map, [SEEDLET], 10, seededRandom(15), CONFIG);
     expect(map).toEqual(copy);
   });
 
   describe('pela parte do dia (day-phase-spawns/01)', () => {
     it('quem não nasce na parte do dia some, e os outros nascem como antes', () => {
       const map = [...tiles('boreal', 20, 0), ...tiles('wshallow', 20, 1)];
-      const spawns = rollSpawns(
+      const spawns = roll(
         map,
         bornIn([SEEDLET, NILU], new Set([NILU.speciesId])),
         10,
         seededRandom(16),
         CONFIG,
       );
-      expect(spawns).toHaveLength(CONFIG.count);
+      // O alvo só conta os hexágonos onde alguém nasce: metade do mapa.
+      expect(spawns).toHaveLength(CONFIG.count / 2);
       expect(new Set(spawns.map(({ speciesId }) => speciesId))).toEqual(
         new Set([NILU.speciesId]),
       );
@@ -501,7 +615,7 @@ describe('rollSpawns', () => {
 
     it('um bioma só com quem não nasce na parte do dia fica vazio', () => {
       expect(
-        rollSpawns(
+        roll(
           tiles('boreal', 5),
           bornIn([SEEDLET], new Set()),
           10,
@@ -514,14 +628,14 @@ describe('rollSpawns', () => {
     it('com todos nascendo, o sorteio é o mesmo de antes', () => {
       const map = [...tiles('boreal', 20, 0), ...tiles('wshallow', 20, 1)];
       expect(
-        rollSpawns(
+        roll(
           map,
           bornIn([SEEDLET, NILU], new Set([SEEDLET.speciesId, NILU.speciesId])),
           10,
           seededRandom(18),
           CONFIG,
         ),
-      ).toEqual(rollSpawns(map, [SEEDLET, NILU], 10, seededRandom(18), CONFIG));
+      ).toEqual(roll(map, [SEEDLET, NILU], 10, seededRandom(18), CONFIG));
     });
   });
 });

@@ -77,7 +77,7 @@ temperaments ──> stats (aumentado, diminuído)
 | name          | string |                    |
 | xp_multiplier | float  | 0,8 / 1,0 / 1,25   |
 
-**`rarities`** — `id`, `slug` (`common`, `uncommon`, `rare`, `epic`, `ancestral`), `name`, `sort_order` (int).
+**`rarities`** — `id`, `slug` (`common`, `uncommon`, `rare`, `epic`, `ancestral`), `name`, `sort_order` (int), `max_herd` (int ≥ 1: o teto do bando das espécies da raridade, `.specs/wild-herds/`).
 
 **`roles`** — as 5 famílias de papel na luta ([creature-roles](../creature-roles/README.md)): `id`, `slug` (`guardian`, `support`, `controller`, `attacker`, `fighter`), `name`, `sort_order` (int, único). Só desenho: nenhuma regra lê.
 
@@ -157,6 +157,8 @@ temperaments ──> stats (aumentado, diminuído)
 | evolves_from_species_id | int?    | FK → species; `null` na forma base                 |
 | sub_role_id             | int     | FK → sub_roles; o papel principal (a família vem dele) |
 | hostile                 | bool    | O selvagem persegue o Domador em Explorar (`.specs/hostile-creatures/`) |
+| herd_min                | int     | ≥ 1; o menor bando em que o selvagem nasce (`.specs/wild-herds/`) |
+| herd_max                | int     | ≥ herd_min; o maior, limitado pelo `max_herd` da raridade |
 
 **`species_elements`** — chave (`species_id`, `slot`). `slot` 1 = primário, 2 = secundário. `element_id` FK → elements.
 

@@ -1,5 +1,7 @@
 export interface SpawnConfig {
-  count: number;
+  hexesPerCreature: number;
+  groupSpacing: number;
+  startClearRadius: number;
   missingLevelFactor: number;
   pullBelow: number;
   pullAbove: number;
@@ -8,7 +10,9 @@ export interface SpawnConfig {
 }
 
 export const DEFAULT_SPAWN_CONFIG: SpawnConfig = {
-  count: 500,
+  hexesPerCreature: 30,
+  groupSpacing: 4,
+  startClearRadius: 8,
   missingLevelFactor: 0.5,
   pullBelow: 0.25,
   pullAbove: 0.75,

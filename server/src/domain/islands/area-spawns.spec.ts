@@ -1,5 +1,7 @@
 import { seededRandom } from '../exploration/seeded-random.js';
 import { hexKey } from '../exploration/hex.js';
+import { DEFAULT_SPAWN_CONFIG } from '../exploration/spawn-config.js';
+import { hexDistance } from '../exploration/hex.js';
 import {
   areasBornIn,
   rollAreaSpawns,
@@ -8,6 +10,17 @@ import {
 } from './area-spawns.js';
 import { typeBlockKey } from './blocked-hexes.js';
 import type { IslandDraft } from './island-draft.js';
+
+const FAR = { q: 100_000, r: 100_000 };
+const NO_HERDS = new Map();
+
+/** O sorteio de antes de wild-herds: sem afastamento, sem área livre, todos sozinhos. */
+function roll(areas: SpawnArea[], random: () => number) {
+  return rollAreaSpawns(areas, NO_HERDS, FAR, random, {
+    groupSpacing: 0,
+    startClearRadius: -1,
+  });
+}
 
 const RUVO = 1;
 const NILU = 4;
@@ -99,7 +112,7 @@ describe('rollAreaSpawns', () => {
   it('sorteia a quantidade de cada área, cada um num hexágono dela', () => {
     const draft = island();
     const areas = spawnAreas(draft, NO_BLOCKS);
-    const spawns = rollAreaSpawns(areas, seededRandom(7));
+    const spawns = roll(areas, seededRandom(7));
     expect(spawns).toHaveLength(8);
     const field = spawns.filter((spawn) => spawn.speciesId === RUVO);
     const lake = spawns.filter((spawn) => spawn.speciesId === NILU);
@@ -112,38 +125,30 @@ describe('rollAreaSpawns', () => {
   });
 
   it('numera os Ecobeasts de 1 em diante', () => {
-    const spawns = rollAreaSpawns(
-      spawnAreas(island(), NO_BLOCKS),
-      seededRandom(3),
-    );
+    const spawns = roll(spawnAreas(island(), NO_BLOCKS), seededRandom(3));
     expect(spawns.map(({ id }) => id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 
   it('nunca põe um Ecobeast em construção nem fora das áreas', () => {
     const allowed = new Set(['1,0', '0,1'].map((key) => key));
-    const spawns = rollAreaSpawns(
-      spawnAreas(island(), NO_BLOCKS),
-      seededRandom(11),
-    );
+    const spawns = roll(spawnAreas(island(), NO_BLOCKS), seededRandom(11));
     for (const spawn of spawns) {
       expect(allowed.has(`${spawn.q},${spawn.r}`)).toBe(true);
     }
   });
 
   it('não sorteia na área sem espécie nem na área sem hexágonos', () => {
-    expect(rollAreaSpawns([area({ species: [] })], seededRandom(1))).toEqual(
-      [],
-    );
-    expect(rollAreaSpawns([area({ tiles: [] })], seededRandom(1))).toEqual([]);
+    expect(roll([area({ species: [] })], seededRandom(1))).toEqual([]);
+    expect(roll([area({ tiles: [] })], seededRandom(1))).toEqual([]);
   });
 
   it('usa o nível mínimo e o máximo, com os dois inclusos', () => {
-    const low = rollAreaSpawns([area({ spawnCount: 1 })], () => 0);
+    const low = roll([area({ spawnCount: 1 })], () => 0);
     expect(low[0]!.level).toBe(2);
-    const high = rollAreaSpawns([area({ spawnCount: 1 })], () => 0.999_999);
+    const high = roll([area({ spawnCount: 1 })], () => 0.999_999);
     expect(high[0]!.level).toBe(6);
     const levels = new Set(
-      rollAreaSpawns([area({ spawnCount: 200 })], seededRandom(5)).map(
+      roll([area({ spawnCount: 200 })], seededRandom(5)).map(
         ({ level }) => level,
       ),
     );
@@ -151,7 +156,7 @@ describe('rollAreaSpawns', () => {
   });
 
   it('sorteia a espécie pelo peso', () => {
-    const spawns = rollAreaSpawns(
+    const spawns = roll(
       [
         area({
           spawnCount: 200,
@@ -177,9 +182,7 @@ describe('rollAreaSpawns', () => {
       { q: 2, r: 0 },
     ];
     const used = new Set(
-      rollAreaSpawns([area({ tiles, spawnCount: 60 })], seededRandom(2)).map(
-        hexKey,
-      ),
+      roll([area({ tiles, spawnCount: 60 })], seededRandom(2)).map(hexKey),
     );
     expect(used.size).toBe(3);
   });
@@ -195,7 +198,7 @@ describe('areasBornIn (day-phase-spawns/01)', () => {
   });
 
   it('cada área só sorteia quem nasce na parte do dia', () => {
-    const spawns = rollAreaSpawns(
+    const spawns = roll(
       areasBornIn([both], new Set([SEEDLET])),
       seededRandom(3),
     );
@@ -207,19 +210,101 @@ describe('areasBornIn (day-phase-spawns/01)', () => {
 
   it('a área sem ninguém da parte do dia fica vazia', () => {
     expect(
-      rollAreaSpawns(
-        areasBornIn([area()], new Set([SEEDLET])),
-        seededRandom(4),
-      ),
+      roll(areasBornIn([area()], new Set([SEEDLET])), seededRandom(4)),
     ).toEqual([]);
   });
 
   it('com todos nascendo, o sorteio é o mesmo de antes', () => {
     expect(
-      rollAreaSpawns(
-        areasBornIn([both], new Set([RUVO, SEEDLET])),
-        seededRandom(5),
-      ),
-    ).toEqual(rollAreaSpawns([both], seededRandom(5)));
+      roll(areasBornIn([both], new Set([RUVO, SEEDLET])), seededRandom(5)),
+    ).toEqual(roll([both], seededRandom(5)));
+  });
+});
+
+describe('rollAreaSpawns em grupos (wild-herds/02)', () => {
+  const START = { q: 0, r: 0 };
+  const field = (center: { q: number; r: number }, radius: number) => {
+    const tiles = [];
+    for (let q = -radius; q <= radius; q++) {
+      for (let r = -radius; r <= radius; r++) {
+        const tile = { q: center.q + q, r: center.r + r };
+        if (hexDistance(tile, center) <= radius) tiles.push(tile);
+      }
+    }
+    return tiles;
+  };
+  const herds = new Map([[RUVO, { min: 3, max: 3 }]]);
+
+  it('chega no spawnCount de cada área, com o último bando cortado', () => {
+    const spawns = rollAreaSpawns(
+      [area({ tiles: field({ q: 30, r: 0 }, 12), spawnCount: 7 })],
+      herds,
+      START,
+      seededRandom(41),
+    );
+    expect(spawns).toHaveLength(7);
+    expect(spawns.every(({ speciesId }) => speciesId === RUVO)).toBe(true);
+  });
+
+  it('não põe ninguém a 8 hexágonos ou menos do início', () => {
+    const spawns = rollAreaSpawns(
+      [area({ tiles: field(START, 14), spawnCount: 12 })],
+      herds,
+      START,
+      seededRandom(42),
+    );
+    expect(spawns.length).toBeGreaterThan(0);
+    for (const spawn of spawns) {
+      expect(hexDistance(spawn, START)).toBeGreaterThan(
+        DEFAULT_SPAWN_CONFIG.startClearRadius,
+      );
+    }
+  });
+
+  it('afasta grupos de áreas diferentes em pelo menos 4 hexágonos', () => {
+    const left = field({ q: 30, r: 0 }, 6);
+    const right = left.map(({ q, r }) => ({ q: q + 1, r }));
+    const spawns = rollAreaSpawns(
+      [
+        area({ tiles: left, spawnCount: 6 }),
+        area({
+          tiles: right,
+          spawnCount: 6,
+          species: [{ speciesId: NILU, weight: 1, minLevel: 2, maxLevel: 2 }],
+        }),
+      ],
+      herds,
+      START,
+      seededRandom(43),
+    );
+    const ruvos = spawns.filter(({ speciesId }) => speciesId === RUVO);
+    const nilus = spawns.filter(({ speciesId }) => speciesId === NILU);
+    expect(nilus.length).toBeGreaterThan(0);
+    for (const a of ruvos) {
+      for (const b of nilus) {
+        expect(hexDistance(a, b)).toBeGreaterThanOrEqual(4);
+      }
+    }
+  });
+
+  it('a espécie sem bando no catálogo nasce sozinha, sem erro', () => {
+    const spawns = rollAreaSpawns(
+      [
+        area({
+          tiles: field({ q: 30, r: 0 }, 12),
+          spawnCount: 5,
+          species: [{ speciesId: NILU, weight: 1, minLevel: 2, maxLevel: 2 }],
+        }),
+      ],
+      herds,
+      START,
+      seededRandom(44),
+    );
+    expect(spawns).toHaveLength(5);
+    for (const [index, a] of spawns.entries()) {
+      for (const b of spawns.slice(index + 1)) {
+        expect(hexDistance(a, b)).toBeGreaterThanOrEqual(4);
+      }
+    }
   });
 });

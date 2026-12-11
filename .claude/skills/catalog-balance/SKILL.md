@@ -53,6 +53,7 @@ Para cada candidata, entregue:
 - O perfil de atributos da forma final (os 6 valores e o total, na faixa das finais de hoje: 470 a 535 para 2 formas e 520 a 535 para 3; total maior só para raridade maior).
 - Biomas com taxa, zonas que dobram ou cortam, partes do dia, raridade e crescimento.
 - Uma ideia de animal e de temperamento próprio, diferente dos que já existem (cada Ecobeast tem personalidade; fofo pode, mas não todos).
+- O bando de cada forma (`herd_min`–`herd_max`), tirado do temperamento e limitado pelo teto da raridade (Comum 5, Incomum 4, Raro 3, Épico 2, Ancestral 1; `.specs/wild-herds/`). Formas evoluídas costumam andar em grupos menores.
 - As lacunas que fecha.
 
 Regras que valem para qualquer proposta: vocabulário de `.specs/glossary.md`, nada de nome ou visual de Pokémon, nomes de Ecobeast que não são português e se entendem em qualquer país (podem juntar duas palavras), ids novos depois do maior id que o script mostra.

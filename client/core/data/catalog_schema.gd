@@ -85,6 +85,7 @@ const TABLES := {
 			"slug": SLUG,
 			"name": TEXT,
 			"sort_order": {"type": "int", "unique": true},
+			"max_herd": {"type": "int", "min": 1},
 		},
 	},
 	"roles": {
@@ -392,6 +393,8 @@ const TABLES := {
 			"evolves_from_species_id": {"type": "int", "nullable": true, "fk": "species"},
 			"sub_role_id": {"type": "int", "fk": "sub_roles"},
 			"hostile": {"type": "bool"},
+			"herd_min": {"type": "int", "min": 1},
+			"herd_max": {"type": "int", "min": 1},
 		},
 	},
 	"species_elements": {

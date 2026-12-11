@@ -65,6 +65,7 @@ import { toGroundItemDto } from '../ground-items/ground-items.dto.js';
 import { GroundItemsService } from '../ground-items/ground-items.service.js';
 import { ExplorationStore } from './exploration.store.js';
 import {
+  loadHerdRanges,
   loadHostileSpeciesIds,
   loadSpawnSpecies,
   loadZones,
@@ -162,7 +163,13 @@ export class ExplorationService {
     );
     const open = map.tiles.filter((tile) => !rocks.has(hexKey(tile)));
     const spawns = markHostile(
-      rollSpawns(open, bornIn(species, born), teamAverage, secureRandom),
+      rollSpawns(
+        open,
+        bornIn(species, born),
+        teamAverage,
+        map.start,
+        secureRandom,
+      ),
       hostileIds,
     );
     const tamers = rollMapTamers(
@@ -243,6 +250,7 @@ export class ExplorationService {
       groundItems,
       musicTracks,
       hostileIds,
+      herds,
     ] = await Promise.all([
       this.islands.readTypeBlocks(),
       speciesBornAt(this.prisma, minute),
@@ -253,6 +261,7 @@ export class ExplorationService {
       this.groundItems.available(userId, island.id, draft.items ?? []),
       this.prisma.musicTrack.findMany({ select: { id: true, slug: true } }),
       loadHostileSpeciesIds(this.prisma),
+      loadHerdRanges(this.prisma),
     ]);
     const music = musicOfTiles(
       draft,
@@ -261,6 +270,8 @@ export class ExplorationService {
     const spawns = markHostile(
       rollAreaSpawns(
         areasBornIn(spawnAreas(draft, typeBlocks), born),
+        herds,
+        draft.start,
         secureRandom,
       ),
       hostileIds,

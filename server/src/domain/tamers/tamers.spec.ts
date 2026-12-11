@@ -12,7 +12,9 @@ const CONFIG: TamerConfig = {
   sizeWeights: { 1: 1, 2: 1, 3: 1 },
 };
 const SPAWN: SpawnConfig = {
-  count: 500,
+  hexesPerCreature: 30,
+  groupSpacing: 4,
+  startClearRadius: 8,
   missingLevelFactor: 0.5,
   pullBelow: 0.25,
   pullAbove: 0.75,

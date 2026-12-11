@@ -1,6 +1,7 @@
 import type { Random } from '../battle/types.js';
 import { MAX_LEVEL } from '../rules/xp-curve.js';
-import type { HexCoord } from './hex.js';
+import { type HexCoord, hexDistance } from './hex.js';
+import { type HerdRange, placeGroups, SOLO_HERD } from './herds.js';
 import { BIOMES, type Biome, type MapTile } from './map-generator.js';
 import { DEFAULT_SPAWN_CONFIG, SpawnConfig } from './spawn-config.js';
 
@@ -22,6 +23,8 @@ export interface SpawnSpecies {
   rates: Partial<Record<EncounterBiome, number>>;
   /** O multiplicador da taxa por slug de zona, em %; sem a zona, 100 (biome-zones/01). */
   zoneRates?: Partial<Record<string, number>>;
+  /** O bando, já com o teto da raridade; sem ele, nasce sozinho (wild-herds/02). */
+  herd?: HerdRange;
 }
 
 export interface MapSpawn extends HexCoord {
@@ -148,21 +151,41 @@ export function rollSpawns(
   tiles: MapTile[],
   species: SpawnSpecies[],
   teamAverage: number,
+  start: HexCoord,
   random: Random,
   config: SpawnConfig = DEFAULT_SPAWN_CONFIG,
 ): MapSpawn[] {
-  const rolls = biomeRolls(tiles, species, teamAverage, config);
+  const open = tiles.filter(
+    (tile) => hexDistance(tile, start) > config.startClearRadius,
+  );
+  const rolls = biomeRolls(open, species, teamAverage, config);
   if (rolls.length === 0) return [];
-  return Array.from({ length: config.count }, (_, index) => {
-    const biome = pickWeighted(rolls, random);
-    const { species: chosen } = pickWeighted(biome.candidates, random);
-    const tile = biome.tiles[Math.floor(random() * biome.tiles.length)]!;
-    return {
-      id: index + 1,
-      speciesId: chosen.speciesId,
-      level: wildLevel(chosen.naturalLevel, teamAverage, config, random),
-      q: tile.q,
-      r: tile.r,
-    };
-  });
+  const eligible = rolls.reduce((sum, { tiles: zone }) => sum + zone.length, 0);
+  const groups = placeGroups(
+    () => {
+      const biome = pickWeighted(rolls, random);
+      return {
+        tiles: biome.tiles,
+        pick: () => {
+          const { species: chosen } = pickWeighted(biome.candidates, random);
+          return { item: chosen, herd: chosen.herd ?? SOLO_HERD };
+        },
+      };
+    },
+    Math.round(eligible / config.hexesPerCreature),
+    start,
+    new Set(),
+    random,
+    config,
+  );
+  return groups
+    .flatMap(({ item, tiles: members }) =>
+      members.map(({ q, r }) => ({
+        speciesId: item.speciesId,
+        level: wildLevel(item.naturalLevel, teamAverage, config, random),
+        q,
+        r,
+      })),
+    )
+    .map((spawn, index) => ({ id: index + 1, ...spawn }));
 }

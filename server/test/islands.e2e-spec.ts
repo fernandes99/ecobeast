@@ -8,6 +8,7 @@ import {
   LAVA_CRACK_TYPE,
   rockHexes,
 } from '../src/domain/exploration/map-rocks.js';
+import { hexDistance } from '../src/domain/exploration/hex.js';
 import { ExplorationStore } from '../src/exploration/exploration.store.js';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import { createTestApp } from './support/app.js';
@@ -177,6 +178,34 @@ describe('Ilhas do jogador (e2e)', () => {
     };
   }
 
+  /** Uma ilha com a área de spawn toda a mais de 8 hexágonos da chegada (wild-herds/02). */
+  function herdDraft(name: string) {
+    const tiles = hexagon(12).map((tile) =>
+      Math.max(Math.abs(tile.q), Math.abs(tile.r), Math.abs(tile.q + tile.r)) >=
+      9
+        ? { ...tile, area: 1 }
+        : tile,
+    );
+    return {
+      name,
+      start: { q: 0, r: 0 },
+      tiles,
+      actions: [],
+      props: [],
+      areas: [
+        {
+          key: 1,
+          name: 'Borda',
+          color_hex: '#5B8C3A',
+          spawn_count: 7,
+          species: [
+            { species_id: RUVO, weight: 10, min_level: 3, max_level: 5 },
+          ],
+        },
+      ],
+    };
+  }
+
   const editorCall = (method: 'post' | 'put', path: string) =>
     request(app.getHttpServer())
       [method](`/v1/editor${path}`)
@@ -218,6 +247,7 @@ describe('Ilhas do jogador (e2e)', () => {
   }
 
   let published: number;
+  let herdIsland: number;
   let draftOnly: number;
 
   beforeAll(async () => {
@@ -242,6 +272,12 @@ describe('Ilhas do jogador (e2e)', () => {
       await prisma.propType.findUniqueOrThrow({ where: { slug: 'bench' } })
     ).id;
     published = await createIsland('Ilha publicada de teste', true);
+    const herd = await editorCall('post', '/islands')
+      .send(herdDraft('Ilha dos bandos de teste'))
+      .expect(201);
+    herdIsland = (herd.body as { id: number }).id;
+    islands.push(herdIsland);
+    await editorCall('post', `/islands/${herdIsland}/publish`).expect(200);
     draftOnly = await createIsland('Ilha em rascunho de teste', false);
   });
 
@@ -376,32 +412,12 @@ describe('Ilhas do jogador (e2e)', () => {
       ]);
       expect(map.tamers).toEqual([]);
 
-      expect(map.creatures).toHaveLength(8);
-      const field = map.creatures.filter((c) => c.species_id === RUVO);
-      const lake = map.creatures.filter((c) => c.species_id === NILU);
-      expect(field).toHaveLength(3);
-      expect(lake).toHaveLength(5);
-      for (const creature of field) {
-        expect(`${creature.q},${creature.r}`).toBe('0,0');
-      }
-      for (const creature of lake) {
-        expect(`${creature.q},${creature.r}`).toBe('-1,0');
-      }
-      expect(map.creatures.map(({ id }) => id).sort((a, b) => a - b)).toEqual([
-        1, 2, 3, 4, 5, 6, 7, 8,
-      ]);
+      // As áreas desta ilha ficam todas a até 8 hexágonos da chegada.
+      expect(map.creatures).toEqual([]);
 
       const stored = app.get(ExplorationStore).get(user.id)!;
       expect(stored.tamers.size).toBe(0);
       expect(stored.position).toEqual({ q: 0, r: 0 });
-      for (const spawn of stored.spawns.values()) {
-        if (spawn.speciesId === RUVO) {
-          expect(spawn.level).toBeGreaterThanOrEqual(3);
-          expect(spawn.level).toBeLessThanOrEqual(5);
-        } else {
-          expect(spawn.level).toBe(7);
-        }
-      }
     });
 
     it('manda a lista de música de cada hexágono (area-music/01)', async () => {
@@ -427,27 +443,45 @@ describe('Ilhas do jogador (e2e)', () => {
       expect(at(1, 0)).toBeUndefined();
     });
 
+    it('sorteia os Ecobeasts da área em bandos, longe da chegada (wild-herds/02)', async () => {
+      const user = await newUser();
+      const { body } = await user
+        .explore({ island_id: herdIsland })
+        .expect(201);
+      const { creatures } = (body as { map: IslandMap }).map;
+      expect(creatures).toHaveLength(7);
+      for (const creature of creatures) {
+        expect(creature.species_id).toBe(RUVO);
+        expect(hexDistance(creature, { q: 0, r: 0 })).toBeGreaterThan(8);
+      }
+      for (const spawn of app
+        .get(ExplorationStore)
+        .get(user.id)!
+        .spawns.values()) {
+        expect(spawn.level).toBeGreaterThanOrEqual(3);
+        expect(spawn.level).toBeLessThanOrEqual(5);
+      }
+    });
+
     it('Procurar enfrenta um Ecobeast da área no hexágono do Domador', async () => {
       const user = await newUser();
-      // Sorteia até um Ecobeast do Campo nascer na chegada.
-      let here: IslandMap['creatures'] = [];
-      for (let tries = 0; tries < 20 && here.length === 0; tries++) {
-        const { body } = await user
-          .explore({ island_id: published })
-          .expect(201);
-        const map = (body as { map: IslandMap }).map;
-        expect(map.island?.id).toBe(published);
-        here = map.creatures.filter(({ q, r }) => q === 0 && r === 0);
-      }
-      expect(here.length).toBeGreaterThan(0);
+      const { body } = await user
+        .explore({ island_id: herdIsland })
+        .expect(201);
+      const target = (body as { map: IslandMap }).map.creatures[0]!;
+      const stored = app.get(ExplorationStore).get(user.id)!;
+      stored.position = { q: target.q, r: target.r };
 
-      const { body } = await user.wild({ q: 0, r: 0 }).expect(201);
+      const response = await user
+        .wild({ q: target.q, r: target.r })
+        .expect(201);
 
-      const spawnId = (body as { spawn_id: number }).spawn_id;
-      expect(here.map(({ id }) => id)).toContain(spawnId);
-      expect(app.get(ExplorationStore).get(user.id)!.spawns.has(spawnId)).toBe(
-        false,
+      const spawnId = (response.body as { spawn_id: number }).spawn_id;
+      const here = (body as { map: IslandMap }).map.creatures.filter(
+        ({ q, r }) => q === target.q && r === target.r,
       );
+      expect(here.map(({ id }) => id)).toContain(spawnId);
+      expect(stored.spawns.has(spawnId)).toBe(false);
     });
 
     it('responde 404 a uma ilha só em rascunho ou que não existe', async () => {
@@ -499,7 +533,10 @@ describe('Ilhas do jogador (e2e)', () => {
           expect(prop.block).toHaveLength(1);
         } else if (ICE_ROCK_TYPES.includes(type)) {
           expect(biome).toBe('glacier');
-        } else if (BASALT_SPIRE_TYPES.includes(type) || type === LAVA_CRACK_TYPE) {
+        } else if (
+          BASALT_SPIRE_TYPES.includes(type) ||
+          type === LAVA_CRACK_TYPE
+        ) {
           expect(biome).toBe('volcano');
         } else {
           expect.unreachable(`peça ${type} fora das famílias do mapa sorteado`);

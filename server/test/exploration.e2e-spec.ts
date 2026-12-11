@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import type { MapTile } from '../src/domain/exploration/map-generator.js';
+import { hexDistance } from '../src/domain/exploration/hex.js';
 import { DEFAULT_SPAWN_CONFIG } from '../src/domain/exploration/spawn-config.js';
 import { ExplorationStore } from '../src/exploration/exploration.store.js';
 import { PrismaClient } from '../src/generated/prisma/client.js';
@@ -116,8 +117,13 @@ describe('Rota do mapa de exploração (e2e)', () => {
 
     const { body } = await user.explore().expect(201);
 
-    const { creatures } = (body as ExplorationBody).map;
-    expect(creatures).toHaveLength(DEFAULT_SPAWN_CONFIG.count);
+    const { creatures, start } = (body as ExplorationBody).map;
+    expect(creatures.length).toBeGreaterThan(0);
+    for (const creature of creatures) {
+      expect(hexDistance(creature, start)).toBeGreaterThan(
+        DEFAULT_SPAWN_CONFIG.startClearRadius,
+      );
+    }
     expect(Object.keys(creatures[0]!).sort()).toEqual([
       'hostile',
       'id',
@@ -187,7 +193,7 @@ describe('Rota do mapa de exploração (e2e)', () => {
 
     await user.explore().expect(201);
 
-    expect(store.get(user.id)!.spawns.size).toBe(DEFAULT_SPAWN_CONFIG.count);
+    expect(store.get(user.id)!.spawns.size).toBeGreaterThan(0);
   });
 
   it('cada chamada gera um mapa novo', async () => {
