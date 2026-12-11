@@ -77,8 +77,9 @@ func _play(steps: Array) -> Outcome:
 			continue
 		var step: Dictionary = steps[i]
 		if step.get("type") == "say":
+			var speaker := _speaker_name(DictFields.get_string(step, "speaker"))
 			for line: String in _lines(step):
-				_greeting.say(line, _voice(step))
+				_greeting.say(line, _voice(step), speaker)
 				await _greeting.tapped
 			if not StoryPlayer._is_choice(steps[i + 1] if i + 1 < steps.size() else null):
 				_greeting.close()
@@ -105,11 +106,9 @@ func _play(steps: Array) -> Outcome:
 
 
 func _lines(step: Dictionary) -> Array[String]:
-	var speaker := _speaker_name(DictFields.get_string(step, "speaker"))
 	var shown: Array[String] = []
 	for paragraph: String in MapNpc.paragraphs(DictFields.get_string(step, "text")):
-		var text := StoryText.render(paragraph, Session.player)
-		shown.append("%s: %s" % [speaker, text] if not speaker.is_empty() else text)
+		shown.append(StoryText.render(paragraph, Session.player))
 	return shown
 
 
@@ -131,17 +130,14 @@ func _voice(step: Dictionary) -> Dictionary:
 
 
 func _default_lines(npc: MapNpc) -> Array[String]:
-	var npc_name := str(GameData.get_npc(npc.npc_id).get("name", ""))
-	var shown: Array[String] = []
-	for line: String in npc.lines():
-		shown.append("%s: %s" % [npc_name, line])
-	return shown
+	return npc.lines()
 
 
 func _say_all(lines: Array[String]) -> void:
 	var voice := GameData.npc_voice(_npc_id)
+	var npc_name := str(GameData.get_npc(_npc_id).get("name", ""))
 	for line: String in lines:
-		_greeting.say(line, voice)
+		_greeting.say(line, voice, npc_name)
 		await _greeting.tapped
 	_greeting.close()
 

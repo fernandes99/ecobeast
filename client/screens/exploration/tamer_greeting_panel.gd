@@ -8,11 +8,24 @@ signal blipped(letter: int)
 const CHARS_PER_SECOND := 60.0
 const VOICE_PATH := "res://assets/sounds/voices/%s.wav"
 const VOICE_BUS := &"Voices"
-const ICON_SIZE := 36.0
-const MORE_ICON_SIZE := 22.0
-const FONT_SIZE := 24
+const FONT_SIZE := 34
+const NAME_FONT_SIZE := 28
+const OUTLINE_SIZE := 6
+const LINE_SPACING := 4
+const MIN_HEIGHT := 230.0
+const MORE_ICON_SIZE := 30.0
+## Quanto da plaquinha do nome sobe acima da borda da caixa.
+const TAG_RISE := 0.6
+const TAG_LEFT := -2.0
+## O canto da seta, medido do canto de baixo à direita do texto.
+const MORE_OFFSET := Vector2(-22.0, -18.0)
+
+const TEXT_FONT := preload("res://ui/theme/fonts/figtree_bold.tres")
+const NAME_FONT := preload("res://ui/theme/fonts/figtree_extra_bold.tres")
 
 var _label := Label.new()
+var _name_tag := PanelContainer.new()
+var _name_label := Label.new()
 var _more_icon := TextureRect.new()
 var _typing: Tween = null
 var _player := AudioStreamPlayer.new()
@@ -26,21 +39,37 @@ static var _streams: Dictionary[String, AudioStream] = {}
 
 func _init() -> void:
 	theme = BattleTheme.get_theme()
-	theme_type_variation = BattleTheme.LOG
+	theme_type_variation = BattleTheme.DIALOG
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 14)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(row)
-	row.add_child(_icon(BattleTheme.icon("chat"), ICON_SIZE, Control.SIZE_SHRINK_CENTER))
-	_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	custom_minimum_size.y = MIN_HEIGHT + BattleTheme.DIALOG_TAG_ROOM
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_label.add_theme_font_size_override(&"font_size", FONT_SIZE)
-	row.add_child(_label)
-	_more_icon = _icon(BattleTheme.icon("more"), MORE_ICON_SIZE, Control.SIZE_SHRINK_END)
+	_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_label.size_flags_vertical = Control.SIZE_FILL
+	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_style_text(_label, TEXT_FONT, FONT_SIZE)
+	_label.add_theme_constant_override(&"line_spacing", LINE_SPACING)
+	add_child(_label)
+	var overlay := Control.new()
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(overlay)
+	_name_tag.theme_type_variation = BattleTheme.NAME_TAG
+	_name_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_name_tag.visible = false
+	_name_tag.resized.connect(_place_name_tag)
+	_style_text(_name_label, NAME_FONT, NAME_FONT_SIZE)
+	_name_tag.add_child(_name_label)
+	overlay.add_child(_name_tag)
+	_more_icon.texture = BattleTheme.icon("more")
+	_more_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_more_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_more_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_more_icon.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_more_icon.offset_left = MORE_OFFSET.x
+	_more_icon.offset_top = MORE_OFFSET.y
+	_more_icon.offset_right = MORE_OFFSET.x + MORE_ICON_SIZE
+	_more_icon.offset_bottom = MORE_OFFSET.y + MORE_ICON_SIZE
 	_more_icon.visible = false
-	row.add_child(_more_icon)
+	overlay.add_child(_more_icon)
 	gui_input.connect(_on_input)
 	_player.bus = VOICE_BUS
 	_player.max_polyphony = 2
@@ -48,12 +77,13 @@ func _init() -> void:
 
 
 ## A fala aparece no ritmo da voz (`GameData.get_voice`), com os bipes dela; sem voz,
-## a 60 letras por segundo e calada.
-func say(text: String, voice: Dictionary = {}) -> void:
+## a 60 letras por segundo e calada. Com `speaker`, o nome vai na plaquinha em cima.
+func say(text: String, voice: Dictionary = {}, speaker := "") -> void:
 	if _typing != null:
 		_typing.kill()
 	_player.stop()
 	_more_icon.visible = false
+	_set_speaker(speaker)
 	_label.text = text
 	_label.visible_characters = 0
 	show()
@@ -140,12 +170,20 @@ func _finish_line(cut_voice := true) -> void:
 	_more_icon.visible = true
 
 
-func _icon(texture: Texture2D, side: float, vertical: Control.SizeFlags) -> TextureRect:
-	var icon := TextureRect.new()
-	icon.texture = texture
-	icon.custom_minimum_size = Vector2(side, side)
-	icon.size_flags_vertical = vertical
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	return icon
+func _set_speaker(speaker: String) -> void:
+	_name_label.text = speaker
+	_name_tag.visible = not speaker.is_empty()
+	_name_tag.reset_size()
+	_place_name_tag()
+
+
+func _place_name_tag() -> void:
+	_name_tag.position = Vector2(TAG_LEFT, -BattleTheme.DIALOG_MARGIN_TOP - _name_tag.size.y * TAG_RISE)
+
+
+static func _style_text(label: Label, font: Font, font_size: int) -> void:
+	label.add_theme_font_override(&"font", font)
+	label.add_theme_font_size_override(&"font_size", font_size)
+	label.add_theme_color_override(&"font_color", BattleTheme.TEXT)
+	label.add_theme_color_override(&"font_outline_color", BattleTheme.TEXT_OUTLINE)
+	label.add_theme_constant_override(&"outline_size", OUTLINE_SIZE)

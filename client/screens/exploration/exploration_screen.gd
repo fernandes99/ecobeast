@@ -1208,7 +1208,7 @@ func _challenge(tamer: MapTamer) -> void:
 	_debug_panel.hide()
 	_message.hide_now()
 	_set_controls_enabled(false)
-	_greeting.say("%s: %s" % [GameData.get_npc_tamer_name(tamer.name_id), GameData.get_npc_tamer_greeting(tamer.greeting_id)], GameData.voice_by_slug(NPC_TAMER_VOICE))
+	_greeting.say(GameData.get_npc_tamer_greeting(tamer.greeting_id), GameData.voice_by_slug(NPC_TAMER_VOICE), GameData.get_npc_tamer_name(tamer.name_id))
 
 
 func _add_ground_items() -> void:
@@ -1433,7 +1433,7 @@ func _say_line() -> void:
 		_greeting.say(_talk_lines[_talk_index], GameData.voice_by_slug(StoryPlayer.NARRATION_VOICE))
 		return
 	var npc_name := str(GameData.get_npc(_talking.npc.npc_id).get("name", ""))
-	_greeting.say("%s: %s" % [npc_name, _talk_lines[_talk_index]], GameData.npc_voice(_talking.npc.npc_id))
+	_greeting.say(_talk_lines[_talk_index], GameData.npc_voice(_talking.npc.npc_id), npc_name)
 
 
 func _on_greeting_tapped() -> void:

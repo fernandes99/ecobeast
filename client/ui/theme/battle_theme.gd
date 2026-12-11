@@ -5,6 +5,8 @@ const PANEL := &"BattlePanel"
 const LOG := &"BattleLog"
 const PILL := &"BattlePill"
 const BUTTON := &"BattleButton"
+const DIALOG := &"DialogPanel"
+const NAME_TAG := &"DialogNameTag"
 
 const ICONS_DIR := "res://assets/ui/battle/icons/%s.png"
 
@@ -31,6 +33,14 @@ const FOCUS_WIDTH := 4
 const FOCUS_GLOW := 10
 const BUTTON_FONT_SIZE := 28
 const ICON_SIZE := 60
+const DIALOG_RADIUS := 26
+const DIALOG_BORDER_WIDTH := 4
+const DIALOG_MARGIN_X := 30
+const DIALOG_MARGIN_TOP := 34
+const DIALOG_MARGIN_BOTTOM := 30
+## O espaço acima da borda da caixa de fala, onde a plaquinha do nome sobe.
+const DIALOG_TAG_ROOM := 28
+const NAME_TAG_RADIUS := 16
 
 static var _theme: Theme = null
 
@@ -61,6 +71,15 @@ static func _build() -> Theme:
 	theme.set_type_variation(LOG, &"PanelContainer")
 	theme.set_stylebox(&"panel", LOG, _panel(PANEL_RADIUS, 18, 10))
 
+	theme.set_type_variation(DIALOG, &"PanelContainer")
+	theme.set_stylebox(&"panel", DIALOG, _dialog())
+
+	theme.set_type_variation(NAME_TAG, &"PanelContainer")
+	var tag := _flat(BUTTON_FILL, BUTTON_BORDER, BUTTON_BORDER_WIDTH, NAME_TAG_RADIUS)
+	_margins(tag, 20, 4)
+	tag.content_margin_bottom = 6
+	theme.set_stylebox(&"panel", NAME_TAG, tag)
+
 	theme.set_type_variation(PILL, &"PanelContainer")
 	var pill := _flat(PILL_FILL, PILL_BORDER, 2, 12)
 	_margins(pill, 10, 2)
@@ -81,6 +100,18 @@ static func _panel(radius: int, margin_x: int, margin_y: int) -> StyleBoxFlat:
 	style.shadow_size = 6
 	style.shadow_offset = Vector2(0, 4)
 	_margins(style, margin_x, margin_y)
+	return style
+
+
+static func _dialog() -> StyleBoxFlat:
+	var style := _flat(PANEL_FILL, PANEL_BORDER, DIALOG_BORDER_WIDTH, DIALOG_RADIUS)
+	style.shadow_color = PANEL_SHADOW
+	style.shadow_size = 8
+	style.shadow_offset = Vector2(0, 6)
+	_margins(style, DIALOG_MARGIN_X, DIALOG_MARGIN_TOP + DIALOG_TAG_ROOM)
+	style.content_margin_bottom = DIALOG_MARGIN_BOTTOM
+	# A borda desce para a plaquinha do nome caber acima dela sem cobrir o que está em cima.
+	style.expand_margin_top = -DIALOG_TAG_ROOM
 	return style
 
 

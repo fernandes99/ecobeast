@@ -160,6 +160,7 @@ O Ecobeast é um jogo mobile (Android/iOS, retrato): o cliente em **Godot 4.7 co
 | [new-items](new-items/) | 31 itens novos: consumíveis da luta, equipáveis, itens de cuidado, Pergaminhos de Técnica, Pedras de Evolução e efeitos do Domador por um tempo |
 | [premium-currency](premium-currency/) | As Pérolas, a moeda paga: o saldo e o histórico no servidor, a Loja nas duas moedas e os pacotes pelo Google Play |
 | [energy](energy/) | A energia do Domador: o gasto nas lutas contra selvagens e Domadores NPC, o tempo de recarga, o Explorar fechado com 0, os pontos do nível e a recarga com Pérolas |
+| [dialogue-box](dialogue-box/) | A caixa de fala fora da luta maior: letra de 34 px e o nome de quem fala numa plaquinha em cima |
 
 As próximas iniciativas estão no [roadmap.md](roadmap.md).
 

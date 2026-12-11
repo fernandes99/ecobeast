@@ -115,7 +115,7 @@ static func _is_choice(step: Variant) -> bool:
 func _step(step: Dictionary) -> void:
 	match DictFields.get_string(step, "type"):
 		"say":
-			_greeting.say(_line(step), _speaker_voice(step))
+			_greeting.say(_text(DictFields.get_string(step, "text")), _speaker_voice(step), _speaker_name(step))
 			await _greeting.tapped
 		"choice":
 			var options := DictFields.get_array(step, "options")
@@ -233,17 +233,13 @@ func _speaker_voice(step: Dictionary) -> Dictionary:
 	return GameData.npc_voice(DictFields.get_int(_scene.actor(str(speaker)), "npc_id"))
 
 
-func _line(step: Dictionary) -> String:
-	var text := _text(DictFields.get_string(step, "text"))
+func _speaker_name(step: Dictionary) -> String:
 	var speaker: Variant = step.get("speaker")
 	if speaker == null:
-		return text
-	var speaker_name := ""
+		return ""
 	if speaker == TAMER:
-		speaker_name = Session.player.name if Session.player != null else ""
-	else:
-		speaker_name = str(GameData.get_npc(DictFields.get_int(_scene.actor(str(speaker)), "npc_id")).get("name", ""))
-	return "%s: %s" % [speaker_name, text] if not speaker_name.is_empty() else text
+		return Session.player.name if Session.player != null else ""
+	return str(GameData.get_npc(DictFields.get_int(_scene.actor(str(speaker)), "npc_id")).get("name", ""))
 
 
 func _text(text: String) -> String:
