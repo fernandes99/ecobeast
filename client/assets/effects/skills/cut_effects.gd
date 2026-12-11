@@ -133,6 +133,30 @@ const EFFECTS := {
 	"halo_protetor": ["light", "9/439"],
 	"raio_prismatico": ["light", "6/293"],
 	"po_arcano": ["arcane", "7/336"],
+	"olhar_do_veu": ["arcane", "15/711"],
+	"vortice_do_portal": ["arcane", "1/03"],
+	"teleporte": ["arcane", "14/673"],
+	"estilhaco": ["metal", "6/274"],
+	"jato_de_escoria": ["metal", "12/576"],
+	"tempera": ["metal", "14/674"],
+	"metal_fundido": ["metal", "11/527"],
+	"guarda_de_ferro": ["metal", "15/712"],
+	"choque_de_pelo": ["volt", "10/485"],
+	"estatica": ["volt", "4/197"],
+	"investida_faiscante": ["volt", "9/448"],
+	"avalanche_estatica": ["ice", "14/662"],
+	"lingua_acida": ["toxin", "11/516"],
+	"pele_de_nectar": ["toxin", "11/528"],
+	"abraco_da_flor": ["toxin", "4/174"],
+	"po_cintilante": ["bug", "7/335"],
+	"po_animador": ["mind", "9/446"],
+	"ovacao": ["mind", "14/652"],
+	"mel_grudento": ["bug", "10/466"],
+	"zumbido": ["bug", "10/465"],
+	"nuvem_de_polen": ["flora", "1/25"],
+	"chuva_de_mel": ["bug", "11/519"],
+	"redemoinho": ["wind", "6/295"],
+	"mordida_sedenta": ["shadow", "2/64"],
 }
 
 const PROJECTILES := {
@@ -162,6 +186,10 @@ const PROJECTILES := {
 	"lampejo": ["light", "12/579"],
 	"raio_prismatico": ["light", "12/579"],
 	"po_arcano": ["arcane", "12/579"],
+	"estilhaco": ["metal", "12/579"],
+	"jato_de_escoria": ["metal", "12/578"],
+	"po_cintilante": ["bug", "12/579"],
+	"chuva_de_mel": ["bug", "12/578"],
 }
 
 

@@ -105,6 +105,7 @@ A luta nova substitui a de hoje em Explorar zona. A luta atual deixa de ser usad
 | 48 | [48-victory-screen](48-victory-screen.md) | A tela de vitória: a faixa dourada com raios e confete, o XP de cada Ecobeast enchendo, as moedas e o XP do Domador contando, em 3 etapas (a tela, os sons e o resto da sequência) | em andamento |
 | 49 | [49-board-hp-bar](49-board-hp-bar.md) | A barra de vida em pixel no tabuleiro, com o contorno, o brilho e o branco do dano descendo | concluída |
 | 50 | [50-battle-popups](50-battle-popups.md) | Os números e os avisos da luta: o número sem palavras, com as divisas em pixel e a estrela do crítico, e a pílula do atributo com o ícone, que vira o chip | concluída |
+| 51 | [51-generic-skill-icons](51-generic-skill-icons.md) | O ícone genérico (só o efeito), o efeito, o projétil e o som das 28 Técnicas que faltavam, em 5 lotes de imagens do dono | em andamento |
 
 O desenho compartilhado está no [architecture.md](architecture.md).
 
