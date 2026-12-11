@@ -1,6 +1,6 @@
 # 01. A energia no servidor
 
-- **Status:** implementada (falta o dono conferir no jogo)
+- **Status:** concluída (conferida pelo dono no jogo em 2026-12-11)
 - **Depende de:** [README](README.md), [architecture.md](architecture.md), [tamer-level](../tamer-level/README.md)
 
 ## Contexto
@@ -51,4 +51,4 @@ Antes de qualquer tela, o servidor precisa guardar a energia, recarregá-la com 
 - [x] Subir 1 nível com 2 de energia deixa 7, e com 8 deixa 10. Com 15, continua 15.
 - [x] A Glória, a Liga, as lutas de teste e o modo deus não gastam energia.
 - [x] O contador `energy_spent` soma 1 a cada luta.
-- [ ] Os e2e das quatro rotas, da exploração, do nível, do perfil e do catálogo passam, e a suíte e2e inteira também. _(Em 2026-12-11, os da energia passaram; na suíte inteira, as 16 falhas foram do banco compartilhado com as outras sessões, com o limite de 200 conexões e as 4 tabelas que elas criaram, e passaram ao rodar de novo com menos testes ao mesmo tempo.)_
+- [x] Os e2e das quatro rotas, da exploração, do nível, do perfil e do catálogo passam, e a suíte e2e inteira também. _(Em 2026-12-11, os da energia passaram; na suíte inteira, as 16 falhas foram do banco compartilhado com as outras sessões, com o limite de 200 conexões e as 4 tabelas que elas criaram, e passaram ao rodar de novo com menos testes ao mesmo tempo.)_

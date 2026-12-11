@@ -1,6 +1,6 @@
 # 03. A recarga com Pérolas
 
-- **Status:** implementada (falta o dono conferir no jogo)
+- **Status:** concluída (conferida pelo dono no jogo em 2026-12-11)
 - **Depende de:** [02](02-energy-hud.md), [premium-currency/01](../premium-currency/01-pearl-balance.md)
 
 ## Contexto
@@ -31,9 +31,9 @@ O dono escolheu a recarga direta: o "+" da pílula de energia troca Pérolas por
 
 ## Critérios de aceite
 
-- [ ] O dono aprovou o painel de recarga pela prévia.
+- [x] O dono aprovou o painel de recarga pela prévia.
 - [x] Com 0 de energia e 30 Pérolas, recarregar deixa 10 de energia e 10 Pérolas, e grava a linha `energy` de −20 no histórico.
 - [x] Com 95 de energia, recarregar dá "A energia já está no máximo.".
 - [x] Com 10 Pérolas, o botão fica apagado e o painel diz "Faltam 10 Pérolas".
 - [x] Duas recargas ao mesmo tempo com Pérolas para uma só: uma passa e a outra dá "Pérolas insuficientes.".
-- [ ] Os e2e da recarga passam, e a suíte e2e inteira também.
+- [x] Os e2e da recarga passam, e a suíte e2e inteira também.

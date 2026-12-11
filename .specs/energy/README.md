@@ -2,7 +2,7 @@
 
 A energia limita quantas lutas o jogador faz seguidas. Cada luta contra um Ecobeast selvagem ou contra um Domador NPC gasta 1 ponto assim que começa. A energia vai até 10 e volta 1 ponto a cada 10 minutos. Com 0, o Explorar e o Desafiar ficam fechados até ela voltar, ou até o jogador recarregar com Pérolas.
 
-- **Status:** implementada (spec aprovada pelo dono em 2026-12-11; falta ele conferir no jogo e revisar o preço e o teto)
+- **Status:** concluída (conferida pelo dono no jogo em 2026-12-11; o preço e o teto continuam a revisar)
 - **Roadmap:** linha 117
 
 ## Contexto
@@ -95,9 +95,9 @@ No fim de uma luta que deixou a energia em 0, o resultado mostra "Sem energia." 
 
 | # | Fase | O que entrega | Status |
 | --- | --- | --- | --- |
-| 01 | [energy-balance](01-energy-balance.md) | O saldo, o tempo, o gasto nas quatro rotas, o Explorar fechado com 0, os +5 do nível, os contadores e a rota de teste | implementada |
-| 02 | [energy-hud](02-energy-hud.md) | A pílula na Home (com prévia antes), o aviso "Sem energia", o Explorar e o Desafiar apagados, a volta ao Hub e os botões do F5 | implementada |
-| 03 | [energy-refill](03-energy-refill.md) | A recarga com Pérolas: a rota, o "+" da pílula e o botão no aviso | implementada |
+| 01 | [energy-balance](01-energy-balance.md) | O saldo, o tempo, o gasto nas quatro rotas, o Explorar fechado com 0, os +5 do nível, os contadores e a rota de teste | concluída |
+| 02 | [energy-hud](02-energy-hud.md) | A pílula na Home (com prévia antes), o aviso "Sem energia", o Explorar e o Desafiar apagados, a volta ao Hub e os botões do F5 | concluída |
+| 03 | [energy-refill](03-energy-refill.md) | A recarga com Pérolas: a rota, o "+" da pílula e o botão no aviso | concluída |
 
 Desenho comum em [architecture.md](architecture.md).
 

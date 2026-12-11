@@ -1,6 +1,6 @@
 # 02. A energia na Home, no aviso e no fim da luta
 
-- **Status:** implementada (falta o dono conferir no jogo)
+- **Status:** concluída (conferida pelo dono no jogo em 2026-12-11)
 - **Depende de:** [01](01-energy-balance.md), [hub-start/15](../hub-start/15-figma-hud-v2.md)
 
 ## Contexto
@@ -38,9 +38,9 @@ O jogador precisa ver quanta energia tem, saber quando ganha o próximo ponto e 
 
 ## Critérios de aceite
 
-- [ ] O dono escolheu o ícone e aprovou a pílula e o aviso pelas prévias, antes da mudança na Home.
-- [ ] A Home mostra as pílulas sem cortar o perfil nem a engrenagem, na tela de 720 de largura.
-- [ ] O Zerar do F5 apaga o Explorar na hora, e tocar nele abre o aviso com o relógio.
-- [ ] Com 1 de energia, uma luta selvagem leva ao resultado "Sem energia." e o botão "Voltar ao Hub" leva ao Hub.
-- [ ] Com o relógio em zero, a pílula sobe 1 ponto sem reabrir a Home.
-- [ ] Subir de nível de Domador na luta mostra "+5 de energia" no resultado.
+- [x] O dono escolheu o ícone e aprovou a pílula e o aviso pelas prévias, antes da mudança na Home.
+- [x] A Home mostra as pílulas sem cortar o perfil nem a engrenagem, na tela de 720 de largura.
+- [x] O Zerar do F5 apaga o Explorar na hora, e tocar nele abre o aviso com o relógio.
+- [x] Com 1 de energia, uma luta selvagem leva ao resultado "Sem energia." e o botão "Voltar ao Hub" leva ao Hub.
+- [x] Com o relógio em zero, a pílula sobe 1 ponto sem reabrir a Home.
+- [x] Subir de nível de Domador na luta mostra "+5 de energia" no resultado.
