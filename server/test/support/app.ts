@@ -7,6 +7,7 @@ import { configureApp } from '../../src/app.setup.js';
 import { SupabaseAuthClient } from '../../src/auth/supabase-auth.client.js';
 import { TokenVerifier } from '../../src/auth/token-verifier.js';
 import { Env, validateEnv } from '../../src/config/env.js';
+import { GooglePlayApi } from '../../src/pearls/google-play.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
 
 export interface TestAppOptions {
@@ -14,6 +15,7 @@ export interface TestAppOptions {
   env?: Partial<Env>;
   supabaseAuth?: Partial<SupabaseAuthClient>;
   tokenVerifier?: TokenVerifier;
+  googlePlay?: GooglePlayApi;
 }
 
 export async function createTestApp(
@@ -32,6 +34,11 @@ export async function createTestApp(
     builder = builder
       .overrideProvider(TokenVerifier)
       .useValue(options.tokenVerifier);
+  }
+  if (options.googlePlay) {
+    builder = builder
+      .overrideProvider(GooglePlayApi)
+      .useValue(options.googlePlay);
   }
   if (options.env) {
     const env = { ...validateEnv(process.env), ...options.env };

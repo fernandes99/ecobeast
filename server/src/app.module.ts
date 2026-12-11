@@ -16,6 +16,7 @@ import { InteriorsModule } from './interiors/interiors.module.js';
 import { IslandsModule } from './islands/islands.module.js';
 import { HealthModule } from './health/health.module.js';
 import { InventoryModule } from './inventory/inventory.module.js';
+import { PearlsModule } from './pearls/pearls.module.js';
 import { PlayerModule } from './player/player.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProgressionModule } from './progression/progression.module.js';
@@ -44,6 +45,7 @@ import { WorldClockModule } from './world-clock/world-clock.module.js';
     BundleModule,
     AuthModule,
     PlayerModule,
+    PearlsModule,
     BattleModule,
     BoardBattleModule,
     RankedModule,

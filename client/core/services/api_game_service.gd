@@ -9,6 +9,7 @@ const APPEARANCE_PATH := "/v1/me/appearance"
 const HEAL_PATH := "/v1/me/heal"
 const STORY_MARKS_PATH := "/v1/me/story/marks"
 const SHOP_BUY_PATH := "/v1/me/shop/buy"
+const PEARL_PURCHASE_PATH := "/v1/me/pearls/purchase"
 const ITEM_USE_PATH := "/v1/me/items/use"
 const ITEM_HOLD_PATH := "/v1/me/items/hold"
 const STORAGE_PATH := "/v1/me/storage"
@@ -98,6 +99,11 @@ func heal_team() -> Result:
 func buy_item(item_id: int, quantity: int, currency: StringName) -> Result:
 	var body := {"item_id": item_id, "quantity": quantity, "currency": String(currency)}
 	return _player_result(await Api.request(HTTPClient.METHOD_POST, SHOP_BUY_PATH, body, true))
+
+
+func purchase_pearls(product_id: String, purchase_token: String) -> Result:
+	var body := {"product_id": product_id, "purchase_token": purchase_token}
+	return _player_result(await Api.request(HTTPClient.METHOD_POST, PEARL_PURCHASE_PATH, body, true))
 
 
 func use_item(item_id: int, creature_uid: String) -> Result:

@@ -3,9 +3,10 @@ extends Control
 ## O detalhe do item da Loja azul (.specs/hub-start/22-shop-screen.md), por cima da tela: o
 ## ícone num quadro com o brilho da categoria, a etiqueta da categoria, o nome, a descrição,
 ## o "Você tem N", o contador e o Fechar e o Comprar com o preço total. Segurar o "−" ou o
-## "+" repete o toque. Continua aberto depois da compra, para comprar de novo.
+## "+" repete o toque. Continua aberto depois da compra, para comprar de novo. Um item com
+## preço nas duas moedas ganha a escolha entre Moedas e Pérolas (premium-currency/03).
 
-signal buy_pressed(item_id: int, quantity: int)
+signal buy_pressed(item_id: int, quantity: int, currency: StringName)
 
 const ICON_SCENE := preload("res://ui/components/item_icon.tscn")
 
@@ -44,9 +45,16 @@ const MESSAGE_FONT := 22
 const REPEAT_DELAY := 0.45
 const REPEAT_EVERY := 0.08
 const DISABLED_ALPHA := 0.4
+const CURRENCY_HEIGHT := 56.0
+const CURRENCY_FONT := 24
+const CURRENCY_ICON := 30.0
+const CURRENCY_GLOW := 8
+const CURRENCIES: Array[StringName] = [&"coins", &"pearls"]
+const CURRENCY_NAMES: Array[String] = ["Moedas", "Pérolas"]
 
 var item: Item = null
 var quantity := 1
+var currency := &"coins"
 
 var _card := PanelContainer.new()
 var _frame_glow := TextureRect.new()
@@ -67,6 +75,9 @@ var _repeat := Timer.new()
 var _repeat_step := 0
 var _max_quantity := 1
 var _coins := 0
+var _pearls := 0
+var _currency_row := HBoxContainer.new()
+var _buy_icon: TextureRect = null
 var _busy := false
 
 
@@ -95,6 +106,7 @@ func _init() -> void:
 	ShopStyle.text(_name, NAME_FONT, Color.WHITE)
 	ShopStyle.text(_description, TEXT_FONT, UiPalette.HUD_DIM, true)
 	ShopStyle.text(_owned, OWNED_FONT, Color(UiPalette.HUD_ICE, OWNED_ALPHA))
+	column.add_child(_build_currencies())
 	column.add_child(_build_counter())
 	column.add_child(_build_buttons())
 	ShopStyle.text(_message, MESSAGE_FONT, UiPalette.HUD_UP)
@@ -109,9 +121,11 @@ func _init() -> void:
 	hide()
 
 
-func open(shop_item: Item) -> void:
+func open(shop_item: Item, pearls_first := false) -> void:
 	item = shop_item
 	quantity = 1
+	_currency_row.visible = item.for_sale() and item.for_pearls()
+	_pick_currency(&"pearls" if item.for_pearls() and (pearls_first or not item.for_sale()) else &"coins")
 	var color := ShopStyle.category_color(item.item_category_id)
 	var body: Array[Color] = [UiPalette.HUD_SHOWCASE, UiPalette.HUD_NAVY]
 	var style := ShopStyle.card_box(color, body, RADIUS, STEP)
@@ -134,13 +148,12 @@ func close() -> void:
 	hide()
 
 
-## O contador vai de 1 até 99 ou até o que as moedas pagam, o que vier antes.
-func set_state(owned: int, coins: int, busy: bool) -> void:
+## O contador vai de 1 até 99 ou até o que o saldo paga, o que vier antes.
+func set_state(owned: int, coins: int, pearls: int, busy: bool) -> void:
 	_owned.text = OWNED_TEXT % owned
 	_coins = coins
+	_pearls = pearls
 	_busy = busy
-	@warning_ignore("integer_division")
-	_max_quantity = clampi(coins / maxi(item.price, 1), 1, MAX_QUANTITY)
 	_show_quantity()
 
 
@@ -149,13 +162,31 @@ func reset_quantity() -> void:
 
 
 func _show_quantity() -> void:
+	var balance := _pearls if currency == &"pearls" else _coins
+	@warning_ignore("integer_division")
+	_max_quantity = clampi(balance / maxi(_unit_price(), 1), 1, MAX_QUANTITY)
 	quantity = clampi(quantity, 1, _max_quantity)
 	_value.text = str(quantity)
-	_price.text = NumberFormat.thousands(item.price * quantity)
+	_price.text = NumberFormat.thousands(_unit_price() * quantity)
 	_set_enabled(_minus, quantity > 1 and not _busy)
 	_set_enabled(_plus, quantity < _max_quantity and not _busy)
-	_buy.disabled = _coins < item.price * quantity or _busy
+	_buy.disabled = balance < _unit_price() * quantity or _busy
 	_close.disabled = _busy
+	for button: Button in _currency_row.get_children():
+		button.disabled = _busy
+
+
+func _unit_price() -> int:
+	return item.pearl_price if currency == &"pearls" else item.price
+
+
+func _pick_currency(picked: StringName) -> void:
+	currency = picked
+	if _buy_icon != null:
+		_buy_icon.texture = ShopStyle.currency_icon(currency)
+	for index: int in _currency_row.get_child_count():
+		_paint_currency(_currency_row.get_child(index) as Button, CURRENCIES[index] == currency)
+	_show_quantity()
 
 
 func show_message(text: String, failed: bool) -> void:
@@ -240,6 +271,44 @@ func _style_stepper(button: Button, plus: bool) -> void:
 	button.add_child(mark)
 
 
+func _build_currencies() -> HBoxContainer:
+	_currency_row.add_theme_constant_override(&"separation", 12)
+	for index: int in CURRENCIES.size():
+		var button := Button.new()
+		button.custom_minimum_size.y = CURRENCY_HEIGHT
+		button.size_flags_horizontal = SIZE_EXPAND_FILL
+		button.focus_mode = FOCUS_NONE
+		button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+		var content := ShopStyle.row(8)
+		content.add_child(ShopStyle.coin(CURRENCY_ICON, ShopStyle.currency_icon(CURRENCIES[index])))
+		var label := Label.new()
+		label.name = "Text"
+		ShopStyle.text(label, CURRENCY_FONT, UiPalette.HUD_DIM)
+		label.text = CURRENCY_NAMES[index]
+		content.add_child(label)
+		button.add_child(content)
+		content.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		button.pressed.connect(_pick_currency.bind(CURRENCIES[index]))
+		_currency_row.add_child(button)
+	return _currency_row
+
+
+func _paint_currency(button: Button, on: bool) -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = UiPalette.HUD_BLUE_BRIGHT if on else UiPalette.HUD_BLUE_DISC
+	style.border_color = UiPalette.HUD_ICE if on else UiPalette.HUD_BLUE
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(roundi(CURRENCY_HEIGHT / 2.0))
+	style.anti_aliasing = true
+	if on:
+		style.shadow_color = Color(UiPalette.HUD_BLUE_BRIGHT, UiPalette.HUD_GLOW_ALPHA)
+		style.shadow_size = CURRENCY_GLOW
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"focus", &"disabled"]:
+		button.add_theme_stylebox_override(state, style)
+	var label := button.find_child("Text", true, false) as Label
+	label.add_theme_color_override(&"font_color", Color.WHITE if on else UiPalette.HUD_DIM)
+
+
 func _build_buttons() -> HBoxContainer:
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override(&"separation", 16)
@@ -260,12 +329,13 @@ func _build_buttons() -> HBoxContainer:
 	ShopStyle.text(buy_text, BUY_FONT, UiPalette.HUD_BROWN)
 	buy_text.text = "Comprar"
 	buy_row.add_child(buy_text)
-	buy_row.add_child(ShopStyle.coin(COIN_SIZE))
+	_buy_icon = ShopStyle.coin(COIN_SIZE)
+	buy_row.add_child(_buy_icon)
 	ShopStyle.text(_price, BUY_FONT, UiPalette.HUD_BROWN)
 	buy_row.add_child(_price)
 	_buy.add_child(buy_row)
 	buy_row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_buy.pressed.connect(func() -> void: buy_pressed.emit(item.id, quantity))
+	_buy.pressed.connect(func() -> void: buy_pressed.emit(item.id, quantity, currency))
 	buttons.add_child(_buy)
 	return buttons
 

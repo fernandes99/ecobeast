@@ -6,12 +6,18 @@ extends RefCounted
 const BLACK := preload("res://ui/theme/fonts/figtree_black.tres")
 const BOLD := preload("res://ui/theme/fonts/figtree_bold.tres")
 const COIN := preload("res://assets/ui/hud_icons/coin.png")
+const PEARL := preload("res://assets/ui/hud_icons/pearl.png")
 
 const BAR_RADIUS := 22.0
 const RING := 3.0
 const SHADOW := 5.0
 const GOLD_SHADOW_DARKEN := 0.3
 const DISABLED_ALPHA := 0.4
+
+
+## O ícone da moeda: &"coins" ou &"pearls" (premium-currency/03).
+static func currency_icon(currency: StringName) -> Texture2D:
+	return PEARL if currency == &"pearls" else COIN
 
 
 static func category_color(category_id: int) -> Color:
@@ -35,9 +41,9 @@ static func text(label: Label, font_size: int, color: Color, bold := false) -> v
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-static func coin(side: float) -> TextureRect:
+static func coin(side: float, texture: Texture2D = COIN) -> TextureRect:
 	var picture := TextureRect.new()
-	picture.texture = COIN
+	picture.texture = texture
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS

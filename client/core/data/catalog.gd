@@ -248,6 +248,11 @@ func ranked_division(id: int) -> Dictionary:
 	return _rows_by_id.get("ranked_divisions", {}).get(id, {})
 
 
+## Os pacotes de Pérolas da Google Play, na ordem da loja (premium-currency/04).
+func pearl_packs() -> Array[Dictionary]:
+	return _sorted(_rows("pearl_packs"), "sort_order")
+
+
 ## Os números da energia, a linha 1 de `energy_rules` (energy/01).
 func energy_rules() -> Dictionary:
 	return _rows_by_id.get("energy_rules", {}).get(1, {})

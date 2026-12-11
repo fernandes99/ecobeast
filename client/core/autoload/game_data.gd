@@ -170,6 +170,11 @@ func ranked_division(id: int) -> Dictionary:
 	return catalog.ranked_division(id)
 
 
+## Os pacotes (`product_id`, `pearls`, `bonus_pearls`), na ordem da loja.
+func pearl_packs() -> Array[Dictionary]:
+	return catalog.pearl_packs()
+
+
 ## `max_energy`, `regen_seconds`, `battle_cost`, `level_up_energy`, `refill_energy`, `refill_pearl_price` e `energy_cap`.
 func energy_rules() -> Dictionary:
 	return catalog.energy_rules()

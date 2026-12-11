@@ -1271,6 +1271,21 @@ model PearlLedgerEntry {
   @@schema("ecobeasts")
 }
 
+/// Os pacotes de Pérolas da Google Play (premium-currency/04). O preço vem do Google.
+model PearlPack {
+  id          Int    @id @default(autoincrement())
+  /// O id do produto na Play Console. CHECK ^[a-z0-9][a-z0-9_.]*$ (migration pearl_packs)
+  productId   String @unique @map("product_id")
+  /// CHECK ≥ 1 (migration pearl_packs)
+  pearls      Int
+  /// CHECK ≥ 0 (migration pearl_packs)
+  bonusPearls Int    @default(0) @map("bonus_pearls")
+  sortOrder   Int    @map("sort_order")
+
+  @@map("pearl_packs")
+  @@schema("ecobeasts")
+}
+
 /// Uma peça vestida pelo Domador (tamer-appearance/01). O lugar se repete
 /// aqui para a chave garantir uma peça por lugar.
 /// Uma peça vestida por um NPC pessoa (liora-intro/02), com as regras da do Domador.

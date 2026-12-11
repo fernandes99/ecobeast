@@ -110,6 +110,7 @@ export const CATALOG_TABLES: readonly CatalogTable[] = [
   table('tamer_levels', 'tamerLevel', ['level']),
   table('tamer_xp_sources', 'tamerXpSource'),
   table('ranked_divisions', 'rankedDivision'),
+  table('pearl_packs', 'pearlPack'),
   table('energy_rules', 'energyRule'),
   table('starter_options', 'starterOption', ['species_id']),
 ];

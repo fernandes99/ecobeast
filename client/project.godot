@@ -30,6 +30,7 @@ Music="*res://core/autoload/music.gd"
 BattleIntro="*res://core/autoload/battle_intro.tscn"
 WorldClock="*res://core/autoload/world_clock.gd"
 WorldWeather="*res://core/autoload/world_weather.gd"
+PearlStore="*res://core/autoload/pearl_store.gd"
 
 [debug]
 

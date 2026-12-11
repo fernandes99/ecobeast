@@ -60,7 +60,7 @@ Tudo _a revisar_ pelo dono. A conta de partida é 1 Pérola ≈ 60 moedas, com o
 
 | `id` | Item | `price` | `pearl_price` |
 | --- | --- | --- | --- |
-| 3 | Esfera Suprema | 600 | 10 |
+| 3 | Semente Suprema | 600 | 10 |
 | 5 | Tônico Forte | 300 | 5 |
 | 6 | Bálsamo Puro | 150 | 3 |
 | 19 | Fita do Aprendiz | 1.500 | 25 |

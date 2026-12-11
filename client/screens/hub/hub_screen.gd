@@ -194,7 +194,7 @@ func _build_top_bar() -> void:
 	_right_row.add_child(_coins)
 	_right_row.move_child(_coins, 0)
 	_pearls.size_flags_vertical = SIZE_SHRINK_CENTER
-	_pearls.pressed.connect(Router.push.bind(SHOP))
+	_pearls.pressed.connect(Router.push.bind(SHOP, {"filter": &"pearls"}))
 	_right_row.add_child(_pearls)
 	_right_row.move_child(_pearls, 1)
 	var right_box := _right_row.get_parent() as Control
