@@ -1,6 +1,7 @@
 import { critChance, hitChance } from './accuracy.js';
 import { calculateDamage, rollDamageFactor, typeMultiplier } from './damage.js';
 import { applyEffects } from './effects.js';
+import { endureHit } from '../items/held-effects.js';
 import { combatantAt, rollChance } from './field.js';
 import type { BattleSkill, Random, Spot, TurnContext } from './types.js';
 
@@ -123,9 +124,10 @@ function strike(
       randomFactor: rollDamageFactor(random),
     });
   const godStrike = state.godMode && spot.side === 'player';
-  const dealt = godStrike
-    ? defender.currentHp
-    : Math.min(damage, defender.currentHp);
+  const { dealt, endured } = endureHit(
+    defender,
+    godStrike ? defender.currentHp : Math.min(damage, defender.currentHp),
+  );
   defender.currentHp -= dealt;
   events.push({
     type: 'damage',
@@ -135,5 +137,8 @@ function strike(
     multiplier: fixed === null ? multiplier : 1,
     is_critical: isCritical,
   });
+  if (endured) {
+    events.push({ type: 'endured', ...foe, item_id: defender.heldItemId! });
+  }
   return dealt;
 }

@@ -15,7 +15,7 @@ export function roundQueue(state: BoardState, random: Random): QueueEntry[] {
   ];
   const entries = spots.map((spot) => ({
     spot,
-    priority: 0,
+    priority: combatantAt(state, spot).held?.movesFirst ? 1 : 0,
     combatant: combatantAt(state, spot),
   }));
   return orderTurn(entries, random).map(({ spot }) => ({

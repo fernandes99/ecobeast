@@ -31,6 +31,18 @@ export class ProgressionStore {
     this.entries.set(userId, { choices, lastUsedAt: this.now() });
   }
 
+  /** Guarda a escolha de um Ecobeast sem apagar as dos outros (a Pedra, new-items/05). */
+  set(userId: string, uid: string, choice: PendingChoice): void {
+    this.removeExpired();
+    const entry = this.entries.get(userId) ?? {
+      choices: new Map<string, PendingChoice>(),
+      lastUsedAt: this.now(),
+    };
+    entry.choices.set(uid, choice);
+    entry.lastUsedAt = this.now();
+    this.entries.set(userId, entry);
+  }
+
   update(userId: string, uid: string, choice: PendingChoice | null): void {
     this.removeExpired();
     const entry = this.entries.get(userId);

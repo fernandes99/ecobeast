@@ -46,6 +46,10 @@ export const PLAYER_INCLUDE = {
   storyMarks: { orderBy: { mark: 'asc' }, select: { mark: true } },
   leagueRun: { select: { nextPosition: true, fighting: true } },
   _count: { select: { arenas: true } },
+  tamerEffects: {
+    orderBy: { tamerEffectId: 'asc' },
+    select: { tamerEffectId: true, value: true, endsAt: true },
+  },
 } satisfies Prisma.PlayerInclude;
 
 export type PlayerRow = Prisma.PlayerGetPayload<{
@@ -102,6 +106,13 @@ export function toPlayerDto(
     next_level_xp: bounds.nextLevelXp,
     coins: row.coins,
     pearls: row.pearls,
+    tamer_effects: row.tamerEffects
+      .filter(({ endsAt }) => endsAt.getTime() > Date.now())
+      .map(({ tamerEffectId, value, endsAt }) => ({
+        tamer_effect_id: tamerEffectId,
+        value,
+        ends_at: endsAt.toISOString(),
+      })),
     energy: energy.energy,
     energy_next_at: energy.nextAt?.toISOString() ?? null,
     badges: row._count.arenas,

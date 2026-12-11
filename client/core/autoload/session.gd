@@ -180,12 +180,14 @@ func purchase_pearls(product_id: String, purchase_token: String) -> Result:
 	return result
 
 
-func use_item(item_id: int, creature_uid: String) -> Result:
+## `extra` leva as escolhas de alguns itens, como `skill_slot` (new-items); `data` é o resumo `care`, vazio nos outros.
+func use_item(item_id: int, creature_uid: String, extra: Dictionary = {}) -> Result:
 	@warning_ignore("redundant_await")
-	var result: Result = await _service.use_item(item_id, creature_uid)
-	if result.ok:
-		_set_player(result.data)
-	return result
+	var result: Result = await _service.use_item(item_id, creature_uid, extra)
+	if not result.ok:
+		return result
+	_set_player(result.data["player"])
+	return Result.success(result.data["care"])
 
 
 func hold_item(creature_uid: String, item_id: int) -> Result:
@@ -698,3 +700,29 @@ func _forget_quests() -> void:
 	quest_offers = {}
 	_quests_loaded = false
 	quests_changed.emit()
+
+
+func debug_give_item(item_id: int, quantity: int) -> Result:
+	@warning_ignore("redundant_await")
+	var result: Result = await _service.debug_give_item(item_id, quantity)
+	if result.ok:
+		_set_player(result.data)
+	return result
+
+
+## O valor de um efeito do Domador ligado agora, pelo slug de `tamer_effects`; `fallback` sem ele.
+func tamer_effect(slug: String, fallback: float) -> float:
+	if player == null:
+		return fallback
+	var now := Time.get_unix_time_from_system()
+	for effect: Dictionary in player.tamer_effects:
+		if effect["ends_at"] <= now:
+			continue
+		if str(GameData.get_row("tamer_effects", effect["tamer_effect_id"]).get("slug", "")) == slug:
+			return effect["value"]
+	return fallback
+
+
+## O passo do Domador em Explorar e nas salas, com as Sandálias do Vento.
+func walk_speed() -> float:
+	return WalkRoute.WALK_SPEED * tamer_effect("walk_speed", 1.0)

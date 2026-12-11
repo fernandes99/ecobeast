@@ -15,6 +15,7 @@ const CLEAR_TEXT := "Limpar tudo"
 const CLOSE_TEXT := "×"
 const PROTECT_TEXT := "Protegido"
 const BERRY_TEXT := "Fruta"
+const CALM_TEXT := "Calmo"
 const MIN_STAGE := -6
 const MAX_STAGE := 6
 const FONT_SIZE := 20
@@ -83,7 +84,7 @@ func _header() -> Control:
 func _build_statuses(page: VBoxContainer) -> void:
 	var grid := _grid(page, STATUS_COLUMNS)
 	for slug: String in BattleStatuses.ORDER:
-		var label: String = {"protect": PROTECT_TEXT, "berry": BERRY_TEXT}.get(slug, GameData.get_status_name(slug))
+		var label: String = {"protect": PROTECT_TEXT, "berry": BERRY_TEXT, "calm": CALM_TEXT}.get(slug, GameData.get_status_name(slug))
 		var button := _button(label)
 		button.toggle_mode = true
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL

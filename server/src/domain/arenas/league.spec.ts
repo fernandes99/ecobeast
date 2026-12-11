@@ -33,10 +33,14 @@ describe('leagueRunMatches', () => {
   });
 
   it('não vale numa posição que não é a da tentativa', () => {
-    expect(leagueRunMatches({ nextPosition: 1, fighting: true }, 5)).toBe(false);
+    expect(leagueRunMatches({ nextPosition: 1, fighting: true }, 5)).toBe(
+      false,
+    );
   });
 
   it('não vale numa tentativa sem luta começada', () => {
-    expect(leagueRunMatches({ nextPosition: 5, fighting: false }, 5)).toBe(false);
+    expect(leagueRunMatches({ nextPosition: 5, fighting: false }, 5)).toBe(
+      false,
+    );
   });
 });

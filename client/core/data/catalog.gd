@@ -398,6 +398,14 @@ func _build() -> void:
 		var item := Item.from_row(row)
 		_items[item.id] = item
 		_item_list.append(item)
+	for row: Dictionary in _rows("item_stat_modifiers"):
+		var holder: Item = _items.get(row["item_id"])
+		if holder != null:
+			holder.stat_modifiers[int(row["stat_id"])] = int(row["percent"])
+	for row: Dictionary in _rows("evolutions"):
+		var stone: Item = _items.get(row["item_id"]) if row["item_id"] != null else null
+		if stone != null:
+			stone.evolves = true
 
 
 func _build_elements() -> void:

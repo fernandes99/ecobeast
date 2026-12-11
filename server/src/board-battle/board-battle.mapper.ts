@@ -89,6 +89,10 @@ function toBoardAction(action: BoardActionDto): BoardAction {
         type: 'item',
         item_id: action.item_id!,
         team_index: action.team_index!,
+        ...(action.skill_slot !== undefined && {
+          skill_slot: action.skill_slot,
+        }),
+        ...(target && { target }),
       };
     case 'switch':
       return { type: 'switch', team_index: action.team_index! };

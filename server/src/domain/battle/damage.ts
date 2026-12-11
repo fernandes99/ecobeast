@@ -1,4 +1,4 @@
-import { stageMultiplier } from './stages.js';
+import { itemStatFactor, stageMultiplier } from './stages.js';
 import type {
   BattleCatalog,
   BattleSkill,
@@ -89,7 +89,8 @@ function attackValue(
   const stage = attacker.stages[slug];
   return (
     attacker.stats[slug] *
-    stageMultiplier(isCritical ? Math.max(stage, 0) : stage)
+    stageMultiplier(isCritical ? Math.max(stage, 0) : stage) *
+    itemStatFactor(attacker, slug)
   );
 }
 
@@ -102,7 +103,8 @@ function defenseValue(
   const stage = defender.stages[slug];
   return (
     defender.stats[slug] *
-    stageMultiplier(isCritical ? Math.min(stage, 0) : stage)
+    stageMultiplier(isCritical ? Math.min(stage, 0) : stage) *
+    itemStatFactor(defender, slug)
   );
 }
 

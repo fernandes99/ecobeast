@@ -171,6 +171,15 @@ export class BoardActionDto {
   team_index?: number;
 
   @ApiPropertyOptional({
+    description:
+      'Só em `item` com o Néctar das Técnicas: a vaga da Técnica, de 1 a 3.',
+    example: 1,
+  })
+  @IsOptional()
+  @IsInt({ message: INVALID_ACTION })
+  skill_slot?: number;
+
+  @ApiPropertyOptional({
     description: 'Em `item`, `capture` e `berry`: o item.',
     example: 4,
   })
@@ -183,7 +192,8 @@ export class BoardActionDto {
   @ApiPropertyOptional({
     description:
       'Em `skill` e `emergency`, o hexágono alvo (obrigatório com mais de um ' +
-      'selvagem no tabuleiro); em `capture` e `berry`, o hexágono do selvagem.',
+      'selvagem no tabuleiro); em `capture` e `berry`, o hexágono do selvagem; ' +
+      'em `item` com o Apito Manso, o hexágono do selvagem.',
     type: () => HexCoordDto,
   })
   @ValidateIf(

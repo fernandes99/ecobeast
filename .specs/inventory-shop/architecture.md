@@ -33,12 +33,14 @@ No catálogo, editáveis pelo painel do Supabase e espelhadas em `res://core/dat
 | `bond_boost` | int? | `CHECK > 0`; só nos equipáveis, os pontos somados a cada ganho de Vínculo de quem segura ([bond](../bond/README.md)) |
 | `heal_amount` | int? | `CHECK ≥ 1`; HP que o item cura |
 | `cures_status` | bool | Padrão falso; remove o status principal |
+| `heal_percent` … `calm_turns` | | Os efeitos dos consumíveis da [new-items](../new-items/architecture.md#as-colunas-novas-de-items): `heal_percent`, `revive_percent`, `restores_pp`, `battle_stat_id` (FK `stats`), `battle_stat_percent`, `battle_stat_max`, `sure_flee` e `calm_turns` |
+| `status_chance_factor` … `effect_value` | | Os outros efeitos da [new-items](../new-items/architecture.md): os equipáveis (`status_chance_factor`, `endure_once`, `moves_first`, `immovable`, com os atributos em `item_stat_modifiers`), o cuidado (`xp_amount`, `training_points`, `rerolls_temperament`, `relearns_skill`), o Pergaminho (`teaches_skill_id`, FK `skills`) e o Domador (`tamer_effect_id`, FK `tamer_effects`, `effect_minutes` e `effect_value`) |
 
 `inventory_items` não muda de forma e ganha a FK que faltava: `item_id` → `items`, com `onDelete: Restrict`. A linha só existe com `quantity ≥ 1`, por isso o item some da Mochila ao chegar a zero.
 
 `creature_instances.held_item_id` é uma FK para `items` desde a [held-items/01](../held-items/01-held-rules.md): o item equipado, que tem `xp_boost`, `end_turn_heal` ou `bond_boost`. `evolutions.item_id` continua nulo, com o `CHECK` atual.
 
-Um item pode ser usado quando tem `heal_amount` ou `cures_status`. A categoria só organiza as abas, sem decidir nenhuma regra.
+Um item pode ser usado num Ecobeast quando tem `heal_amount`, `cures_status`, `heal_percent`, `revive_percent` ou `restores_pp` (os outros efeitos da new-items têm as regras deles). A categoria só organiza as abas, sem decidir nenhuma regra.
 
 ## Conteúdo inicial
 

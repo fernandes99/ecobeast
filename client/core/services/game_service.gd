@@ -32,7 +32,7 @@ extends RefCounted
 @abstract func purchase_pearls(product_id: String, purchase_token: String) -> Result
 
 
-@abstract func use_item(item_id: int, creature_uid: String) -> Result
+@abstract func use_item(item_id: int, creature_uid: String, extra: Dictionary = {}) -> Result
 
 
 ## Equipa, troca ou tira (item_id 0) o item de um Ecobeast (held-items/02).
@@ -221,3 +221,7 @@ extends RefCounted
 
 
 @abstract func learn_skill(uid: String, skill_id: int, forget_skill_id: int) -> Result
+
+
+## Põe unidades de um item na Mochila; só com as rotas de teste ligadas (new-items/02).
+@abstract func debug_give_item(item_id: int, quantity: int) -> Result

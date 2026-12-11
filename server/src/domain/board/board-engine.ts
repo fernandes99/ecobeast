@@ -52,6 +52,16 @@ import type {
   SideSlug,
   Spot,
 } from '../battle/types.js';
+import {
+  applyBoost,
+  boostRefusal,
+  CANNOT_FLEE,
+  CHOOSE_WILD,
+  isBoostItem,
+  NOT_ON_BOARD,
+  WILD_ONLY,
+} from '../items/battle-items.js';
+import { equipHeldEffects } from '../items/held-effects.js';
 import { CANNOT_USE, NO_ITEM } from '../items/use-item.js';
 import { type HexCoord, hexKey } from '../exploration/hex.js';
 import {
@@ -122,6 +132,8 @@ export interface BoardOptions {
   noRewards?: boolean;
   /** As marcas que já começam no chão, as da regra da casa da Arena. */
   marks?: GroundMark[];
+  /** O XP e as moedas ganhas multiplicados pelos efeitos do Domador (new-items/06). */
+  tamerBoosts?: { xp: number; coins: number };
 }
 
 export function startBoardBattle(
@@ -142,8 +154,12 @@ export function startBoardBattle(
     idleEnemies = false,
     noRewards = false,
     marks = [],
+    tamerBoosts,
   }: BoardOptions = {},
 ): BoardOutcome {
+  for (const combatant of [...player, ...enemy]) {
+    equipHeldEffects(combatant, catalog);
+  }
   const playerSide = newSide(player, slots.player);
   const enemySide = newSide(enemy, slots.enemy);
   const state: BoardState = {
@@ -170,6 +186,7 @@ export function startBoardBattle(
     freeSkills,
     idleEnemies,
     noRewards,
+    ...(tamerBoosts && { tamerBoosts }),
   };
   const context: BoardContext = {
     state,
@@ -273,10 +290,8 @@ function actionRefusal(
       return hasPp(creature)
         ? 'Ainda há Técnicas com PP.'
         : areaRefusal(state, spot, from, EMERGENCY_SKILL, action.target);
-    case 'item': {
-      const effect = itemEffect(state, action, catalog);
-      return 'error' in effect ? effect.error : null;
-    }
+    case 'item':
+      return itemRefusal(state, action, catalog);
     case 'switch':
       return (
         switchRefusal(state, action.team_index) ??
@@ -444,6 +459,13 @@ function advance(context: BoardContext): void {
     combatantAt(state, spot).isProtected = false;
     context.events.push({ type: 'vez_started', ...spot });
     if (head.side === 'player') return;
+    const calm = combatantAt(state, spot);
+    if ((calm.calmTurns ?? 0) > 0) {
+      calm.calmTurns! -= 1;
+      context.events.push({ type: 'calmed_wait', ...spot });
+      endVez(context, spot);
+      continue;
+    }
     playVez(
       context,
       spot,
@@ -609,8 +631,13 @@ function teleport(
   to: HexCoord,
 ): void {
   const { state, events } = context;
-  if (mover.side !== spot.side && combatantAt(state, mover).isProtected) {
+  const target = combatantAt(state, mover);
+  if (mover.side !== spot.side && target.isProtected) {
     events.push({ type: 'blocked', ...mover });
+    return;
+  }
+  if (mover.side !== spot.side && target.held?.immovable) {
+    events.push({ type: 'held_firm', ...mover, item_id: target.heldItemId! });
     return;
   }
   const from = cellOf(state, mover)!;
@@ -618,31 +645,97 @@ function teleport(
   events.push({ type: 'teleported', ...mover, from, to });
 }
 
-function useItem(
-  context: BoardContext,
-  spot: Spot,
-  action: Extract<BoardAction, { type: 'item' }>,
-): void {
+type ItemAction = Extract<BoardAction, { type: 'item' }>;
+
+/** As recusas dos itens da luta, também os da new-items/01 (Pós, Fumaça e Apito). */
+function itemRefusal(
+  state: BoardState,
+  action: ItemAction,
+  catalog: BattleCatalog,
+): string | null {
+  const item = ownedItem(state, action.item_id, catalog);
+  if (!item) return NO_ITEM;
+  if (item.sureFlee) {
+    return state.opponent === 'wild' && state.canFlee ? null : CANNOT_FLEE;
+  }
+  if (item.calmTurns) {
+    if (state.opponent !== 'wild') return WILD_ONLY;
+    const foe = action.target && spotAt(state, action.target);
+    return foe && foe.side === 'enemy' ? null : CHOOSE_WILD;
+  }
+  if (isBoostItem(item)) {
+    const creature = state.player.team[action.team_index];
+    if (!creature) return CANNOT_USE;
+    if (!state.player.activeIndices.includes(action.team_index)) {
+      return NOT_ON_BOARD;
+    }
+    if (creature.currentHp === 0) return NOT_ON_BOARD;
+    return boostRefusal(item, creature, action.item_id);
+  }
+  const effect = itemEffect(state, action, catalog);
+  return 'error' in effect ? effect.error : null;
+}
+
+function useItem(context: BoardContext, spot: Spot, action: ItemAction): void {
   const { state, catalog, events } = context;
+  const item = catalog.items.get(action.item_id)!;
+  const target = state.player.team[action.team_index]!;
+  const used = {
+    type: 'item_used' as const,
+    side: 'player' as const,
+    position: spot.position,
+    item_id: action.item_id,
+    team_index: action.team_index,
+    healed: 0,
+    hp: target.currentHp,
+    cured_status: null,
+  };
+  if (item.sureFlee) {
+    spendItem(state, action.item_id);
+    events.push({ ...used, fled: true });
+    endBattle(context, 'fled');
+    return;
+  }
+  if (item.calmTurns) {
+    const foe = spotAt(state, action.target!)!;
+    combatantAt(state, foe).calmTurns = item.calmTurns;
+    spendItem(state, action.item_id);
+    events.push({ ...used, calmed: foe });
+    return;
+  }
+  if (isBoostItem(item)) {
+    const percent = applyBoost(item, target, action.item_id);
+    spendItem(state, action.item_id);
+    events.push({
+      ...used,
+      stat_boost: { stat: item.battleStatSlug!, percent },
+    });
+    return;
+  }
   const effect = itemEffect(state, action, catalog);
   if ('error' in effect) return;
-  const target = state.player.team[action.team_index]!;
   const curedStatus = effect.curesStatus ? target.statusSlug : null;
   target.currentHp += effect.healed;
   if (effect.curesStatus) {
     target.statusSlug = null;
     target.sleepTurns = 0;
   }
+  if (effect.ppRestored) {
+    target.skills[action.skill_slot! - 1]!.currentPp += effect.ppRestored;
+  }
   spendItem(state, action.item_id);
   events.push({
-    type: 'item_used',
-    side: 'player',
-    position: spot.position,
-    item_id: action.item_id,
-    team_index: action.team_index,
+    ...used,
     healed: effect.healed,
     hp: target.currentHp,
     cured_status: curedStatus,
+    ...(effect.revived && { revived: true }),
+    ...(effect.ppRestored && {
+      pp_restored: {
+        slot: action.skill_slot!,
+        pp: target.skills[action.skill_slot! - 1]!.currentPp,
+      },
+    }),
   });
 }
 

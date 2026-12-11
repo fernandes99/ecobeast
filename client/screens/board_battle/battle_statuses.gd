@@ -1,11 +1,11 @@
 class_name BattleStatuses
 extends RefCounted
 
-const ORDER: Array[String] = ["burn", "poison", "paralysis", "sleep", "freeze", "confusion", "fear", "trapped", "dazed", "soaked", "sprouting", "protect", "berry"]
+const ORDER: Array[String] = ["burn", "poison", "paralysis", "sleep", "freeze", "confusion", "fear", "trapped", "dazed", "soaked", "sprouting", "protect", "berry", "calm"]
 const MAIN: Array[String] = ["burn", "poison", "paralysis", "sleep", "freeze"]
-const VOLATILE: Array[String] = ["confusion", "fear", "trapped", "dazed", "soaked", "sprouting", "protect", "berry"]
+const VOLATILE: Array[String] = ["confusion", "fear", "trapped", "dazed", "soaked", "sprouting", "protect", "berry", "calm"]
 ## Os voláteis que o servidor manda na vista de cada Ecobeast (field-effects/02).
-const SYNCED: Array[String] = ["confusion", "dazed", "trapped", "soaked", "sprouting", "berry"]
+const SYNCED: Array[String] = ["confusion", "dazed", "trapped", "soaked", "sprouting", "berry", "calm"]
 
 var _by_key: Dictionary[String, Array] = {}
 var _actor := ""
@@ -37,6 +37,9 @@ func apply(event: Dictionary, key: String) -> Array[String]:
 				changed.append(key)
 		"berry_eaten":
 			if _add(key, "berry"):
+				changed.append(key)
+		"calmed_wait":
+			if _remove(key, "calm"):
 				changed.append(key)
 		"woke_up":
 			if _remove(key, "sleep"):
@@ -101,14 +104,14 @@ func cure(key: String) -> void:
 
 ## O que o servidor diz no fim da resposta: o principal (vazio sem nenhum) e os voláteis
 ## que ele manda. O medo e o Protegido, que ele não manda, ficam como os eventos deixaram.
-func sync(key: String, status: String, confused: bool, dazed: bool = false, trapped: bool = false, soaked: bool = false, sprouting: bool = false, berry: bool = false) -> void:
+func sync(key: String, status: String, confused: bool, dazed: bool = false, trapped: bool = false, soaked: bool = false, sprouting: bool = false, berry: bool = false, calm: bool = false) -> void:
 	var kept: Array = []
 	for slug: String in _by_key.get(key, []):
 		if not MAIN.has(slug) and not SYNCED.has(slug):
 			kept.append(slug)
 	if not status.is_empty():
 		kept.append(status)
-	var flags: Array[bool] = [confused, dazed, trapped, soaked, sprouting, berry]
+	var flags: Array[bool] = [confused, dazed, trapped, soaked, sprouting, berry, calm]
 	for index: int in SYNCED.size():
 		if flags[index]:
 			kept.append(SYNCED[index])

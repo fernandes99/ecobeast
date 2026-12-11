@@ -22,4 +22,4 @@ func _ready() -> void:
 	_name_label.text = item.name
 	_quantity_label.text = QUANTITY_TEXT % quantity
 	_description_label.text = item.description
-	_use_button.visible = item.can_be_used() or (offer_capture and (item.can_capture() or item.can_feed()))
+	_use_button.visible = item.can_be_used() or (offer_capture and (item.can_capture() or item.can_feed() or item.battle_only()))

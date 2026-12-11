@@ -1,8 +1,10 @@
 import {
   CANNOT_REVIVE,
   CANNOT_USE,
+  CHOOSE_SKILL,
   NO_EFFECT,
   resolveItem,
+  STILL_STANDING,
 } from './use-item.js';
 
 const TONIC = { healAmount: 20, curesStatus: false };
@@ -73,5 +75,54 @@ describe('resolveItem', () => {
     expect(resolveItem(SPHERE, { ...HURT, currentHp: 0 })).toEqual({
       error: CANNOT_USE,
     });
+  });
+});
+
+describe('resolveItem: os itens da new-items/01', () => {
+  const FULL = { healAmount: null, curesStatus: true, healPercent: 100 };
+  const BREATH = { healAmount: null, curesStatus: false, revivePercent: 50 };
+  const NECTAR = { healAmount: null, curesStatus: false, restoresPp: true };
+  const DOWN = { currentHp: 0, maxHp: 51, hasStatus: false };
+
+  it('o Tônico Total cura tudo e tira o status', () => {
+    expect(resolveItem(FULL, { ...HURT, hasStatus: true })).toEqual({
+      healed: 40,
+      curesStatus: true,
+    });
+  });
+
+  it('o Tônico Total não levanta um caído', () => {
+    expect(resolveItem(FULL, DOWN)).toEqual({ error: CANNOT_REVIVE });
+  });
+
+  it('o Sopro de Volta levanta com metade do HP, arredondando para baixo', () => {
+    expect(resolveItem(BREATH, DOWN)).toEqual({
+      healed: 25,
+      curesStatus: false,
+      revived: true,
+    });
+  });
+
+  it('o Sopro de Volta levanta com pelo menos 1 de HP', () => {
+    expect(resolveItem(BREATH, { ...DOWN, maxHp: 1 })).toMatchObject({
+      healed: 1,
+    });
+  });
+
+  it('o Sopro de Volta recusa quem está de pé', () => {
+    expect(resolveItem(BREATH, HURT)).toEqual({ error: STILL_STANDING });
+  });
+
+  it('o Néctar enche o PP da Técnica escolhida', () => {
+    expect(
+      resolveItem(NECTAR, { ...HURT, skill: { currentPp: 3, maxPp: 15 } }),
+    ).toEqual({ healed: 0, curesStatus: false, ppRestored: 12 });
+  });
+
+  it('o Néctar pede uma Técnica e não age com o PP cheio', () => {
+    expect(resolveItem(NECTAR, HURT)).toEqual({ error: CHOOSE_SKILL });
+    expect(
+      resolveItem(NECTAR, { ...HURT, skill: { currentPp: 15, maxPp: 15 } }),
+    ).toEqual({ error: NO_EFFECT });
   });
 });

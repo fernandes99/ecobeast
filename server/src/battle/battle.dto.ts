@@ -175,6 +175,22 @@ export class EnemyCreatureDto {
     type: Number,
   })
   held_item_id: number | null;
+
+  @ApiProperty({
+    description:
+      'Vezes que perde por causa do Apito Manso (new-items/01); 0 sem o efeito.',
+    example: 0,
+  })
+  calm_turns: number;
+
+  @ApiProperty({
+    description:
+      'Usos de cada item de Pó nele nesta luta, pelo id do item (new-items/01).',
+    example: {},
+    type: 'object',
+    additionalProperties: { type: 'number' },
+  })
+  item_uses: Record<string, number>;
 }
 
 export class BattleSkillSlotDto extends SkillSlotDto {

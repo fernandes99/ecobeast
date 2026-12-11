@@ -320,6 +320,8 @@ Como elas viram Ecobeasts no mapa está em [biome-encounters/architecture.md](..
 
 **`interiors`**, **`interior_tiles`**, **`interior_objects`**, **`interior_blocks`** e **`interior_npcs`** são as salas dos prédios: o nome, o tamanho (4 a 64 quadrados) e a porta; os tiles das 4 camadas (`floor`, `floor_detail`, `wall`, `wall_detail`), da folha (`sheet`) e da coluna e linha nela; os objetos, retângulos de tiles de uma folha, com a ação do toque (`interior_objects.action_type_id`, nulo sem ação; a `refuge` é a máquina de cura, interiors/04); os quadrados bloqueados; e os NPCs parados, com a fala e a ação. A sala pode ter o campo de luta (`interiors.field_*`, o tabuleiro fixo da luta nela, [arena-field](../arena-field/)). Elas não entram no `GET /v1/catalog`: o jogo baixa uma sala ao entrar nela (`GET /v1/interiors/:id`), e o editor as monta no modo Interiores do F2. A peça solta leva à sua sala por `island_props.interior_id`. O desenho está em [interiors/architecture.md](../interiors/architecture.md).
 
+**`item_stat_modifiers`** e **`tamer_effects`** são da [new-items](../new-items/architecture.md): o quanto um equipável muda cada atributo (`item_id`, `stat_id` e `percent`, de −50 a 50) e os efeitos do Domador que os itens ligam por um tempo (`slug`, `name` e `description`).
+
 ## Tabelas futuras (só documentadas)
 
 Entram com as iniciativas do [roadmap](../roadmap.md); não têm arquivo no MVP.

@@ -13,6 +13,7 @@ const MAX_SLOTS := 3
 const RANDOM_TEXT := "Sorteado"
 const DEFAULT_LEVEL := 5
 const MAX_LEVEL := 100
+const ITEM_AMOUNTS: Array[int] = [1, 5, 10]
 
 static var _last_tab := 0
 
@@ -29,6 +30,8 @@ var _enemy_picks: Array[OptionButton] = []
 var _pick_rows: Array[HBoxContainer] = []
 var _level := SpinBox.new()
 var _message := Label.new()
+var _item_pick := OptionButton.new()
+var _item_buttons: Array[Button] = []
 
 
 func _init() -> void:
@@ -42,6 +45,7 @@ func _init() -> void:
 	_build_coins(_tabs.add_page("Moedas"))
 	_build_energy(_tabs.add_page("Energia"))
 	_build_battle(_tabs.add_page("Luta"))
+	_build_items(_tabs.add_page("Itens"))
 	_tabs.show_page(_last_tab)
 	_tabs.tab_changed.connect(func(index: int) -> void: _last_tab = index)
 	_message.theme_type_variation = &"DangerLabel"
@@ -267,3 +271,34 @@ func _button(text: String) -> Button:
 	button.custom_minimum_size.y = BUTTON_HEIGHT
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return button
+
+
+func _build_items(page: VBoxContainer) -> void:
+	page.add_child(_section("Item"))
+	_item_pick.focus_mode = Control.FOCUS_NONE
+	_item_pick.custom_minimum_size.y = BUTTON_HEIGHT
+	_item_pick.fit_to_longest_item = false
+	_item_pick.clip_text = true
+	for item: Item in GameData.get_items():
+		_item_pick.add_item(item.name, item.id)
+	page.add_child(_item_pick)
+	var row := _row(page)
+	for amount: int in ITEM_AMOUNTS:
+		var button := _button("Dar %d" % amount)
+		button.pressed.connect(_give_item.bind(amount))
+		row.add_child(button)
+		_item_buttons.append(button)
+
+
+func _give_item(quantity: int) -> void:
+	if _item_pick.selected < 0:
+		return
+	for button: Button in _item_buttons:
+		button.disabled = true
+	_message.hide()
+	var result: Result = await Session.debug_give_item(_item_pick.get_selected_id(), quantity)
+	for button: Button in _item_buttons:
+		button.disabled = false
+	if not result.ok:
+		_message.text = result.error
+		_message.show()

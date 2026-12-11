@@ -183,6 +183,31 @@ export class ProgressionService {
     }
   }
 
+  /**
+   * A Pedra (new-items/05): evolui na hora, sem passar pela escolha. As Técnicas
+   * que não cabem ficam pendentes, como depois de uma Evolução da luta.
+   */
+  async evolveWithItem(
+    userId: string,
+    uid: string,
+    evolvedSpeciesId: number,
+  ): Promise<EvolutionResponseDto> {
+    const row = await this.loadCreature(userId, uid);
+    const choice: PendingChoice = {
+      evolutionSpeciesId: evolvedSpeciesId,
+      levelBefore: row.level,
+      levelAfter: row.level,
+      pendingSkillIds: [],
+    };
+    this.store.set(userId, uid, choice);
+    try {
+      return await this.applyEvolution(userId, uid, choice, true);
+    } catch (error) {
+      this.store.update(userId, uid, null);
+      throw error;
+    }
+  }
+
   async learnSkill(
     userId: string,
     uid: string,

@@ -20,6 +20,7 @@ const PICK_ENTRY_TEXT := "Toque no hexágono verde onde ele entra."
 const CANNOT_ENTER_TEXT := "Esse Ecobeast não pode entrar."
 const PICK_SPHERE_TEXT := "Toque no Ecobeast selvagem."
 const PICK_BERRY_TEXT := "Toque no Ecobeast selvagem para lançar a fruta."
+const PICK_CALM_TEXT := "Toque no Ecobeast selvagem para tocar o apito."
 const NO_BERRY_TARGET_TEXT := "Nenhum selvagem aceita essa fruta agora."
 const FLEE_TEXT := "Fugir"
 const FLEE_CONFIRM_TEXT := "Desfazer e fugir"
@@ -279,6 +280,9 @@ func _ready() -> void:
 	_items_panel.chosen.connect(_use_item)
 	_items_panel.capture_chosen.connect(_aim_sphere)
 	_items_panel.berry_chosen.connect(_aim_berry)
+	_items_panel.skill_chosen.connect(_use_item_on_skill)
+	_items_panel.calm_chosen.connect(_aim_calm)
+	_items_panel.flee_chosen.connect(_flee_with_item)
 	_log_box.gui_input.connect(_on_log_input)
 	_exit_button.pressed.connect(_leave)
 	_board.cell_tapped.connect(_on_cell_tapped)
@@ -1327,7 +1331,7 @@ func _sync_token(key: String, side: String, creature: BattleCreature, cell: Vect
 	_held[key] = creature.held_item_id
 	_hp[key] = creature.hp
 	_board.set_hp(key, creature.hp, creature.max_hp)
-	_statuses.sync(key, creature.status, creature.confused, creature.dazed, creature.trapped, creature.soaked, creature.sprouting, creature.berry_item_id > 0)
+	_statuses.sync(key, creature.status, creature.confused, creature.dazed, creature.trapped, creature.soaked, creature.sprouting, creature.berry_item_id > 0, creature.calm_turns > 0)
 	_board.set_statuses(key, _statuses.of(key))
 	var stages: Dictionary = {}
 	for stat: String in creature.stages:
@@ -1573,7 +1577,11 @@ func _on_cell_tapped(cell: Vector2i) -> void:
 	_disarm_flee()
 	if _sphere_item >= 0:
 		if _targets.has(cell):
-			_send({"type": _aim_action, "item_id": _sphere_item, "target": {"q": cell.x, "r": cell.y}})
+			var target := {"q": cell.x, "r": cell.y}
+			if _aim_action == "calm":
+				_send({"type": "item", "item_id": _sphere_item, "team_index": _view.player_actives[_actor], "target": target})
+			else:
+				_send({"type": _aim_action, "item_id": _sphere_item, "target": target})
 			return
 		_cancel_skill()
 	if _skill_slot > 0 and _aims_anyone():
@@ -1741,12 +1749,34 @@ func _open_bag() -> void:
 		return
 	_disarm_flee()
 	_cancel_skill()
-	_items_panel.open(_view.items, _view.team, _team_names(_view), _tamer_name.is_empty())
+	_items_panel.open(_view.items, _view.team, _team_names(_view), _tamer_name.is_empty(), _view.player_actives)
 
 
 func _use_item(item_id: int, team_index: int) -> void:
 	_items_panel.close()
 	_send({"type": "item", "item_id": item_id, "team_index": team_index})
+
+
+func _use_item_on_skill(item_id: int, team_index: int, skill_slot: int) -> void:
+	_items_panel.close()
+	_send({"type": "item", "item_id": item_id, "team_index": team_index, "skill_slot": skill_slot})
+
+
+func _flee_with_item(item_id: int) -> void:
+	_items_panel.close()
+	_send({"type": "item", "item_id": item_id, "team_index": _view.player_actives[_actor]})
+
+
+## O Apito Manso mira um selvagem, como a Fruta (new-items/02).
+func _aim_calm(item_id: int) -> void:
+	_items_panel.close()
+	_skill_slot = 0
+	_sphere_item = item_id
+	_aim_action = "calm"
+	_targets.clear()
+	_targets.append_array(_view.enemy_cells.values())
+	_board.light(_targets, UiPalette.BOARD_TARGET)
+	_show_message(PICK_CALM_TEXT)
 
 
 func _aim_sphere(item_id: int) -> void:

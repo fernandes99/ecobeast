@@ -53,10 +53,16 @@ export function itemEffect(
   if (!item) return { error: NO_ITEM };
   const target = state.player.team[action.team_index];
   if (!target) return { error: NO_CREATURE };
+  const learned =
+    action.skill_slot === undefined
+      ? undefined
+      : target.skills[action.skill_slot - 1];
+  const maxPp = learned && catalog.skills.get(learned.skillId)?.maxPp;
   return resolveItem(item, {
     currentHp: target.currentHp,
     maxHp: target.stats.hp,
     hasStatus: target.statusSlug !== null,
+    skill: learned && maxPp ? { currentPp: learned.currentPp, maxPp } : null,
   });
 }
 

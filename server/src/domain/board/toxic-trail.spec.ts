@@ -50,7 +50,12 @@ describe('o Rastro Tóxico (new-traits/01)', () => {
     // A vez fechou a rodada 1, e a rodada 2 já tirou uma do prazo.
     expect(state.round).toBe(2);
     expect(state.marks).toEqual([
-      { cell: at(1, 4), groundEffectId: TOXIC_POOL, remaining: 2, byRound: true },
+      {
+        cell: at(1, 4),
+        groundEffectId: TOXIC_POOL,
+        remaining: 2,
+        byRound: true,
+      },
     ]);
   });
 
@@ -78,7 +83,12 @@ describe('o Rastro Tóxico (new-traits/01)', () => {
   it('envenena quem está parado no rastro no fim de uma vez', () => {
     const state = oneOnOne(fighter(30));
     state.marks = [
-      { cell: at(1, 4), groundEffectId: TOXIC_POOL, remaining: 3, byRound: true },
+      {
+        cell: at(1, 4),
+        groundEffectId: TOXIC_POOL,
+        remaining: 3,
+        byRound: true,
+      },
     ];
     const { state: after } = playVez(state, wait, catalog);
     expect(after.player.team[0]!.statusSlug).toBe('poison');
@@ -100,7 +110,9 @@ describe('o Rastro Tóxico (new-traits/01)', () => {
 
   it('as marcas das Técnicas continuam acabando por vezes', () => {
     const state = oneOnOne(fighter(30));
-    state.marks = [{ cell: at(0, 0), groundEffectId: TOXIC_POOL, remaining: 1 }];
+    state.marks = [
+      { cell: at(0, 0), groundEffectId: TOXIC_POOL, remaining: 1 },
+    ];
     const { state: after, events } = playVez(state, wait, catalog);
     expect(after.marks).toEqual([]);
     expect(eventsOf(events, 'mark_ended')).toEqual([

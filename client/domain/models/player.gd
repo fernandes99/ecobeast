@@ -26,6 +26,8 @@ var inventory: Array[InventorySlot] = []
 var appearance := TamerAppearance.new()
 ## Os Marcos da história, em ordem alfabética (story/01).
 var story_marks: Array[String] = []
+## Os efeitos do Domador ligados (new-items/06): {tamer_effect_id, value, ends_at} com ends_at em segundos Unix.
+var tamer_effects: Array[Dictionary] = []
 
 
 func has_starter() -> bool:
@@ -104,6 +106,13 @@ static func from_dict(d: Dictionary) -> Player:
 			player.inventory.append(InventorySlot.from_dict(slot_dict))
 	player.appearance = TamerAppearance.from_dict(DictFields.get_dict(d, "appearance"))
 	player.story_marks = _strings(DictFields.get_array(d, "story_marks"))
+	for effect: Variant in DictFields.get_array(d, "tamer_effects"):
+		if effect is Dictionary:
+			player.tamer_effects.append({
+				"tamer_effect_id": DictFields.get_int(effect, "tamer_effect_id"),
+				"value": float(effect.get("value", 1.0)),
+				"ends_at": Time.get_unix_time_from_datetime_string(DictFields.get_string(effect, "ends_at")),
+			})
 	return player
 
 

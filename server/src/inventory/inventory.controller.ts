@@ -15,6 +15,9 @@ import { CurrentUser } from '../auth/current-user.decorator.js';
 import { NOT_HOLDABLE } from '../domain/items/held-item.js';
 import { NO_ITEM } from '../domain/items/use-item.js';
 import { PlayerResponseDto } from '../player/player.dto.js';
+import { CareUseResponseDto } from './care-items.dto.js';
+import { CareItemsService } from './care-items.service.js';
+import { TamerItemsService } from './tamer-items.service.js';
 import { CREATURE_NOT_FOUND } from '../player/player.service.js';
 import { NO_PEARL_PRICE, NOT_ENOUGH_PEARLS } from '../pearls/pearls.js';
 import {
@@ -42,7 +45,11 @@ import {
 @UseGuards(AuthGuard)
 @Controller('me')
 export class InventoryController {
-  constructor(private readonly inventory: InventoryService) {}
+  constructor(
+    private readonly inventory: InventoryService,
+    private readonly care: CareItemsService,
+    private readonly tamerItems: TamerItemsService,
+  ) {}
 
   @Post('shop/buy')
   @HttpCode(200)
@@ -82,9 +89,11 @@ export class InventoryController {
     summary: 'Usar um item fora da luta',
     description:
       'Usa 1 unidade em um Ecobeast da equipe. Um item sem efeito não é gasto. ' +
-      'A batalha aberta é descartada, sem gravar nada dela.',
+      'A batalha aberta é descartada, sem gravar nada dela. Os itens de ' +
+      'cuidado (new-items/04) devolvem também o resumo em `care`; a Evolução e ' +
+      'as Técnicas pendentes da Bala se escolhem pelas rotas de progressão.',
   })
-  @ApiOkResponse({ type: PlayerResponseDto })
+  @ApiOkResponse({ type: CareUseResponseDto })
   @ApiBadRequestResponse({ description: `Item inválido: "${INVALID_ITEM}"` })
   @ApiNotFoundResponse({
     description: `Fora da equipe do jogador: "${CREATURE_NOT_FOUND}"`,
@@ -97,9 +106,22 @@ export class InventoryController {
   async use(
     @CurrentUser() userId: string,
     @Body() body: UseItemBodyDto,
-  ): Promise<PlayerResponseDto> {
+  ): Promise<CareUseResponseDto> {
     const { item_id: itemId, creature_uid: creatureUid } = body;
-    return { player: await this.inventory.use(userId, itemId, creatureUid) };
+    const tamer = await this.tamerItems.use(userId, itemId);
+    if (tamer) return tamer;
+    const care = await this.care.use(userId, itemId, creatureUid, {
+      statId: body.stat_id,
+      skillId: body.skill_id,
+      forgetSlot: body.forget_slot,
+    });
+    if (care) return care;
+    return {
+      care: null,
+      player: await this.inventory.use(userId, itemId, creatureUid, {
+        skillSlot: body.skill_slot,
+      }),
+    };
   }
 
   @Post('items/hold')

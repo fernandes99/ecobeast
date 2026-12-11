@@ -93,7 +93,14 @@ func _show_line(current_id: int) -> void:
 				_line_row.add_child(_make_label(OR_TEXT, &"SecondaryLabel", LINE_NAME_FONT_SIZE))
 			var arrow := _make_label(ARROW_TEXT, &"TitleLabel", 36)
 			arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			_line_row.add_child(arrow)
+			if rule.trigger_slug == "item" and rule.item_id > 0:
+				var step_box := VBoxContainer.new()
+				step_box.alignment = BoxContainer.ALIGNMENT_CENTER
+				step_box.add_child(arrow)
+				step_box.add_child(_make_label(GameData.get_item(rule.item_id).name, &"SecondaryLabel", LINE_NAME_FONT_SIZE))
+				_line_row.add_child(step_box)
+			else:
+				_line_row.add_child(arrow)
 		previous_id = step["species_id"]
 		_line_row.add_child(_make_form(step["species_id"], step["species_id"] == current_id))
 

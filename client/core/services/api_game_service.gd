@@ -38,6 +38,7 @@ const BOARD_SKILL_TEST_PATH := "/v1/me/board-battle/skill-test"
 const BOARD_ACTION_PATH := "/v1/me/board-battle/action"
 const DEBUG_XP_PATH := "/v1/me/debug/xp"
 const DEBUG_COINS_PATH := "/v1/me/debug/coins"
+const DEBUG_ITEMS_PATH := "/v1/me/debug/items"
 const DEBUG_PEARLS_PATH := "/v1/me/debug/pearls"
 const DEBUG_ENERGY_PATH := "/v1/me/debug/energy"
 const ENERGY_REFILL_PATH := "/v1/me/energy/refill"
@@ -106,9 +107,17 @@ func purchase_pearls(product_id: String, purchase_token: String) -> Result:
 	return _player_result(await Api.request(HTTPClient.METHOD_POST, PEARL_PURCHASE_PATH, body, true))
 
 
-func use_item(item_id: int, creature_uid: String) -> Result:
-	var body := {"item_id": item_id, "creature_uid": creature_uid}
-	return _player_result(await Api.request(HTTPClient.METHOD_POST, ITEM_USE_PATH, body, true))
+func use_item(item_id: int, creature_uid: String, extra: Dictionary = {}) -> Result:
+	var body := {"item_id": item_id}
+	if not creature_uid.is_empty():
+		body["creature_uid"] = creature_uid
+	body.merge(extra)
+	var response: ApiResponse = await Api.request(HTTPClient.METHOD_POST, ITEM_USE_PATH, body, true)
+	var result := _player_result(response)
+	if not result.ok:
+		return result
+	var care: Variant = response.data.get("care")
+	return Result.success({"player": result.data, "care": care if care is Dictionary else {}})
 
 
 func hold_item(creature_uid: String, item_id: int) -> Result:
@@ -626,3 +635,8 @@ func _player_result(response: ApiResponse) -> Result:
 		return Result.failure(ApiResponse.SERVER_ERROR)
 	var player: Variant = response.data["player"]
 	return Result.success(Player.from_dict(player) if player is Dictionary else null)
+
+
+func debug_give_item(item_id: int, quantity: int) -> Result:
+	var body := {"item_id": item_id, "quantity": quantity}
+	return _player_result(await Api.request(HTTPClient.METHOD_POST, DEBUG_ITEMS_PATH, body, true))

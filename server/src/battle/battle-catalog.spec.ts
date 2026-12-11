@@ -85,6 +85,7 @@ describe('toBattleCatalog', () => {
       ],
     });
     expect(items.get(4)).toEqual({
+      battleStatSlug: null,
       healAmount: 20,
       curesStatus: false,
       captureBonus: null,

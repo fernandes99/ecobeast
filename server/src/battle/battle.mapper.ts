@@ -146,5 +146,7 @@ function toVisibleCreature(creature: Combatant): EnemyCreatureDto {
     stages: creature.stages,
     berry_item_id: creature.berryItemId ?? null,
     held_item_id: creature.heldItemId ?? null,
+    calm_turns: creature.calmTurns ?? 0,
+    item_uses: { ...creature.itemUses },
   };
 }

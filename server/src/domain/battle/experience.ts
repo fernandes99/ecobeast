@@ -64,7 +64,9 @@ export function awardXp(context: TurnContext, enemy: Combatant): void {
   for (const index of receivers) {
     const creature = state.player.team[index]!;
     const boost = heldItem(catalog, creature)?.xpBoost ?? 1;
-    const amount = Math.floor(share * boost);
+    const amount = Math.floor(
+      Math.floor(share * boost) * (state.tamerBoosts?.xp ?? 1),
+    );
     creature.xpEarned += amount;
     events.push({ type: 'xp_gained', team_index: index, amount });
   }
@@ -91,11 +93,13 @@ export function settleCoins(
   if (result === 'victory') {
     for (const enemy of state.enemy.team) {
       if (enemy.currentHp > 0 || enemy.captured) continue;
-      const amount = winCoins(
-        enemy.level,
-        fielderLevel,
-        random,
-        tamer ? TAMER_COINS_WIN_BASE : COINS_WIN_BASE,
+      const amount = Math.floor(
+        winCoins(
+          enemy.level,
+          fielderLevel,
+          random,
+          tamer ? TAMER_COINS_WIN_BASE : COINS_WIN_BASE,
+        ) * (state.tamerBoosts?.coins ?? 1),
       );
       state.coinsChange += amount;
       events.push({

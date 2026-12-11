@@ -4,7 +4,12 @@
  * sozinha, e um quadrado bloqueia sem chão ou em `blocks`.
  */
 
-export const INTERIOR_LAYERS = ['floor', 'floor_detail', 'wall', 'wall_detail'] as const;
+export const INTERIOR_LAYERS = [
+  'floor',
+  'floor_detail',
+  'wall',
+  'wall_detail',
+] as const;
 export const MIN_SIZE = 4;
 export const MAX_SIZE = 64;
 export const MAX_NAME_LENGTH = 40;
@@ -94,11 +99,17 @@ export function interiorError(
     return 'A largura e a altura vão de 4 a 64 quadrados.';
   }
   if (body.tiles.length > MAX_TILES) return 'A sala pode ter até 16.384 tiles.';
-  if (body.objects.length > MAX_OBJECTS) return 'A sala pode ter até 1.000 objetos.';
+  if (body.objects.length > MAX_OBJECTS)
+    return 'A sala pode ter até 1.000 objetos.';
   if (body.npcs.length > MAX_NPCS) return 'A sala pode ter até 50 NPCs.';
 
   const inside = ({ x, y }: Cell) =>
-    Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < width && y < height;
+    Number.isInteger(x) &&
+    Number.isInteger(y) &&
+    x >= 0 &&
+    y >= 0 &&
+    x < width &&
+    y < height;
 
   const floor = new Set<string>();
   const placed = new Set<string>();
@@ -123,16 +134,27 @@ export function interiorError(
   for (const object of body.objects) {
     const sized = (value: number) =>
       Number.isInteger(value) && value >= 1 && value <= MAX_OBJECT_SIZE;
-    if (!inSheet(object.sheet, object.col, object.row) || !sized(object.width) || !sized(object.height)) {
+    if (
+      !inSheet(object.sheet, object.col, object.row) ||
+      !sized(object.width) ||
+      !sized(object.height)
+    ) {
       return 'Há um objeto inválido.';
     }
   }
   for (const object of body.objects) {
-    const last = { x: object.x + object.width - 1, y: object.y + object.height - 1 };
-    if (!inside(object) || !inside(last)) return 'Há um objeto que passa da borda da sala.';
+    const last = {
+      x: object.x + object.width - 1,
+      y: object.y + object.height - 1,
+    };
+    if (!inside(object) || !inside(last))
+      return 'Há um objeto que passa da borda da sala.';
   }
   for (const object of body.objects) {
-    if (object.action_type_id !== null && !known.actionTypeIds.has(object.action_type_id)) {
+    if (
+      object.action_type_id !== null &&
+      !known.actionTypeIds.has(object.action_type_id)
+    ) {
       return OBJECT_ACTION_UNKNOWN;
     }
   }
@@ -146,7 +168,8 @@ export function interiorError(
     blocked.add(key(block));
   }
 
-  const free = (cell: Cell) => inside(cell) && floor.has(key(cell)) && !blocked.has(key(cell));
+  const free = (cell: Cell) =>
+    inside(cell) && floor.has(key(cell)) && !blocked.has(key(cell));
   for (const npc of body.npcs) {
     if ((npc.dialogue ?? '').length > MAX_DIALOGUE) {
       return 'A fala do NPC pode ter até 2.000 caracteres.';
@@ -154,14 +177,18 @@ export function interiorError(
   }
   for (const npc of body.npcs) {
     if (!known.npcIds.has(npc.npc_id)) return 'Esse NPC não existe.';
-    if (npc.action_type_id !== null && !known.actionTypeIds.has(npc.action_type_id)) {
+    if (
+      npc.action_type_id !== null &&
+      !known.actionTypeIds.has(npc.action_type_id)
+    ) {
       return 'O NPC tem uma ação que não existe.';
     }
   }
   const taken = new Set<string>();
   for (const npc of body.npcs) {
     const at = key(npc);
-    if (!free(npc) || at === key(body.door) || taken.has(at)) return NPC_NEEDS_FREE;
+    if (!free(npc) || at === key(body.door) || taken.has(at))
+      return NPC_NEEDS_FREE;
     taken.add(at);
   }
 

@@ -45,6 +45,11 @@ export const needsBadges = (count: number) =>
     : `Esse item pede ${count} insígnias.`;
 const MAX_ITEM_ID = 2_147_483_647;
 
+/** As escolhas que alguns itens pedem (new-items). */
+export interface UseOptions {
+  skillSlot?: number;
+}
+
 @Injectable()
 export class InventoryService {
   constructor(
@@ -121,6 +126,7 @@ export class InventoryService {
     userId: string,
     itemId: number,
     creatureUid: string,
+    options: UseOptions = {},
   ): Promise<PlayerDto> {
     const player = await this.prisma.player.findUnique({
       where: { id: userId },
@@ -135,10 +141,22 @@ export class InventoryService {
     if (!player.inventory.some((slot) => slot.itemId === itemId)) {
       throw new ConflictException(NO_ITEM);
     }
+    const learned = creature.skills.find(
+      ({ slot }) => slot === options.skillSlot,
+    );
+    const maxPp = learned
+      ? (
+          await this.prisma.skill.findUnique({
+            where: { id: learned.skillId },
+            select: { maxPp: true },
+          })
+        )?.maxPp
+      : undefined;
     const effect = resolveItem(item, {
       currentHp: creature.currentHp,
       maxHp: creatureStats(creature).hp,
       hasStatus: creature.statusConditionId !== null,
+      skill: learned && maxPp ? { currentPp: learned.currentPp, maxPp } : null,
     });
     if ('error' in effect) throw new ConflictException(effect.error);
 
@@ -152,6 +170,14 @@ export class InventoryService {
           ...(effect.curesStatus && { statusConditionId: null }),
         },
       });
+      if (effect.ppRestored && learned) {
+        await tx.creatureInstanceSkill.update({
+          where: {
+            creatureUid_slot: { creatureUid: creature.uid, slot: learned.slot },
+          },
+          data: { currentPp: learned.currentPp + effect.ppRestored },
+        });
+      }
     });
     return (await this.players.get(userId))!;
   }
@@ -174,7 +200,12 @@ export class InventoryService {
       : null;
     if (!creature) throw new NotFoundException(CREATURE_NOT_FOUND);
     if (itemId !== null) {
-      if (!isHoldable(await this.findItem(itemId))) {
+      const statModifierCount = await this.prisma.itemStatModifier.count({
+        where: { itemId },
+      });
+      if (
+        !isHoldable({ ...(await this.findItem(itemId)), statModifierCount })
+      ) {
         throw new ConflictException(NOT_HOLDABLE);
       }
     }

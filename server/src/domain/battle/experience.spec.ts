@@ -180,6 +180,14 @@ describe('XP ao derrubar o inimigo', () => {
     expect(turn.state.player.team[0]!.xpEarned).toBe(140);
   });
 
+  it('o Incenso do Domador multiplica o XP ganho (new-items/06)', () => {
+    const turn = defeat(
+      makeState(fighter(), wild(), { tamerBoosts: { xp: 2, coins: 1 } }),
+    );
+    expect(turn.state.player.team[0]!.xpEarned).toBe(140);
+    expect(turn.state.rawEnemyXp).toBe(70);
+  });
+
   it('o do jogador que cai não dá XP', () => {
     const turn = contextOf(
       makeState(fighter({ currentHp: 0 }), wild()),

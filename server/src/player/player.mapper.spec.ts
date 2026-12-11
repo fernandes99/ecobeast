@@ -74,6 +74,7 @@ function player(creatures: CreatureRow[] = []): PlayerRow {
     storyMarks: [],
     leagueRun: null,
     _count: { arenas: 0 },
+    tamerEffects: [],
   };
 }
 
@@ -88,6 +89,7 @@ describe('toPlayerDto', () => {
       next_level_xp: null,
       coins: 1000,
       pearls: 0,
+      tamer_effects: [],
       energy: 4,
       energy_next_at: null,
       badges: 0,

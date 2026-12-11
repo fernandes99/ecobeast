@@ -163,6 +163,7 @@ var _creature_noise := CreatureNoise.new()
 ## O ouvido do barulho dos Ecobeasts fica no Domador (creature-sounds/04).
 var _ear := AudioListener2D.new()
 var _quest_card := HubQuestCard.new()
+var _effects_row := TamerEffectsRow.new()
 ## A missão do cartão, para saber quando ele pula (explore-ui/02 RF-07): id, progresso e pronta.
 var _shown_quest := Vector3i(-1, -1, -1)
 var _quest_slide: Tween = null
@@ -574,7 +575,7 @@ func _walk(route: PackedVector2Array) -> void:
 	while traveled < total and _next_point == null and tamer == null and not _stop_walk:
 		await get_tree().process_frame
 		var delta := get_process_delta_time()
-		traveled = minf(total, traveled + WalkRoute.WALK_SPEED * delta)
+		traveled = minf(total, traveled + Session.walk_speed() * delta)
 		var at := WalkRoute.point_at(route, traveled)
 		if at != _player_point:
 			_marker.face_toward(WalkRoute.world(at - _player_point))
@@ -696,7 +697,7 @@ func _can_act() -> bool:
 func _steer(direction: Vector2, delta: float) -> void:
 	var unit := direction.normalized()
 	var stretched := WalkRoute.world(unit).length()
-	var step := unit * WalkRoute.WALK_SPEED * direction.length() * delta / stretched
+	var step := unit * Session.walk_speed() * direction.length() * delta / stretched
 	_marker.face_toward(WalkRoute.world(unit))
 	var moved := false
 	for attempt: Vector2 in [step, Vector2(step.x, 0.0), Vector2(0.0, step.y)]:
@@ -942,7 +943,7 @@ func _announce_biome() -> void:
 	if biome == _announced_biome or biome.is_empty() or _loading or _story_busy() or _greeting.visible or not is_visible_in_tree():
 		return
 	_announced_biome = biome
-	var below := _quest_card if _quest_card.visible else (_top_row as Control)
+	var below: Control = _effects_row if _effects_row.visible else (_quest_card if _quest_card.visible else _top_row)
 	_biome_banner.position = Vector2(0.0, below.get_global_rect().end.y + BANNER_GAP)
 	_biome_banner.size = Vector2(size.x, BiomeBanner.HEIGHT)
 	_biome_banner.show_biome(biome, _plates.biome_title(), _plates.biome_icon(), _plates.time_line())
@@ -1115,10 +1116,15 @@ func _refresh_building_names() -> void:
 			_building_names.add_name(label["text"], label["point"])
 
 
+## Os hexágonos a mais da Lanterna (new-items/07).
+func _lantern_hexes() -> int:
+	return int(Session.tamer_effect("light_radius", 0.0))
+
+
 ## Descobre os hexágonos em volta do Domador e tira a névoa deles (fog-of-war/02).
 func _discover() -> void:
 	_show_biome()
-	var found := _discovery.reveal_around(_map, _player_coord)
+	var found := _discovery.reveal_around(_map, _player_coord, MapDiscovery.REVEAL_RADIUS + _lantern_hexes())
 	if found.is_empty():
 		return
 	Session.queue_island_discoveries(_map.island_id, found)
@@ -1911,7 +1917,8 @@ func _refresh_lights() -> void:
 		if _is_visible_hex(light.coord) and view.grow(light.radius).has_point(light.position):
 			near.append(light)
 	near.sort_custom(func(a: MapLight, b: MapLight) -> bool: return a.position.distance_squared_to(player) < b.position.distance_squared_to(player))
-	var lights: Array[MapLight] = [MapLight.make(player - Vector2(0.0, TAMER_LIGHT_LIFT), TAMER_LIGHT_RADIUS, TAMER_LIGHT_COLOR)]
+	var radius := TAMER_LIGHT_RADIUS + _lantern_hexes() * HexMapView.STEP_X
+	var lights: Array[MapLight] = [MapLight.make(player - Vector2(0.0, TAMER_LIGHT_LIFT), radius, TAMER_LIGHT_COLOR)]
 	lights.append_array(near.slice(0, DayLightLayer.MAX_LIGHTS - 1))
 	_day_light.set_lights(lights)
 	var swarms: Array[Vector2] = []
@@ -2076,6 +2083,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	_toggle_debug_menu()
 
 
+func _refresh_effects() -> void:
+	if Session.player != null:
+		_effects_row.set_effects(Session.player.tamer_effects)
+
+
 # O quadro de missões (explore-hud/03).
 
 
@@ -2086,6 +2098,11 @@ func _build_quests() -> void:
 	column.add_child(_quest_card)
 	column.move_child(_quest_card, _top_row.get_index() + 1)
 	_quest_card.pressed.connect(_open_quest_list)
+	_effects_row.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	column.add_child(_effects_row)
+	column.move_child(_effects_row, _quest_card.get_index() + 1)
+	_refresh_effects()
+	Session.player_changed.connect(_refresh_effects)
 	_quest_timer.wait_time = QUEST_POLL_SECONDS
 	_quest_timer.timeout.connect(_poll_quests)
 	add_child(_quest_timer)

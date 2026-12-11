@@ -33,6 +33,10 @@ const ALL_TEXT := "Todos"
 const EMPTY_TITLE := "A Mochila está vazia"
 const EMPTY_TEXT := "Sementes e Tônicos comprados na Loja aparecem aqui."
 const USED_MESSAGE := "%s usado em %s."
+const TAMER_MESSAGE := "%s ligado: mais %d minutos."
+const LEVEL_MESSAGE := "%s subiu para o nível %d!"
+const TEMPERAMENT_MESSAGE := "%s mudou de Temperamento: %s → %s."
+const DONE_MESSAGE := "Pronto! %s mudou."
 const BAG_ICON := preload("res://assets/ui/hud_icons/tab_bag.png")
 const SHOP := &"shop"
 
@@ -51,6 +55,9 @@ var _fade := TextureRect.new()
 var _empty := VBoxContainer.new()
 var _footer := HudFooter.new()
 var _detail := BagItemPanel.new()
+## Os itens de cuidado (new-items/04) mostram a Evolução e as Técnicas como no fim da luta.
+var _evolution_overlay: EvolutionOverlay = preload("res://screens/board_battle/evolution_overlay.tscn").instantiate()
+var _skill_overlay: SkillLearnOverlay = preload("res://screens/board_battle/skill_learn_overlay.tscn").instantiate()
 
 
 func _ready() -> void:
@@ -85,12 +92,20 @@ func _ready() -> void:
 	add_child(_footer)
 	_detail.chosen.connect(_use)
 	add_child(_detail)
+	add_child(_evolution_overlay)
+	add_child(_skill_overlay)
 	resized.connect(_layout)
 	Session.player_changed.connect(_refresh)
 	_refresh()
 
 
 func handle_back() -> bool:
+	if _evolution_overlay.visible:
+		_evolution_overlay.go_back()
+		return true
+	if _skill_overlay.visible:
+		_skill_overlay.go_back()
+		return true
 	if _using:
 		return true
 	if _detail.visible:
@@ -280,7 +295,7 @@ func _open_detail(item: Item) -> void:
 	_refresh()
 
 
-func _use(item_id: int, uid: String) -> void:
+func _use(item_id: int, uid: String, extra: Dictionary) -> void:
 	if _using:
 		return
 	var item := _detail.item
@@ -288,14 +303,76 @@ func _use(item_id: int, uid: String) -> void:
 	_using = true
 	_footer.back.disabled = true
 	_refresh()
-	var result: Result = await Session.use_item(item_id, uid)
+	var result: Result = await Session.use_item(item_id, uid, extra)
+	if result.ok:
+		var care: Dictionary = result.data
+		if item.is_tamer_item():
+			_detail.show_used(TAMER_MESSAGE % [item.name, item.effect_minutes])
+		else:
+			_detail.show_used(_care_message(care, target) if not care.is_empty() else USED_MESSAGE % [item.name, target])
+		if not care.is_empty():
+			await _celebrate(care, uid, target)
 	_using = false
 	_footer.back.disabled = false
 	_refresh()
-	if result.ok:
-		_detail.show_used(USED_MESSAGE % [item.name, target])
-	else:
+	if not result.ok:
 		_detail.show_error(result.error)
+
+
+func _care_message(care: Dictionary, target: String) -> String:
+	var before := DictFields.get_int(care, "level_before")
+	var after := DictFields.get_int(care, "level_after")
+	if after > before:
+		return LEVEL_MESSAGE % [target, after]
+	var old_temperament := DictFields.get_int(care, "temperament_before_id", -1)
+	if old_temperament >= 0:
+		var creature := _party_creature(DictFields.get_string(care, "creature_uid"))
+		if creature != null:
+			return TEMPERAMENT_MESSAGE % [target, GameData.get_temperament(old_temperament).name, GameData.get_temperament(creature.temperament_id).name]
+	return DONE_MESSAGE % target
+
+
+## A Evolução e as Técnicas da Bala, da Flor e do Pergaminho, com as telas da luta.
+func _celebrate(care: Dictionary, uid: String, target: String) -> void:
+	var creature := _party_creature(uid)
+	if creature == null:
+		return
+	var learned: Array[int] = []
+	var pending: Array[int] = []
+	for id: Variant in DictFields.get_array(care, "learned_skill_ids"):
+		learned.append(int(id))
+	for id: Variant in DictFields.get_array(care, "pending_skill_ids"):
+		pending.append(int(id))
+	var evolved_from := DictFields.get_int(care, "evolved_from_species_id", -1)
+	if evolved_from > 0:
+		var now := _party_creature(uid)
+		if now != null:
+			await _evolution_overlay.play_done(evolved_from, now.species_id, target)
+			target = now.display_name(GameData.get_species(now.species_id))
+			creature = now
+	var evolution := DictFields.get_int(care, "evolution_species_id", -1)
+	if evolution > 0:
+		var evolved := await _evolution_overlay.play(uid, creature.species_id, evolution, target)
+		if evolved != null:
+			learned = evolved.learned_skill_ids
+			pending = evolved.pending_skill_ids
+			target = evolved.creature.display_name(GameData.get_species(evolved.creature.species_id))
+	for skill_id: int in learned:
+		await _skill_overlay.play_learned(target, skill_id)
+	var known := creature.skills
+	for skill_id: int in pending:
+		var chosen := await _skill_overlay.play_choice(uid, target, skill_id, known)
+		if chosen != null:
+			known = chosen.creature.skills
+	if evolution > 0 or not pending.is_empty():
+		await Session.load_player()
+
+
+func _party_creature(uid: String) -> CreatureInstance:
+	for creature: CreatureInstance in Session.player.party:
+		if creature.uid == uid:
+			return creature
+	return null
 
 
 func _creature_name(uid: String) -> String:

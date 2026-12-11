@@ -12,6 +12,15 @@ describe('itens equipáveis (held-items/01)', () => {
     expect(isHoldable({})).toBe(false);
   });
 
+  it('os equipáveis da new-items/03 também são equipáveis', () => {
+    expect(isHoldable({ statusChanceFactor: 0.5 })).toBe(true);
+    expect(isHoldable({ endureOnce: true })).toBe(true);
+    expect(isHoldable({ movesFirst: true })).toBe(true);
+    expect(isHoldable({ immovable: true })).toBe(true);
+    expect(isHoldable({ statModifierCount: 1 })).toBe(true);
+    expect(isHoldable({ endureOnce: false, statModifierCount: 0 })).toBe(false);
+  });
+
   it('equipar sem item tira 1 da Mochila e não devolve nada', () => {
     expect(holdChange(null, RIBBON)).toEqual({ take: RIBBON, give: null });
   });

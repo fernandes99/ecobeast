@@ -43,6 +43,7 @@ import {
 import { LEAGUE_SIZE } from '../domain/arenas/league.js';
 import { levelCapBlockers } from '../domain/arenas/level-cap.js';
 import { rollBoard } from '../domain/board/board.js';
+import { loadTamerBoosts } from '../inventory/tamer-items.service.js';
 import {
   fieldBoard,
   type RoomField,
@@ -761,6 +762,7 @@ export class BoardBattleService {
         idleEnemies,
         noRewards: sandbox || ranked !== null,
         marks: arenaMarkCells(board, arenaMarks, secureRandom, sides),
+        tamerBoosts: await loadTamerBoosts(this.prisma, userId),
       },
     );
     state.weather = weather;

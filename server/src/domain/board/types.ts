@@ -55,7 +55,15 @@ export interface BoardContext extends TurnContext {
 export type BoardAction =
   | { type: 'skill'; slot: number; target?: HexCoord; destination?: HexCoord }
   | { type: 'emergency'; target?: HexCoord }
-  | { type: 'item'; item_id: number; team_index: number }
+  | {
+      type: 'item';
+      item_id: number;
+      team_index: number;
+      /** O Néctar: a vaga da Técnica (new-items/01). */
+      skill_slot?: number;
+      /** O Apito Manso: o hexágono do selvagem (new-items/01). */
+      target?: HexCoord;
+    }
   | { type: 'switch'; team_index: number }
   | { type: 'capture'; item_id: number; target: HexCoord }
   | { type: 'berry'; item_id: number; target: HexCoord }

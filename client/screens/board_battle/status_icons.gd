@@ -67,6 +67,10 @@ func _icon(slug: String, at: Vector2) -> void:
 			draw_circle(at + Vector2(2.5, 3.0), 3.4, dark)
 			draw_line(at + Vector2(0.0, 0.0), at + Vector2(1.0, -5.5), dark, LINE)
 			draw_colored_polygon(_moved(_leaf(1.0), at + Vector2(1.0, -4.0)), dark)
+		"calm":
+			draw_circle(at + Vector2(-2.0, 4.5), 3.0, dark)
+			draw_line(at + Vector2(0.6, 4.5), at + Vector2(0.6, -6.5), dark, LINE)
+			draw_line(at + Vector2(0.6, -6.5), at + Vector2(5.0, -4.0), dark, LINE)
 		"protect":
 			draw_colored_polygon(_moved(PackedVector2Array([
 				Vector2(0.0, -7.5), Vector2(6.0, -5.0), Vector2(5.0, 2.0),

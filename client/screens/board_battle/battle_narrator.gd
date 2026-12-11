@@ -26,6 +26,7 @@ const SIMPLE_LINES: Dictionary[String, String] = {
 	"blocked": "%s se protegeu.",
 	"no_effect": "Não afetou %s.",
 	"fainted": "%s desmaiou.",
+	"calmed_wait": "%s está calmo e perdeu a vez.",
 }
 
 var _names: Dictionary[String, String] = {"player": "", "enemy": ""}
@@ -97,6 +98,10 @@ func describe(event: Dictionary) -> String:
 			return _stat_changed(event, who)
 		"flee_failed":
 			return "Não conseguiu fugir!"
+		"endured":
+			return "%s aguentou firme com %s!" % [who, _item_name(event)]
+		"held_firm":
+			return "%s segurou %s no lugar!" % [_item_name(event), who]
 		"item_used":
 			return _item_used(event)
 		"xp_gained":
@@ -151,11 +156,28 @@ func _stat_changed(event: Dictionary, who: String) -> String:
 func _item_used(event: Dictionary) -> String:
 	var item_name := GameData.get_item(DictFields.get_id(event, "item_id")).name
 	var target: String = _team_names[DictFields.get_int(event, "team_index")]
+	if DictFields.get_bool(event, "fled"):
+		return "Você usou %s e fugiu!" % item_name
+	if event.has("calmed"):
+		return "Você usou %s: %s se acalmou." % [item_name, _names["enemy"]]
+	if event.has("stat_boost"):
+		var boost := DictFields.get_dict(event, "stat_boost")
+		var stat := GameData.get_stat_name(DictFields.get_string(boost, "stat"))
+		return "Você usou %s em %s: %s +%d%%." % [item_name, target, stat, DictFields.get_int(boost, "percent")]
+	if event.has("pp_restored"):
+		return "Você usou %s em %s: o PP da Técnica encheu." % [item_name, target]
 	var healed := DictFields.get_int(event, "healed")
+	if DictFields.get_bool(event, "revived"):
+		return "Você usou %s: %s voltou com %d de HP!" % [item_name, target, healed]
 	if healed > 0:
 		return "Você usou %s em %s: +%d de HP." % [item_name, target, healed]
 	var status := GameData.get_status_name(DictFields.get_string(event, "cured_status")).to_lower()
 	return "Você usou %s em %s: não está mais %s." % [item_name, target, status]
+
+
+func _item_name(event: Dictionary) -> String:
+	var item := GameData.get_item(DictFields.get_id(event, "item_id"))
+	return item.name if item != null else "o item"
 
 
 func _xp_gained(event: Dictionary) -> String:

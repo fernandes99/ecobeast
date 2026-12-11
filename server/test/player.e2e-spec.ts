@@ -178,6 +178,7 @@ describe('Rotas do jogador (e2e)', () => {
       next_level_xp: expect.any(Number) as number,
       coins: 1000,
       pearls: 0,
+      tamer_effects: [],
       energy: 10,
       energy_next_at: null,
       badges: 0,

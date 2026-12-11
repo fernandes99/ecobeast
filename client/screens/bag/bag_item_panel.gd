@@ -5,7 +5,7 @@ extends Control
 ## N", com o Fechar e, num item de Cura, o Usar. O Usar troca o conteúdo pela escolha do
 ## Ecobeast, com os cartões da tela Ecobeasts.
 
-signal chosen(item_id: int, uid: String)
+signal chosen(item_id: int, uid: String, extra: Dictionary)
 
 const ICON_SCENE := preload("res://ui/components/item_icon.tscn")
 
@@ -39,6 +39,20 @@ const USE_FONT := 30
 const CLOSE_WIDTH := 200.0
 const OWNED_TEXT := "Você tem %d"
 const PICK_TEXT := "Usar %s em:"
+const SKILL_PICK_TEXT := "Qual Técnica de %s?"
+const SKILL_ROW_TEXT := "%s · PP %d/%d"
+const OPTION_HEIGHT := 72.0
+const NO_TARGET_TEXT := "Nenhum Ecobeast precisa disso agora."
+const STAT_PICK_TEXT := "Qual atributo de %s?"
+const STAT_ROW_TEXT := "%s · Treino %d/%d"
+const MAX_TRAINING := 252
+const REMEMBER_PICK_TEXT := "Qual Técnica %s vai lembrar?"
+const REMEMBER_ROW_TEXT := "%s · nível %d"
+const NOTHING_TO_REMEMBER := "Ele não tem Técnica para lembrar."
+const FORGET_PICK_TEXT := "Qual Técnica %s esquece?"
+const MAX_SKILLS := 3
+const WRONG_ELEMENT_TEXT := "Só um Ecobeast de %s aprende esta Técnica."
+const ALREADY_KNOWS_TEXT := "Ele já sabe esta Técnica."
 const CAPTURE_HINT := "Só dá para usar numa luta."
 const OTHER_HINT := "Serve para uma missão."
 
@@ -104,10 +118,10 @@ func open(bag_item: Item) -> void:
 	_tag.visible = not _tag_label.text.is_empty()
 	_name.text = item.name
 	_description.text = item.description
-	var usable := item.can_be_used()
+	var usable := item.can_be_used() or item.can_care() or item.is_tamer_item()
 	_use.visible = usable
 	_hint.visible = not usable
-	_hint.text = CAPTURE_HINT if item.can_capture() else OTHER_HINT
+	_hint.text = CAPTURE_HINT if item.can_capture() or item.can_feed() or item.battle_only() else OTHER_HINT
 	_message.hide()
 	_show_detail()
 	_fit_width()
@@ -158,24 +172,163 @@ func _show_detail() -> void:
 func _open_pick() -> void:
 	if _busy or _owned_count == 0:
 		return
+	if item.is_tamer_item():
+		chosen.emit(item.id, "", {})
+		return
 	_pick_title.text = PICK_TEXT % item.name
 	for row: Node in _rows.get_children():
 		_rows.remove_child(row)
 		row.queue_free()
 	for creature: CreatureInstance in Session.player.party:
+		if item.can_revive() != (creature.current_hp <= 0):
+			continue
 		var row := TeamRow.new()
 		row.set_creature(creature)
 		row.tapped.connect(_choose.bind(creature.uid))
 		_rows.add_child(row)
 	_message.hide()
 	_pick_message.hide()
+	if _rows.get_child_count() == 0:
+		show_error(NO_TARGET_TEXT)
 	_detail.hide()
 	_pick.show()
 
 
 func _choose(uid: String) -> void:
-	if not _busy:
-		chosen.emit(item.id, uid)
+	if _busy:
+		return
+	var creature := _party_creature(uid)
+	if creature == null:
+		return
+	var who := creature.display_name(GameData.get_species(creature.species_id))
+	if item.restores_pp:
+		_open_options(SKILL_PICK_TEXT % who, _skill_options(creature), uid)
+	elif item.training_points > 0:
+		_open_options(STAT_PICK_TEXT % who, _stat_options(creature), uid)
+	elif item.relearns_skill:
+		var options := _remember_options(creature, who, uid)
+		if options.is_empty():
+			show_error(NOTHING_TO_REMEMBER)
+			return
+		_open_options(REMEMBER_PICK_TEXT % who, options, uid)
+	elif item.teaches_skill_id > 0:
+		_choose_scroll(creature, who, uid)
+	else:
+		chosen.emit(item.id, uid, {})
+
+
+## O Pergaminho: o Elemento e a Técnica nova conferidos antes de pedir qual esquecer.
+func _choose_scroll(creature: CreatureInstance, who: String, uid: String) -> void:
+	var skill := GameData.get_skill(item.teaches_skill_id)
+	if not GameData.get_species(creature.species_id).element_ids.has(skill.element_id):
+		show_error(WRONG_ELEMENT_TEXT % GameData.get_element(skill.element_id).name)
+		return
+	for learned: SkillSlot in creature.skills:
+		if learned.skill_id == skill.id:
+			show_error(ALREADY_KNOWS_TEXT)
+			return
+	if creature.skills.size() < MAX_SKILLS:
+		chosen.emit(item.id, uid, {})
+		return
+	_open_options(FORGET_PICK_TEXT % who, _forget_options(creature, {}), uid)
+
+
+func _stat_options(creature: CreatureInstance) -> Array[Dictionary]:
+	var options: Array[Dictionary] = []
+	for row: Dictionary in GameData.get_rows("stats"):
+		if row.get("is_battle_only", false) == true:
+			continue
+		var slug: String = row["slug"]
+		if not StatBlock.SLUGS.has(slug):
+			continue
+		var points := creature.training_points.get_value(slug)
+		options.append({
+			"text": STAT_ROW_TEXT % [row["name"], points, MAX_TRAINING],
+			"extra": {"stat_id": row["id"]},
+			"disabled": points >= MAX_TRAINING,
+		})
+	return options
+
+
+## As Técnicas da espécie de nível até o atual que ele não sabe; com 3, pede qual esquecer.
+func _remember_options(creature: CreatureInstance, who: String, uid: String) -> Array[Dictionary]:
+	var known: Array[int] = []
+	for learned: SkillSlot in creature.skills:
+		known.append(learned.skill_id)
+	var options: Array[Dictionary] = []
+	var seen: Array[int] = []
+	for entry: LearnsetEntry in GameData.get_learnset(creature.species_id):
+		if entry.method_slug != "level_up" or entry.level > creature.level:
+			continue
+		if known.has(entry.skill_id) or seen.has(entry.skill_id):
+			continue
+		var skill := GameData.get_skill(entry.skill_id)
+		if skill == null:
+			continue
+		seen.append(entry.skill_id)
+		var extra := {"skill_id": entry.skill_id}
+		var option := {"text": REMEMBER_ROW_TEXT % [skill.name, entry.level], "extra": extra}
+		if creature.skills.size() >= MAX_SKILLS:
+			option["next"] = func() -> void: _open_options(FORGET_PICK_TEXT % who, _forget_options(creature, extra), uid)
+		options.append(option)
+	return options
+
+
+func _forget_options(creature: CreatureInstance, extra: Dictionary) -> Array[Dictionary]:
+	var options: Array[Dictionary] = []
+	for index: int in creature.skills.size():
+		var skill := GameData.get_skill(creature.skills[index].skill_id)
+		var with_slot := extra.duplicate()
+		with_slot["forget_slot"] = index + 1
+		options.append({"text": skill.name if skill != null else "?", "extra": with_slot})
+	return options
+
+
+func _party_creature(uid: String) -> CreatureInstance:
+	for creature: CreatureInstance in Session.player.party:
+		if creature.uid == uid:
+			return creature
+	return null
+
+
+## A segunda escolha de alguns itens, depois do Ecobeast: cada opção é {text, extra}.
+func _open_options(title: String, options: Array[Dictionary], uid: String) -> void:
+	_pick_title.text = title
+	for row: Node in _rows.get_children():
+		_rows.remove_child(row)
+		row.queue_free()
+	for option: Dictionary in options:
+		var button := Button.new()
+		_bar_button(button, option["text"])
+		button.custom_minimum_size = Vector2(0.0, OPTION_HEIGHT)
+		button.size_flags_horizontal = SIZE_EXPAND_FILL
+		button.disabled = option.get("disabled", false)
+		var extra: Dictionary = option["extra"]
+		var next: Callable = option.get("next", Callable())
+		button.pressed.connect(func() -> void:
+			if _busy:
+				return
+			if next.is_valid():
+				next.call()
+			else:
+				chosen.emit(item.id, uid, extra))
+		_rows.add_child(button)
+	_pick_message.hide()
+
+
+func _skill_options(creature: CreatureInstance) -> Array[Dictionary]:
+	var options: Array[Dictionary] = []
+	for index: int in creature.skills.size():
+		var learned := creature.skills[index]
+		var skill := GameData.get_skill(learned.skill_id)
+		if skill == null:
+			continue
+		options.append({
+			"text": SKILL_ROW_TEXT % [skill.name, learned.current_pp, skill.max_pp],
+			"extra": {"skill_slot": index + 1},
+			"disabled": learned.current_pp >= skill.max_pp,
+		})
+	return options
 
 
 func _fit_width() -> void:

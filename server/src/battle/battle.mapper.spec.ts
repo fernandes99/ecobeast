@@ -111,6 +111,7 @@ describe('toCombatant', () => {
       storyMarks: [],
       leagueRun: null,
       _count: { arenas: 0 },
+      tamerEffects: [],
     });
     expect(toCombatant(row).stats).toEqual(party[0]!.stats);
   });
@@ -206,6 +207,8 @@ describe('toBattleDto', () => {
       stages: { ...noStages(), def: -1 },
       berry_item_id: null,
       held_item_id: null,
+      calm_turns: 0,
+      item_uses: {},
     };
     expect(toBattleDto(state())).toEqual({
       phase: 'choose_action',
@@ -232,6 +235,8 @@ describe('toBattleDto', () => {
             stages: { ...noStages(), atk: 1 },
             berry_item_id: null,
             held_item_id: null,
+            calm_turns: 0,
+            item_uses: {},
             skills: [{ skill_id: 1, current_pp: 33, cooldown_left: 0 }],
           },
         ],

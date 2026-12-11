@@ -92,7 +92,9 @@ describe('assignZones', () => {
         for (const zone of sea.filter(
           (zone) => zone.biome === biome && !zone.slug.endsWith('_trash'),
         )) {
-          const count = inBiome.filter((tile) => tile.zone === zone.slug).length;
+          const count = inBiome.filter(
+            (tile) => tile.zone === zone.slug,
+          ).length;
           expect(
             Math.abs(count - (zone.share / 92) * inBiome.length),
           ).toBeLessThanOrEqual(1 + trash.length);

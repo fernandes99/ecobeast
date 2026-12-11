@@ -4,6 +4,13 @@ export interface HoldableItem {
   xpBoost?: number | null;
   endTurnHeal?: number | null;
   bondBoost?: number | null;
+  /** Os equipáveis da new-items/03. */
+  statusChanceFactor?: number | null;
+  endureOnce?: boolean;
+  movesFirst?: boolean;
+  immovable?: boolean;
+  /** Quantas linhas o item tem em `item_stat_modifiers`. */
+  statModifierCount?: number;
 }
 
 export interface HoldChange {
@@ -14,8 +21,17 @@ export interface HoldChange {
 }
 
 export function isHoldable(item: HoldableItem): boolean {
-  return [item.xpBoost, item.endTurnHeal, item.bondBoost].some(
-    (effect) => (effect ?? null) !== null,
+  return (
+    [
+      item.xpBoost,
+      item.endTurnHeal,
+      item.bondBoost,
+      item.statusChanceFactor,
+    ].some((effect) => (effect ?? null) !== null) ||
+    item.endureOnce === true ||
+    item.movesFirst === true ||
+    item.immovable === true ||
+    (item.statModifierCount ?? 0) > 0
   );
 }
 

@@ -1,6 +1,7 @@
 import { activeAt, combatantAt, isStanding, rollChance } from './field.js';
 import { clampStage } from './stages.js';
 import { applyStatus } from './status.js';
+import { statusChanceFactor } from '../items/held-effects.js';
 import type {
   BattleSkill,
   BattleSkillEffect,
@@ -13,6 +14,8 @@ import type {
 const AUTHOR_EFFECTS = new Set(['heal', 'drain', 'recoil', 'self_damage']);
 /** Numa Técnica para o time, a cura vai para o aliado escolhido. */
 const ALLY_AUTHOR_EFFECTS = new Set(['drain', 'recoil', 'self_damage']);
+/** O Talismã da Sorte corta a chance destes (new-items/03). */
+const STATUS_EFFECTS = new Set(['apply_status', 'flinch']);
 
 export function applyEffects(
   context: TurnContext,
@@ -27,7 +30,10 @@ export function applyEffects(
     const affected = isOnAuthor(effect, skill) ? author : foe;
     const creature = affected && activeAt(context.state, affected);
     if (!creature || !isStanding(creature)) continue;
-    if (!rollChance(effect.chance / 100, context.random)) continue;
+    const factor = STATUS_EFFECTS.has(effect.effectSlug)
+      ? statusChanceFactor(creature)
+      : 1;
+    if (!rollChance((effect.chance / 100) * factor, context.random)) continue;
     applyEffect(context, effect, affected!, dealt);
   }
 }

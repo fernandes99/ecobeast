@@ -220,7 +220,7 @@ func _process(delta: float) -> void:
 		_steer_process(delta)
 	if _path.is_empty() or _leaving:
 		return
-	var step := WalkRoute.WALK_SPEED * delta
+	var step := Session.walk_speed() * delta
 	while step > 0.0 and not _path.is_empty():
 		var next := _path[0]
 		var distance := _point.distance_to(next)
@@ -309,7 +309,7 @@ func _steer_process(delta: float) -> void:
 ## Um passo na direção da tela; bloqueado, tenta só o lado e depois só cima e baixo.
 ## Devolve `true` quando o passo saiu da sala.
 func _steer(direction: Vector2, delta: float) -> bool:
-	var step := direction.normalized() * WalkRoute.WALK_SPEED * direction.length() * delta
+	var step := direction.normalized() * Session.walk_speed() * direction.length() * delta
 	_tamer.face_toward(direction)
 	for attempt: Vector2 in [step, Vector2(step.x, 0.0), Vector2(0.0, step.y)]:
 		if attempt.length() <= 0.01:

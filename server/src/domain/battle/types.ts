@@ -47,6 +47,23 @@ export interface Combatant {
   heldItemId?: number;
   /** Chegou a 0 de HP em algum momento desta luta, mesmo se voltou (bond/01). */
   fainted?: boolean;
+  /** A porcentagem somada a cada atributo pelos itens nesta luta (new-items/01). */
+  statPercent?: Partial<Record<BattleStatSlug, number>>;
+  /** Quantas vezes cada item foi usado neste Ecobeast nesta luta (new-items/01). */
+  itemUses?: Record<number, number>;
+  /** Vezes que o selvagem acalmado pelo Apito ainda perde (new-items/01). */
+  calmTurns?: number;
+  /** O que o item equipado faz nesta luta, copiado do catálogo no começo (new-items/03). */
+  held?: HeldEffects;
+}
+
+export interface HeldEffects {
+  statPercent?: Partial<Record<BattleStatSlug, number>>;
+  statusChanceFactor?: number;
+  /** Verdadeiro até o Coração Teimoso salvar uma vez. */
+  endure?: boolean;
+  movesFirst?: boolean;
+  immovable?: boolean;
 }
 
 export interface BattleSkillEffect {
@@ -106,6 +123,20 @@ export interface BattleItem extends UsableItem {
   xpBoost?: number | null;
   /** O divisor do HP máximo curado no fim da vez de quem segura (held-items/01). */
   endTurnHeal?: number | null;
+  /** O atributo, a porcentagem e o teto por Ecobeast do Pó (new-items/01). */
+  battleStatSlug?: BattleStatSlug | null;
+  battleStatPercent?: number | null;
+  battleStatMax?: number | null;
+  /** A fuga contra selvagens sempre dá certo (new-items/01). */
+  sureFlee?: boolean;
+  /** Vezes que o selvagem perde com o Apito (new-items/01). */
+  calmTurns?: number | null;
+  /** Os equipáveis da new-items/03. */
+  statusChanceFactor?: number | null;
+  endureOnce?: boolean;
+  movesFirst?: boolean;
+  immovable?: boolean;
+  statModifiers?: Partial<Record<BattleStatSlug, number>>;
 }
 
 /** O tempo preso no começo de uma luta de Explorar (weather/04). */
@@ -172,6 +203,8 @@ export interface BattleState {
   partyFree: number;
   /** A luta de teste da Técnica (skill-test/01): sem XP e sem moedas. */
   noRewards?: boolean;
+  /** Os efeitos do Domador presos no começo da luta (new-items/06): XP e moedas ganhas. */
+  tamerBoosts?: { xp: number; coins: number };
 }
 
 export type BattleAction = { position?: number } & (
@@ -179,7 +212,7 @@ export type BattleAction = { position?: number } & (
   | { type: 'emergency'; target?: number }
   | { type: 'flee' }
   | { type: 'switch'; team_index: number }
-  | { type: 'item'; item_id: number; team_index: number }
+  | { type: 'item'; item_id: number; team_index: number; skill_slot?: number }
   | { type: 'capture'; item_id: number; target?: number }
 );
 
@@ -300,7 +333,18 @@ export type BattleEvent =
       healed: number;
       hp: number;
       cured_status: string | null;
+      /** new-items/01: o Sopro de Volta levantou o Ecobeast. */
+      revived?: boolean;
+      /** new-items/01: o Néctar encheu o PP da Técnica nesta vaga. */
+      pp_restored?: { slot: number; pp: number };
+      /** new-items/01: o Pó somou no atributo, com a porcentagem total. */
+      stat_boost?: { stat: BattleStatSlug; percent: number };
+      /** new-items/01: a Fumaça de Fuga. */
+      fled?: boolean;
+      /** new-items/01: o selvagem acalmado pelo Apito. */
+      calmed?: Spot;
     }
+  | { type: 'calmed_wait'; side: SideSlug; position: number }
   | {
       type: 'berry_eaten';
       side: 'player';
@@ -329,6 +373,8 @@ export type BattleEvent =
       to: HexCoord;
     }
   | { type: 'waited'; side: SideSlug; position: number }
+  | { type: 'endured'; side: SideSlug; position: number; item_id: number }
+  | { type: 'held_firm'; side: SideSlug; position: number; item_id: number }
   | {
       type: 'mark_placed';
       cell: HexCoord;

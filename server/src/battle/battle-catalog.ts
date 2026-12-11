@@ -3,6 +3,7 @@ import type {
   BattleCatalog,
   BattleSkill,
   BattleSkillEffect,
+  BattleStatSlug,
   StageSlug,
 } from '../domain/battle/types.js';
 import { Prisma } from '../generated/prisma/client.js';
@@ -45,6 +46,19 @@ export interface CatalogRows {
     captureBoost: number | null;
     xpBoost: number | null;
     endTurnHeal: number | null;
+    healPercent?: number | null;
+    revivePercent?: number | null;
+    restoresPp?: boolean;
+    battleStat?: { slug: string } | null;
+    battleStatPercent?: number | null;
+    battleStatMax?: number | null;
+    sureFlee?: boolean;
+    calmTurns?: number | null;
+    statusChanceFactor?: number | null;
+    endureOnce?: boolean;
+    movesFirst?: boolean;
+    immovable?: boolean;
+    statModifiers?: { percent: number; stat: { slug: string } }[];
   }[];
   species: { id: number; captureRate: number; baseXpYield: number }[];
   groundEffects: {
@@ -75,6 +89,19 @@ export async function loadBattleCatalog(
           captureBoost: true,
           xpBoost: true,
           endTurnHeal: true,
+          healPercent: true,
+          revivePercent: true,
+          restoresPp: true,
+          battleStat: SLUG,
+          battleStatPercent: true,
+          battleStatMax: true,
+          sureFlee: true,
+          calmTurns: true,
+          statusChanceFactor: true,
+          endureOnce: true,
+          movesFirst: true,
+          immovable: true,
+          statModifiers: { select: { percent: true, stat: SLUG } },
         },
       }),
       prisma.species.findMany({
@@ -115,7 +142,20 @@ export function toBattleCatalog(rows: CatalogRows): BattleCatalog {
       ]),
     ),
     statusImmunities,
-    items: new Map(rows.items.map(({ id, ...item }) => [id, item])),
+    items: new Map(
+      rows.items.map(({ id, battleStat, statModifiers, ...item }) => [
+        id,
+        {
+          ...item,
+          battleStatSlug: (battleStat?.slug ?? null) as BattleStatSlug | null,
+          ...(statModifiers?.length && {
+            statModifiers: Object.fromEntries(
+              statModifiers.map(({ percent, stat }) => [stat.slug, percent]),
+            ) as Partial<Record<BattleStatSlug, number>>,
+          }),
+        },
+      ]),
+    ),
     captureRates: new Map(
       rows.species.map(({ id, captureRate }) => [id, captureRate]),
     ),

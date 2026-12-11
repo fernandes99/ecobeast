@@ -53,6 +53,24 @@ func play(uid: String, species_id: int, evolved_species_id: int, display_name: S
 	return choice
 
 
+## A Pedra (new-items/05): ele já evoluiu no servidor; só a animação, sem cancelar.
+func play_done(species_id: int, evolved_species_id: int, display_name: String) -> void:
+	_cancelled = false
+	_portrait.set_species(species_id)
+	_portrait.modulate = Color.WHITE
+	_message.text = "%s está evoluindo!" % display_name
+	_show_buttons(null)
+	_error.hide()
+	show()
+	_animating = true
+	await _animate(species_id, evolved_species_id)
+	_portrait.set_species(evolved_species_id)
+	_message.text = "%s evoluiu para %s!" % [display_name, GameData.get_species(evolved_species_id).name]
+	_show_buttons(_continue_button)
+	await _continue_button.pressed
+	hide()
+
+
 func go_back() -> void:
 	if _animating:
 		_cancel()

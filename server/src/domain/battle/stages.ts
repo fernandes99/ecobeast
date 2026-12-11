@@ -24,11 +24,25 @@ export function stageMultiplier(stage: number): number {
   return stage >= 0 ? (2 + stage) / 2 : 2 / (2 - stage);
 }
 
+/** O multiplicador dos itens no atributo (new-items/01): os Pós e o item segurado. */
+export function itemStatFactor(
+  combatant: Combatant,
+  slug: BattleStatSlug,
+): number {
+  const percent =
+    (combatant.statPercent?.[slug] ?? 0) +
+    (combatant.held?.statPercent?.[slug] ?? 0);
+  return 1 + percent / 100;
+}
+
 export function effectiveStat(
   combatant: Combatant,
   slug: BattleStatSlug,
 ): number {
-  const value = combatant.stats[slug] * stageMultiplier(combatant.stages[slug]);
+  const value =
+    combatant.stats[slug] *
+    stageMultiplier(combatant.stages[slug]) *
+    itemStatFactor(combatant, slug);
   const isSlowed = slug === 'spd' && combatant.statusSlug === 'paralysis';
   return isSlowed ? value * PARALYSIS_SPEED : value;
 }

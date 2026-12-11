@@ -74,6 +74,8 @@ model Stat {
   skillEffects          SkillEffect[]
   creatureStats         CreatureInstanceStat[]
   groundEffectStats     GroundEffectStat[]
+  battleItems           Item[]
+  itemModifiers         ItemStatModifier[]
 
   @@map("stats")
   @@schema("ecobeasts")
@@ -893,7 +895,7 @@ model Evolution {
   evolutionTriggerId Int     @map("evolution_trigger_id")
   /// CHECK 1–100 (migration init)
   minLevel           Int?    @map("min_level")
-  /// FK futura: items. CHECK IS NULL até a tabela existir (migration init)
+  /// A Pedra do gatilho `item` (new-items/05)
   itemId             Int?    @map("item_id")
   /// CHECK 0–255 (migration init)
   minBond            Int?    @map("min_bond")
@@ -905,10 +907,12 @@ model Evolution {
   species          Species          @relation("EvolutionFrom", fields: [speciesId], references: [id], onDelete: Restrict)
   evolvedSpecies   Species          @relation("EvolutionTo", fields: [evolvedSpeciesId], references: [id], onDelete: Restrict)
   evolutionTrigger EvolutionTrigger @relation(fields: [evolutionTriggerId], references: [id], onDelete: Restrict)
+  item             Item?            @relation(fields: [itemId], references: [id], onDelete: Restrict)
 
   @@index([speciesId])
   @@index([evolvedSpeciesId])
   @@index([evolutionTriggerId])
+  @@index([itemId])
   @@map("evolutions")
   @@schema("ecobeasts")
 }
@@ -965,6 +969,7 @@ model Skill {
   effects        SkillEffect[]
   learnedBy      SpeciesSkill[]
   creatureSkills CreatureInstanceSkill[]
+  scrolls        Item[]
 
   @@index([elementId])
   @@index([skillCategoryId])
@@ -1046,32 +1051,73 @@ model ItemCategory {
 }
 
 model Item {
-  id             Int     @id @default(autoincrement())
+  id                 Int     @id @default(autoincrement())
   /// CHECK ^[a-z0-9_]+$ (migration items)
-  slug           String  @unique
-  name           String
-  description    String
-  itemCategoryId Int     @map("item_category_id")
+  slug               String  @unique
+  name               String
+  description        String
+  itemCategoryId     Int     @map("item_category_id")
   /// Vazio: o item não está à venda na Loja (auralis/11). CHECK ≥ 1 (migration items)
-  price          Int?
+  price              Int?
   /// O preço em Pérolas; vazio não vende em Pérolas (premium-currency/01). CHECK ≥ 1 (migration pearls)
-  pearlPrice     Int?    @map("pearl_price")
-  sortOrder      Int     @unique @map("sort_order")
+  pearlPrice         Int?    @map("pearl_price")
+  sortOrder          Int     @unique @map("sort_order")
   /// CHECK > 0 (migration items)
-  captureBonus   Float?  @map("capture_bonus")
+  captureBonus       Float?  @map("capture_bonus")
   /// O multiplicador da fruta na captura (berries/01). CHECK > 0 (migration berries)
-  captureBoost   Float?  @map("capture_boost")
+  captureBoost       Float?  @map("capture_boost")
   /// O multiplicador do XP de quem segura o item (held-items/01). CHECK > 0 (migration held_items)
-  xpBoost        Float?  @map("xp_boost")
+  xpBoost            Float?  @map("xp_boost")
   /// O divisor do HP máximo curado no fim da vez de quem segura (held-items/01). CHECK > 0 (migration held_items)
-  endTurnHeal    Int?    @map("end_turn_heal")
+  endTurnHeal        Int?    @map("end_turn_heal")
   /// Os pontos somados a cada ganho de Vínculo de quem segura (bond/01). CHECK > 0 (migration bond)
-  bondBoost      Int?    @map("bond_boost")
+  bondBoost          Int?    @map("bond_boost")
   /// CHECK ≥ 1 (migration items)
-  healAmount     Int?    @map("heal_amount")
-  curesStatus    Boolean @default(false) @map("cures_status")
+  healAmount         Int?    @map("heal_amount")
+  curesStatus        Boolean @default(false) @map("cures_status")
+  /// A porcentagem do HP máximo curada (new-items/01). CHECK 1–100 (migration new_items_battle)
+  healPercent        Int?    @map("heal_percent")
+  /// Levanta um Ecobeast caído com essa porcentagem do HP máximo (new-items/01). CHECK 1–100 (migration new_items_battle)
+  revivePercent      Int?    @map("revive_percent")
+  /// Enche o PP de uma Técnica (new-items/01)
+  restoresPp         Boolean @default(false) @map("restores_pp")
+  /// O atributo que o Pó aumenta na luta (new-items/01). Nulo junto com as duas de baixo (migration new_items_battle)
+  battleStatId       Int?    @map("battle_stat_id")
+  /// CHECK 1–100 (migration new_items_battle)
+  battleStatPercent  Int?    @map("battle_stat_percent")
+  /// Quantos do mesmo item um Ecobeast recebe por luta. CHECK 1–10 (migration new_items_battle)
+  battleStatMax      Int?    @map("battle_stat_max")
+  /// A fuga de uma luta selvagem sempre dá certo (new-items/01)
+  sureFlee           Boolean @default(false) @map("sure_flee")
+  /// Quantas vezes o selvagem perde (new-items/01). CHECK 1–5 (migration new_items_battle)
+  calmTurns          Int?    @map("calm_turns")
+  /// Multiplica a chance de status pegar em quem segura (new-items/03). CHECK > 0 e ≤ 1 (migration new_items_held)
+  statusChanceFactor Float?  @map("status_chance_factor")
+  /// Uma vez por luta, aguenta com 1 de HP um golpe de Técnica (new-items/03)
+  endureOnce         Boolean @default(false) @map("endure_once")
+  /// Quem segura vai para o começo da fila (new-items/03)
+  movesFirst         Boolean @default(false) @map("moves_first")
+  /// Quem segura não é movido por Técnica de inimigo (new-items/03)
+  immovable          Boolean @default(false) @map("immovable")
+  /// O XP que a Bala dá (new-items/04). CHECK ≥ 1 (migration new_items_care)
+  xpAmount           Int?    @map("xp_amount")
+  /// Os pontos de Treino dos Grãos (new-items/04). CHECK 1–252 (migration new_items_care)
+  trainingPoints     Int?    @map("training_points")
+  /// Sorteia um Temperamento diferente (new-items/04)
+  rerollsTemperament Boolean @default(false) @map("rerolls_temperament")
+  /// Ensina de novo uma Técnica da espécie (new-items/04)
+  relearnsSkill      Boolean @default(false) @map("relearns_skill")
+  /// A Técnica que o Pergaminho ensina (new-items/05)
+  teachesSkillId     Int?    @map("teaches_skill_id")
+  /// O efeito do Domador (new-items/06). Nulo junto com as duas de baixo (migration tamer_effects)
+  tamerEffectId      Int?    @map("tamer_effect_id")
+  /// CHECK 1–600 (migration tamer_effects)
+  effectMinutes      Int?    @map("effect_minutes")
+  /// CHECK > 0 (migration tamer_effects)
+  effectValue        Float?  @map("effect_value")
 
   itemCategory   ItemCategory       @relation(fields: [itemCategoryId], references: [id], onDelete: Restrict)
+  battleStat     Stat?              @relation(fields: [battleStatId], references: [id], onDelete: Restrict)
   /// A Loja só vende com tantas insígnias; nulo vende sempre. CHECK > 0 (migration badge_milestones)
   requiredBadges Int?               @map("required_badges")
   inventory      InventoryItem[]
@@ -1082,9 +1128,64 @@ model Item {
   milestones     BadgeMilestone[]
   heldBy         CreatureInstance[]
   pearlEntries   PearlLedgerEntry[]
+  statModifiers  ItemStatModifier[]
+  teachesSkill   Skill?             @relation(fields: [teachesSkillId], references: [id], onDelete: Restrict)
+  evolutions     Evolution[]
+  tamerEffect    TamerEffect?       @relation(fields: [tamerEffectId], references: [id], onDelete: Restrict)
 
   @@index([itemCategoryId])
+  @@index([battleStatId])
+  @@index([teachesSkillId])
+  @@index([tamerEffectId])
   @@map("items")
+  @@schema("ecobeasts")
+}
+
+/// Os efeitos do Domador, que os itens do Domador ligam por um tempo (new-items/06).
+model TamerEffect {
+  id          Int    @id @default(autoincrement())
+  /// CHECK ^[a-z0-9_]+$ (migration tamer_effects)
+  slug        String @unique
+  name        String
+  description String
+
+  items   Item[]
+  players PlayerTamerEffect[]
+
+  @@map("tamer_effects")
+  @@schema("ecobeasts")
+}
+
+/// Um efeito do Domador ligado, até `ends_at` (new-items/06). Vencido vale como ausente.
+model PlayerTamerEffect {
+  playerId      String   @map("player_id") @db.Uuid
+  tamerEffectId Int      @map("tamer_effect_id")
+  /// CHECK > 0 (migration tamer_effects)
+  value         Float
+  endsAt        DateTime @map("ends_at") @db.Timestamptz(3)
+
+  player      Player      @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  tamerEffect TamerEffect @relation(fields: [tamerEffectId], references: [id], onDelete: Restrict)
+
+  @@id([playerId, tamerEffectId])
+  @@index([tamerEffectId])
+  @@map("player_tamer_effects")
+  @@schema("ecobeasts")
+}
+
+/// O que um item segurado muda nos atributos de quem segura, na luta (new-items/03).
+model ItemStatModifier {
+  itemId  Int @map("item_id")
+  statId  Int @map("stat_id")
+  /// CHECK −50 a 50, diferente de 0 (migration new_items_held)
+  percent Int
+
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  stat Stat @relation(fields: [statId], references: [id], onDelete: Restrict)
+
+  @@id([itemId, statId])
+  @@index([statId])
+  @@map("item_stat_modifiers")
   @@schema("ecobeasts")
 }
 
@@ -1226,6 +1327,7 @@ model Player {
   quests          PlayerQuest[]
   groundItems     PlayerGroundItem[]
   pearlLedger     PearlLedgerEntry[]
+  tamerEffects    PlayerTamerEffect[]
 
   @@index([bodyTypeId])
   @@index([skinPaletteId])

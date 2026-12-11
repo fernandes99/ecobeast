@@ -1,0 +1,6 @@
+[
+	{ "id": 1, "slug": "xp", "name": "Saber", "description": "Multiplica o XP dos Ecobeasts nas lutas." },
+	{ "id": 2, "slug": "coins", "name": "Sorte", "description": "Multiplica as moedas das lutas." },
+	{ "id": 3, "slug": "walk_speed", "name": "Vento", "description": "Multiplica a velocidade de andar em Explorar." },
+	{ "id": 4, "slug": "light_radius", "name": "Luz", "description": "Soma hexágonos à luz da noite e à névoa descoberta." }
+]

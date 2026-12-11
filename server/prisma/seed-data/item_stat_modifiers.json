@@ -1,0 +1,5 @@
+[
+	{ "item_id": 31, "stat_id": 3, "percent": -10 },
+	{ "item_id": 32, "stat_id": 2, "percent": 10 },
+	{ "item_id": 33, "stat_id": 3, "percent": 10 }
+]

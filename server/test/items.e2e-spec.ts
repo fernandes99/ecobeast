@@ -53,7 +53,12 @@ describe('Rota de uso de item (e2e)', () => {
       where: { healAmount: null, curesStatus: true },
     });
     sphere = await prisma.item.findFirstOrThrow({
-      where: { healAmount: null, curesStatus: false },
+      where: {
+        healAmount: null,
+        curesStatus: false,
+        captureBonus: { not: null },
+      },
+      orderBy: { id: 'asc' },
     });
     statusId = (await prisma.statusCondition.findFirstOrThrow()).id;
   });

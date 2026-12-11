@@ -116,9 +116,9 @@ describe('as Frutas (berries/01)', () => {
     expect(eventsOf(withBerry, 'capture_attempted')[0]!.success).toBe(true);
 
     const withoutBerry = playVez(awake(), seed, catalog, always(0.16));
-    expect(
-      eventsOf(withoutBerry.events, 'capture_attempted')[0]!.success,
-    ).toBe(false);
+    expect(eventsOf(withoutBerry.events, 'capture_attempted')[0]!.success).toBe(
+      false,
+    );
   });
 
   it('uma fruta mais forte troca a marca, e uma igual é recusada', () => {

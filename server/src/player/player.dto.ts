@@ -291,6 +291,23 @@ export class InventorySlotDto {
   quantity: number;
 }
 
+export class TamerEffectDto {
+  @ApiProperty({ description: 'O id em `tamer_effects`.', example: 1 })
+  tamer_effect_id: number;
+
+  @ApiProperty({
+    description: 'O multiplicador (XP, moedas, passo) ou os hexágonos de luz.',
+    example: 2,
+  })
+  value: number;
+
+  @ApiProperty({
+    description: 'Quando o efeito acaba (ISO 8601).',
+    example: '2027-03-28T12:30:00.000Z',
+  })
+  ends_at: string;
+}
+
 export class PlayerDto {
   @ApiProperty({
     description: 'O id do usuário no login.',
@@ -326,6 +343,13 @@ export class PlayerDto {
 
   @ApiProperty({ description: 'A moeda paga.', example: 0 })
   pearls: number;
+
+  @ApiProperty({
+    description:
+      'Os efeitos do Domador ligados agora (new-items/06); os vencidos não vêm.',
+    type: [TamerEffectDto],
+  })
+  tamer_effects: TamerEffectDto[];
 
   @ApiProperty({
     description:

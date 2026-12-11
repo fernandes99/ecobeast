@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  cappedHexes,
-  nextStreak,
-  playDayOf,
-  playSecondsFor,
-} from './ping.js';
+import { cappedHexes, nextStreak, playDayOf, playSecondsFor } from './ping.js';
 
 const NOW = new Date('2026-11-21T15:00:00Z');
 const ago = (seconds: number) => new Date(NOW.getTime() - seconds * 1000);

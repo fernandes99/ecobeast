@@ -163,6 +163,10 @@ const SHOP_CATEGORY_COLORS: Dictionary[String, Color] = {
 	"quest": Color("#A673FF"),
 	"berry": Color("#F2873A"),
 	"held": Color("#E0B84A"),
+	"battle": Color("#E94F8A"),
+	"care": Color("#59C96B"),
+	"evolution": Color("#B98A5E"),
+	"tamer": Color("#8C9EFF"),
 }
 ## Quantas das 5 estrelas cada faixa dos Genes acende, pelo slug.
 const GENE_RANK_STARS: Dictionary[String, int] = {
@@ -187,6 +191,10 @@ const ITEM_CATEGORY_COLORS: Dictionary[String, Color] = {
 	"capture": ACCENT,
 	"heal": HP_HIGH,
 	"quest": WARNING,
+	"battle": Color("#E94F8A"),
+	"care": Color("#59C96B"),
+	"evolution": Color("#B98A5E"),
+	"tamer": Color("#8C9EFF"),
 }
 
 const BATTLE_PANEL := Color("#0E1C33E6")
@@ -241,6 +249,7 @@ const STATUS_COLORS: Dictionary[String, Color] = {
 	"sprouting": Color("#7FCB6B"),
 	"protect": Color("#5AA9FF"),
 	"berry": Color("#F2873A"),
+	"calm": Color("#9FE3C8"),
 }
 ## Os efeitos que duram no corpo e no chão (board-battle/23).
 const AURA_FLAME_CORE := Color("#FFE27A")

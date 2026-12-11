@@ -1,4 +1,5 @@
-import { combatantAt } from '../battle/field.js';
+import { combatantAt, rollChance } from '../battle/field.js';
+import { statusChanceFactor } from '../items/held-effects.js';
 import { changeStage } from '../battle/effects.js';
 import {
   applyStatus,
@@ -125,7 +126,9 @@ function applyMark(
     effect.statusSlug !== null &&
     creature.currentHp > 0 &&
     !hasStatus(creature, effect.statusSlug) &&
-    !isImmune(context, creature, effect.statusSlug)
+    !isImmune(context, creature, effect.statusSlug) &&
+    (statusChanceFactor(creature) >= 1 ||
+      rollChance(statusChanceFactor(creature), context.random))
   ) {
     applyStatus(context, spot, effect.statusSlug);
   }
