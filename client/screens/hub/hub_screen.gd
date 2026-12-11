@@ -68,6 +68,7 @@ var _bounce: Tween = null
 var _tamer := TamerSprite.new()
 var _profile := HubProfile.new()
 var _coins := HubCoinPill.new()
+var _pearls := HubCoinPill.new(HubCoinPill.PEARL)
 var _quest_card := HubQuestCard.new()
 var _refuge_tile: HubTile = null
 var _showcase := HubShowcase.new()
@@ -187,6 +188,10 @@ func _build_top_bar() -> void:
 	_coins.pressed.connect(Router.push.bind(SHOP))
 	_right_row.add_child(_coins)
 	_right_row.move_child(_coins, 0)
+	_pearls.size_flags_vertical = SIZE_SHRINK_CENTER
+	_pearls.pressed.connect(Router.push.bind(SHOP))
+	_right_row.add_child(_pearls)
+	_right_row.move_child(_pearls, 1)
 	var right_box := _right_row.get_parent() as Control
 	right_box.resized.connect(func() -> void: _profile.reserve_right(right_box.size.x))
 	_gear_button()
@@ -546,7 +551,8 @@ func _refresh() -> void:
 		return
 	_profile.set_player(player)
 	_refuge_tile.set_alert(_needs_care(player))
-	_coins.set_coins(player.coins)
+	_coins.set_value(player.coins)
+	_pearls.set_value(player.pearls)
 	_tamer.set_appearance(player.appearance)
 	_explore_button.set_disabled_look(player.party.is_empty())
 	_battle_button.set_disabled_look(player.party.is_empty())

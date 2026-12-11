@@ -2,7 +2,7 @@
 
 A segunda moeda do jogo, ao lado das moedas: as **Pérolas**, que só se conseguem pagando com dinheiro de verdade. Elas compram coisas visuais, de conforto e também itens de jogo, mas nunca algo que só quem paga consegue ter: todo item vendido em Pérolas também se ganha jogando, e pagar só encurta o caminho.
 
-- **Status:** em andamento (spec aprovada pelo dono em 2026-12-10; fase 1 feita)
+- **Status:** em andamento (spec aprovada pelo dono em 2026-12-10; fases 1 e 2 feitas)
 - **Roadmap:** linha 116
 
 ## Contexto
@@ -60,11 +60,11 @@ O que existe hoje:
 
 ## O desenho
 
-O topo da Home, com as duas pílulas (o visual fecha com a prévia da [fase 2](02-pearl-hud.md)):
+O topo da Home, com as duas pílulas lado a lado (a prévia A da [fase 2](02-pearl-hud.md), escolhida pelo dono):
 
 ```
 ┌────────────────────────────────┐
-│ (perfil)  [● 1.250 +] [◌ 40 +] ⚙│   ● moeda dourada · ◌ Pérola
+│ (perfil) Nome  [● 1.005] [◌ 40] ⚙│   ● moeda · ◌ Pérola
 ```
 
 A Loja, com o filtro Pérolas e o preço nas duas moedas:
@@ -88,7 +88,7 @@ No detalhe de um item que tem os dois preços, o jogador escolhe a moeda antes d
 | # | Fase | O que entrega | Status |
 | --- | --- | --- | --- |
 | 01 | [pearl-balance](01-pearl-balance.md) | O saldo, o histórico, o preço em Pérolas no catálogo, a compra em Pérolas e a rota de teste | concluída |
-| 02 | [pearl-hud](02-pearl-hud.md) | O ícone da Pérola, a pílula no topo da Home e o botão do F5, com prévia antes | planejada |
+| 02 | [pearl-hud](02-pearl-hud.md) | O ícone da Pérola, a pílula no topo da Home e o botão do F5, com prévia antes | concluída |
 | 03 | [pearl-shop](03-pearl-shop.md) | A Loja com o filtro Pérolas, os dois preços e a escolha da moeda | planejada |
 | 04 | [google-play](04-google-play.md) | Os pacotes de Pérolas pelo Google Play, com o servidor conferindo cada compra e os reembolsos | planejada (espera a Play Console) |
 

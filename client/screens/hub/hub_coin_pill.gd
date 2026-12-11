@@ -1,25 +1,26 @@
 class_name HubCoinPill
 extends Control
-## A pílula das moedas no topo da Home (.specs/hub-start/31-home-showcase.md, RF-07): o
-## fundo azul-marinho translúcido, sem borda, a moeda na esquerda e o número branco.
-## Tocar abre a aba Loja.
+## A pílula de uma moeda no topo da Home (.specs/hub-start/31-home-showcase.md, RF-07): o
+## fundo azul-marinho translúcido, sem borda, o ícone na esquerda e o número branco. Há
+## duas, lado a lado: a das moedas e a das Pérolas (premium-currency/02). Tocar abre a Loja.
 
 signal pressed
 
 const EXTRA_BOLD := preload("res://ui/theme/fonts/figtree_extra_bold.tres")
 const COIN := preload("res://assets/ui/hud_icons/coin.png")
+const PEARL := preload("res://assets/ui/hud_icons/pearl.png")
 
-const SIZE := Vector2(138.0, 42.0)
+const SIZE := Vector2(120.0, 42.0)
 const FILL_ALPHA := 0.6
 const COIN_ICON := Rect2(8.0, 6.0, 30.0, 30.0)
-const VALUE_TEXT := Rect2(44.0, 0.0, 78.0, 42.0)
-const VALUE_FONT := 24
+const VALUE_TEXT := Rect2(44.0, 0.0, 60.0, 42.0)
+const VALUE_FONT := 22
 const VALUE_FONT_MIN := 14
 
 var _value := Label.new()
 
 
-func _init() -> void:
+func _init(icon: Texture2D = COIN) -> void:
 	custom_minimum_size = SIZE
 	mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	var fill := Panel.new()
@@ -32,7 +33,7 @@ func _init() -> void:
 	fill.size = SIZE
 	add_child(fill)
 	var coin := TextureRect.new()
-	coin.texture = COIN
+	coin.texture = icon
 	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	coin.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -52,8 +53,8 @@ func _init() -> void:
 	add_child(_value)
 
 
-func set_coins(coins: int) -> void:
-	_value.text = NumberFormat.thousands(coins)
+func set_value(value: int) -> void:
+	_value.text = NumberFormat.thousands(value)
 	var font_size := VALUE_FONT
 	while font_size > VALUE_FONT_MIN and EXTRA_BOLD.get_string_size(_value.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > VALUE_TEXT.size.x:
 		font_size -= 1

@@ -8,6 +8,7 @@ const TITLE_TEXT := "Debug"
 const CLOSE_TEXT := "×"
 const BUTTON_HEIGHT := 56.0
 const COIN_AMOUNTS: Array[int] = [1000, 10000]
+const PEARL_AMOUNTS: Array[int] = [10, 100, 1000]
 const MAX_SLOTS := 3
 const RANDOM_TEXT := "Sorteado"
 const DEFAULT_LEVEL := 5
@@ -17,6 +18,7 @@ static var _last_tab := 0
 
 var _tabs := DebugTabs.new()
 var _coins := Label.new()
+var _pearls := Label.new()
 var _coin_buttons: Array[Button] = []
 var _sizes := ButtonGroup.new()
 var _own_team := CheckButton.new()
@@ -82,6 +84,13 @@ func _build_coins(page: VBoxContainer) -> void:
 		var button := _button("+%s" % NumberFormat.thousands(amount))
 		button.pressed.connect(_add_coins.bind(amount))
 		row.add_child(button)
+		_coin_buttons.append(button)
+	page.add_child(_pearls)
+	var pearl_row := _row(page)
+	for amount: int in PEARL_AMOUNTS:
+		var button := _button("+%s" % NumberFormat.thousands(amount))
+		button.pressed.connect(_add_coins.bind(amount, true))
+		pearl_row.add_child(button)
 		_coin_buttons.append(button)
 
 
@@ -186,11 +195,15 @@ func _team_level() -> int:
 	return player.party[0].level
 
 
-func _add_coins(amount: int) -> void:
+func _add_coins(amount: int, pearls := false) -> void:
 	for button: Button in _coin_buttons:
 		button.disabled = true
 	_message.hide()
-	var result: Result = await Session.debug_add_coins(amount)
+	var result: Result = null
+	if pearls:
+		result = await Session.debug_add_pearls(amount)
+	else:
+		result = await Session.debug_add_coins(amount)
 	for button: Button in _coin_buttons:
 		button.disabled = false
 	if not result.ok:
@@ -201,6 +214,7 @@ func _add_coins(amount: int) -> void:
 func _show_coins() -> void:
 	var player := Session.player
 	_coins.text = "Moedas: %s" % NumberFormat.thousands(player.coins if player != null else 0)
+	_pearls.text = "Pérolas: %s" % NumberFormat.thousands(player.pearls if player != null else 0)
 
 
 func _section(text: String) -> Label:
