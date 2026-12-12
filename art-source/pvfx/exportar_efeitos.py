@@ -69,6 +69,12 @@ SKILLS = {
         ("holy/shield-bubble", 0, 20, 6, {"element": "#F7E7A6", "strong": True, "fade_in": 3})]}),
     "geada_silenciosa": ("holy/angel-feathers", {"element": "#6FCDEB"}),
     "golpe_de_foice": ("melee/scythe-reap", {"element": "#96B32E", "strong": True}),
+    "desabamento": ("nature/rockfall", {"ms": 60, "layers": [("nature/rockfall", 0, 24, 6)]}),
+    "laco_de_raizes": ("shadow/shadow-tendrils", {"element": "#4CB050", "strong": True}),
+    "voo_silencioso": ("shadow/shadow-cast", {"ms": 70, "layers": [("shadow/shadow-cast", 0, 0, 0, {"element": "#4A3F6B", "bright": True})]}),
+    "cabecada_zen_user": ("impacts/magic-hit", {"element": "#E86AA8", "strong": True}),
+    "cabecada_zen": ("impacts/crit-hit", {"ms": 70, "layers": [("impacts/crit-hit", 0, 0, 0, {"element": "#E86AA8", "bright": True})]}),
+    "casca_fechada": ("water/bubble-shield", {"ms": 75, "layers": [("water/bubble-shield", 0, 20, 6, {"fade_in": 3})]}),
     "arrancada_flamejante_dash": ("fire/fire-dash", {}),
 }
 YELLOW = [(0.0, (60, 30, 5)), (0.25, (150, 90, 10)), (0.5, (235, 180, 25)), (0.65, (255, 225, 60)),

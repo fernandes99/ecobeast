@@ -39,6 +39,12 @@ const FX: Dictionary[String, Dictionary] = {
 	"halo_protetor": {"size": Vector2i(72, 88), "pivot": Vector2(36, 84), "ms": 75, "anchor": Anchor.FEET},
 	"geada_silenciosa": {"size": Vector2i(56, 72), "pivot": Vector2(28, 17), "ms": 70, "anchor": Anchor.HEAD},
 	"golpe_de_foice": {"size": Vector2i(96, 92), "pivot": Vector2(44, 58), "ms": 70, "anchor": Anchor.MIDDLE},
+	"desabamento": {"size": Vector2i(128, 134), "pivot": Vector2(64, 122), "ms": 60, "anchor": Anchor.FEET},
+	"laco_de_raizes": {"size": Vector2i(64, 56), "pivot": Vector2(32, 46), "ms": 70, "anchor": Anchor.FEET},
+	"voo_silencioso": {"size": Vector2i(64, 64), "pivot": Vector2(32, 36), "ms": 70, "anchor": Anchor.MIDDLE},
+	"cabecada_zen_user": {"size": Vector2i(48, 48), "pivot": Vector2(24, 24), "ms": 60, "anchor": Anchor.HEAD},
+	"cabecada_zen": {"size": Vector2i(96, 80), "pivot": Vector2(48, 40), "ms": 70, "anchor": Anchor.MIDDLE},
+	"casca_fechada": {"size": Vector2i(70, 76), "pivot": Vector2(35, 70), "ms": 75, "anchor": Anchor.FEET},
 	## O avanço (starter-skills/07): `span` é onde o fogo começa e termina na largura, e
 	## `head_frames` quantos quadros a cabeça do fogo leva para chegar ao fim.
 	"arrancada_flamejante_dash": {"size": Vector2i(128, 56), "pivot": Vector2(64, 46), "ms": 70, "anchor": Anchor.FEET, "span": Vector2(4, 116), "head_frames": 3},

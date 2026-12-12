@@ -115,6 +115,7 @@ A luta nova substitui a de hoje em Explorar zona. A luta atual deixa de ser usad
 | 58 | [58-skill-vfx-batch-4](58-skill-vfx-batch-4.md) | O quarto lote de Técnicas com os efeitos do PVFX Foundry (Seiva Vital, Maré Restauradora, Foco Restaurador, Tempestade de Pétalas e Brotar) e o nome novo da Palavra Guardada | concluída |
 | 59 | [59-skill-vfx-ruvo](59-skill-vfx-ruvo.md) | As Técnicas do ruvo com os efeitos do PVFX Foundry (Fogueira, Fumaça Densa, Bafo Quente, Presa Ígnea e Uivo) | concluída |
 | 60 | [60-skill-vfx-batch-6](60-skill-vfx-batch-6.md) | O sexto lote de Técnicas com os efeitos do PVFX Foundry (Cochilo, Garra do Eclipse, Halo Protetor, Geada Silenciosa e Golpe de Foice) | concluída |
+| 61 | [61-skill-vfx-batch-7](61-skill-vfx-batch-7.md) | O sétimo lote de Técnicas com os efeitos do PVFX Foundry (Desabamento, Laço de Raízes, Voo Silencioso, Cabeçada Zen e Casca Fechada) | concluída |
 
 O desenho compartilhado está no [architecture.md](architecture.md).
 
