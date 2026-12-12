@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { type MapZone, assignZones } from '../domain/exploration/map-zones.js';
+import { placeZoneProps } from '../domain/exploration/map-zone-props.js';
 import {
   cropShowcase,
   generateShowcase,
@@ -85,17 +86,25 @@ function toShowcaseDto(
 ): ShowcaseDto {
   const generated = generateShowcase(showcase);
   const { inland, iceLake, climate, ...shown } = generated;
+  const tiles = assignZones(
+    generated.tiles,
+    generated.seed,
+    zones,
+    undefined,
+    inland,
+    iceLake,
+    climate,
+  );
   const zoned = {
     ...shown,
-    tiles: assignZones(
-      generated.tiles,
-      generated.seed,
-      zones,
-      undefined,
-      inland,
-      iceLake,
-      climate,
-    ),
+    tiles,
+    props: [
+      ...shown.props,
+      ...placeZoneProps(tiles, generated.seed, generated, [
+        ...inland.flat(),
+        ...iceLake,
+      ]),
+    ],
   };
   const map = cropShowcase(zoned, showcase.window);
   const creatures = showcaseCreatures(

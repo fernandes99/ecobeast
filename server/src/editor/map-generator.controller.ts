@@ -29,6 +29,7 @@ import {
 import { generateMap } from '../domain/exploration/map-generator.js';
 import { toPropDto } from '../exploration/exploration.dto.js';
 import { assignZones } from '../domain/exploration/map-zones.js';
+import { placeZoneProps } from '../domain/exploration/map-zone-props.js';
 import { loadZones } from '../exploration/spawn-data.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { EditorGuard } from './editor.guard.js';
@@ -111,19 +112,27 @@ export class MapGeneratorController {
     const config = withDefaults(configOf(body.config));
     const map = generateMap(body.seed, config);
     const zones = await loadZones(this.prisma);
+    const tiles = assignZones(
+      map.tiles,
+      body.seed,
+      zones,
+      config,
+      map.inland,
+      map.iceLake,
+      map.climate,
+    );
+    const props = [
+      ...map.props,
+      ...placeZoneProps(tiles, body.seed, map, [
+        ...map.inland.flat(),
+        ...map.iceLake,
+      ]),
+    ];
     return {
       start: map.start,
-      tiles: assignZones(
-        map.tiles,
-        body.seed,
-        zones,
-        config,
-        map.inland,
-        map.iceLake,
-        map.climate,
-      ),
+      tiles,
       bridges: map.bridges,
-      props: map.props.map(toPropDto),
+      props: props.map(toPropDto),
     };
   }
 }

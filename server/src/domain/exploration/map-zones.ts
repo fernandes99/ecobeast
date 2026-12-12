@@ -56,6 +56,15 @@ const WARM_ONLY_ZONES: ReadonlySet<string> = new Set([
   'wshallow_reef',
   'wdeep_reef',
 ]);
+/**
+ * O Naufrágio não é faixa: com a chance `WRECK_CHANCE` por mapa, uma mancha de 3 a 5
+ * hexágonos de Praia em volta de um encostado no mar (more-zones/05). A revisar.
+ */
+export const WRECK_ZONE = 'beach_wreck';
+export const WRECK_CHANCE = 0.3;
+const WRECK_SALT = 0x3e7c1;
+const WRECK_MIN_TILES = 3;
+const WRECK_MAX_TILES = 5;
 const PATCH_SALT = 0x7a54;
 const SEA_PATCH_TILES = 10;
 /** A chance de o próximo hexágono da mancha do mar ser de Água profunda, quando há. */
@@ -141,6 +150,11 @@ export function assignZones(
     if (slug !== undefined && known.has(slug)) zoneOf.set(tile, slug);
   }
   placePatches(tiles, seed, known, isLake, inland, zoneOf);
+  if (known.has(WRECK_ZONE)) {
+    for (const tile of wreckTiles(tiles, seed, isLake)) {
+      zoneOf.set(tile, WRECK_ZONE);
+    }
+  }
   return tiles.map((tile) => {
     const zone = zoneOf.get(tile);
     return zone === undefined ? { ...tile } : { ...tile, zone };
@@ -176,6 +190,41 @@ function marshTiles(
   return candidates
     .slice(0, Math.floor(candidates.length * MARSH_SHARE))
     .map(({ tile }) => tile);
+}
+
+function wreckTiles(
+  tiles: readonly MapTile[],
+  seed: number,
+  isLake: (tile: MapTile) => boolean,
+): MapTile[] {
+  const random = seededRandom(seed ^ WRECK_SALT);
+  if (random() >= WRECK_CHANCE) return [];
+  const byKey = new Map(tiles.map((tile) => [hexKey(tile), tile]));
+  const around = (tile: MapTile): MapTile[] =>
+    hexNeighbors(tile)
+      .map((coord) => byKey.get(hexKey(coord)))
+      .filter((other): other is MapTile => other !== undefined);
+  const shore = tiles.filter(
+    (tile) =>
+      tile.biome === 'beach' &&
+      around(tile).some((other) => isWater(other.biome) && !isLake(other)),
+  );
+  if (shore.length === 0) return [];
+  const size =
+    WRECK_MIN_TILES +
+    Math.floor(random() * (WRECK_MAX_TILES - WRECK_MIN_TILES + 1));
+  const patch = [shore[Math.floor(random() * shore.length)]!];
+  const taken = new Set(patch);
+  while (patch.length < size) {
+    const frontier = patch
+      .flatMap(around)
+      .filter((other) => other.biome === 'beach' && !taken.has(other));
+    if (frontier.length === 0) break;
+    const next = frontier[Math.floor(random() * frontier.length)]!;
+    taken.add(next);
+    patch.push(next);
+  }
+  return patch.length >= WRECK_MIN_TILES ? patch : [];
 }
 
 function placePatches(

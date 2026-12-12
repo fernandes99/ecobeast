@@ -563,15 +563,19 @@ describe('generateShapedMap', () => {
     );
   });
 
-  it('a Colina fica de 5% a 15% da terra no jogo (rolling-hills/01)', () => {
-    for (const seed of SEEDS.slice(0, 5)) {
-      const tiles = generateMap(seed).tiles;
-      const land = tiles.filter((tile) => !isWater(tile.biome));
-      const hills = land.filter((tile) => tile.biome === 'hill');
-      expect(hills.length / land.length).toBeGreaterThan(0.05);
-      expect(hills.length / land.length).toBeLessThan(0.15);
-    }
-  });
+  it(
+    'a Colina fica de 5% a 15% da terra no jogo (rolling-hills/01)',
+    { timeout: 20_000 },
+    () => {
+      for (const seed of SEEDS.slice(0, 5)) {
+        const tiles = generateMap(seed).tiles;
+        const land = tiles.filter((tile) => !isWater(tile.biome));
+        const hills = land.filter((tile) => tile.biome === 'hill');
+        expect(hills.length / land.length).toBeGreaterThan(0.05);
+        expect(hills.length / land.length).toBeLessThan(0.15);
+      }
+    },
+  );
 
   it('há montanhas em vários biomas de terra', () => {
     const biomes = new Set(

@@ -2188,7 +2188,23 @@ KINDS = [
 ]
 
 
+PROPS = [
+    ("wreck_hull", [lambda: wreck_hull(0), lambda: wreck_hull(1)]),
+    ("big_burrow", [lambda: big_burrow(0)]),
+    ("big_burrow_mound", [lambda: big_burrow_mound(2)]),
+]
+
+
+def write_props():
+    for slug, variants in PROPS:
+        folder = os.path.join(HERE_ZONES, "..", "props", slug)
+        os.makedirs(folder, exist_ok=True)
+        for number, draw in enumerate(variants, start=1):
+            draw().save(os.path.join(folder, f"{number}.png"))
+
+
 def main():
+    write_props()
     file = path("decorations", "decorations.png")
     sheet = Image.open(file).convert("RGBA")
     needed = (FIRST_ROW + len(KINDS)) * CELL[1]

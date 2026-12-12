@@ -34,7 +34,7 @@ export interface RockTile extends HexCoord {
   height: number;
 }
 
-interface RockKind {
+export interface RockKind {
   propTypeId: number;
   variants: number[];
   /** A linha fechada do pé, igual à de `prop_type_blocks` (migration giant_rocks). */
@@ -324,7 +324,7 @@ function placeRocks(
  * Os vizinhos alcançáveis dos hexágonos da pedra continuam ligados entre si: um
  * caminho que passava pela pedra dá a volta por eles, então ninguém sai do alcance.
  */
-function staysConnected(
+export function staysConnected(
   hexes: ReadonlySet<string>,
   byKey: ReadonlyMap<string, RockTile>,
   links: ReadonlyMap<string, string[]>,
@@ -356,7 +356,7 @@ function staysConnected(
   return found === targets.size;
 }
 
-function rockAt(
+export function rockAt(
   tile: HexCoord,
   kind: RockKind,
   variant: number,
@@ -370,7 +370,7 @@ function rockAt(
     q: tile.q,
     r: tile.r,
     propTypeId: kind.propTypeId,
-    dx: (kind.wide ? 32 : 0) - Math.round(middleX),
+    dx: (kind.wide ? 32 : 0) - (mirrored ? -1 : 1) * Math.round(middleX),
     dy: -Math.round(middleY),
     variant,
     mirrored,
@@ -381,12 +381,12 @@ function rockAt(
   };
 }
 
-function fits(
+export function fits<T extends RockTile>(
   hexes: Set<string>,
-  byKey: ReadonlyMap<string, RockTile>,
+  byKey: ReadonlyMap<string, T>,
   blocked: ReadonlySet<string>,
   startKey: string,
-  allowed: (tile: RockTile) => boolean,
+  allowed: (tile: T) => boolean,
 ): boolean {
   for (const key of hexes) {
     const tile = byKey.get(key);

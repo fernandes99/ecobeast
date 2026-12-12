@@ -26,6 +26,7 @@ import { weatherBiomeHexes } from '../domain/weather/weather.js';
 import { WeatherService } from '../weather/weather.service.js';
 import { type HexCoord, hexKey } from '../domain/exploration/hex.js';
 import { rockHexes } from '../domain/exploration/map-rocks.js';
+import { placeZoneProps } from '../domain/exploration/map-zone-props.js';
 import type { TamerSize } from '../domain/tamers/tamer-config.js';
 import {
   type MapTamer,
@@ -147,21 +148,24 @@ export class ExplorationService {
       loadHostileSpeciesIds(this.prisma),
     ]);
     const { inland, iceLake, climate, ...shown } = generated;
-    const map = {
-      ...shown,
-      tiles: assignZones(
-        generated.tiles,
-        generated.seed,
-        zones,
-        undefined,
-        inland,
-        iceLake,
-        climate,
-      ),
-    };
-    const rocks = new Set(
-      generated.props.flatMap((prop) => [...rockHexes(prop)]),
+    const tiles = assignZones(
+      generated.tiles,
+      generated.seed,
+      zones,
+      undefined,
+      inland,
+      iceLake,
+      climate,
     );
+    const props = [
+      ...generated.props,
+      ...placeZoneProps(tiles, generated.seed, generated, [
+        ...inland.flat(),
+        ...iceLake,
+      ]),
+    ];
+    const map = { ...shown, tiles, props };
+    const rocks = new Set(props.flatMap((prop) => [...rockHexes(prop)]));
     const open = map.tiles.filter((tile) => !rocks.has(hexKey(tile)));
     const spawns = markHostile(
       rollSpawns(
@@ -198,7 +202,7 @@ export class ExplorationService {
         tamers: tamers.map(toMapTamerDto),
         island: null,
         actions: [],
-        props: generated.props.map(toPropDto),
+        props: props.map(toPropDto),
         trails: [],
         walls: [],
         npcs: [],

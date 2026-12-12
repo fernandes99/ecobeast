@@ -344,6 +344,7 @@ const RECIPES: Dictionary = {
 	"snow_birches": [["snow_birch", 0.9, 2, 4], ["snow_bush", 0.2, 1, 1], ["snow_tuft", 0.4, 1, 2], ["frozen_branch", 0.15, 1, 1], ["snow_rock", 0.1, 1, 1]],
 	"wshallow_reef": [["coral", 1.0, 1, 3], ["algae_patch", 0.2, 1, 1], ["seagrass", 0.15, 1, 1], ["sea_rock", 0.06, 1, 1]],
 	"wdeep_reef": [["deep_coral", 0.7, 1, 1], ["kelp", 0.1, 1, 1]],
+	"beach_wreck": [["wreck_plank", 0.7, 1, 2], ["wreck_crate", 0.35, 1, 1], ["barrel", 0.35, 1, 1], ["broken_mast", 0.2, 1, 1], ["driftwood", 0.25, 1, 1], ["shells", 0.4, 1, 2], ["dune_grass", 0.2, 1, 1]],
 }
 const PLACE_TRIES := 8
 static var _warned_zones: Dictionary = {}
