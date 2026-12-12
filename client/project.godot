@@ -12,6 +12,7 @@ config_version=5
 
 config/name="Ecobeast"
 run/main_scene="res://screens/main/main.tscn"
+run/max_fps=60
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "Mobile")
 boot_splash/bg_color=Color(0, 0.0588235, 0.141176, 1)

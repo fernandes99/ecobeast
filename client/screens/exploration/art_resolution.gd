@@ -1,6 +1,6 @@
 class_name ArtResolution
 extends Node
-## O teste do mapa desenhado na resolução da arte (performance/04): as camadas do mapa vão
+## O mapa desenhado na resolução da arte (performance/04, o padrão desde a 05): as camadas do mapa vão
 ## para um SubViewport com `texels` pixels por pixel da arte, mostrado ampliado sem
 ## suavizar no lugar delas. A tela segue contando em pixels lógicos: o `_shift` passa o
 ## lógico para os pixels do SubViewport e prende o mapa na grade da arte, e o resto vai no
@@ -62,6 +62,7 @@ func enable(area: Control, until: Control, texels_per_art_pixel: int) -> void:
 		_moved.append(child)
 	area.add_child(_sub)
 	area.add_child(_view)
+	area.visibility_changed.connect(_follow_visibility)
 	area.move_child(_view, 0)
 	for node: Node in _moved:
 		var control := node as Control
@@ -96,13 +97,19 @@ func disable() -> void:
 			control.offset_bottom = layout[7]
 	_moved.clear()
 	_layouts.clear()
+	_area.visibility_changed.disconnect(_follow_visibility)
 	_area.remove_child(_view)
 	_area.remove_child(_sub)
 	_area = null
 
 
+# Escondido atrás da luta ou de uma tela por cima, o mapa não é desenhado, como sem ele.
+func _follow_visibility() -> void:
+	_sub.render_target_update_mode = SubViewport.UPDATE_ALWAYS if _area.is_visible_in_tree() else SubViewport.UPDATE_DISABLED
+
+
 ## `map_position` é a posição do mapa no `area`, e `art_pixel` o tamanho lógico de um pixel
-## da arte. Com o zoom fracionário (a pinça, as cenas), desenha em pixels reais, como sem o teste.
+## da arte. Com o zoom fracionário (a pinça, as cenas), desenha em pixels reais.
 func sync(map_position: Vector2, art_pixel: float, window_scale: float) -> void:
 	if not is_on():
 		return

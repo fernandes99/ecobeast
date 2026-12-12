@@ -58,6 +58,8 @@ const ACTION_SEARCH := 200.0
 const ACTION_TEXTS: Dictionary[StringName, String] = {&"npc": "Falar", &"enter": "Entrar", &"look": "Ver"}
 ## Até quanto o dedo pode correr, em pontos da tela lógica, para ainda ser um toque.
 const MAX_TAP_TRAVEL := 24.0
+## O mapa desenhado com 1 pixel por pixel da arte é o padrão (performance/05).
+const DEFAULT_ART_TEXELS := 1
 ## De quanto em quanto tempo os hexágonos descobertos de uma ilha vão para o servidor.
 const DISCOVERY_SYNC_INTERVAL := 5.0
 ## Até onde os Ecobeasts existem como nós, em hexágonos, no zoom de partida: passa
@@ -154,7 +156,7 @@ var _followers: Array[NpcSprite] = []
 var _trail: Array[Vector2i] = []
 var _teleporting := false
 var _debug_panel := ExplorationDebugPanel.new()
-## A placa de desempenho e o teste da resolução da arte, só na build de depuração (performance/02 e 04).
+## A placa de desempenho, só na build de depuração (performance/02).
 var _perf: PerfOverlay = null
 var _art := ArtResolution.new()
 var _touches: Dictionary[int, bool] = {}
@@ -251,6 +253,8 @@ func _ready() -> void:
 	if OS.is_debug_build():
 		_build_perf()
 	_build_creature_noise()
+	add_child(_art)
+	_set_art(DEFAULT_ART_TEXELS)
 	_build_quests()
 	_greeting.tapped.connect(_on_greeting_tapped)
 	_build_story()
@@ -1596,7 +1600,6 @@ func _build_debug_panel() -> void:
 
 
 func _build_perf() -> void:
-	add_child(_art)
 	_perf = PerfOverlay.new()
 	_perf.hide()
 	add_child(_perf)
@@ -1648,7 +1651,8 @@ func _set_art(texels: int) -> void:
 		_art.disable()
 	else:
 		_art.enable(_map_area, _building_names, texels)
-	_perf.extra_viewport = _art.viewport_rid()
+	if _perf != null:
+		_perf.extra_viewport = _art.viewport_rid()
 	if _ear.is_inside_tree():
 		_ear.make_current()
 	_fit_view()

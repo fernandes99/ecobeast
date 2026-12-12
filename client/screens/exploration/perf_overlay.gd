@@ -13,7 +13,7 @@ const LAYER_TEXTS: Dictionary[StringName, String] = {
 }
 ## Começam desligadas; as outras, ligadas como no jogo.
 const OFF_AT_START: Array[StringName] = [&"night"]
-const ART_MODES: Array[int] = [0, 2, 1]
+const ART_MODES: Array[int] = [ExplorationScreen.DEFAULT_ART_TEXELS, 2, 0]
 const ART_TEXTS: Dictionary[int, String] = {0: "Arte: normal", 2: "Arte: 2 por pixel", 1: "Arte: 1 por pixel"}
 const REFRESH_SECONDS := 0.5
 const FONT_SIZE := 18
@@ -43,7 +43,7 @@ func _init() -> void:
 		button.button_pressed = not OFF_AT_START.has(layer)
 		button.toggled.connect(func(on: bool) -> void: layer_toggled.emit(layer, on))
 		grid.add_child(button)
-	_art = _button(ART_TEXTS[0])
+	_art = _button(ART_TEXTS[ART_MODES[0]])
 	_art.pressed.connect(_next_art)
 	column.add_child(_art)
 

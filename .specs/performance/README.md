@@ -23,12 +23,13 @@ O que a investigação achou:
 2. Uma placa de desempenho no celular mostra o FPS e o custo de cada quadro, e liga e desliga cada camada, para medir o que pesa no aparelho de verdade.
 3. As linhas de Explorar e de Liora são montadas em pedaços, e o que está fora da tela deixa de ser desenhado.
 4. O dono testa no celular, pela placa, o mapa desenhado na resolução da arte e decide se ele vira o padrão.
+5. O mapa desenhado na resolução da arte vira o padrão, e o jogo fica em no máximo 60 FPS (o dono não pôde medir e escolheu o modo 1 em 2026-12-12).
 
 ## Anti-objetivos
 
 - A arte não muda: nenhum shader perde efeito, e nenhuma textura é trocada.
 - O gerador do mapa não muda nesta iniciativa. Os mapas prontos de antemão são a iniciativa `daily-maps` do roadmap.
-- O modo de desenho do Godot (Mobile ou Compatibility) só muda na fase 5, se as anteriores não bastarem.
+- O modo de desenho do Godot (Mobile ou Compatibility) só muda na fase 6, se as anteriores não bastarem.
 
 ## Decisões
 
@@ -41,6 +42,8 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | A placa fica pequena num canto e não cobre o mapa | Um painel grande por cima mudaria o próprio custo que ela mede |
 | O pedaço de Explorar é de 16 colunas, como no F2 | No zoom 1, a tela mostra umas 11 colunas: no máximo 2 pedaços por linha aparecem |
 | O teste da resolução da arte é uma chave da placa, não o padrão | O dono quer ver como fica antes de decidir |
+| A resolução da arte vira o padrão no modo 1, sem medir no celular (fase 5) | O dono não pôde medir; ele escolheu o modo 1, que mais corta o trabalho da placa de vídeo |
+| No máximo 60 FPS em todo o jogo | O Moto G84 tem tela de 120 Hz; tentar passar de 60 só esquenta o celular |
 
 ## Fases
 
@@ -50,4 +53,5 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | 2 | [02-perf-overlay](02-perf-overlay.md) | A placa de desempenho: FPS, tempos e as chaves das camadas | concluída (falta o dono medir no celular) |
 | 3 | [03-explore-chunks](03-explore-chunks.md) | As linhas de Explorar em pedaços de 16 colunas | concluída (falta o dono conferir no celular) |
 | 4 | [04-art-resolution](04-art-resolution.md) | O teste do mapa desenhado na resolução da arte, pela placa | concluída (falta o dono testar no celular e decidir) |
-| 5 | 05-compatibility | Testar o modo de desenho Compatibility, se as fases anteriores não bastarem | planejada |
+| 5 | [05-art-default](05-art-default.md) | A resolução da arte (modo 1) como padrão, o mapa escondido sem desenho e o limite de 60 FPS | concluída (falta o dono conferir no celular) |
+| 6 | 06-compatibility | Testar o modo de desenho Compatibility, se as fases anteriores não bastarem | planejada |
