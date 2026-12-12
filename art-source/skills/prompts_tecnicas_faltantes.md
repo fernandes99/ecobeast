@@ -130,7 +130,7 @@ Panels, left to right, top to bottom:
 
 Slugs: `borrifo estalo_d_agua mare_vazante ressaca quebra_mar -`
 
-As Técnicas físicas de Água do Nilu e o Borrifo, de 2026-12-12 (`.specs/starter-skills/02-nilu-water-skills.md`).
+As Técnicas físicas de Água do Nilu e o Borrifo, de 2026-12-12 (`.specs/starter-skills/02-nilu-water-skills.md`). Gerado em 2026-12-12: `agua_icons.png`.
 
 ```
 Create ONE landscape image (3:2, 1536x1024) containing a grid of 6 square panels, 3 columns x 2 rows, all panels the same size. Separate the panels with straight solid pure-black (#000000) gutters about 12 px wide that run the full width and height of the image, plus a solid pure-black outer border. Panels 1 to 5 are fantasy game ability icons; panel 6 is only a plain soft dark-grey gradient (not black), with nothing in it. Each icon panel is a full-bleed painted scene that reaches the panel edge: no frames, no rounded corners, no inner margins.
@@ -152,7 +152,7 @@ Panels, left to right, top to bottom:
 
 Slugs: `cerca_de_espinhos mergulho_da_fenix fogueira charco - -`
 
-A Cerca de Espinhos e o Mergulho da Fênix da linha do Seedlet, de 2026-12-12 (`.specs/starter-skills/03-seedlet-thorn-skills.md`). A Fogueira e o Charco, as Técnicas de campo do Ruvo e do Nilu (`.specs/starter-skills/05-fire-water-fields.md`), entraram nos quadros 3 e 4. Se aparecerem mais Técnicas sem ícone antes de gerar, elas entram nos quadros vazios.
+A Cerca de Espinhos e o Mergulho da Fênix da linha do Seedlet, de 2026-12-12 (`.specs/starter-skills/03-seedlet-thorn-skills.md`). A Fogueira e o Charco, as Técnicas de campo do Ruvo e do Nilu (`.specs/starter-skills/05-fire-water-fields.md`), entraram nos quadros 3 e 4. Gerado em 2026-12-12: `flora_fogo_agua_icons.png`.
 
 ```
 Create ONE landscape image (3:2, 1536x1024) containing a grid of 6 square panels, 3 columns x 2 rows, all panels the same size. Separate the panels with straight solid pure-black (#000000) gutters about 12 px wide that run the full width and height of the image, plus a solid pure-black outer border. Panels 1 to 4 are fantasy game ability icons; panels 5 and 6 are only a plain soft dark-grey gradient (not black), with nothing in them. Each icon panel is a full-bleed painted scene that reaches the panel edge: no frames, no rounded corners, no inner margins.
