@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo de efeitos · PVFX Foundry</title>
+<style>
+:root {
+  --bg: #14161c; --panel: #1c1f27; --panel2: #232733; --line: #2e3341;
+  --text: #e6e8ee; --muted: #8d93a3; --accent: #f0b54a; --accent2: #6fc3ff;
+  --loop: #6fd39a; --once: #c79bff; --legacy: #ff8a6b;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, "Segoe UI", sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+a { color: var(--accent2); }
+
+header { position: sticky; top: 0; z-index: 10; background: rgba(20,22,28,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 10px 18px; }
+.bar h1 { font-size: 16px; margin: 0 8px 0 0; white-space: nowrap; }
+.bar h1 small { color: var(--muted); font-weight: 400; }
+.search { flex: 1 1 220px; max-width: 360px; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+.ctl { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { background: var(--panel); border: 0; padding: 5px 9px; cursor: pointer; color: var(--muted); }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--accent); color: #1a1408; font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 10px; }
+.chip { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; cursor: pointer; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.chip b { color: var(--text); font-weight: 600; margin-left: 4px; }
+.chip.on { border-color: var(--accent); color: var(--text); background: #3a2f17; }
+.chip.legacy.on { border-color: var(--legacy); background: #3a2119; }
+
+main { padding: 6px 18px 60px; }
+.status { color: var(--muted); font-size: 12px; margin: 6px 0 10px; }
+section.fam { margin-bottom: 26px; }
+section.fam > h2 { font-size: 15px; margin: 14px 0 10px; display: flex; align-items: baseline; gap: 8px; }
+section.fam > h2 small { color: var(--muted); font-weight: 400; font-size: 12px; }
+section.fam > p { color: var(--muted); font-size: 12px; margin: -6px 0 10px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--card, 190px), 1fr)); gap: 10px; }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; transition: border-color .12s, transform .12s; }
+.card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.stage { position: relative; display: flex; align-items: center; justify-content: center; height: var(--stage, 150px); overflow: hidden; }
+.stage canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; max-width: 100%; max-height: 100%; }
+.badges { position: absolute; top: 6px; left: 6px; display: flex; gap: 4px; flex-wrap: wrap; }
+.badge { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.12); }
+.badge.loop { color: var(--loop); } .badge.once { color: var(--once); } .badge.leg { color: var(--legacy); } .badge.imp { color: var(--accent); }
+.meta { padding: 8px 10px 10px; border-top: 1px solid var(--line); }
+.meta .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta .id { color: var(--muted); font-size: 11px; font-family: ui-monospace, Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta .nums { color: var(--muted); font-size: 11px; margin-top: 3px; }
+.dots { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+.dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); cursor: pointer; padding: 0; }
+.dot.on { border-color: #fff; }
+
+/* fundos */
+.bg-dark .stage, .bg-dark .bigstage, .bg-dark .sheetwrap { background: #0d0e12; }
+.bg-light .stage, .bg-light .bigstage, .bg-light .sheetwrap { background: #e9e6dc; }
+.bg-grass .stage, .bg-grass .bigstage, .bg-grass .sheetwrap { background: #4f7a3a; }
+.bg-check .stage, .bg-check .bigstage, .bg-check .sheetwrap { background: repeating-conic-gradient(#2a2d36 0 25%, #1d1f26 0 50%) 0 0 / 16px 16px; }
+
+/* detalhe */
+dialog { width: min(1180px, 96vw); max-height: 94vh; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); }
+dialog::backdrop { background: rgba(0,0,0,.7); }
+.dhead { display: flex; align-items: flex-start; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); z-index: 2; }
+.dhead h3 { margin: 0; font-size: 18px; }
+.dhead .id { color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.dhead .x { margin-left: auto; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.dbody { padding: 16px 18px 22px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 860px) { .dbody { grid-template-columns: 1fr; } }
+.bigstage { position: relative; border-radius: 10px; border: 1px solid var(--line); min-height: 320px; display: flex; align-items: center; justify-content: center; overflow: auto; }
+.bigstage canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+.player { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.player button, .btn { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+.player button:hover, .btn:hover { border-color: var(--accent); }
+.player input[type=range] { flex: 1 1 160px; accent-color: var(--accent); }
+.fr { font-family: ui-monospace, Consolas, monospace; color: var(--muted); font-size: 12px; min-width: 120px; }
+.timeline { position: relative; height: 18px; margin-top: 8px; display: flex; gap: 1px; }
+.timeline span { flex: 1; background: var(--panel2); border-radius: 2px; cursor: pointer; position: relative; }
+.timeline span.cur { background: var(--accent); }
+.timeline span.empty { opacity: .35; }
+.timeline span.hit::after { content: ""; position: absolute; left: 50%; top: -5px; width: 2px; height: 28px; margin-left: -1px; background: #ff4d4d; }
+.info dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0 0 12px; font-size: 13px; }
+.info dt { color: var(--muted); }
+.info dd { margin: 0; }
+.info .desc { color: #c8ccd6; margin: 0 0 12px; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+.tag { font-size: 11px; background: var(--panel2); border: 1px solid var(--line); padding: 1px 7px; border-radius: 999px; color: var(--muted); cursor: pointer; }
+.paths { font-family: ui-monospace, Consolas, monospace; font-size: 11px; }
+.paths div { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
+.paths code { flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; word-break: break-all; }
+.paths button { font-size: 11px; padding: 2px 8px; }
+h4 { margin: 18px 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.full { grid-column: 1 / -1; }
+.minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.mini { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; cursor: pointer; background: var(--panel2); }
+.mini.on { border-color: var(--accent); }
+.mini .stage { height: 120px; }
+.mini .lbl { padding: 5px 8px; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+.pal { display: flex; height: 6px; }
+.pal i { flex: 1; }
+.sheetwrap { border: 1px solid var(--line); border-radius: 8px; overflow: auto; max-height: 420px; padding: 8px; }
+.sheetwrap .sheetbox { position: relative; display: inline-block; }
+.sheetwrap img { image-rendering: pixelated; display: block; }
+.sheetwrap .hl { position: absolute; outline: 2px solid var(--accent); pointer-events: none; }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #1a1408; padding: 6px 14px; border-radius: 8px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 100; }
+.toast.on { opacity: 1; }
+.empty-msg { color: var(--muted); padding: 40px; text-align: center; }
+.help { color: var(--muted); font-size: 12px; padding: 0 18px 8px; }
+</style>
+</head>
+<body class="bg-check">
+<header>
+  <div class="bar">
+    <h1>Efeitos · PVFX Foundry <small id="ver"></small></h1>
+    <input id="q" class="search" type="search" placeholder="Buscar por nome, id ou tag (ex.: fire, heal, loop)…" autocomplete="off">
+    <div class="ctl">Estilo
+      <div class="seg" id="tierSeg"><button data-v="lit" class="on">lit</button><button data-v="strict">strict</button></div>
+    </div>
+    <div class="ctl">Tipo
+      <div class="seg" id="kindSeg"><button data-v="all" class="on">todos</button><button data-v="once">uma vez</button><button data-v="loop">loop</button></div>
+    </div>
+    <div class="ctl">Fundo
+      <div class="seg" id="bgSeg"><button data-v="check" class="on">xadrez</button><button data-v="dark">escuro</button><button data-v="light">claro</button><button data-v="grass">grama</button></div>
+    </div>
+    <div class="ctl">Zoom
+      <div class="seg" id="zoomSeg"><button data-v="0" class="on" title="Cada efeito no maior tamanho inteiro que cabe no card">ajustar</button><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="3">3×</button></div>
+    </div>
+    <div class="ctl"><label><input type="checkbox" id="onlyVar"> só com variantes de cor</label></div>
+    <div class="ctl"><label><input type="checkbox" id="paused"> pausar prévias</label></div>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+<main id="main">
+  <div class="status" id="status"></div>
+  <div id="sections"></div>
+</main>
+
+<dialog id="dlg">
+  <div class="dhead">
+    <div>
+      <h3 id="dName"></h3>
+      <div class="id" id="dId"></div>
+    </div>
+    <button class="x" id="dClose">Fechar (Esc)</button>
+  </div>
+  <div class="dbody">
+    <div>
+      <div class="bigstage" id="bigStage"><canvas id="bigCanvas"></canvas></div>
+      <div class="player">
+        <button id="pPlay">⏸ Pausar</button>
+        <button id="pPrev">◀ Quadro</button>
+        <button id="pNext">Quadro ▶</button>
+        <span class="fr" id="pFrame"></span>
+        <label class="ctl">Velocidade
+          <select id="pSpeed"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        </label>
+        <label class="ctl">Zoom
+          <select id="pZoom"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>6</option><option>8</option></select>
+        </label>
+        <label class="ctl"><input type="checkbox" id="pPivot" checked> pivô</label>
+        <label class="ctl"><input type="checkbox" id="pBox"> moldura</label>
+      </div>
+      <div class="timeline" id="timeline" title="Clique num quadro para ir até ele. Linha vermelha: quadro do impacto/liberação."></div>
+    </div>
+    <div class="info">
+      <p class="desc" id="dDesc"></p>
+      <div class="tags" id="dTags"></div>
+      <dl id="dFacts"></dl>
+      <div id="dTierBox"></div>
+      <h4>Arquivos</h4>
+      <div class="paths" id="dPaths"></div>
+    </div>
+    <div class="full" id="dVariantsBox"></div>
+    <div class="full" id="dOlderBox"></div>
+    <div class="full">
+      <h4>Folha de sprites (grid)</h4>
+      <div class="sheetwrap"><div class="sheetbox"><img id="dSheet" alt=""><div class="hl" id="dHl"></div></div></div>
+    </div>
+  </div>
+</dialog>
+<div class="toast" id="toast">Copiado</div>
+
+<script src="catalogo-dados.js"></script>
+<script>
+"use strict";
+const D = window.PVFX;
+const FAMILIES = {
+  ambient: ["Ambiente", "Loops de cenário e clima; alguns são ladrilháveis."],
+  arcane: ["Arcano", "Magia genérica: conjuração, escudo, teleporte, portais."],
+  crafting: ["Ofícios", "Coleta, forja, pesca, culinária e alquimia."],
+  emotes: ["Emoções", "Balões sobre a cabeça: !, ?, coração, raiva…"],
+  explosions: ["Explosões", "Explosões genéricas e elementais."],
+  fire: ["Fogo", ""],
+  holy: ["Sagrado", "Luz, cura e bênçãos."],
+  ice: ["Gelo", ""],
+  impacts: ["Impactos", "Golpes, faíscas e poeira de contato."],
+  lightning: ["Raio", ""],
+  melee: ["Corpo a corpo", "Cortes, estocadas e golpes de arma."],
+  movement: ["Movimento", "Pulo, poeira, deslize, mergulho."],
+  nature: ["Natureza", "Plantas, espinhos, pedras, veneno."],
+  projectiles: ["Projéteis", "Pares voo (-flight, loop apontando para a direita) + impacto (-impact)."],
+  scifi: ["Ficção científica", ""],
+  shadow: ["Sombra", "Trevas, necromancia e sangue."],
+  smoke: ["Fumaça", ""],
+  status: ["Status", "Auras e indicadores: veneno, atordoado, buffs."],
+  telegraphs: ["Avisos", "Área de efeito e alertas de golpe de chefe."],
+  ui: ["Interface e loot", "Moedas, baús, level up, recompensas."],
+  water: ["Água", ""],
+  wind: ["Vento", ""],
+};
+const LEGACY_FAMILIES = {
+  combat: "Combate", elemental: "Elemental", status: "Status", environment: "Ambiente",
+  support: "Suporte", arcane: "Arcano", interface: "Interface", defense: "Defesa", movement: "Movimento",
+};
+const LEGACY_SETS = [
+  ["1.2.0", "Legado 1.2.0", "Folhas antigas de 4 impactos de projétil, antes do alinhamento do quadro de contato na 1.3."],
+  ["1.0.0", "Legado 1.0.0", "Folhas antigas dos 12 efeitos refeitos na 1.1."],
+  ["0.10.0", "Legado 0.10.0", "A primeira versão do pacote (44 efeitos de 96×96, só no estilo lit, nomes próprios)."],
+];
+
+const byKey = new Map();
+for (const e of D.effects) byKey.set(e.key, e);
+for (const e of D.legacy) byKey.set(e.key, e);
+
+const state = {
+  q: "", tier: "lit", kind: "all", bg: "check", zoom: 0, onlyVar: false, paused: false,
+  fam: new Set(),
+};
+
+const images = new Map();
+function img(src) {
+  let im = images.get(src);
+  if (!im) { im = new Image(); im.src = src; images.set(src, im); }
+  return im;
+}
+
+function srcOf(e, tier, variant) {
+  const t = (variant ? variant.tiers : e.tiers);
+  return (t[tier] || t.lit);
+}
+
+/* ---------- animação ---------- */
+const players = new Set();
+class Player {
+  constructor(canvas, e, opts = {}) {
+    this.c = canvas; this.ctx = canvas.getContext("2d");
+    this.e = e; this.variant = opts.variant || null; this.tier = opts.tier || state.tier;
+    this.zoom = opts.zoom || 1; this.fit = opts.fit || 0;
+    this.speed = 1; this.playing = true; this.frame = 0; this.acc = 0; this.hold = 0;
+    this.pivot = !!opts.pivot; this.box = !!opts.box; this.visible = !opts.lazy;
+    this.onFrame = opts.onFrame || null; this.manual = !!opts.manual;
+    this.setSize(); this.load();
+    players.add(this);
+  }
+  load() { this.im = img(srcOf(this.e, this.tier, this.variant).sheet); }
+  setSize() {
+    const [w, h] = this.e.size;
+    let z = this.zoom || 6;
+    if (this.fit) z = Math.max(1, Math.min(z, Math.floor(this.fit[0] / w) || 1, Math.floor(this.fit[1] / h) || 1));
+    this.z = z;
+    this.c.width = w * z; this.c.height = h * z;
+    this.ctx.imageSmoothingEnabled = false;
+    this.dirty = true;
+  }
+  set(opts) { Object.assign(this, opts); if ("tier" in opts || "variant" in opts) this.load(); this.setSize(); }
+  tick(dt) {
+    if (!this.visible) return;
+    if (this.playing && !(state.paused && !this.manual)) {
+      if (this.hold > 0) { this.hold -= dt; if (this.hold <= 0) { this.frame = 0; this.dirty = true; } }
+      else {
+        this.acc += dt * this.speed;
+        while (this.acc >= this.e.ms) {
+          this.acc -= this.e.ms;
+          if (this.frame + 1 >= this.e.frames) {
+            if (this.e.loop) this.frame = 0;
+            else { this.hold = 500; this.acc = 0; break; }
+          } else this.frame++;
+          this.dirty = true;
+        }
+      }
+    }
+    if (this.dirty && this.im.complete && this.im.naturalWidth) this.draw();
+  }
+  draw() {
+    this.dirty = false;
+    const [w, h] = this.e.size, z = this.z, c = this.ctx;
+    const f = this.frame, x = (f % this.e.cols) * w, y = Math.floor(f / this.e.cols) * h;
+    c.clearRect(0, 0, this.c.width, this.c.height);
+    c.drawImage(this.im, x, y, w, h, 0, 0, w * z, h * z);
+    if (this.box) { c.strokeStyle = "rgba(111,195,255,.6)"; c.lineWidth = 1; c.strokeRect(.5, .5, w * z - 1, h * z - 1); }
+    if (this.pivot) {
+      const px = this.e.pivot[0] * z, py = this.e.pivot[1] * z, r = Math.max(4, z * 2);
+      c.strokeStyle = "#ff4d4d"; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(px - r, py + .5); c.lineTo(px + r, py + .5); c.moveTo(px + .5, py - r); c.lineTo(px + .5, py + r); c.stroke();
+    }
+    if (this.onFrame) this.onFrame(f);
+  }
+  goto(f) { this.frame = (f + this.e.frames) % this.e.frames; this.acc = 0; this.hold = 0; this.dirty = true; }
+  destroy() { players.delete(this); }
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(100, now - last); last = now;
+  for (const p of players) p.tick(dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+const io = new IntersectionObserver((entries) => {
+  for (const en of entries) {
+    const p = en.target._player;
+    if (p) { p.visible = en.isIntersecting; if (p.visible) p.dirty = true; }
+  }
+}, { rootMargin: "200px" });
+
+/* ---------- filtros e lista ---------- */
+function matches(e) {
+  if (state.kind === "loop" && !e.loop) return false;
+  if (state.kind === "once" && e.loop) return false;
+  if (state.onlyVar && !e.variants.length) return false;
+  if (state.q) {
+    const hay = (e.name + " " + e.id + " " + e.tags.join(" ") + " " + e.desc + " " + e.variants.map(v => v.name).join(" ")).toLowerCase();
+    for (const word of state.q.split(/\s+/)) if (word && !hay.includes(word)) return false;
+  }
+  return true;
+}
+
+function groups() {
+  const out = [];
+  const famIds = Object.keys(FAMILIES);
+  for (const f of famIds) {
+    out.push({ key: f, title: FAMILIES[f][0], note: FAMILIES[f][1], items: D.effects.filter(e => e.family === f) });
+  }
+  for (const [ver, title, note] of LEGACY_SETS) {
+    out.push({ key: "legacy-" + ver, title, note, legacy: true, items: D.legacy.filter(e => e.release === ver) });
+  }
+  return out;
+}
+const GROUPS = groups();
+
+function renderChips() {
+  const el = document.getElementById("chips");
+  el.innerHTML = "";
+  const all = document.createElement("button");
+  all.className = "chip" + (state.fam.size ? "" : " on");
+  all.innerHTML = `Tudo<b>${D.effects.length + D.legacy.length}</b>`;
+  all.onclick = () => { state.fam.clear(); render(); };
+  el.append(all);
+  for (const g of GROUPS) {
+    const b = document.createElement("button");
+    b.className = "chip" + (g.legacy ? " legacy" : "") + (state.fam.has(g.key) ? " on" : "");
+    b.innerHTML = `${g.title}<b>${g.items.length}</b>`;
+    b.onclick = (ev) => {
+      if (ev.ctrlKey || ev.metaKey || ev.shiftKey) { state.fam.has(g.key) ? state.fam.delete(g.key) : state.fam.add(g.key); }
+      else if (state.fam.size === 1 && state.fam.has(g.key)) state.fam.clear();
+      else { state.fam.clear(); state.fam.add(g.key); }
+      render();
+    };
+    el.append(b);
+  }
+}
+
+function card(e) {
+  const d = document.createElement("div");
+  d.className = "card";
+  const stage = document.createElement("div");
+  stage.className = "stage";
+  const cv = document.createElement("canvas");
+  stage.append(cv);
+  const badges = document.createElement("div");
+  badges.className = "badges";
+  badges.innerHTML = (e.loop ? `<span class="badge loop">loop</span>` : `<span class="badge once">uma vez</span>`)
+    + (e.impact_ms != null ? `<span class="badge imp">impacto ${e.impact_ms} ms</span>` : "")
+    + (e.release !== D.version ? `<span class="badge leg">${e.release}</span>` : "")
+    + (e.older ? `<span class="badge leg">tem legado</span>` : "");
+  stage.append(badges);
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  const fam = e.release === "0.10.0" ? (LEGACY_FAMILIES[e.family] || e.family) : (FAMILIES[e.family] || [e.family])[0];
+  meta.innerHTML = `<div class="nm" title="${esc(e.name)}">${esc(e.name)}</div>
+    <div class="id" title="${esc(e.id)}">${esc(e.id)}</div>
+    <div class="nums">${e.size[0]}×${e.size[1]} · ${e.frames} quadros · ${e.ms} ms${e.release === "0.10.0" ? " · " + fam : ""}</div>`;
+  const p = new Player(cv, e, { zoom: state.zoom, fit: [999, 150 - 8], lazy: true });
+  cv._player = p; io.observe(cv);
+  if (e.variants.length) {
+    const dots = document.createElement("div");
+    dots.className = "dots";
+    const mk = (v) => {
+      const b = document.createElement("button");
+      b.className = "dot" + (v ? "" : " on");
+      b.title = v ? v.name : "original";
+      b.style.background = v ? `linear-gradient(135deg, ${v.palette[2]}, ${v.palette[v.palette.length - 2]})` : "#555";
+      b.onclick = (ev) => { ev.stopPropagation(); p.set({ variant: v }); dots.querySelectorAll(".dot").forEach(x => x.classList.toggle("on", x === b)); };
+      return b;
+    };
+    dots.append(mk(null));
+    for (const v of e.variants) dots.append(mk(v));
+    meta.append(dots);
+  }
+  d.append(stage, meta);
+  d.onclick = () => openDetail(e, p.variant);
+  return d;
+}
+
+function render() {
+  for (const p of [...players]) if (!p.manual) { io.unobserve(p.c); p.destroy(); }
+  document.body.className = "bg-" + state.bg;
+  renderChips();
+  const root = document.getElementById("sections");
+  root.innerHTML = "";
+  let shown = 0;
+  for (const g of GROUPS) {
+    if (state.fam.size && !state.fam.has(g.key)) continue;
+    const items = g.items.filter(matches);
+    if (!items.length) continue;
+    shown += items.length;
+    const sec = document.createElement("section");
+    sec.className = "fam";
+    sec.innerHTML = `<h2>${esc(g.title)} <small>${items.length}${items.length !== g.items.length ? " de " + g.items.length : ""}</small></h2>` + (g.note ? `<p>${esc(g.note)}</p>` : "");
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    for (const e of items) grid.append(card(e));
+    sec.append(grid);
+    root.append(sec);
+  }
+  if (!shown) root.innerHTML = `<div class="empty-msg">Nenhum efeito com esses filtros.</div>`;
+  const nVar = D.effects.reduce((s, e) => s + e.variants.length, 0) + D.legacy.reduce((s, e) => s + e.variants.length, 0);
+  document.getElementById("status").textContent =
+    `Mostrando ${shown} de ${D.effects.length + D.legacy.length} (${D.effects.length} atuais + ${D.legacy.length} legados, ${nVar} variantes de cor). `
+    + `Clique num card para ver em detalhe; Ctrl+clique nas famílias para juntar várias; as bolinhas trocam a cor.`;
+  const sz = state.zoom === 1 ? [150, 110] : state.zoom === 3 ? [250, 210] : [190, 150];
+  document.documentElement.style.setProperty("--card", sz[0] + "px");
+  document.documentElement.style.setProperty("--stage", sz[1] + "px");
+  for (const p of players) if (!p.manual) p.set({ fit: [sz[0] - 10, sz[1] - 8], zoom: state.zoom, tier: state.tier });
+  syncHash();
+}
+
+/* ---------- detalhe ---------- */
+const dlg = document.getElementById("dlg");
+let big = null, cur = null, curVar = null, minis = [];
+
+function openDetail(e, variant) {
+  cur = e; curVar = variant || null;
+  for (const m of minis) m.destroy();
+  minis = [];
+  document.getElementById("dName").textContent = e.name;
+  document.getElementById("dId").textContent = `${e.id} · versão ${e.release}`;
+  document.getElementById("dDesc").textContent = e.desc || "";
+  const tags = document.getElementById("dTags");
+  tags.innerHTML = "";
+  for (const t of e.tags) {
+    const s = document.createElement("span");
+    s.className = "tag"; s.textContent = t; s.title = "Buscar por esta tag";
+    s.onclick = () => { dlg.close(); setQuery(t); };
+    tags.append(s);
+  }
+  const fam = e.release === "0.10.0" ? (LEGACY_FAMILIES[e.family] || e.family) : (FAMILIES[e.family] || [e.family])[0];
+  const total = Math.round(e.frames * e.ms);
+  const impFrame = e.impact_ms != null ? Math.floor(e.impact_ms / e.ms) : null;
+  const facts = [
+    ["Família", fam],
+    ["Tamanho", `${e.size[0]}×${e.size[1]} px`],
+    ["Pivô", `(${e.pivot[0]}, ${e.pivot[1]})`],
+    ["Quadros", `${e.frames} × ${e.ms} ms = ${total} ms`],
+    ["Tipo", e.loop ? "loop contínuo" : "toca uma vez (termina em quadro vazio)"],
+  ];
+  if (e.impact_ms != null) facts.push(["Impacto", `${e.impact_ms} ms (quadro ${impFrame})`]);
+  if (e.markers && e.markers.length) facts.push(["Marcadores", e.markers.map(m => `${m.name}: quadro ${m.frame}`).join(", ")]);
+  if (e.variants.length) facts.push(["Variantes", `${e.variants.length} cores`]);
+  document.getElementById("dFacts").innerHTML = facts.map(([a, b]) => `<dt>${a}</dt><dd>${esc(String(b))}</dd>`).join("");
+
+  const tierBox = document.getElementById("dTierBox");
+  const tiers = Object.keys(e.tiers);
+  tierBox.innerHTML = "";
+  if (tiers.length > 1) {
+    const seg = document.createElement("div");
+    seg.className = "seg";
+    for (const t of tiers) {
+      const b = document.createElement("button");
+      b.textContent = t; b.dataset.v = t;
+      b.onclick = () => { big.set({ tier: t }); seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); updateSheet(); updatePaths(); };
+      seg.append(b);
+    }
+    const lbl = document.createElement("div");
+    lbl.className = "ctl"; lbl.append("Estilo ", seg);
+    tierBox.append(lbl);
+  }
+
+  if (!big) big = new Player(document.getElementById("bigCanvas"), e, { zoom: 4, manual: true, pivot: true, onFrame: onBigFrame });
+  big.e = e;
+  big.set({ variant: curVar, tier: e.tiers[state.tier] ? state.tier : "lit", zoom: +document.getElementById("pZoom").value, fit: [700, 600] });
+  big.goto(0); big.playing = true; big.visible = true; big.speed = +document.getElementById("pSpeed").value;
+  document.getElementById("pPlay").textContent = "⏸ Pausar";
+  tierBox.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === big.tier));
+
+  const tl = document.getElementById("timeline");
+  tl.innerHTML = "";
+  for (let i = 0; i < e.frames; i++) {
+    const s = document.createElement("span");
+    if (e.empty.includes(i)) s.classList.add("empty");
+    if (i === impFrame || (e.markers || []).some(m => m.frame === i)) s.classList.add("hit");
+    s.title = `quadro ${i}`;
+    s.onclick = () => { big.playing = false; document.getElementById("pPlay").textContent = "▶ Tocar"; big.goto(i); };
+    tl.append(s);
+  }
+
+  const vb = document.getElementById("dVariantsBox");
+  vb.innerHTML = "";
+  if (e.variants.length) {
+    vb.innerHTML = `<h4>Variantes de cor (${e.variants.length + 1})</h4>`;
+    const grid = document.createElement("div");
+    grid.className = "minis";
+    for (const v of [null, ...e.variants]) grid.append(mini(e, v, v ? v.name : "original", () => {
+      curVar = v; big.set({ variant: v }); updateSheet(); updatePaths();
+      grid.querySelectorAll(".mini").forEach((m, i) => m.classList.toggle("on", i === [null, ...e.variants].indexOf(v)));
+    }, v === curVar));
+    vb.append(grid);
+  }
+
+  const ob = document.getElementById("dOlderBox");
+  ob.innerHTML = "";
+  const related = [];
+  if (e.older) for (const k of e.older) related.push([byKey.get(k), "versão anterior"]);
+  if (e.newer) related.push([byKey.get(e.newer), "versão atual"]);
+  if (related.length) {
+    ob.innerHTML = `<h4>${e.newer ? "Versão atual deste efeito" : "Versões anteriores (legado)"}</h4>`;
+    const grid = document.createElement("div");
+    grid.className = "minis";
+    grid.append(mini(e, curVar, `${e.release} (esta)`, null, true));
+    for (const [o, label] of related) grid.append(mini(o, null, `${o.release} · ${label}`, () => openDetail(o)));
+    ob.append(grid);
+  }
+
+  updateSheet(); updatePaths();
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+  location.hash = "fx=" + encodeURIComponent(e.key);
+}
+
+function mini(e, v, label, onclick, on) {
+  const m = document.createElement("div");
+  m.className = "mini" + (on ? " on" : "");
+  const st = document.createElement("div"); st.className = "stage";
+  const cv = document.createElement("canvas"); st.append(cv);
+  const lb = document.createElement("div"); lb.className = "lbl"; lb.textContent = label;
+  m.append(st);
+  if (v) { const pal = document.createElement("div"); pal.className = "pal"; pal.innerHTML = v.palette.map(c => `<i style="background:${c}"></i>`).join(""); m.append(pal); }
+  m.append(lb);
+  const p = new Player(cv, e, { variant: v, zoom: 2, fit: [140, 112], manual: true, tier: e.tiers[big.tier] ? big.tier : "lit" });
+  minis.push(p);
+  if (onclick) m.onclick = onclick;
+  return m;
+}
+
+function updateSheet() {
+  const s = srcOf(cur, big.tier, curVar);
+  const im = document.getElementById("dSheet");
+  im.src = s.sheet;
+  im.style.width = "";
+  im.onload = () => {
+    const scale = Math.max(1, Math.min(3, Math.floor(1100 / im.naturalWidth)));
+    im.style.width = im.naturalWidth * scale + "px";
+    im.dataset.scale = scale;
+    onBigFrame(big.frame);
+  };
+}
+function onBigFrame(f) {
+  if (!cur) return;
+  document.getElementById("pFrame").textContent = `quadro ${f + 1}/${cur.frames} · ${Math.round(f * cur.ms)} ms`;
+  document.querySelectorAll("#timeline span").forEach((s, i) => s.classList.toggle("cur", i === f));
+  const im = document.getElementById("dSheet"), hl = document.getElementById("dHl");
+  const sc = +im.dataset.scale || 1, [w, h] = cur.size;
+  hl.style.left = (f % cur.cols) * w * sc + "px"; hl.style.top = Math.floor(f / cur.cols) * h * sc + "px";
+  hl.style.width = w * sc + "px"; hl.style.height = h * sc + "px";
+}
+function updatePaths() {
+  const s = srcOf(cur, big.tier, curVar);
+  const base = "art-source/pvfx/";
+  const rows = [
+    ["Folha grid", base + s.sheet],
+    ["Manifest grid", base + s.manifest],
+    ["Folha packed", base + s.packed],
+    ["Manifest packed", base + s.packed_manifest],
+    ["Pasta", base + s.sheet.replace(/(\/(lit|strict))?\/grid\/sprite-sheet\.png$/, "")],
+  ];
+  const el = document.getElementById("dPaths");
+  el.innerHTML = "";
+  for (const [a, b] of rows) {
+    const r = document.createElement("div");
+    r.innerHTML = `<span style="min-width:104px;color:var(--muted)">${a}</span><code>${esc(b)}</code>`;
+    const btn = document.createElement("button"); btn.className = "btn"; btn.textContent = "copiar";
+    btn.onclick = () => copy(b);
+    r.append(btn); el.append(r);
+  }
+  const idr = document.createElement("div");
+  idr.innerHTML = `<span style="min-width:104px;color:var(--muted)">Id do efeito</span><code>${esc(cur.id + (curVar ? " · variante " + curVar.name : ""))}</code>`;
+  const btn = document.createElement("button"); btn.className = "btn"; btn.textContent = "copiar";
+  btn.onclick = () => copy(cur.id + (curVar ? ":" + curVar.name : ""));
+  idr.append(btn); el.prepend(idr);
+}
+
+document.getElementById("pPlay").onclick = () => {
+  big.playing = !big.playing;
+  if (big.playing && !cur.loop && big.frame >= cur.frames - 1) big.goto(0);
+  document.getElementById("pPlay").textContent = big.playing ? "⏸ Pausar" : "▶ Tocar";
+};
+document.getElementById("pPrev").onclick = () => { big.playing = false; document.getElementById("pPlay").textContent = "▶ Tocar"; big.goto(big.frame - 1); };
+document.getElementById("pNext").onclick = () => { big.playing = false; document.getElementById("pPlay").textContent = "▶ Tocar"; big.goto(big.frame + 1); };
+document.getElementById("pSpeed").onchange = (ev) => { big.speed = +ev.target.value; };
+document.getElementById("pZoom").onchange = (ev) => { big.set({ zoom: +ev.target.value }); };
+document.getElementById("pPivot").onchange = (ev) => { big.pivot = ev.target.checked; big.dirty = true; };
+document.getElementById("pBox").onchange = (ev) => { big.box = ev.target.checked; big.dirty = true; };
+document.getElementById("dClose").onclick = () => dlg.close();
+dlg.addEventListener("close", () => {
+  for (const m of minis) m.destroy();
+  minis = [];
+  if (big) big.visible = false;
+  cur = null;
+  if (location.hash.startsWith("#fx=")) history.replaceState(null, "", location.pathname + location.search + hashFor());
+});
+dlg.addEventListener("click", (ev) => { if (ev.target === dlg) dlg.close(); });
+document.addEventListener("keydown", (ev) => {
+  if (!dlg.open) { if (ev.key === "/" && document.activeElement.id !== "q") { ev.preventDefault(); document.getElementById("q").focus(); } return; }
+  if (ev.key === " ") { ev.preventDefault(); document.getElementById("pPlay").click(); }
+  if (ev.key === "ArrowLeft") document.getElementById("pPrev").click();
+  if (ev.key === "ArrowRight") document.getElementById("pNext").click();
+});
+
+/* ---------- utilidades ---------- */
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function copy(text) {
+  const done = () => { const t = document.getElementById("toast"); t.classList.add("on"); setTimeout(() => t.classList.remove("on"), 900); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done);
+  else { const ta = document.createElement("textarea"); ta.value = text; document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove(); done(); }
+}
+function hashFor() {
+  const p = new URLSearchParams();
+  if (state.q) p.set("q", state.q);
+  if (state.fam.size) p.set("f", [...state.fam].join(","));
+  if (state.tier !== "lit") p.set("t", state.tier);
+  const s = p.toString();
+  return s ? "#" + s : "";
+}
+function syncHash() { if (!location.hash.startsWith("#fx=")) history.replaceState(null, "", location.pathname + location.search + hashFor()); }
+function setQuery(q) { state.q = q.toLowerCase(); document.getElementById("q").value = q; render(); }
+
+function bindSeg(id, key, conv = (v) => v) {
+  const seg = document.getElementById(id);
+  seg.querySelectorAll("button").forEach(b => {
+    b.onclick = () => { state[key] = conv(b.dataset.v); seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); render(); };
+  });
+}
+function setSeg(id, v) { document.getElementById(id).querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === String(v))); }
+bindSeg("tierSeg", "tier");
+bindSeg("kindSeg", "kind");
+bindSeg("bgSeg", "bg");
+bindSeg("zoomSeg", "zoom", Number);
+let qTimer;
+document.getElementById("q").addEventListener("input", (ev) => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = ev.target.value.trim().toLowerCase(); render(); }, 150); });
+document.getElementById("onlyVar").onchange = (ev) => { state.onlyVar = ev.target.checked; render(); };
+document.getElementById("paused").onchange = (ev) => { state.paused = ev.target.checked; };
+document.getElementById("ver").textContent = "v" + D.version;
+
+(function init() {
+  const h = location.hash.slice(1);
+  let openKey = null;
+  if (h.startsWith("fx=")) openKey = decodeURIComponent(h.slice(3));
+  else if (h) {
+    const p = new URLSearchParams(h);
+    if (p.get("q")) { state.q = p.get("q").toLowerCase(); document.getElementById("q").value = p.get("q"); }
+    if (p.get("f")) for (const f of p.get("f").split(",")) state.fam.add(f);
+    if (p.get("t")) { state.tier = p.get("t"); setSeg("tierSeg", state.tier); }
+  }
+  render();
+  if (openKey && byKey.has(openKey)) openDetail(byKey.get(openKey));
+})();
+</script>
+</body>
+</html>
