@@ -282,10 +282,11 @@ describe('placeVolcano (volcano/04)', () => {
     'com a chance em 0, o mapa de 5 seeds é o do commit da fase 3',
     () => {
       const before: Record<number, string> = {
-        11: 'f08dcb2ad8d7e372',
-        104740: 'de3a95e7d6794e81',
-        209469: 'e83c5634323f11ab',
-        314198: 'efa306902e2a149e',
+        // O Pico nevado (more-zones/01) trocou as pedras do alto da Montanha pelas com neve.
+        11: '92daaf04a84795a0',
+        104740: 'd6edf2ae246f4b23',
+        209469: 'deb96f439cc32701',
+        314198: '260b8ea9d7b3e291',
         // A start-island/01 levou a chegada para o pedaço maior, do outro lado do mar.
         418927: '4273bba486e0f68d',
       };

@@ -110,6 +110,7 @@ describe('Rota do mapa de exploração (e2e)', () => {
       expect(Object.keys(tile).every((key) => fields.includes(key))).toBe(true);
     }
     expect(map.tiles.some((tile) => 'zone' in tile)).toBe(true);
+    expect('climate' in map).toBe(false);
   });
 
   it('devolve os Ecobeasts sem nível nem nome', async () => {

@@ -1,6 +1,12 @@
 import { DEFAULT_MAP_CONFIG, type MapConfig } from './map-config.js';
 import { hexKey, hexNeighbors, type HexCoord } from './hex.js';
-import { isWater, type Biome, type MapTile } from './map-generator.js';
+import {
+  isSnowcap,
+  isWater,
+  type Biome,
+  type ClimateSlug,
+  type MapTile,
+} from './map-generator.js';
 import { createNoise } from './noise.js';
 import { seededRandom } from './seeded-random.js';
 
@@ -36,6 +42,8 @@ const PATCH_ZONES: Partial<Record<Biome, string>> = {
   wshallow: 'wshallow_trash',
   wdeep: 'wdeep_trash',
 };
+/** O miolo da Montanha, pela altura e pelo clima, e não por faixa (more-zones/01). */
+export const SNOWCAP_ZONE = 'mountain_snowcap';
 const PATCH_SALT = 0x7a54;
 const SEA_PATCH_TILES = 10;
 /** A chance de o próximo hexágono da mancha do mar ser de Água profunda, quando há. */
@@ -57,6 +65,7 @@ export function assignZones(
   config: MapConfig = DEFAULT_MAP_CONFIG,
   inland: readonly (readonly HexCoord[])[] = [],
   iceLake: readonly HexCoord[] = [],
+  climate: ClimateSlug = 'temperate',
 ): MapTile[] {
   const noise = createNoise(seededRandom(seed ^ ZONE_SALT));
   const scale = config.noiseScale * ZONE_SCALE;
@@ -67,7 +76,12 @@ export function assignZones(
   const freshKeys = new Set([...inland.flat().map(hexKey), ...iceKeys]);
   const isLake = (tile: MapTile): boolean =>
     isWater(tile.biome) && freshKeys.has(hexKey(tile));
+  const isPeak = (tile: MapTile): boolean =>
+    known.has(SNOWCAP_ZONE) &&
+    tile.biome === 'mountain' &&
+    isSnowcap(tile.height, climate);
   const zoneOf = new Map<MapTile, string>();
+  for (const tile of tiles.filter(isPeak)) zoneOf.set(tile, SNOWCAP_ZONE);
   for (const biome of new Set(tiles.map((tile) => tile.biome))) {
     const bands = zones
       .filter(
@@ -83,7 +97,7 @@ export function assignZones(
     const total = bands.reduce((sum, { share }) => sum + share, 0);
     if (total === 0) continue;
     const ranked = tiles
-      .filter((tile) => tile.biome === biome && !isLake(tile))
+      .filter((tile) => tile.biome === biome && !isLake(tile) && !isPeak(tile))
       .map((tile) => ({ tile, value: value(tile) }))
       .sort(
         (a, b) =>

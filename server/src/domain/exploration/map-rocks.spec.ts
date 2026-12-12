@@ -1,7 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { hexKey, hexNeighbors } from './hex.js';
 import { DEFAULT_MAP_CONFIG } from './map-config.js';
-import { generateShapedMap, type ShapedMap } from './map-generator.js';
+import {
+  generateShapedMap,
+  isSnowcap,
+  type ShapedMap,
+} from './map-generator.js';
 import {
   bridgeLinks,
   reachable,
@@ -52,12 +56,15 @@ describe('as pedras gigantes no mapa sorteado (giant-rocks/02)', () => {
     }
   });
 
-  it('as de neve só ficam na Montanha de Neve, e as outras fora dela', () => {
+  it('as de neve só ficam na Montanha de Neve ou no Pico nevado, e as outras fora deles', () => {
     for (const map of maps) {
       const byKey = new Map(map.tiles.map((tile) => [hexKey(tile), tile]));
       for (const prop of map.props) {
         const snowy = SNOWY_ROCK_TYPES.includes(prop.propTypeId);
-        expect(byKey.get(hexKey(prop))!.biome === 'snow').toBe(snowy);
+        const tile = byKey.get(hexKey(prop))!;
+        expect(
+          tile.biome === 'snow' || isSnowcap(tile.height, map.climate),
+        ).toBe(snowy);
       }
     }
   });

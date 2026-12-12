@@ -54,6 +54,7 @@ describe('Paisagens da apresentação (e2e)', () => {
       expect(showcase.window.cols).toBeGreaterThan(0);
       expect(showcase.window.rows).toBeGreaterThan(0);
       expect(showcase.map.tiles.length).toBeGreaterThan(0);
+      expect('climate' in showcase.map).toBe(false);
       expect(showcase.map.island).toBeNull();
       expect(showcase.map.tamers).toEqual([]);
       expect(showcase.map.npcs).toEqual([]);

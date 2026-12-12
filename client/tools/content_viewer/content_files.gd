@@ -30,6 +30,7 @@ const DECORATION_NAMES: Dictionary[String, String] = {
 	"boulder": "rochedo",
 	"rock_pile": "monte de pedras",
 	"spire": "pináculo",
+	"giant_mushroom": "cogumelo gigante",
 }
 
 enum Kind { IMAGE, EXPLORE_SHEET, BATTLE_SHEET, EFFECT, SOUND }

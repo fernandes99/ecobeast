@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SEED_DATA_DIR } from '../../catalog/catalog-tables.js';
-import { generateMap, type MapTile } from './map-generator.js';
+import { DEFAULT_MAP_CONFIG } from './map-config.js';
+import { generateMap, MAX_HEIGHT, type MapTile } from './map-generator.js';
 import { assignZones, type MapZone } from './map-zones.js';
 
 const biomeSlugs = new Map<number, string>(
@@ -159,5 +160,74 @@ describe('assignZones', () => {
       { q: 0, r: 0, biome: 'stone', height: 3, variant: 1 },
     ];
     expect(assignZones(tiles, 1, SEED_ZONES)).toHaveLength(1);
+  });
+});
+
+describe('o Pico nevado (more-zones/01)', () => {
+  const MOUNTAIN_ZONES: MapZone[] = [
+    ...SEED_ZONES.filter((zone) => zone.biome !== 'mountain'),
+    { slug: 'mountain', biome: 'mountain', share: 50, sortOrder: 1 },
+    { slug: 'mountain_lichen', biome: 'mountain', share: 30, sortOrder: 2 },
+    { slug: 'mountain_snowcap', biome: 'mountain', share: 0, sortOrder: 3 },
+  ];
+  const SEEDS = [1, 7, 42, 1234, 99_999];
+  const zonedMap = (seed: number, climate: number, zones = MOUNTAIN_ZONES) => {
+    const map = generateMap(seed, { ...DEFAULT_MAP_CONFIG, climate });
+    return assignZones(
+      map.tiles,
+      seed,
+      zones,
+      undefined,
+      map.inland,
+      map.iceLake,
+      map.climate,
+    );
+  };
+  const isPeak = (tile: MapTile): boolean =>
+    tile.biome === 'mountain' && tile.height === MAX_HEIGHT;
+
+  it.each(SEEDS)('põe o miolo da Montanha no Pico nevado (seed %i)', (seed) => {
+    const tiles = zonedMap(seed, 2);
+    for (const tile of tiles) {
+      expect(tile.zone === 'mountain_snowcap').toBe(isPeak(tile));
+    }
+  });
+
+  it('há Pico nevado em alguma das seeds', () => {
+    const peaks = SEEDS.flatMap((seed) =>
+      zonedMap(seed, 2).filter((tile) => tile.zone === 'mountain_snowcap'),
+    );
+    expect(peaks.length).toBeGreaterThan(0);
+  });
+
+  it('sem Pico nevado no clima Quente', () => {
+    for (const seed of SEEDS) {
+      expect(
+        zonedMap(seed, 3).some((tile) => tile.zone === 'mountain_snowcap'),
+      ).toBe(false);
+    }
+  });
+
+  it('sem a zona no catálogo, o miolo fica nas faixas', () => {
+    const zones = MOUNTAIN_ZONES.filter(
+      (zone) => zone.slug !== 'mountain_snowcap',
+    );
+    for (const seed of SEEDS) {
+      expect(
+        zonedMap(seed, 2, zones).some(
+          (tile) => tile.zone === 'mountain_snowcap',
+        ),
+      ).toBe(false);
+    }
+  });
+
+  it.each(SEEDS)('as faixas da Montanha dividem o resto (seed %i)', (seed) => {
+    const rest = zonedMap(seed, 2).filter(
+      (tile) => tile.biome === 'mountain' && !isPeak(tile),
+    );
+    const lichen = rest.filter((tile) => tile.zone === 'mountain_lichen');
+    expect(
+      Math.abs(lichen.length - (30 / 80) * rest.length),
+    ).toBeLessThanOrEqual(1);
   });
 });

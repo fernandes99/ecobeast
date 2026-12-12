@@ -240,10 +240,11 @@ describe('a Geleira fora do frio (glacier/04)', () => {
   it('com glacierChance em 0, o mapa de 5 seeds é o de antes', () => {
     // As impressões vêm do map-generator.ts de antes da Geleira (glacier 03).
     const before: Record<number, string> = {
-      11: 'ccdc03c7e2487386',
+      // O Pico nevado (more-zones/01) trocou as pedras do alto da Montanha pelas com neve.
+      11: '51d0f9ae0ebddaf7',
       2024: '99ef71e5c3104bcd',
       31337: '92fee27c12bbbe10',
-      77777: '5a1c9f130b7bc05e',
+      77777: '4f1625aa81164622',
       123456: '9b6a89b6758d81c9',
     };
     for (const [seed, hash] of Object.entries(before)) {

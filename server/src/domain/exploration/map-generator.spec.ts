@@ -7,6 +7,7 @@ import {
   generateMap,
   generateShapedMap,
   isLava,
+  isSnowcap,
   isWater,
   MAX_HEIGHT,
   maxVariant,
@@ -1433,5 +1434,23 @@ describe('a Colina e a Montanha separadas (rolling-hills/01)', () => {
 
   it('toda a terra continua se alcançando da chegada', () => {
     for (const map of maps) expect(unreached(map)).toEqual([]);
+  });
+});
+
+describe('o Pico nevado e o clima (more-zones/01)', () => {
+  it('isSnowcap é o miolo da Montanha, menos no clima Quente', () => {
+    expect(isSnowcap(MAX_HEIGHT, 'cold')).toBe(true);
+    expect(isSnowcap(MAX_HEIGHT, 'temperate')).toBe(true);
+    expect(isSnowcap(MAX_HEIGHT, 'hot')).toBe(false);
+    expect(isSnowcap(MAX_HEIGHT - 1, 'temperate')).toBe(false);
+  });
+
+  it('generateMap devolve o clima do mapa', () => {
+    expect(generateMap(11, { ...DEFAULT_MAP_CONFIG, climate: 2 }).climate).toBe(
+      'cold',
+    );
+    expect(generateMap(11, { ...DEFAULT_MAP_CONFIG, climate: 3 }).climate).toBe(
+      'hot',
+    );
   });
 });

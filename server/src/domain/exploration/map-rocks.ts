@@ -6,7 +6,9 @@ import {
 } from '../islands/blocked-hexes.js';
 import { flatCenter, gridCoord } from '../islands/hex-pixels.js';
 import { type HexCoord, hexKey, hexNeighbors } from './hex.js';
+import type { ClimateSlug } from './map-generator.js';
 import { climbable } from './map-slopes.js';
+import { isSnowcap } from './map-snowcap.js';
 
 /** A água e a lava (volcano/03), sem importar o gerador, que importa este arquivo. */
 const WALL_BIOMES: ReadonlySet<string> = new Set([
@@ -245,10 +247,14 @@ export function placeGiantRocks(
   start: HexCoord,
   bridges: readonly { points: readonly number[] }[],
   random: Random,
+  climate: ClimateSlug,
 ): GeneratedProp[] {
   return placeRocks(tiles, start, bridges, random, {
     allowed: ({ shape }) => shape === 'mont',
-    kindsOf: (tile) => ROCKS_BY_BIOME[tile.biome] ?? ROCKS_BY_BIOME.other!,
+    kindsOf: (tile) =>
+      isSnowcap(tile.height, climate)
+        ? ROCKS_BY_BIOME.snow!
+        : (ROCKS_BY_BIOME[tile.biome] ?? ROCKS_BY_BIOME.other!),
     chance: ROCK_CHANCE,
     taken: [],
   });

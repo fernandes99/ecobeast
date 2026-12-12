@@ -120,6 +120,7 @@ export class MapGeneratorController {
         config,
         map.inland,
         map.iceLake,
+        map.climate,
       ),
       bridges: map.bridges,
       props: map.props.map(toPropDto),

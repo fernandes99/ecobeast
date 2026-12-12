@@ -99,6 +99,8 @@ export interface GeneratedMap {
   inland: HexCoord[][];
   /** O lago da Geleira, na zona Lago gelado (glacier/04); não vai para a resposta. */
   iceLake: HexCoord[];
+  /** O clima do mapa, só para as zonas (more-zones/01); não vai para a resposta. */
+  climate: ClimateSlug;
 }
 
 export interface ShapedTile extends HexCoord {
@@ -122,6 +124,7 @@ export interface ShapedMap {
   iceLake: HexCoord[];
   /** Os degraus das escadarias do vulcão, só para quem confere o mapa (volcano/04). */
   volcanoStairs: HexCoord[];
+  climate: ClimateSlug;
 }
 
 interface Cell extends HexCoord {
@@ -148,6 +151,9 @@ export const CLIMATES = [
   { slug: 'humid', heat: 0.54, moisture: 0.68, chance: 0.2 },
 ] as const;
 export type Climate = (typeof CLIMATES)[number];
+export type ClimateSlug = Climate['slug'];
+
+export { isSnowcap } from './map-snowcap.js';
 
 export const SNOW_BELOW = 0.12;
 export const COLD_BELOW = 0.26;
@@ -270,6 +276,7 @@ export function generateMap(
     props: map.props,
     inland: [...map.lakes, ...map.rivers.map(({ cells }) => cells)],
     iceLake: map.iceLake,
+    climate: map.climate,
   };
 }
 
@@ -306,7 +313,10 @@ export function generateShapedMap(
     config,
   );
   if (island) {
-    return volcanicIslandMap(seed, cells, islandRandom, random, config);
+    return {
+      ...volcanicIslandMap(seed, cells, islandRandom, random, config),
+      climate: climate.slug,
+    };
   }
   const edges = placeSea(cells, water, config);
   shapeRelief(cells);
@@ -474,6 +484,7 @@ export function generateShapedMap(
     start,
     bridges,
     seededRandom(seed ^ ROCKS_SALT),
+    climate.slug,
   );
   return {
     seed,
@@ -517,6 +528,7 @@ export function generateShapedMap(
     })),
     iceLake: glacier ? plain(glacier.lake) : [],
     volcanoStairs: volcano ? plain(volcano.stairs) : [],
+    climate: climate.slug,
   };
 }
 
@@ -547,7 +559,7 @@ function volcanicIslandMap(
   islandRandom: Random,
   random: Random,
   config: MapConfig,
-): ShapedMap {
+): Omit<ShapedMap, 'climate'> {
   const { start: startCell, volcano } = shapeVolcanicIsland(
     cells,
     islandRandom,

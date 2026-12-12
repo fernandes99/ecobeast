@@ -162,6 +162,7 @@ O Ecobeast é um jogo mobile (Android/iOS, retrato): o cliente em **Godot 4.7 co
 | [energy](energy/) | A energia do Domador: o gasto nas lutas contra selvagens e Domadores NPC, o tempo de recarga, o Explorar fechado com 0, os pontos do nível e a recarga com Pérolas |
 | [dialogue-box](dialogue-box/) | A caixa de fala fora da luta maior, com letra de 34 px e o nome numa plaquinha em cima, e as escolhas num menu como ela |
 | [tutorial](tutorial/) | O tutorial da luta 3×3 e da captura com a Lupa, a pesquisadora guia: só exibição, sem nada na conta, com o Marco `tutorial_concluido` |
+| [more-zones](more-zones/) | Mais zonas nos biomas, com as decorações novas aprovadas numa prévia, o Naufrágio, as pedras gigantes do mar e os Nenúfares dos lagos |
 
 As próximas iniciativas estão no [roadmap.md](roadmap.md).
 

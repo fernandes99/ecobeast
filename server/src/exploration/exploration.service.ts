@@ -146,7 +146,7 @@ export class ExplorationService {
       loadZones(this.prisma),
       loadHostileSpeciesIds(this.prisma),
     ]);
-    const { inland, iceLake, ...shown } = generated;
+    const { inland, iceLake, climate, ...shown } = generated;
     const map = {
       ...shown,
       tiles: assignZones(
@@ -156,6 +156,7 @@ export class ExplorationService {
         undefined,
         inland,
         iceLake,
+        climate,
       ),
     };
     const rocks = new Set(

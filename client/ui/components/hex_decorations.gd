@@ -83,6 +83,7 @@ const KIND_ROWS: Dictionary[String, int] = {
 	"ash_patch": 76,
 	"obsidian": 77,
 	"lava_crust": 78,
+	"giant_mushroom": 79,
 }
 ## O espaço que cada tipo ocupa no chão, em pixels da arte. Ele também é a
 ## distância mínima do centro do hexágono, onde o jogador fica.
@@ -164,6 +165,7 @@ const KIND_RADIUS: Dictionary[String, float] = {
 	"ash_patch": 8.0,
 	"obsidian": 6.0,
 	"lava_crust": 9.0,
+	"giant_mushroom": 16.0,
 }
 const WIND_SHADER_PATH := "res://ui/components/plant_wind.gdshader"
 ## O vento em cada tipo: quantos pixels da arte o topo anda e a altura da planta, a
@@ -249,6 +251,23 @@ const RECIPES: Dictionary = {
 	# O Vulcão e a lava (volcano/01). A rachadura de lava bloqueia, então é só peça.
 	"volcano": [["basalt_pebbles", 0.4, 1, 2], ["fumarole", 0.1, 1, 1], ["ash_patch", 0.3, 1, 1], ["burnt_tree", 0.06, 1, 1], ["obsidian", 0.06, 1, 1]],
 	"lshallow": [["lava_crust", 0.35, 1, 2]],
+	# As zonas com a arte de hoje (more-zones/01).
+	"boreal_mushrooms": [["mushrooms", 0.8, 2, 4], ["giant_mushroom", 0.2, 1, 1], ["stump", 0.3, 1, 1], ["log", 0.2, 1, 1], ["pine", 0.2, 1, 1], ["mossy_rock", 0.1, 1, 1], ["fern", 0.3, 1, 2]],
+	"boreal_birches": [["birch", 0.8, 2, 3], ["fallen_branch", 0.2, 1, 1], ["fern", 0.3, 1, 2], ["mushrooms", 0.1, 1, 1]],
+	"boreal_deadfall": [["pine", 0.2, 1, 1], ["log", 0.6, 1, 2], ["stump", 0.5, 1, 2], ["fallen_branch", 0.5, 1, 1], ["fern", 0.2, 1, 1], ["mushrooms", 0.2, 1, 1]],
+	"hill_grass": [["tall_grass", 0.8, 2, 4], ["dry_tuft", 0.4, 1, 2], ["clover", 0.2, 1, 1], ["yellow_flowers", 0.2, 1, 1]],
+	"stone_moss": [["mossy_rock", 0.3, 1, 1], ["lichen_rock", 0.5, 1, 1], ["slab", 0.2, 1, 1], ["moss", 0.8, 2, 3], ["fern", 0.1, 1, 1]],
+	"mountain_lichen": [["brown_rock", 0.2, 1, 1], ["lichen_rock", 0.5, 1, 1], ["slab", 0.2, 1, 1], ["moss", 0.4, 1, 2]],
+	"mountain_snowcap": [["snow_rock", 0.5, 1, 2], ["brown_rock", 0.1, 1, 1], ["ice_shards", 0.1, 1, 1], ["snow_tuft", 0.3, 1, 2]],
+	"desert_sandstone": [["sand_rock", 0.6, 1, 2], ["pebbles", 0.4, 1, 2], ["dry_tuft", 0.2, 1, 1]],
+	"snow_berries": [["snow_pine", 0.2, 1, 1], ["winter_berry", 0.8, 1, 3], ["snow_bush", 0.3, 1, 1], ["snow_tuft", 0.3, 1, 2]],
+	"beach_rocks": [["beach_rock", 0.8, 1, 3], ["pebbles", 0.3, 1, 2], ["shells", 0.2, 1, 1], ["starfish", 0.1, 1, 1]],
+	"beach_scrub": [["young_palm", 0.05, 1, 1], ["dune_grass", 0.8, 2, 3], ["dry_tuft", 0.3, 1, 2], ["shells", 0.1, 1, 1]],
+	"glacier_cracks": [["ice_crack", 0.8, 1, 2], ["ice_chips", 0.3, 1, 2]],
+	"glacier_shards": [["ice_shards", 0.6, 1, 2], ["ice_chips", 0.3, 1, 2], ["snow_drift", 0.2, 1, 1]],
+	"volcano_vents": [["fumarole", 0.5, 1, 2], ["ash_patch", 0.4, 1, 1], ["basalt_pebbles", 0.3, 1, 2]],
+	"volcano_burnt": [["burnt_tree", 0.6, 1, 2], ["ash_patch", 0.5, 1, 1], ["basalt_pebbles", 0.2, 1, 1]],
+	"volcano_obsidian": [["obsidian", 0.6, 1, 2], ["basalt_pebbles", 0.4, 1, 2]],
 }
 const PLACE_TRIES := 8
 static var _warned_zones: Dictionary = {}
