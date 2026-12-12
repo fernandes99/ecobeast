@@ -34,6 +34,17 @@ SKILLS = {
     "arranhao": ("melee/shadow-claw", {"ramp": "brown"}),
     "rugido_feroz": ("telegraphs/danger-exclamation", {"pivot": [24, 40]}),
     "investida_veloz": ("melee/spear-thrust", {"ramp": "brown", "pivot": [58, 16]}),
+    "olhar_manhoso": ("telegraphs/lock-on-reticle", {"ramp": "brown"}),
+    "olhar_manhoso_user": ("telegraphs/attack-glint", {"ramp": "brown"}),
+    "beliscao": ("melee/dagger-slash", {"ramp": "brown"}),
+    "couraca": ("status/petrified", {"element": "#8C99A6"}),
+    "espinho_venenoso": ("projectiles/arcane-bolt-impact", {"element": "#9B4FC9", "strong": True}),
+    "nuvem_de_poeira": ("smoke/smoke-bomb", {"element": "#B07A43"}),
+    "vento_a_favor": ("status/haste", {"element": "#7CC9B8"}),
+    "eco_mental": ("wind/shock-cone", {"element": "#E86AA8", "pivot": [64, 34]}),
+    "lamina_sombria": ("shadow/blood-slash", {"element": "#4A3F6B", "strong": True}),
+    "garra_de_espinho": ("nature/vine-snare", {}),
+    "espuma_densa": ("smoke/dust-puff", {"element": "#3A8FE0"}),
 }
 YELLOW = [(0.0, (60, 30, 5)), (0.25, (150, 90, 10)), (0.5, (235, 180, 25)), (0.65, (255, 225, 60)),
           (0.85, (255, 245, 160)), (1.0, (255, 255, 235))]
@@ -41,6 +52,17 @@ YELLOW = [(0.0, (60, 30, 5)), (0.25, (150, 90, 10)), (0.5, (235, 180, 25)), (0.6
 BROWN = [(0.0, (30, 16, 8)), (0.2, (70, 40, 20)), (0.4, (115, 72, 38)), (0.6, (165, 112, 62)),
          (0.8, (212, 168, 112)), (1.0, (248, 232, 200))]
 RAMPS = {"yellow": YELLOW, "brown": BROWN}
+
+
+# A rampa da cor do Elemento no catálogo: escura nas sombras, a cor nos tons médios e clara no brilho.
+# `strong` segura a cor nos claros, para efeitos finos que viram quase branco.
+def element_ramp(hex_color, strong=False):
+    c = tuple(int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
+    dark = lambda k: tuple(round(v * k) for v in c)
+    light = lambda k: tuple(round(v + (255 - v) * k) for v in c)
+    if strong:
+        return [(0.0, dark(0.15)), (0.25, dark(0.5)), (0.5, c), (0.85, light(0.25)), (1.0, light(0.7))]
+    return [(0.0, dark(0.15)), (0.25, dark(0.5)), (0.5, c), (0.7, light(0.35)), (0.85, light(0.65)), (1.0, light(0.9))]
 
 
 def ramp(stops, lightness):
@@ -151,6 +173,9 @@ def export(table, folder, by_id):
         intro = 0
         if edit.get("ramp"):
             frames = [recolor(f.copy(), RAMPS[edit["ramp"]]) for f in frames]
+        if edit.get("element"):
+            stops = element_ramp(edit["element"], edit.get("strong", False))
+            frames = [recolor(f.copy(), stops) for f in frames]
         if edit.get("snare"):
             intro = edit["snare"]
             frames = frames[:intro] + snare_loop(frames[intro - 1])

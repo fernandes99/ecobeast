@@ -110,6 +110,8 @@ A luta nova substitui a de hoje em Explorar zona. A luta atual deixa de ser usad
 | 53 | [53-status-vfx](53-status-vfx.md) | Os estados com os efeitos do PVFX Foundry: um efeito do pacote para cada estado, o Paralisado amarelo e o Preso que não quebra | concluída |
 | 54 | [54-ground-mark-vfx](54-ground-mark-vfx.md) | As marcas no chão com os efeitos do PVFX Foundry: um efeito do pacote para cada marca, menos o Melado, e a Maré Elétrica como Eletrificado | concluída |
 | 55 | [55-skill-vfx](55-skill-vfx.md) | As primeiras Técnicas com os efeitos do PVFX Foundry (Arranhão, Rugido Feroz e Investida Veloz) e o efeito em quem usa | concluída |
+| 56 | [56-skill-vfx-batch-2](56-skill-vfx-batch-2.md) | Mais 5 Técnicas com os efeitos do PVFX Foundry, na cor do Elemento (Olhar Manhoso, Beliscão, Couraça, Espinho Venenoso e Nuvem de Poeira) | concluída |
+| 57 | [57-skill-vfx-batch-3](57-skill-vfx-batch-3.md) | O terceiro lote de Técnicas com os efeitos do PVFX Foundry (Vento a Favor, Eco Mental, Lâmina Sombria, Garra de Espinho e Espuma Densa) | concluída |
 
 O desenho compartilhado está no [architecture.md](architecture.md).
 

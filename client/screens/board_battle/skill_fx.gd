@@ -1,7 +1,7 @@
 class_name SkillFx
 extends RefCounted
 
-enum Anchor { MIDDLE, HEAD }
+enum Anchor { MIDDLE, HEAD, FEET, EYE }
 
 ## Os efeitos de Técnica do PVFX Foundry, pelo nome do arquivo em assets/effects/skills/,
 ## cortados pelo art-source/pvfx/exportar_efeitos.py (board-battle/55). O pivô é o ponto que
@@ -11,6 +11,17 @@ const FX: Dictionary[String, Dictionary] = {
 	"arranhao": {"size": Vector2i(56, 56), "pivot": Vector2(28, 28), "ms": 50, "anchor": Anchor.MIDDLE},
 	"rugido_feroz": {"size": Vector2i(48, 48), "pivot": Vector2(24, 40), "ms": 60, "anchor": Anchor.HEAD},
 	"investida_veloz": {"size": Vector2i(72, 32), "pivot": Vector2(58, 16), "ms": 60, "anchor": Anchor.MIDDLE},
+	"olhar_manhoso": {"size": Vector2i(48, 48), "pivot": Vector2(24, 24), "ms": 60, "anchor": Anchor.MIDDLE},
+	"olhar_manhoso_user": {"size": Vector2i(48, 48), "pivot": Vector2(24, 24), "ms": 60, "anchor": Anchor.EYE},
+	"beliscao": {"size": Vector2i(48, 40), "pivot": Vector2(22, 20), "ms": 60, "anchor": Anchor.MIDDLE},
+	"couraca": {"size": Vector2i(72, 54), "pivot": Vector2(36, 48), "ms": 70, "anchor": Anchor.FEET},
+	"espinho_venenoso": {"size": Vector2i(66, 64), "pivot": Vector2(40, 32), "ms": 60, "anchor": Anchor.MIDDLE},
+	"nuvem_de_poeira": {"size": Vector2i(64, 56), "pivot": Vector2(32, 50), "ms": 70, "anchor": Anchor.FEET},
+	"vento_a_favor": {"size": Vector2i(72, 52), "pivot": Vector2(48, 47), "ms": 60, "anchor": Anchor.FEET},
+	"eco_mental": {"size": Vector2i(84, 68), "pivot": Vector2(64, 34), "ms": 60, "anchor": Anchor.MIDDLE},
+	"lamina_sombria": {"size": Vector2i(80, 80), "pivot": Vector2(40, 42), "ms": 65, "anchor": Anchor.MIDDLE},
+	"garra_de_espinho": {"size": Vector2i(56, 56), "pivot": Vector2(28, 46), "ms": 70, "anchor": Anchor.FEET},
+	"espuma_densa": {"size": Vector2i(72, 40), "pivot": Vector2(36, 33), "ms": 70, "anchor": Anchor.FEET},
 }
 
 

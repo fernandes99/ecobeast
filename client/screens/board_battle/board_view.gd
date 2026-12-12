@@ -600,16 +600,26 @@ func play_effect(key: String, texture: Texture2D, mirrored: bool, flipped: bool 
 		effect.centered = false
 		effect.offset = -(fx["pivot"] as Vector2)
 		effect.scale = Vector2(-fx_scale if mirrored else fx_scale, -fx_scale if flipped else fx_scale)
-		effect.position = _body_middle(token)
-		if fx["anchor"] == SkillFx.Anchor.HEAD:
-			effect.position = token.position + Vector2(0.0, FEET_Y - token.height - 2.0)
-		effect.position = effect.position.round()
+		effect.position = _fx_anchor(token, fx["anchor"], mirrored).round()
 		seconds = (fx["ms"] as int) / 1000.0
 	add_child(effect)
 	for frame: int in effect.hframes:
 		effect.frame = frame
 		await get_tree().create_timer(seconds).timeout
 	effect.queue_free()
+
+
+## O olho fica na frente do corpo, do lado para onde o Ecobeast olha.
+func _fx_anchor(token: Token, anchor: SkillFx.Anchor, mirrored: bool) -> Vector2:
+	match anchor:
+		SkillFx.Anchor.HEAD:
+			return token.position + Vector2(0.0, FEET_Y - token.height - 2.0)
+		SkillFx.Anchor.FEET:
+			return token.position + Vector2(0.0, FEET_Y)
+		SkillFx.Anchor.EYE:
+			var side := -1.0 if mirrored else 1.0
+			return token.position + Vector2(side * token.shadow_radius * 0.6, FEET_Y - token.height * 0.8)
+	return _body_middle(token)
 
 
 func fly_projectile(from_key: String, cells: Array[Vector2i], texture: Texture2D) -> void:
