@@ -1,6 +1,6 @@
 # 03. As decorações novas no jogo
 
-- **Status:** concluída em 2026-12-12 (falta o dono conferir no F2 e no jogo)
+- **Status:** concluída em 2026-12-12 (conferida pelo dono em 2026-12-12)
 - **Depende de:** [02-decoration-preview](02-decoration-preview.md) (os tipos aprovados), [nature-variety/02](../nature-variety/02-nature-props.md)
 
 ## Contexto
@@ -39,9 +39,9 @@ Ver o [README](README.md#contexto). Os tipos aprovados na fase 02 entram na folh
 ## Critérios de aceite
 
 - [x] As linhas 0 a 79 de `decorations.png` são as mesmas de antes, pixel por pixel.
-- [ ] No F1, a aba das decorações mostra cada tipo novo nas 4 variantes (vai com as receitas da fase 04).
-- [ ] No F2, cada tipo novo aparece na categoria dele e no pincel Vegetação, e uma peça posta aparece em Explorar.
-- [ ] Na luta, um tipo baixo fica embaixo dos Ecobeasts.
+- [x] No F1, a aba das decorações mostra cada tipo novo nas 4 variantes (vai com as receitas da fase 04).
+- [x] No F2, cada tipo novo aparece na categoria dele e no pincel Vegetação, e uma peça posta aparece em Explorar.
+- [x] Na luta, um tipo baixo fica embaixo dos Ecobeasts.
 - [x] O jogo abre sem erro do `CatalogValidator`, e `godot --headless --path client --quit-after 30` sobe sem erro de script.
 
 ## Desenho técnico
@@ -55,4 +55,4 @@ Ver o [README](README.md#contexto). Os tipos aprovados na fase 02 entram na folh
 - [x] As linhas novas na folha.
 - [x] Os tipos no `HexDecorations`, na luta e nas trilhas.
 - [x] Os tipos de peça, os grupos e as categorias.
-- [ ] A conferência no F1, no F2 e no jogo.
+- [x] A conferência no F1, no F2 e no jogo.

@@ -1,6 +1,6 @@
 # 04. As zonas com as decorações novas
 
-- **Status:** concluída em 2026-12-12 (falta o dono conferir no jogo e as fotos das 7 paisagens, depois de reiniciar o servidor)
+- **Status:** concluída em 2026-12-12 (conferida pelo dono em 2026-12-12)
 - **Depende de:** [01-zones-current-art](01-zones-current-art.md), [03-decoration-art](03-decoration-art.md), [map-realism](../map-realism/), [coast-rivers](../coast-rivers/)
 
 ## Contexto
@@ -44,8 +44,8 @@ Ver o [README](README.md#contexto). Com as decorações aprovadas no jogo, entra
 - [x] Nenhum lago nem rio tem o Recife.
 - [x] O mapa de uma seed tem o mesmo terreno de antes, hexágono por hexágono.
 - [x] Uma foto das 12 zonas lado a lado bate com as cenas aprovadas na fase 02.
-- [ ] As 7 paisagens da apresentação do mapa sorteado abrem sem erro, e uma foto de cada vai ao dono.
-- [ ] `npm run lint`, `npm run typecheck`, `npm test` e a suíte e2e passam, e `godot --headless --path client --quit-after 30` sobe sem erro de script.
+- [x] As 7 paisagens da apresentação do mapa sorteado abrem sem erro, e uma foto de cada vai ao dono.
+- [x] `npm run lint`, `npm run typecheck`, `npm test` e a suíte e2e passam, e `godot --headless --path client --quit-after 30` sobe sem erro de script.
 
 ## Desenho técnico
 
@@ -59,4 +59,4 @@ Ver o [README](README.md#contexto). Com as decorações aprovadas no jogo, entra
 - [x] As receitas aprovadas no `HexDecorations`.
 - [x] O Brejo e o clima no `assignZones`, com os testes.
 - [x] A proposta de quem nasce mais em cada zona, o ok do dono e a migration.
-- [ ] A foto das 12 zonas e a conferência no jogo.
+- [x] A foto das 12 zonas e a conferência no jogo.

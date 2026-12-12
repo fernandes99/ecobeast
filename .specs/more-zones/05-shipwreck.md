@@ -1,6 +1,6 @@
 # 05. O Naufrágio
 
-- **Status:** concluída em 2026-12-12 (falta o dono conferir no F2 e em Explorar)
+- **Status:** concluída em 2026-12-12 (conferida pelo dono em 2026-12-12)
 - **Depende de:** [03-decoration-art](03-decoration-art.md), [giant-rocks](../giant-rocks/), [prop-depth-blocks](../prop-depth-blocks/), [beach-life](../beach-life/)
 
 ## Contexto
@@ -45,7 +45,7 @@ Ver o [README](README.md#contexto). O dono gostou do Naufrágio e pediu capricho
 - [x] Em 100 seeds com mar e Praia, cerca de 30 têm Naufrágio, com uma mancha de 3 a 5 hexágonos de Praia encostada no mar e o casco nela.
 - [x] Nenhum Naufrágio fica num lago ou num rio, e nenhum casco fecha a passagem entre duas partes do mapa.
 - [x] O mapa de uma seed tem o mesmo terreno de antes, hexágono por hexágono.
-- [ ] Em Explorar, o Domador para no casco pelo pé, e o casco fica na frente ou atrás do Domador pela ordem do pé.
+- [x] Em Explorar, o Domador para no casco pelo pé, e o casco fica na frente ou atrás do Domador pela ordem do pé.
 - [x] `npm run lint`, `npm run typecheck`, `npm test` e a suíte e2e passam, e `godot --headless --path client --quit-after 30` sobe sem erro de script.
 
 ## Desenho técnico
@@ -59,4 +59,4 @@ Ver o [README](README.md#contexto). O dono gostou do Naufrágio e pediu capricho
 - [x] O casco como peça, com o bloqueio.
 - [x] A zona e a receita.
 - [x] A mancha e o casco no gerador, com os testes.
-- [ ] A conferência no F2 e em Explorar.
+- [x] A conferência no F2 e em Explorar.

@@ -1,6 +1,6 @@
 # 06. As pedras do mar e os Nenúfares
 
-- **Status:** concluída em 2026-12-12 (falta o dono conferir no F2 e em Explorar)
+- **Status:** concluída em 2026-12-12 (conferida pelo dono em 2026-12-12)
 - **Depende de:** [03-decoration-art](03-decoration-art.md), [giant-rocks](../giant-rocks/), [sea-life](../sea-life/), [coast-rivers](../coast-rivers/)
 
 ## Contexto
@@ -46,7 +46,7 @@ Ver o [README](README.md#contexto). Duas coisas da água:
 - [x] Em 5 seeds com mar, os hexágonos de `wdeep_rocks` têm pedras gigantes perto da chance pedida, e nenhuma fora da zona.
 - [x] Em 20 seeds com lagos e rios, os Nenúfares aparecem só em Água rasa de lago, nunca num rio, no mar ou no lago da Geleira.
 - [x] O mapa de uma seed tem o mesmo terreno de antes, hexágono por hexágono.
-- [ ] No F2 e em Explorar, as pedras gigantes do mar aparecem e bloqueiam pela linha do pé.
+- [x] No F2 e em Explorar, as pedras gigantes do mar aparecem e bloqueiam pela linha do pé.
 - [x] `npm run lint`, `npm run typecheck`, `npm test` e a suíte e2e passam, e `godot --headless --path client --quit-after 30` sobe sem erro de script.
 
 ## Desenho técnico
@@ -62,4 +62,4 @@ Ver o [README](README.md#contexto). Duas coisas da água:
 - [x] As pedras gigantes do mar como peças, com o bloqueio.
 - [x] O sorteio das pedras no Rochedo da Água profunda, com os testes.
 - [x] A zona Nenúfares, os lagos separados dos rios e os testes.
-- [ ] A conferência no F2 e em Explorar.
+- [x] A conferência no F2 e em Explorar.

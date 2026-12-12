@@ -1,6 +1,6 @@
 # 01. As zonas com a arte de hoje
 
-- **Status:** concluída (falta o dono conferir no jogo)
+- **Status:** concluída (conferida pelo dono em 2026-12-12)
 - **Depende de:** [biome-zones](../biome-zones/), [glacier](../glacier/), [volcano](../volcano/)
 
 ## Contexto
