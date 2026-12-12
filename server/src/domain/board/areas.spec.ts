@@ -1,4 +1,4 @@
-import { makeSkill } from '../battle/testing.js';
+import { FLORA, makeSkill } from '../battle/testing.js';
 import type { Spot } from '../battle/types.js';
 import type { HexCoord } from '../exploration/hex.js';
 import { areaOf, NO_ENEMY_THERE, OUT_OF_RANGE } from './areas.js';
@@ -92,6 +92,30 @@ describe('a área Triângulo (board-battle/33)', () => {
 
   it('o vértice longe demais é recusado', () => {
     const area = areaOf(board(), ME, FROM, BURNING_TRIANGLE, { q: 2, r: 2 });
+    expect(area).toEqual({ error: OUT_OF_RANGE });
+  });
+});
+
+describe('a Cerca de Espinhos (starter-skills/03)', () => {
+  const THORN_FENCE = makeSkill({
+    id: 146,
+    elementId: FLORA,
+    category: 'support',
+    power: 0,
+    accuracy: 0,
+    range: 2,
+    cooldown: 3,
+    groundEffectId: 4,
+    groundTurns: 6,
+  });
+
+  it('põe a marca num hexágono vazio a até 2', () => {
+    const area = areaOf(board(), ME, FROM, THORN_FENCE, { q: 3, r: 4 });
+    expect(area).toEqual({ cells: [{ q: 3, r: 4 }], foes: [] });
+  });
+
+  it('um hexágono a 3 é recusado', () => {
+    const area = areaOf(board(), ME, FROM, THORN_FENCE, { q: 2, r: 3 });
     expect(area).toEqual({ error: OUT_OF_RANGE });
   });
 });

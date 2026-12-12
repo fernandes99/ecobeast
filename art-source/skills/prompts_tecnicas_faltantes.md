@@ -147,3 +147,25 @@ Panels, left to right, top to bottom:
 5. (Water, deep blue and white) A gigantic wave smashing against dark rocks in a huge explosion of white spray and blue water. Dark stormy background.
 6. Plain soft dark-grey gradient, empty.
 ```
+
+## Lote 7 — Flora (2 ícones)
+
+Slugs: `cerca_de_espinhos mergulho_da_fenix - - - -`
+
+A Cerca de Espinhos e o Mergulho da Fênix da linha do Seedlet, de 2026-12-12 (`.specs/starter-skills/03-seedlet-thorn-skills.md`). Se aparecerem mais Técnicas sem ícone antes de gerar, elas entram nos quadros vazios.
+
+```
+Create ONE landscape image (3:2, 1536x1024) containing a grid of 6 square panels, 3 columns x 2 rows, all panels the same size. Separate the panels with straight solid pure-black (#000000) gutters about 12 px wide that run the full width and height of the image, plus a solid pure-black outer border. Panels 1 and 2 are fantasy game ability icons; panels 3 to 6 are only a plain soft dark-grey gradient (not black), with nothing in them. Each icon panel is a full-bleed painted scene that reaches the panel edge: no frames, no rounded corners, no inner margins.
+
+Style for every icon: hand-painted digital illustration, like a spell/ability icon of a fantasy RPG. Painterly brushwork with textured surfaces, strong rim light, rich saturated colors of the element, slightly darker vignette toward the edges. NOT anime, NOT chibi, NOT cartoon.
+The icons must be GENERIC: they show the magical effect itself, because many different creatures can use the same ability. Do NOT draw any creature, character, animal or face. At most, an anonymous body part (fur, claw, horn, tongue, wing) may enter from the edge of the panel, with no face. One clear effect, big and centered, readable even when shrunk to 64 px. No text, no letters, no numbers, no UI symbols, no humans, no weapons.
+
+Panels, left to right, top to bottom:
+
+1. (Flora, deep green) A thick bramble of sharp thorny vines bursting up out of the ground in a tight cluster, glowing green light between the thorns. Dark forest-floor background.
+2. (Flora, green and gold) A streak of golden leaves diving down diagonally like a comet, sharp leaf blades flaring around a bright green-gold core. Dark sky background.
+3. Plain soft dark-grey gradient, empty.
+4. Plain soft dark-grey gradient, empty.
+5. Plain soft dark-grey gradient, empty.
+6. Plain soft dark-grey gradient, empty.
+```

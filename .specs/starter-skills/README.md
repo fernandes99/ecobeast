@@ -10,7 +10,7 @@ Em 2026-12-12, o dono pediu um resumo das Técnicas de cada inicial para revisá
 
 1. Ruvo: a Faísca Rápida no nível 9, a Fagulha no nível 1 e o Bafo Quente no meio do caminho ([fase 1](01-ruvo-fire-skills.md)).
 2. Nilu: Técnicas físicas de Água, o Borrifo no nível 5 e um golpe que drena ([fase 2](02-nilu-water-skills.md)).
-3. Seedlet, quando o dono pedir.
+3. Seedlet: a Cerca de Espinhos no nível 5, os golpes fortes mais tarde, menos cura e o Mergulho da Fênix ([fase 3](03-seedlet-thorn-skills.md)).
 
 ## Decisões
 
@@ -24,6 +24,8 @@ Do dono, em 2026-12-12:
 | A linha do Snelt muda junto | Ela também aprendia a Faísca Rápida no nível 1 |
 | As Técnicas físicas de Água do Nilu, a Maré Vazante que drena e a saída da Torrente, do Maremoto e da Poça Tóxica | "Ok" à proposta de Claude |
 | O Borrifo no nível 5, com o Estalo d'Água no 9 | Ele pediu um golpe simples de Água para o começo e escolheu o Borrifo ("vamos de Borrifo") |
+| O Chicote de Raiz continua como está, o Espinho Venenoso vai para o 11 e uma Técnica nova no 5 só põe o Espinheiro a até 2 de distância | Pedido dele |
+| A Cerca de Espinhos com 3 vezes de espera, e o resto da proposta do Seedlet | "Aplica tudo junto com a Cerca de Espinhos pode manter o cointdown para 3" |
 
 ## Fases
 
@@ -31,3 +33,4 @@ Do dono, em 2026-12-12:
 | --- | --- | --- | --- |
 | 1 | [01-ruvo-fire-skills](01-ruvo-fire-skills.md) | Fagulha e Bafo Quente, e a Faísca Rápida no nível 9, no Ruvo e no Snelt | concluída |
 | 2 | [02-nilu-water-skills](02-nilu-water-skills.md) | Cinco Técnicas de Água no Nilu, no lugar da Torrente, do Maremoto e da Poça Tóxica | concluída |
+| 3 | [03-seedlet-thorn-skills](03-seedlet-thorn-skills.md) | A Cerca de Espinhos e o Mergulho da Fênix, e o ritmo e a cura do Seedlet | concluída |
