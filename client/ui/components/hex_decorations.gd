@@ -331,6 +331,19 @@ const RECIPES: Dictionary = {
 	"volcano_vents": [["fumarole", 0.5, 1, 2], ["ash_patch", 0.4, 1, 1], ["basalt_pebbles", 0.3, 1, 2]],
 	"volcano_burnt": [["burnt_tree", 0.6, 1, 2], ["ash_patch", 0.5, 1, 1], ["basalt_pebbles", 0.2, 1, 1]],
 	"volcano_obsidian": [["obsidian", 0.6, 1, 2], ["basalt_pebbles", 0.4, 1, 2]],
+	# As zonas com as decorações novas, como aprovadas na prévia (more-zones/02 e 04).
+	"temperate_orchard": [["red_fruit_tree", 0.45, 1, 1], ["yellow_fruit_tree", 0.3, 1, 1], ["pink_blossom_tree", 0.2, 1, 1], ["tree", 0.15, 1, 1], ["fallen_fruit", 0.5, 1, 2], ["flowers", 0.3, 1, 2], ["tuft", 0.6, 2, 4]],
+	"temperate_marsh": [["mud_puddle", 0.35, 1, 1], ["cattail", 0.7, 1, 3], ["reeds", 0.6, 1, 2], ["tall_grass", 0.4, 1, 2], ["tuft", 0.4, 1, 3]],
+	"boreal_moss": [["mossy_boulder", 0.55, 1, 1], ["pine", 0.35, 1, 1], ["moss_carpet", 0.8, 1, 3], ["mossy_rock", 0.3, 1, 1], ["fern", 0.5, 1, 2], ["mushrooms", 0.15, 1, 1]],
+	"hill_heather": [["heather", 0.9, 2, 4], ["rock", 0.15, 1, 1], ["dry_tuft", 0.5, 1, 3], ["pebbles", 0.2, 1, 1]],
+	"hill_burrows": [["burrow_mound", 0.35, 1, 1], ["burrow", 0.6, 1, 2], ["dirt_mound", 0.4, 1, 2], ["dry_tuft", 0.6, 1, 3], ["pebbles", 0.3, 1, 2], ["dry_shrub", 0.2, 1, 1]],
+	"stone_crystals": [["crystal", 0.65, 1, 2], ["boulder", 0.3, 1, 1], ["rock_pile", 0.25, 1, 1], ["spire", 0.15, 1, 1], ["slab", 0.15, 1, 1]],
+	"stone_cracks": [["ground_crack", 0.8, 1, 2], ["rock_pile", 0.35, 1, 1], ["slab", 0.3, 1, 1], ["boulder", 0.2, 1, 1], ["moss", 0.2, 1, 1]],
+	"mountain_nests": [["rock_nest", 0.7, 1, 1], ["fallen_feathers", 0.75, 1, 3], ["brown_rock", 0.45, 1, 2], ["dry_branch", 0.35, 1, 1], ["slab", 0.2, 1, 1], ["moss", 0.15, 1, 1]],
+	"desert_bones": [["ribcage", 0.4, 1, 1], ["bones", 0.7, 1, 2], ["sand_rock", 0.2, 1, 1], ["dry_tuft", 0.4, 1, 2], ["bleached_branch", 0.25, 1, 1], ["pebbles", 0.2, 1, 1]],
+	"snow_birches": [["snow_birch", 0.9, 2, 4], ["snow_bush", 0.2, 1, 1], ["snow_tuft", 0.4, 1, 2], ["frozen_branch", 0.15, 1, 1], ["snow_rock", 0.1, 1, 1]],
+	"wshallow_reef": [["coral", 1.0, 1, 3], ["algae_patch", 0.2, 1, 1], ["seagrass", 0.15, 1, 1], ["sea_rock", 0.06, 1, 1]],
+	"wdeep_reef": [["deep_coral", 0.7, 1, 1], ["kelp", 0.1, 1, 1]],
 }
 const PLACE_TRIES := 8
 static var _warned_zones: Dictionary = {}

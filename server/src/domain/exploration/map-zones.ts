@@ -44,6 +44,18 @@ const PATCH_ZONES: Partial<Record<Biome, string>> = {
 };
 /** O miolo da Montanha, pela altura e pelo clima, e não por faixa (more-zones/01). */
 export const SNOWCAP_ZONE = 'mountain_snowcap';
+/**
+ * O Brejo não é faixa: os hexágonos de Planície a até `MARSH_REACH` de um lago ou de
+ * um rio de ruído mais baixo, até `MARSH_SHARE` deles (more-zones/04). A revisar.
+ */
+export const MARSH_ZONE = 'temperate_marsh';
+const MARSH_REACH = 2;
+const MARSH_SHARE = 0.5;
+/** Os recifes ficam fora das faixas de um mapa de clima Frio (more-zones/04). */
+const WARM_ONLY_ZONES: ReadonlySet<string> = new Set([
+  'wshallow_reef',
+  'wdeep_reef',
+]);
 const PATCH_SALT = 0x7a54;
 const SEA_PATCH_TILES = 10;
 /** A chance de o próximo hexágono da mancha do mar ser de Água profunda, quando há. */
@@ -82,12 +94,18 @@ export function assignZones(
     isSnowcap(tile.height, climate);
   const zoneOf = new Map<MapTile, string>();
   for (const tile of tiles.filter(isPeak)) zoneOf.set(tile, SNOWCAP_ZONE);
+  if (known.has(MARSH_ZONE)) {
+    for (const tile of marshTiles(tiles, inland, value)) {
+      zoneOf.set(tile, MARSH_ZONE);
+    }
+  }
   for (const biome of new Set(tiles.map((tile) => tile.biome))) {
     const bands = zones
       .filter(
         (zone) =>
           zone.biome === biome &&
           zone.share > 0 &&
+          !(climate === 'cold' && WARM_ONLY_ZONES.has(zone.slug)) &&
           zone.slug !== PATCH_ZONES[zone.biome] &&
           zone.slug !== LAKE_ZONES[zone.biome],
       )
@@ -97,7 +115,9 @@ export function assignZones(
     const total = bands.reduce((sum, { share }) => sum + share, 0);
     if (total === 0) continue;
     const ranked = tiles
-      .filter((tile) => tile.biome === biome && !isLake(tile) && !isPeak(tile))
+      .filter(
+        (tile) => tile.biome === biome && !isLake(tile) && !zoneOf.has(tile),
+      )
       .map((tile) => ({ tile, value: value(tile) }))
       .sort(
         (a, b) =>
@@ -125,6 +145,37 @@ export function assignZones(
     const zone = zoneOf.get(tile);
     return zone === undefined ? { ...tile } : { ...tile, zone };
   });
+}
+
+function marshTiles(
+  tiles: readonly MapTile[],
+  inland: readonly (readonly HexCoord[])[],
+  value: (tile: MapTile) => number,
+): MapTile[] {
+  const byKey = new Map(tiles.map((tile) => [hexKey(tile), tile]));
+  let ring = inland.flat().filter((coord) => {
+    const tile = byKey.get(hexKey(coord));
+    return tile !== undefined && isWater(tile.biome);
+  });
+  const near = new Set(ring.map(hexKey));
+  for (let step = 0; step < MARSH_REACH; step++) {
+    const next = new Map<string, HexCoord>();
+    for (const coord of ring.flatMap(hexNeighbors)) {
+      const key = hexKey(coord);
+      if (!near.has(key)) next.set(key, coord);
+    }
+    for (const key of next.keys()) near.add(key);
+    ring = [...next.values()];
+  }
+  const candidates = tiles
+    .filter((tile) => tile.biome === 'temperate' && near.has(hexKey(tile)))
+    .map((tile) => ({ tile, value: value(tile) }))
+    .sort(
+      (a, b) => a.value - b.value || a.tile.q - b.tile.q || a.tile.r - b.tile.r,
+    );
+  return candidates
+    .slice(0, Math.floor(candidates.length * MARSH_SHARE))
+    .map(({ tile }) => tile);
 }
 
 function placePatches(

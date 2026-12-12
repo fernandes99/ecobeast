@@ -1,8 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SEED_DATA_DIR } from '../../catalog/catalog-tables.js';
+import { hexDistance, hexKey } from './hex.js';
 import { DEFAULT_MAP_CONFIG } from './map-config.js';
-import { generateMap, MAX_HEIGHT, type MapTile } from './map-generator.js';
+import {
+  generateMap,
+  MAX_HEIGHT,
+  type GeneratedMap,
+  type MapTile,
+} from './map-generator.js';
 import { assignZones, type MapZone } from './map-zones.js';
 
 const biomeSlugs = new Map<number, string>(
@@ -229,5 +235,102 @@ describe('o Pico nevado (more-zones/01)', () => {
     expect(
       Math.abs(lichen.length - (30 / 80) * rest.length),
     ).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('o Brejo e os recifes (more-zones/04)', () => {
+  const ZONES: MapZone[] = [
+    ...SEED_ZONES,
+    { slug: 'temperate_marsh', biome: 'temperate', share: 0, sortOrder: 7 },
+    { slug: 'wshallow_reef', biome: 'wshallow', share: 15, sortOrder: 5 },
+    { slug: 'wdeep_reef', biome: 'wdeep', share: 15, sortOrder: 5 },
+  ];
+  const SEEDS = [1, 7, 42, 1234, 99_999];
+  const cache = new Map<string, { map: GeneratedMap; tiles: MapTile[] }>();
+  const zonedMap = (seed: number, climate = 0) => {
+    const key = `${seed}/${climate}`;
+    const cached = cache.get(key);
+    if (cached !== undefined) return cached;
+    const map = generateMap(seed, { ...DEFAULT_MAP_CONFIG, climate });
+    const tiles = assignZones(
+      map.tiles,
+      seed,
+      ZONES,
+      undefined,
+      map.inland,
+      map.iceLake,
+      map.climate,
+    );
+    cache.set(key, { map, tiles });
+    return { map, tiles };
+  };
+
+  it.each(SEEDS)(
+    'o Brejo é Planície a até 2 hexágonos de um lago ou rio (seed %i)',
+    (seed) => {
+      const { map, tiles } = zonedMap(seed, 1);
+      const water = map.inland.flat();
+      const marsh = tiles.filter((tile) => tile.zone === 'temperate_marsh');
+      for (const tile of marsh) {
+        expect(tile.biome).toBe('temperate');
+        expect(
+          Math.min(...water.map((coord) => hexDistance(coord, tile))),
+        ).toBeLessThanOrEqual(2);
+      }
+    },
+  );
+
+  it('há Brejo nos mapas com lago ou rio', () => {
+    const marsh = SEEDS.flatMap((seed) =>
+      zonedMap(seed, 1).tiles.filter((tile) => tile.zone === 'temperate_marsh'),
+    );
+    expect(marsh.length).toBeGreaterThan(0);
+  });
+
+  it('sem lago nem rio, não há Brejo', () => {
+    const tiles = assignZones(generateMap(42).tiles, 42, ZONES);
+    expect(tiles.some((tile) => tile.zone === 'temperate_marsh')).toBe(false);
+  });
+
+  it.each(SEEDS)('sem recife no clima Frio (seed %i)', (seed) => {
+    const { tiles } = zonedMap(seed, 2);
+    expect(
+      tiles.filter(
+        (tile) => tile.zone === 'wshallow_reef' || tile.zone === 'wdeep_reef',
+      ),
+    ).toEqual([]);
+  });
+
+  it.each(SEEDS.flatMap((seed) => [3, 4].map((climate) => [seed, climate])))(
+    'com mar, os dois recifes aparecem fora do Frio (seed %i, clima %i)',
+    (seed, climate) => {
+      const { map, tiles } = zonedMap(seed, climate);
+      const fresh = new Set(map.inland.flat().map(hexKey));
+      const sea = tiles.filter((tile) => !fresh.has(hexKey(tile)));
+      for (const [biome, zone] of [
+        ['wshallow', 'wshallow_reef'],
+        ['wdeep', 'wdeep_reef'],
+      ]) {
+        if (sea.filter((tile) => tile.biome === biome).length < 20) continue;
+        expect(sea.some((tile) => tile.zone === zone)).toBe(true);
+      }
+    },
+  );
+
+  it.each(SEEDS)('nenhum lago nem rio tem recife (seed %i)', (seed) => {
+    const { map, tiles } = zonedMap(seed, 4);
+    const fresh = new Set(map.inland.flat().map(hexKey));
+    expect(
+      tiles.filter(
+        (tile) =>
+          fresh.has(hexKey(tile)) &&
+          (tile.zone === 'wshallow_reef' || tile.zone === 'wdeep_reef'),
+      ),
+    ).toEqual([]);
+  });
+
+  it.each(SEEDS)('o terreno não muda (seed %i)', (seed) => {
+    const { map, tiles } = zonedMap(seed);
+    expect(tiles.map(({ zone: _zone, ...rest }) => rest)).toEqual(map.tiles);
   });
 });
