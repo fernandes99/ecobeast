@@ -33,6 +33,8 @@ const EFFECTS := {
 	"chama_espiral": ["fire", "6/296"],
 	"couraca_de_cinzas": ["fire", "14/674"],
 	"erupcao_solar": ["fire", "9/436"],
+	"fagulha": ["fire", "10/485"],
+	"bafo_quente": ["fire", "11/529"],
 	"jato_de_mare": ["water", "12/566"],
 	"espuma_densa": ["water", "11/519"],
 	"garra_de_mare": ["water", "11/509"],
@@ -190,6 +192,7 @@ const PROJECTILES := {
 	"jato_de_escoria": ["metal", "12/578"],
 	"po_cintilante": ["bug", "12/579"],
 	"chuva_de_mel": ["bug", "12/578"],
+	"fagulha": ["fire", "12/579"],
 }
 
 

@@ -1,6 +1,6 @@
 # Prompts dos ícones de Técnica que faltam
 
-Em 2026-12-11 faltavam 28 das 138 Técnicas. São 5 lotes, cada um numa imagem de 3 colunas e 2 linhas, lidas da esquerda para a direita e de cima para baixo. Cada prompt já vem completo: é só copiar o bloco inteiro de um lote.
+Em 2026-12-11 faltavam 28 das 138 Técnicas; em 2026-12-12 entraram a Fagulha e o Bafo Quente, nos 2 quadros vazios do lote 5. São 5 lotes, cada um numa imagem de 3 colunas e 2 linhas, lidas da esquerda para a direita e de cima para baixo. Cada prompt já vem completo: é só copiar o bloco inteiro de um lote.
 
 Os ícones são **genéricos**: mostram o efeito, não um Ecobeast, porque a mesma Técnica serve para vários. No máximo aparece uma parte anônima do corpo (pelo, chifre, língua, asa) entrando pela borda, sem rosto.
 
@@ -20,7 +20,7 @@ Depois de salvar a imagem em `art-source/skills/`, o recorte é:
 godot --headless --path client -s ../art-source/skills/cut_icons.gd -- <imagem> <slug1> ... <slug6>
 ```
 
-Um `-` no lugar do slug pula o quadro (os 2 últimos do lote 5).
+Um `-` no lugar do slug pula o quadro.
 
 ---
 
@@ -104,12 +104,14 @@ Panels, left to right, top to bottom:
 6. (Shadow, dark purple and crimson) Ghostly jaws made of dark purple-black smoke snapping shut in a bite, with small glowing crimson motes of life being drawn back out of the bite like a stream. Dark misty background.
 ```
 
-## Lote 5 — Psíquico (4 ícones)
+## Lote 5 — Psíquico e Fogo
 
-Slugs: `cabecada_zen mantra_firme olhar_teimoso aura_serena - -`
+Slugs: `cabecada_zen mantra_firme olhar_teimoso aura_serena fagulha bafo_quente`
+
+Os quadros 5 e 6 entraram em 2026-12-12, com a Fagulha e o Bafo Quente do Ruvo e do Snelt (`.specs/starter-skills/01-ruvo-fire-skills.md`).
 
 ```
-Create ONE landscape image (3:2, 1536x1024) containing a grid of 6 square panels, 3 columns x 2 rows, all panels the same size. Separate the panels with straight solid pure-black (#000000) gutters about 12 px wide that run the full width and height of the image, plus a solid pure-black outer border. Panels 1 to 4 are fantasy game ability icons; panels 5 and 6 are only a plain soft dark-grey gradient (not black), with nothing in them. Each icon panel is a full-bleed painted scene that reaches the panel edge: no frames, no rounded corners, no inner margins.
+Create ONE landscape image (3:2, 1536x1024) containing a grid of 6 square fantasy game ability icons, 3 columns x 2 rows, all panels the same size. Separate the panels with straight solid pure-black (#000000) gutters about 12 px wide that run the full width and height of the image, plus a solid pure-black outer border. Each panel is a full-bleed painted scene that reaches the panel edge: no frames, no rounded corners, no inner margins.
 
 Style for every icon: hand-painted digital illustration, like a spell/ability icon of a fantasy RPG. Painterly brushwork with textured surfaces, strong rim light, rich saturated colors of the element, slightly darker vignette toward the edges. NOT anime, NOT chibi, NOT cartoon.
 The icons must be GENERIC: they show the magical effect itself, because many different creatures can use the same ability. Do NOT draw any creature, character, animal or face. At most, an anonymous body part (fur, claw, horn, tongue, wing) may enter from the edge of the panel, with no face. One clear effect, big and centered, readable even when shrunk to 64 px. No text, no letters, no numbers, no UI symbols, no humans, no weapons.
@@ -120,6 +122,6 @@ Panels, left to right, top to bottom:
 2. (Psychic, lilac and stone) Floating stones with glowing lilac marks circling the center and forming a translucent shield of stone and lilac light. Dark mountain background.
 3. (Psychic, lilac) A single glowing violet eye staring out of the darkness without blinking, a heavy pressure of lilac light weighing down from it. Dark background.
 4. (Psychic, lilac and gold) A serene lilac aura glowing in the center, with a ring of floating stones and abstract glowing lilac marks (not letters) circling it. Calm dark sky background.
-5. Plain soft dark-grey gradient, empty.
-6. Plain soft dark-grey gradient, empty.
+5. (Fire, orange and red) A single small bright spark of fire flying forward with a short glowing trail, a few tiny embers crackling off it. Dark background.
+6. (Fire, orange and red) A short wide puff of hot breath fanning out forward in a triangle of heat shimmer and soft orange flame, coming from the edge of the panel. Dark smoky background.
 ```
