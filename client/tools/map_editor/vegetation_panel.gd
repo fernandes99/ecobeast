@@ -9,10 +9,13 @@ const PACK_BUSHES: Array[String] = ["autumn_bush", "dry_twigs", "blue_flower_bus
 const PACK_STONES: Array[String] = ["sand_stone", "rust_crystal", "ice_crystal", "moss_stone", "white_stone", "slab_stone", "clay_stone", "lava_stone"]
 const PACK_ODD_STONES: Array[String] = ["rust_crystal", "ice_crystal", "lava_stone"]
 ## As algas, as pedras e o lixo da água (sea-life/03); o lixo começa desligado.
-const SEA_KINDS: Array[String] = ["seagrass", "kelp", "algae_patch", "sea_rock", "sea_stack", "bottle", "can", "plastic_bag", "old_boot", "tire", "jug"]
+const SEA_KINDS: Array[String] = ["seagrass", "kelp", "algae_patch", "coral", "deep_coral", "lily_pad", "sea_rock", "sea_stack", "bottle", "can", "plastic_bag", "old_boot", "tire", "jug"]
 const SEA_TRASH: Array[String] = ["bottle", "can", "plastic_bag", "old_boot", "tire", "jug"]
 ## Os coqueiros (beach-life/03).
-const BEACH_KINDS: Array[String] = ["coconut_palm", "young_palm"]
+const BEACH_KINDS: Array[String] = ["coconut_palm", "young_palm", "wreck_plank", "wreck_crate", "barrel", "broken_mast"]
+## O que fica no chão das zonas novas (more-zones/03); só o montinho de terra começa ligado.
+const GROUND_KINDS: Array[String] = ["dirt_mound", "mud_puddle", "burrow", "burrow_mound", "ground_crack", "rock_nest", "fallen_feathers", "bones", "ribcage"]
+const GROUND_OFF: Array[String] = ["mud_puddle", "burrow", "burrow_mound", "ground_crack", "rock_nest", "fallen_feathers", "bones", "ribcage"]
 ## As pedras gigantes da Montanha (giant-rocks/01).
 const GIANT_ROCKS: Array[String] = ["giant_crag", "giant_pinnacles", "giant_slab", "giant_boulders", "giant_ridge", "snowy_crag", "snowy_pinnacles", "snowy_boulders"]
 ## O gelo da Geleira e a placa do Lago gelado (glacier/01); o peixe e a placa começam desligados.
@@ -24,14 +27,15 @@ const VOLCANO_KINDS: Array[String] = ["basalt_pebbles", "lava_crack", "fumarole"
 ## Os picos de basalto (volcano/02), os mesmos slugs do servidor.
 const BASALT_SPIRES: Array[String] = ["basalt_spire", "basalt_twin", "basalt_crown", "basalt_columns", "lava_vein_spire", "ash_boulder"]
 const GROUPS: Array[Dictionary] = [
-	{"name": "Árvores", "kinds": ["tree", "pine", "birch", "oak", "fir", "snow_pine"], "per_tile": 1.0, "off": ["snow_pine"]},
-	{"name": "Arbustos", "kinds": ["bush", "dark_bush", "dry_shrub", "fern", "berry_bush", "thistle", "winter_berry", "snow_bush", "tumbleweed", "cactus"], "per_tile": 2.0, "off": ["winter_berry", "snow_bush", "tumbleweed", "cactus"]},
-	{"name": "Gramas", "kinds": ["tuft", "dry_tuft", "moss", "tall_grass", "clover", "dune_grass", "snow_tuft"], "per_tile": 4.0, "off": ["dune_grass", "snow_tuft"]},
-	{"name": "Flores", "kinds": ["flowers", "wildflowers", "yellow_flowers", "mushrooms", "desert_flower", "shells", "starfish"], "per_tile": 3.0, "off": ["desert_flower", "shells", "starfish"]},
+	{"name": "Árvores", "kinds": ["tree", "pine", "birch", "oak", "fir", "snow_pine", "red_fruit_tree", "yellow_fruit_tree", "pink_blossom_tree", "snow_birch", "giant_mushroom"], "per_tile": 1.0, "off": ["snow_pine", "red_fruit_tree", "yellow_fruit_tree", "pink_blossom_tree", "snow_birch", "giant_mushroom"]},
+	{"name": "Arbustos", "kinds": ["bush", "dark_bush", "dry_shrub", "fern", "berry_bush", "thistle", "winter_berry", "snow_bush", "tumbleweed", "cactus", "heather", "cattail", "reeds"], "per_tile": 2.0, "off": ["winter_berry", "snow_bush", "tumbleweed", "cactus", "heather", "cattail", "reeds"]},
+	{"name": "Gramas", "kinds": ["tuft", "dry_tuft", "moss", "tall_grass", "clover", "dune_grass", "snow_tuft", "moss_carpet"], "per_tile": 4.0, "off": ["dune_grass", "snow_tuft", "moss_carpet"]},
+	{"name": "Flores", "kinds": ["flowers", "wildflowers", "yellow_flowers", "mushrooms", "desert_flower", "shells", "starfish", "fallen_fruit"], "per_tile": 3.0, "off": ["desert_flower", "shells", "starfish", "fallen_fruit"]},
 	{"name": "Pedras pequenas", "kinds": ["pebbles", "ice_shards"], "per_tile": 2.0, "off": ["ice_shards"]},
-	{"name": "Pedras médias", "kinds": ["rock", "mossy_rock", "brown_rock", "lichen_rock", "sand_rock", "snow_rock", "beach_rock"], "per_tile": 1.0, "off": ["sand_rock", "snow_rock", "beach_rock"]},
+	{"name": "Pedras médias", "kinds": ["rock", "mossy_rock", "brown_rock", "lichen_rock", "sand_rock", "snow_rock", "beach_rock", "mossy_boulder", "crystal"], "per_tile": 1.0, "off": ["sand_rock", "snow_rock", "beach_rock", "mossy_boulder", "crystal"]},
 	{"name": "Pedras grandes", "kinds": ["boulder", "rock_pile", "spire", "slab"], "per_tile": 1.0},
 	{"name": "Galhos e troncos", "kinds": ["fallen_branch", "dry_branch", "log", "stump", "bleached_branch", "frozen_branch", "snow_log", "driftwood"], "per_tile": 0.5, "off": ["bleached_branch", "frozen_branch", "snow_log", "driftwood"]},
+	{"name": "Chão", "kinds": GROUND_KINDS, "per_tile": 0.5, "off": GROUND_OFF},
 	{"name": "Árvores (pacote)", "kinds": PACK_TREES, "per_tile": 1.0, "off": ["autumn_tree", "dead_tree", "snowy_pine", "snowy_tree", "broadleaf_tree", "palm_tree"]},
 	{"name": "Troncos (pacote)", "kinds": ["stump_log"], "per_tile": 0.5},
 	{"name": "Arbustos (pacote)", "kinds": PACK_BUSHES, "per_tile": 2.0, "off": ["autumn_bush", "dry_twigs", "barrel_cactus", "arm_cactus", "snowy_bush"]},

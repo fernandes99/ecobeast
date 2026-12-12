@@ -131,9 +131,9 @@ Os tipos novos, _a revisar_ (os nomes no código, a zona e o que é). O desenho 
 | Tipo | Zona | O que é |
 | --- | --- | --- |
 | `giant_mushroom` | Cogumelal | O cogumelo do tamanho de uma árvore, em 4 variantes (aprovado e no jogo desde a fase 01, linha 79) |
-| `fruit_tree` | Pomar silvestre | A árvore da Planície (`tree`) com frutas vermelhas na copa |
+| `red_fruit_tree` | Pomar silvestre | A árvore da Planície (`tree`) com frutas vermelhas na copa |
 | `yellow_fruit_tree` | Pomar silvestre | A mesma árvore, com frutas amarelas |
-| `blossom_tree` | Pomar silvestre | A árvore em flor, com a copa rosa-clara |
+| `pink_blossom_tree` | Pomar silvestre | A árvore em flor, com a copa rosa-clara |
 | `fallen_fruit` | Pomar silvestre | Frutas caídas no chão |
 | `cattail` | Brejo | Taboa, o caule alto com a espiga marrom |
 | `reeds` | Brejo | Juncos em tufo |
@@ -146,15 +146,15 @@ Os tipos novos, _a revisar_ (os nomes no código, a zona e o que é). O desenho 
 | `dirt_mound` | Tocas | Montinho de terra cavada |
 | `crystal` | Cristais | Cristal claro saindo da pedra, que brilha um pouco |
 | `ground_crack` | Fendas | Fenda funda no chão de pedra |
-| `nest` | Ninhal | Ninho de galhos sobre a pedra |
-| `feathers` | Ninhal | Penas caídas |
+| `rock_nest` | Ninhal | Ninho de galhos sobre a pedra |
+| `fallen_feathers` | Ninhal | Penas caídas |
 | `ribcage` | Ossada | A costela de um bicho grande, meio enterrada |
 | `bones` | Ossada | Ossos soltos na areia |
 | `snow_birch` | Bétulas nevadas | A bétula com neve nos galhos |
 | `coral` | Recife | Coral raso e colorido, visto pela água |
 | `deep_coral` | Recife fundo | Coral grande, mais escuro, visto pela água |
 | `lily_pad` | Nenúfares | Vitória-régia, às vezes com flor |
-| `wreck_plank`, `crate`, `barrel`, `broken_mast` | Naufrágio | Os destroços espalhados (fase 05) |
+| `wreck_plank`, `wreck_crate`, `barrel`, `broken_mast` | Naufrágio | Os destroços espalhados (fase 05) |
 
 Também passam pela prévia as peças soltas novas: as duas tocas grandes das Tocas (`big_burrow`, o buraco grande, e `big_burrow_mound`, o monte grande; elas bloqueiam o caminho como as pedras gigantes e o servidor as põe nos hexágonos das Tocas, pedido do dono na rodada 2, que quis as duas versões), o casco do Naufrágio (fase 05) e as pedras gigantes do mar (fase 06).
 
@@ -178,7 +178,7 @@ Também passam pela prévia as peças soltas novas: as duas tocas grandes das To
 | --- | --- | --- | --- |
 | 1 | [01-zones-current-art](01-zones-current-art.md) | As 16 zonas que usam a arte de hoje, com o Pico nevado no alto da Montanha | concluída (falta o dono conferir no jogo) |
 | 2 | [02-decoration-preview](02-decoration-preview.md) | A prévia de todas as decorações e peças novas, até o dono aprovar cada uma | concluída |
-| 3 | [03-decoration-art](03-decoration-art.md) | As decorações aprovadas na folha do jogo e como peças soltas no F2 | planejada |
+| 3 | [03-decoration-art](03-decoration-art.md) | As decorações aprovadas na folha do jogo e como peças soltas no F2 | concluída (falta o dono conferir no F2 e no jogo) |
 | 4 | [04-zones-new-art](04-zones-new-art.md) | As 12 zonas com as decorações novas, com o Brejo na beira da água e o Recife fora do frio | planejada |
 | 5 | [05-shipwreck](05-shipwreck.md) | O Naufrágio: o casco, os destroços e a mancha rara na costa | planejada |
 | 6 | [06-sea-rocks-and-lilies](06-sea-rocks-and-lilies.md) | As pedras gigantes no Rochedo da Água profunda e os Nenúfares nos lagos | planejada |

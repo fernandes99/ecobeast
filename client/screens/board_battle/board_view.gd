@@ -26,6 +26,7 @@ const SLAB_VARIANTS := 4
 const LOW_DECORATIONS: Array[String] = [
 	"tuft", "flowers", "pebbles", "fern", "moss", "dry_tuft", "fallen_branch", "dry_branch", "bleached_branch",
 	"frozen_branch", "mushrooms", "clover", "wildflowers", "yellow_flowers", "desert_flower", "dune_grass", "shells", "starfish",
+	"fallen_fruit", "mud_puddle", "moss_carpet", "dirt_mound", "ground_crack", "fallen_feathers", "bones", "lily_pad", "wreck_plank",
 ]
 const LOW_DECORATION_DISTANCE := 1
 const COVER_MARGIN := 2

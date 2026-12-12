@@ -177,7 +177,7 @@ def fruited_tree(cell, variant, colors):
     return (14, 3)
 
 
-def fruit_tree(cell, variant):
+def red_fruit_tree(cell, variant):
     return fruited_tree(cell, variant, RED_FRUIT)
 
 
@@ -185,7 +185,7 @@ def yellow_fruit_tree(cell, variant):
     return fruited_tree(cell, variant, YELLOW_FRUIT)
 
 
-def blossom_tree(cell, variant):
+def pink_blossom_tree(cell, variant):
     tree_cell(cell, variant)
     swap = dict(zip(TREE_LEAVES, BLOSSOM))
     for spot, color in list(cell.pixels.items()):
@@ -286,7 +286,6 @@ def mud_puddle(cell, variant):
     return None
 
 
-KINDS = [giant_mushroom]
 
 
 MOSS = [(14, 46, 28), (24, 70, 36), (38, 94, 44), (56, 118, 52), (82, 142, 62), (116, 168, 80)]
@@ -789,7 +788,7 @@ def egg(cell, x, y, palette):
             cell.put(x + dx, y + dy, palette[0])
 
 
-def nest(cell, variant):
+def rock_nest(cell, variant):
     rng = cell.rng
     rx, ry = [12, 11, 11, 14][variant], [5.5, 5.0, 5.0, 6.5][variant]
     cx, cy = BASE[0], BASE[1] - 6
@@ -862,7 +861,7 @@ def feather(cell, x0, y0, x1, y1, palette, wide, barred):
         cell.put(x, y, color)
 
 
-def feathers(cell, variant):
+def fallen_feathers(cell, variant):
     rng = cell.rng
     cx, cy = BASE[0], BASE[1] - 4
     sets = [
@@ -941,8 +940,8 @@ def sand_heap(cell, cx, cy, rx, ry):
 
 def ribcage(cell, variant):
     count, height = [(4, 17), (5, 23), (5, 19), (4, 20)][variant]
-    spread = 8
-    x0 = BASE[0] - (count - 1) * spread // 2 - 4
+    spread = 8 if count == 4 else 7
+    x0 = max(9, BASE[0] - (count - 1) * spread // 2 - 4)
     spine_y = BASE[1] - 5
     ribs = []
     for i in range(count):
@@ -962,11 +961,11 @@ def ribcage(cell, variant):
                 cell.put(px - 1, py, BONE[0])
     for x, h in ribs:
         paint_bone(cell, rib(x, h, 0, 0))
-    spine = stroke([(x0 - 8, spine_y + 1), (x0 + count * spread, spine_y - 1)], 3)
+    spine = stroke([(x0 - 5, spine_y + 1), (x0 + count * spread, spine_y - 1)], 3)
     paint_bone(cell, spine)
-    for i in range(count + 2):
-        cell.put(x0 - 7 + i * 4, spine_y - 1, BONE[0])
-    sand_heap(cell, x0 - 6, spine_y + 2, 6, 2.5)
+    for i in range(count + 1):
+        cell.put(x0 - 4 + i * 4, spine_y - 1, BONE[0])
+    sand_heap(cell, x0 - 4, spine_y + 1, 4.5, 3)
     sand_heap(cell, x0 + count * spread // 2 + 2, spine_y + 3, 10, 2.5)
     if variant == 3:
         skull(cell, BASE[0] + 9, BASE[1] + 1, 1)
@@ -1382,7 +1381,7 @@ def crate_box(cell, cx, bottom, w, h, depth, broken=False, lid_off=False):
         cell.put(right - 2, top + 2, WOOD[6])
 
 
-def crate(cell, variant):
+def wreck_crate(cell, variant):
     cx, b = BASE[0], BASE[1] - 1
     if variant == 0:
         crate_box(cell, cx, b, 16, 12, 5)
@@ -1905,17 +1904,17 @@ def dirt_mound(cell, variant):
 ## As prévias (more-zones/02): os tipos ainda em aprovação e as receitas propostas.
 
 NEW_RADIUS = {
-    "fruit_tree": 15.0, "yellow_fruit_tree": 15.0, "blossom_tree": 15.0, "fallen_fruit": 6.0,
+    "red_fruit_tree": 15.0, "yellow_fruit_tree": 15.0, "pink_blossom_tree": 15.0, "fallen_fruit": 6.0,
     "cattail": 7.0, "reeds": 7.0, "mud_puddle": 13.0,
-    "moss_carpet": 12.0, "mossy_boulder": 14.0, "heather": 10.0, "burrow": 10.0, "burrow_mound": 12.0, "crystal": 11.0, "ground_crack": 16.0, "nest": 13.0, "feathers": 9.0, "ribcage": 16.0, "bones": 9.0, "snow_birch": 9.0, "coral": 11.0, "deep_coral": 13.0, "lily_pad": 10.0, "wreck_plank": 11.0, "crate": 9.0, "barrel": 8.0, "broken_mast": 13.0, "dirt_mound": 8.0,
+    "moss_carpet": 12.0, "mossy_boulder": 14.0, "heather": 10.0, "burrow": 10.0, "burrow_mound": 12.0, "crystal": 11.0, "ground_crack": 16.0, "rock_nest": 13.0, "fallen_feathers": 9.0, "ribcage": 16.0, "bones": 9.0, "snow_birch": 9.0, "coral": 11.0, "deep_coral": 13.0, "lily_pad": 10.0, "wreck_plank": 11.0, "wreck_crate": 9.0, "barrel": 8.0, "broken_mast": 13.0, "dirt_mound": 8.0,
 }
 ROUNDS = [
     {
         "name": "Planície",
-        "kinds": [fruit_tree, yellow_fruit_tree, blossom_tree, fallen_fruit, cattail, reeds, mud_puddle],
+        "kinds": [red_fruit_tree, yellow_fruit_tree, pink_blossom_tree, fallen_fruit, cattail, reeds, mud_puddle],
         "zones": [
             ("temperate_orchard", "temperate", "Pomar silvestre", [
-                ["fruit_tree", 0.45, 1, 1], ["yellow_fruit_tree", 0.3, 1, 1], ["blossom_tree", 0.2, 1, 1],
+                ["red_fruit_tree", 0.45, 1, 1], ["yellow_fruit_tree", 0.3, 1, 1], ["pink_blossom_tree", 0.2, 1, 1],
                 ["tree", 0.15, 1, 1], ["fallen_fruit", 0.5, 1, 2], ["flowers", 0.3, 1, 2], ["tuft", 0.6, 2, 4],
             ]),
             ("temperate_marsh", "temperate", "Brejo", [
@@ -1943,7 +1942,7 @@ ROUNDS = [
     },
     {
         "name": "Pedra e Montanha",
-        "kinds": [crystal, ground_crack, nest, feathers],
+        "kinds": [crystal, ground_crack, rock_nest, fallen_feathers],
         "zones": [
             ("stone_crystals", "stone", "Cristais", [
                 ["crystal", 0.65, 1, 2], ["boulder", 0.3, 1, 1], ["rock_pile", 0.25, 1, 1], ["spire", 0.15, 1, 1],
@@ -1954,7 +1953,7 @@ ROUNDS = [
                 ["moss", 0.2, 1, 1],
             ]),
             ("mountain_nests", "mountain", "Ninhal", [
-                ["nest", 0.7, 1, 1], ["feathers", 0.75, 1, 3], ["brown_rock", 0.45, 1, 2], ["dry_branch", 0.35, 1, 1],
+                ["rock_nest", 0.7, 1, 1], ["fallen_feathers", 0.75, 1, 3], ["brown_rock", 0.45, 1, 2], ["dry_branch", 0.35, 1, 1],
                 ["slab", 0.2, 1, 1], ["moss", 0.15, 1, 1],
             ]),
         ],
@@ -1990,10 +1989,10 @@ ROUNDS = [
     },
     {
         "name": "Naufrágio",
-        "kinds": [wreck_plank, crate, barrel, broken_mast],
+        "kinds": [wreck_plank, wreck_crate, barrel, broken_mast],
         "zones": [
             ("beach_wreck", "beach", "Naufrágio", {(0, 1): wreck_hull}, [
-                ["wreck_plank", 0.7, 1, 2], ["crate", 0.35, 1, 1], ["barrel", 0.35, 1, 1], ["broken_mast", 0.2, 1, 1],
+                ["wreck_plank", 0.7, 1, 2], ["wreck_crate", 0.35, 1, 1], ["barrel", 0.35, 1, 1], ["broken_mast", 0.2, 1, 1],
                 ["driftwood", 0.25, 1, 1], ["shells", 0.4, 1, 2], ["dune_grass", 0.2, 1, 1],
             ]),
         ],
@@ -2015,7 +2014,7 @@ SIDE = 26
 SURFACE_CENTER = (32, 29)
 SCENE_HEXES = [(0, 0), (1, 0), (-1, 1), (0, 1), (1, 1), (0, 2), (1, 2)]
 COMMON_HEX = (3, 1)
-LOW_KINDS = {"wreck_plank", "coral", "deep_coral", "lily_pad", "mud_puddle", "moss_carpet", "dirt_mound", "burrow", "ground_crack", "feathers", "bones"}
+LOW_KINDS = {"wreck_plank", "coral", "deep_coral", "lily_pad", "mud_puddle", "moss_carpet", "dirt_mound", "burrow", "ground_crack", "fallen_feathers", "bones"}
 
 
 def game_tables():
@@ -2032,7 +2031,7 @@ def game_tables():
 def kind_cells(kind):
     cells = []
     for variant in range(4):
-        cell = getattr(kind, "cell_class", Cell)(random.Random(f"{kind.__name__}:{variant}"))
+        cell = getattr(kind, "cell_class", Cell)(random.Random(f"{getattr(kind, 'seed', kind.__name__)}:{variant}"))
         cells.append(render(cell, kind(cell, variant)))
     return cells
 
@@ -2178,6 +2177,17 @@ def preview(folder, only=None):
             zone_scene(entry, zone, os.path.join(folder, f"rodada{number}_{zone[0]}.png"))
 
 
+# o nome da prévia aprovada, para a semente e o desenho não mudarem com o nome novo
+for kind, old in ((red_fruit_tree, "fruit_tree"), (pink_blossom_tree, "blossom_tree"), (rock_nest, "nest"), (fallen_feathers, "feathers"), (wreck_crate, "crate")):
+    kind.seed = old
+
+KINDS = [
+    giant_mushroom, red_fruit_tree, yellow_fruit_tree, pink_blossom_tree, fallen_fruit, cattail, reeds, mud_puddle,
+    moss_carpet, mossy_boulder, heather, burrow, burrow_mound, dirt_mound, crystal, ground_crack, rock_nest, fallen_feathers,
+    ribcage, bones, snow_birch, coral, deep_coral, lily_pad, wreck_plank, wreck_crate, barrel, broken_mast,
+]
+
+
 def main():
     file = path("decorations", "decorations.png")
     sheet = Image.open(file).convert("RGBA")
@@ -2186,7 +2196,7 @@ def main():
     grown.paste(sheet.crop((0, 0, sheet.width, FIRST_ROW * CELL[1])), (0, 0))
     for row, kind in enumerate(KINDS):
         for variant in range(4):
-            cell = getattr(kind, "cell_class", Cell)(random.Random(f"{kind.__name__}:{variant}"))
+            cell = getattr(kind, "cell_class", Cell)(random.Random(f"{getattr(kind, 'seed', kind.__name__)}:{variant}"))
             shadow = kind(cell, variant)
             grown.paste(render(cell, shadow), (variant * CELL[0], (FIRST_ROW + row) * CELL[1]))
     grown.save(file)

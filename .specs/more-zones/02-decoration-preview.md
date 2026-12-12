@@ -23,7 +23,7 @@ Ver o [README](README.md#contexto). O dono quer ver todas as decorações novas 
 - **RF-02:** Com `--preview <pasta>`, o script não toca em `decorations.png` e grava, na pasta dada (fora do repositório):
   - uma folha por grupo de zona, com as 4 variantes de cada tipo ampliadas 4 vezes pelo vizinho mais próximo, sobre o chão do bioma, e o nome do tipo embaixo;
   - uma cena de cada zona: 7 hexágonos do chão do bioma com as decorações sorteadas pela receita proposta da zona, ao lado de um hexágono da Comum do mesmo bioma, para comparar.
-- **RF-03:** As árvores com fruta (`fruit_tree`, `yellow_fruit_tree`) e a árvore em flor (`blossom_tree`) partem das 4 variantes da `tree` de hoje, lidas da linha 0 de `decorations.png` (a arte dela não tem script), com as frutas ou as flores pintadas por cima da copa. A forma da copa fica a mesma, para o Pomar silvestre parecer a Planície.
+- **RF-03:** As árvores com fruta (`red_fruit_tree`, `yellow_fruit_tree`) e a árvore em flor (`pink_blossom_tree`) partem das 4 variantes da `tree` de hoje, lidas da linha 0 de `decorations.png` (a arte dela não tem script), com as frutas ou as flores pintadas por cima da copa. A forma da copa fica a mesma, para o Pomar silvestre parecer a Planície.
 - **RF-04:** O casco do Naufrágio e as pedras gigantes do mar são desenhados no tamanho de peça solta, como as pedras da [giant-rocks](../giant-rocks/), e vão na prévia com uma régua do tamanho do Domador ao lado. O casco é desenhado virado para um lado, para o espelho o virar para o outro.
 - **RF-05:** As prévias vão para o dono em rodadas, um grupo por vez, nesta ordem: Planície (Pomar e Brejo), Boreal e Colina, Pedra e Montanha, Deserto e Neve, água (Recife, Recife fundo, Nenúfares), Naufrágio, pedras do mar. Cada rodada espera a resposta do dono antes da seguinte.
 - **RF-06:** O dono aprova, pede ajuste ou recusa cada tipo. Um tipo recusado sai da tabela do README, e a receita da zona dele é refeita sem ele; uma zona que perde toda a arte nova volta para a conversa com o dono.
@@ -32,9 +32,9 @@ Ver o [README](README.md#contexto). O dono quer ver todas as decorações novas 
 | Tipo | Situação |
 | --- | --- |
 | `giant_mushroom` | aprovado em 2026-12-12, já no jogo pela fase 01 (linha 79) |
-| `fruit_tree` | aprovado em 2026-12-12 (rodada 1) |
+| `red_fruit_tree` | aprovado em 2026-12-12 (rodada 1) |
 | `yellow_fruit_tree` | aprovado em 2026-12-12 (rodada 1) |
-| `blossom_tree` | aprovado em 2026-12-12 (rodada 1) |
+| `pink_blossom_tree` | aprovado em 2026-12-12 (rodada 1) |
 | `fallen_fruit` | aprovado em 2026-12-12 (rodada 1) |
 | `cattail` | aprovado em 2026-12-12 (rodada 1) |
 | `reeds` | aprovado em 2026-12-12 (rodada 1) |
@@ -48,8 +48,8 @@ Ver o [README](README.md#contexto). O dono quer ver todas as decorações novas 
 | Receitas do Musgal, do Urzal e das Tocas | aprovadas em 2026-12-12, como estão em `ROUNDS` do `make_zones.py` |
 | `crystal` | aprovado em 2026-12-12 (rodada 3) |
 | `ground_crack` | aprovado em 2026-12-12 (rodada 3) |
-| `nest` | aprovado em 2026-12-12 (rodada 3) |
-| `feathers` | aprovado em 2026-12-12 (rodada 3) |
+| `rock_nest` | aprovado em 2026-12-12 (rodada 3) |
+| `fallen_feathers` | aprovado em 2026-12-12 (rodada 3) |
 | Receitas dos Cristais, das Fendas e do Ninhal | aprovadas em 2026-12-12, como estão em `ROUNDS` do `make_zones.py` |
 | `ribcage` | aprovado em 2026-12-12 (rodada 4) |
 | `bones` | aprovado em 2026-12-12 (rodada 4) |
@@ -60,7 +60,7 @@ Ver o [README](README.md#contexto). O dono quer ver todas as decorações novas 
 | `lily_pad` | aprovado em 2026-12-12 (rodada 5) |
 | Receitas do Recife, do Recife fundo e dos Nenúfares | aprovadas em 2026-12-12, como estão em `ROUNDS` do `make_zones.py` (o coral, o coral fundo e o nenúfar com raio menor, 11, 13 e 10, para caberem no hexágono) |
 | `wreck_plank` | aprovado em 2026-12-12 (rodada 6) |
-| `crate` | aprovado em 2026-12-12 (rodada 6) |
+| `wreck_crate` | aprovado em 2026-12-12 (rodada 6) |
 | `barrel` | aprovado em 2026-12-12 (rodada 6) |
 | `broken_mast` | aprovado em 2026-12-12 (rodada 6) |
 | `wreck_hull` (o casco, peça solta) | aprovado em 2026-12-12 (rodada 6), em 2 variantes: o casco encalhado e a proa enterrada; o dono pediu tirar o banco de areia de baixo (fica só a sombra, a madeira molhada e algas, conchas e uma estrela-do-mar na beira), arredondar o barril deitado e refazer a ponta quebrada da proa, que pareciam cortados |
