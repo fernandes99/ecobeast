@@ -33,6 +33,12 @@ const FX: Dictionary[String, Dictionary] = {
 	"bafo_quente": {"size": Vector2i(64, 64), "pivot": Vector2(22, 60), "ms": 70, "anchor": Anchor.FEET},
 	"presa_ignea": {"size": Vector2i(96, 96), "pivot": Vector2(48, 48), "ms": 60, "anchor": Anchor.MIDDLE},
 	"uivo": {"size": Vector2i(56, 56), "pivot": Vector2(28, 50), "ms": 70, "anchor": Anchor.FEET},
+	"cochilo_user": {"size": Vector2i(40, 48), "pivot": Vector2(12, 46), "ms": 70, "anchor": Anchor.HEAD},
+	"cochilo": {"size": Vector2i(48, 64), "pivot": Vector2(24, 57), "ms": 70, "anchor": Anchor.FEET},
+	"garra_do_eclipse": {"size": Vector2i(112, 108), "pivot": Vector2(56, 54), "ms": 60, "anchor": Anchor.MIDDLE},
+	"halo_protetor": {"size": Vector2i(72, 88), "pivot": Vector2(36, 84), "ms": 75, "anchor": Anchor.FEET},
+	"geada_silenciosa": {"size": Vector2i(56, 72), "pivot": Vector2(28, 17), "ms": 70, "anchor": Anchor.HEAD},
+	"golpe_de_foice": {"size": Vector2i(96, 92), "pivot": Vector2(44, 58), "ms": 70, "anchor": Anchor.MIDDLE},
 	## O avanço (starter-skills/07): `span` é onde o fogo começa e termina na largura, e
 	## `head_frames` quantos quadros a cabeça do fogo leva para chegar ao fim.
 	"arrancada_flamejante_dash": {"size": Vector2i(128, 56), "pivot": Vector2(64, 46), "ms": 70, "anchor": Anchor.FEET, "span": Vector2(4, 116), "head_frames": 3},

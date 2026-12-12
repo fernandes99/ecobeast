@@ -60,6 +60,15 @@ SKILLS = {
         ("melee/dagger-slash", 0, 0, 0, {"element": "#F2603C", "strong": True, "flip": True}),
         ("shadow/blood-nova", 3, 0, 0, {"element": "#F2603C", "bright": True})]}),
     "uivo": ("status/power-up-aura", {"ramp": "brown"}),
+    "cochilo_user": ("status/sleep", {"ramp": "brown", "ms": 70, "layers": [("status/sleep", 0, 14, 4)]}),
+    "cochilo": ("holy/regen-aura", {"ramp": "brown", "ms": 70, "layers": [("holy/regen-aura", 0, 16, 4)]}),
+    "garra_do_eclipse": ("melee/shadow-claw", {"ms": 60, "layers": [
+        ("melee/shadow-claw", 0, 0, 0, {"element": "#4A3F6B", "bright": True}),
+        ("shadow/shadow-burst", 4, 0, 0, {"element": "#4A3F6B", "bright": True})]}),
+    "halo_protetor": ("holy/shield-bubble", {"ms": 75, "layers": [
+        ("holy/shield-bubble", 0, 20, 6, {"element": "#F7E7A6", "strong": True, "fade_in": 3})]}),
+    "geada_silenciosa": ("holy/angel-feathers", {"element": "#6FCDEB"}),
+    "golpe_de_foice": ("melee/scythe-reap", {"element": "#96B32E", "strong": True}),
     "arrancada_flamejante_dash": ("fire/fire-dash", {}),
 }
 YELLOW = [(0.0, (60, 30, 5)), (0.25, (150, 90, 10)), (0.5, (235, 180, 25)), (0.65, (255, 225, 60)),
@@ -176,7 +185,7 @@ def frames_of(key):
 # Junta efeitos num quadro só, alinhados pelo pivô. Cada camada: (efeito, quadro em que começa,
 # quantos quadros dura, 0 para todos, e em quantos quadros some no fim); a que dura mais que o efeito repete.
 # Um quinto item opcional muda a camada: skip (pula quadros do começo), flip (vira de cabeça para baixo),
-# pivot, e element, strong e bright (a cor só dessa camada).
+# pivot, fade_in (em quantos quadros aparece) e element, strong e bright (a cor só dessa camada).
 def layered(layers, by_id):
     parts = []
     for key, start, length, fade, *rest in layers:
@@ -189,22 +198,27 @@ def layered(layers, by_id):
         if opts.get("element"):
             stops = element_ramp(opts["element"], opts.get("strong", False), opts.get("bright", False))
             frames = [recolor(f.copy(), stops) for f in frames]
-        parts.append((frames, pivot, start, length or len(frames), fade))
+        parts.append((frames, pivot, start, length or len(frames), fade, opts.get("fade_in", 0)))
     left = max(pivot[0] for _, pivot, *_ in parts)
     top = max(pivot[1] for _, pivot, *_ in parts)
     right = max(frames[0].width - pivot[0] for frames, pivot, *_ in parts)
     bottom = max(frames[0].height - pivot[1] for frames, pivot, *_ in parts)
     out = []
-    for i in range(max(start + length for _, _, start, length, _ in parts)):
+    for i in range(max(part[2] + part[3] for part in parts)):
         canvas = Image.new("RGBA", (left + right, top + bottom), (0, 0, 0, 0))
-        for frames, pivot, start, length, fade in parts:
+        for frames, pivot, start, length, fade, fade_in in parts:
             k = i - start
             if k < 0 or k >= length:
                 continue
             frame = frames[k % len(frames)]
+            alpha = 1.0
             if fade and k >= length - fade:
+                alpha = (length - k) / (fade + 1)
+            if fade_in and k < fade_in:
+                alpha = min(alpha, (k + 1) / (fade_in + 1))
+            if alpha < 1.0:
                 frame = frame.copy()
-                frame.putalpha(frame.getchannel("A").point(lambda v, m=(length - k) / (fade + 1): round(v * m)))
+                frame.putalpha(frame.getchannel("A").point(lambda v, m=alpha: round(v * m)))
             canvas.alpha_composite(frame, (left - pivot[0], top - pivot[1]))
         out.append(canvas)
     return out, [left, top]
