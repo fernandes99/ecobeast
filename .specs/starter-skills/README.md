@@ -25,6 +25,7 @@ Do dono, em 2026-12-12:
 | As Técnicas físicas de Água do Nilu, a Maré Vazante que drena e a saída da Torrente, do Maremoto e da Poça Tóxica | "Ok" à proposta de Claude |
 | O Borrifo no nível 5, com o Estalo d'Água no 9 | Ele pediu um golpe simples de Água para o começo e escolheu o Borrifo ("vamos de Borrifo") |
 | O Chicote de Raiz continua como está, o Espinho Venenoso vai para o 11 e uma Técnica nova no 5 só põe o Espinheiro a até 2 de distância | Pedido dele |
+| O Grovequill só de Flora, com o Vento só no Arbornix | Pedido dele |
 | A Cerca de Espinhos com 3 vezes de espera, e o resto da proposta do Seedlet | "Aplica tudo junto com a Cerca de Espinhos pode manter o cointdown para 3" |
 
 ## Fases
@@ -34,3 +35,4 @@ Do dono, em 2026-12-12:
 | 1 | [01-ruvo-fire-skills](01-ruvo-fire-skills.md) | Fagulha e Bafo Quente, e a Faísca Rápida no nível 9, no Ruvo e no Snelt | concluída |
 | 2 | [02-nilu-water-skills](02-nilu-water-skills.md) | Cinco Técnicas de Água no Nilu, no lugar da Torrente, do Maremoto e da Poça Tóxica | concluída |
 | 3 | [03-seedlet-thorn-skills](03-seedlet-thorn-skills.md) | A Cerca de Espinhos e o Mergulho da Fênix, e o ritmo e a cura do Seedlet | concluída |
+| 4 | [04-grovequill-flora](04-grovequill-flora.md) | O Grovequill só de Flora; o Vento entra no Arbornix | concluída |

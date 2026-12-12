@@ -30,7 +30,7 @@ Do dono, em 2026-11-19:
 | Decisão | Motivo |
 | --- | --- |
 | Os nomes Seedlet, Grovequill e Arbornix | Escolha entre as sugestões de Claude: *seed* + *-let*, *grove* + *quill* (pena) e *arbor* + *phoenix* |
-| Flora no Seedlet, Flora/Vento no Grovequill e no Arbornix | Pedido do dono, igual a hoje |
+| Flora no Seedlet, Flora/Vento no Grovequill e no Arbornix | Pedido do dono, igual a hoje. Desde 2026-12-12, o Grovequill é só Flora, e o Vento entra no Arbornix ([starter-skills/04](../starter-skills/04-grovequill-flora.md)) |
 
 Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 
