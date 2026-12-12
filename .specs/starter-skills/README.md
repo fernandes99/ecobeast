@@ -26,6 +26,7 @@ Do dono, em 2026-12-12:
 | O Borrifo no nível 5, com o Estalo d'Água no 9 | Ele pediu um golpe simples de Água para o começo e escolheu o Borrifo ("vamos de Borrifo") |
 | O Chicote de Raiz continua como está, o Espinho Venenoso vai para o 11 e uma Técnica nova no 5 só põe o Espinheiro a até 2 de distância | Pedido dele |
 | O Grovequill só de Flora, com o Vento só no Arbornix | Pedido dele |
+| A Fogueira no Ruvo e o Charco no Nilu, os dois no nível 7 | "Charco, e pode deixar as duas no nível 7" |
 | A Cerca de Espinhos com 3 vezes de espera, e o resto da proposta do Seedlet | "Aplica tudo junto com a Cerca de Espinhos pode manter o cointdown para 3" |
 
 ## Fases
@@ -36,3 +37,4 @@ Do dono, em 2026-12-12:
 | 2 | [02-nilu-water-skills](02-nilu-water-skills.md) | Cinco Técnicas de Água no Nilu, no lugar da Torrente, do Maremoto e da Poça Tóxica | concluída |
 | 3 | [03-seedlet-thorn-skills](03-seedlet-thorn-skills.md) | A Cerca de Espinhos e o Mergulho da Fênix, e o ritmo e a cura do Seedlet | concluída |
 | 4 | [04-grovequill-flora](04-grovequill-flora.md) | O Grovequill só de Flora; o Vento entra no Arbornix | concluída |
+| 5 | [05-fire-water-fields](05-fire-water-fields.md) | A Fogueira do Ruvo e do Snelt e o Charco do Nilu, as Técnicas de campo do nível 7 | concluída |

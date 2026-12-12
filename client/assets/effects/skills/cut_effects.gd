@@ -42,6 +42,8 @@ const EFFECTS := {
 	"quebra_mar": ["water", "9/436"],
 	"cerca_de_espinhos": ["flora", "11/506"],
 	"mergulho_da_fenix": ["flora", "9/448"],
+	"fogueira": ["fire", "11/527"],
+	"charco": ["water", "10/467"],
 	"jato_de_mare": ["water", "12/566"],
 	"espuma_densa": ["water", "11/519"],
 	"garra_de_mare": ["water", "11/509"],
