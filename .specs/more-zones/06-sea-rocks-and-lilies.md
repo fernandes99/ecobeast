@@ -21,7 +21,7 @@ Ver o [README](README.md#contexto). Duas coisas da água:
 
 ## Requisitos
 
-- **RF-01:** As pedras gigantes do mar, aprovadas na prévia da [fase 02](02-decoration-preview.md), viram 3 tipos de peça solta (_a revisar_: a coluna alta, o arco e o grupo de pedras), com a linha de bloqueio no pé, na categoria Mar do F2, com as outras peças do mar. A parte que fica embaixo da água segue a cor da água funda.
+- **RF-01:** As pedras gigantes do mar, aprovadas na prévia da [fase 02](02-decoration-preview.md), viram 3 tipos de peça solta (a coluna alta, com 2 variantes, o arco e o grupo de pedras: `sea_column`, `sea_arch` e `sea_boulders` no `make_zones.py`; no arco, só as pernas bloqueiam), com a linha de bloqueio no pé, na categoria Mar do F2, com as outras peças do mar. A parte que fica embaixo da água segue a cor da água funda.
 - **RF-02:** No mapa sorteado, no `placeZoneProps` da [fase 05](05-shipwreck.md) (depois de `assignZones`), um sorteio próprio (`seed ^ SEA_ROCKS_SALT`) passa pelos hexágonos do `wdeep_rocks` e põe uma pedra gigante com a chance `SEA_ROCK_CHANCE` (0,4, _a revisar_), como as pedras da Montanha ([giant-rocks/02](../giant-rocks/02-generated-rocks.md)), sem cair em cima de outra peça nem de uma ponte.
 - **RF-03:** A receita do `wdeep_rocks` sobe a chance das colunas e das pedras de hoje (`sea_stack` 0,25, `sea_rock` 0,25, _a revisar_), para a zona ficar cheia de pedras.
 - **RF-04:** A migration insere a zona `wshallow_lilies` (Água rasa, "Nenúfares", `share` 0), e `HexDecorations.RECIPES` ganha a receita dela, com o `lily_pad` e o `seagrass`, aprovada na cena da fase 02.

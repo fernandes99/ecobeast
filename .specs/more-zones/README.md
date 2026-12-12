@@ -141,7 +141,8 @@ Os tipos novos, _a revisar_ (os nomes no código, a zona e o que é). O desenho 
 | `moss_carpet` | Musgal | Tapete de musgo alto no chão |
 | `mossy_boulder` | Musgal | Pedra grande coberta de musgo |
 | `heather` | Urzal | Urze, um arbusto baixo de flores roxas |
-| `burrow` | Tocas | A entrada de uma toca na terra |
+| `burrow` | Tocas | O buraco no chão (pequeno e médio): a terra cavada em volta, a parede de trás à vista com a grama caindo para dentro e o fundo escuro |
+| `burrow_mound` | Tocas | O monte de terra (pequeno e médio), do exemplo do dono: o cone de terra claro à esquerda, a boca em arco, o chão claro na frente e o tufo de grama no alto |
 | `dirt_mound` | Tocas | Montinho de terra cavada |
 | `crystal` | Cristais | Cristal claro saindo da pedra, que brilha um pouco |
 | `ground_crack` | Fendas | Fenda funda no chão de pedra |
@@ -155,7 +156,7 @@ Os tipos novos, _a revisar_ (os nomes no código, a zona e o que é). O desenho 
 | `lily_pad` | Nenúfares | Vitória-régia, às vezes com flor |
 | `wreck_plank`, `crate`, `barrel`, `broken_mast` | Naufrágio | Os destroços espalhados (fase 05) |
 
-Também passam pela prévia as peças soltas novas: o casco do Naufrágio (fase 05) e as pedras gigantes do mar (fase 06).
+Também passam pela prévia as peças soltas novas: as duas tocas grandes das Tocas (`big_burrow`, o buraco grande, e `big_burrow_mound`, o monte grande; elas bloqueiam o caminho como as pedras gigantes e o servidor as põe nos hexágonos das Tocas, pedido do dono na rodada 2, que quis as duas versões), o casco do Naufrágio (fase 05) e as pedras gigantes do mar (fase 06).
 
 ## Fora do escopo
 
@@ -176,7 +177,7 @@ Também passam pela prévia as peças soltas novas: o casco do Naufrágio (fase 
 | # | Fase | Entrega | Status |
 | --- | --- | --- | --- |
 | 1 | [01-zones-current-art](01-zones-current-art.md) | As 16 zonas que usam a arte de hoje, com o Pico nevado no alto da Montanha | concluída (falta o dono conferir no jogo) |
-| 2 | [02-decoration-preview](02-decoration-preview.md) | A prévia de todas as decorações e peças novas, até o dono aprovar cada uma | planejada |
+| 2 | [02-decoration-preview](02-decoration-preview.md) | A prévia de todas as decorações e peças novas, até o dono aprovar cada uma | concluída |
 | 3 | [03-decoration-art](03-decoration-art.md) | As decorações aprovadas na folha do jogo e como peças soltas no F2 | planejada |
 | 4 | [04-zones-new-art](04-zones-new-art.md) | As 12 zonas com as decorações novas, com o Brejo na beira da água e o Recife fora do frio | planejada |
 | 5 | [05-shipwreck](05-shipwreck.md) | O Naufrágio: o casco, os destroços e a mancha rara na costa | planejada |
