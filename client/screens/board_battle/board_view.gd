@@ -578,22 +578,37 @@ func hit(key: String) -> void:
 		token.sprite.self_modulate.a = 1.0
 
 
-func play_effect(key: String, texture: Texture2D, mirrored: bool, flipped: bool = false) -> void:
+## `fx` vem do `SkillFx.of`: vazio, o efeito do kit antigo; com dados, o do PVFX Foundry,
+## que cresce com o Ecobeast como os estados e espelha em volta do pivô (board-battle/55).
+func play_effect(key: String, texture: Texture2D, mirrored: bool, flipped: bool = false, fx: Dictionary = {}) -> void:
 	if not _tokens.has(key) or texture == null:
 		return
 	var token: Token = _tokens[key]
 	var effect := Sprite2D.new()
 	effect.texture = texture
 	effect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	effect.hframes = maxi(1, roundi(texture.get_width() / float(texture.get_height())))
-	effect.flip_h = mirrored
-	effect.flip_v = flipped
-	effect.scale = Vector2.ONE * EFFECT_SCALE
-	effect.position = _body_middle(token)
+	var seconds := EFFECT_FRAME_SECONDS
+	if fx.is_empty():
+		effect.hframes = maxi(1, roundi(texture.get_width() / float(texture.get_height())))
+		effect.flip_h = mirrored
+		effect.flip_v = flipped
+		effect.scale = Vector2.ONE * EFFECT_SCALE
+		effect.position = _body_middle(token)
+	else:
+		var fx_scale := CreatureAura.scale_for(token.height)
+		effect.hframes = maxi(1, roundi(texture.get_width() / float((fx["size"] as Vector2i).x)))
+		effect.centered = false
+		effect.offset = -(fx["pivot"] as Vector2)
+		effect.scale = Vector2(-fx_scale if mirrored else fx_scale, -fx_scale if flipped else fx_scale)
+		effect.position = _body_middle(token)
+		if fx["anchor"] == SkillFx.Anchor.HEAD:
+			effect.position = token.position + Vector2(0.0, FEET_Y - token.height - 2.0)
+		effect.position = effect.position.round()
+		seconds = (fx["ms"] as int) / 1000.0
 	add_child(effect)
 	for frame: int in effect.hframes:
 		effect.frame = frame
-		await get_tree().create_timer(EFFECT_FRAME_SECONDS).timeout
+		await get_tree().create_timer(seconds).timeout
 	effect.queue_free()
 
 

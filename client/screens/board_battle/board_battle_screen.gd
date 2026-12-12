@@ -150,6 +150,7 @@ var _attacker_key: String = ""
 var _attack_skill_id := -1
 var _effect_played := false
 var _projectile_flown := false
+var _sound_played := false
 var _hits_seen := 0
 var _statuses := BattleStatuses.new()
 var _skill_sound := AudioStreamPlayer.new()
@@ -1084,6 +1085,7 @@ func _play_event(event: Dictionary) -> void:
 			_attack_skill_id = DictFields.get_id(event, "skill_id")
 			_effect_played = false
 			_projectile_flown = false
+			_sound_played = false
 			_hits_seen = 0
 			var area := _cells_of(DictFields.get_array(event, "cells"))
 			_board.light(area, UiPalette.BOARD_AREA)
@@ -1091,6 +1093,7 @@ func _play_event(event: Dictionary) -> void:
 				await _follow((_token_point(key) + _area_center(area)) / 2.0, true)
 			# Primeiro "Ruvo usou Arranhão.", com a área acesa; depois o golpe.
 			await _say(type, side, key, event)
+			await _play_user_effect(key, area)
 			if _targets_self() or area.is_empty():
 				await _board.attack_shake(key)
 			else:
@@ -1235,8 +1238,8 @@ func _play_skill_effect(target_key: String) -> void:
 	var skill := GameData.get_skill(_attack_skill_id)
 	if skill == null:
 		return
-	# Com projétil, o som tocou no lançamento; o impacto fica com o som de dano.
-	if not _projectile_flown:
+	# Com projétil ou efeito em quem usa, o som já tocou; o impacto fica com o som de dano.
+	if not _sound_played:
 		_play_skill_sound(skill)
 	var path := ContentFiles.SKILL_EFFECT_PATH % skill.slug
 	if not ResourceLoader.exists(path):
@@ -1245,10 +1248,25 @@ func _play_skill_effect(target_key: String) -> void:
 	var to: Variant = _board.token_position(target_key)
 	var mirrored: bool = from != null and to != null and (from as Vector2).x > (to as Vector2).x
 	var flipped: bool = _projectile_flown and from != null and to != null and (from as Vector2).y < (to as Vector2).y
-	await _board.play_effect(target_key, load(path) as Texture2D, mirrored, flipped)
+	await _board.play_effect(target_key, load(path) as Texture2D, mirrored, flipped, SkillFx.of(skill.slug))
+
+
+## O efeito em quem usa (board-battle/55), antes do golpe, com o som da Técnica.
+func _play_user_effect(user_key: String, area: Array[Vector2i]) -> void:
+	var skill := GameData.get_skill(_attack_skill_id) if _attack_skill_id >= 0 else null
+	if skill == null:
+		return
+	var path := ContentFiles.SKILL_USER_EFFECT_PATH % skill.slug
+	if not ResourceLoader.exists(path):
+		return
+	var from: Variant = _board.token_position(user_key)
+	var mirrored: bool = from != null and not area.is_empty() and (from as Vector2).x > _area_center(area).x
+	_play_skill_sound(skill)
+	await _board.play_effect(user_key, load(path) as Texture2D, mirrored, false, SkillFx.of(skill.slug + "_user"))
 
 
 func _play_skill_sound(skill: Skill) -> void:
+	_sound_played = true
 	var path := ContentFiles.SKILL_SOUND_PATH % skill.slug
 	if ResourceLoader.exists(path):
 		_skill_sound.stream = load(path) as AudioStream

@@ -1,7 +1,8 @@
-"""Corta os efeitos do PVFX Foundry usados nos estados da luta em tiras horizontais.
+"""Corta os efeitos do PVFX Foundry usados na luta em tiras horizontais.
 
-Rode dentro desta pasta: python -I exportar_estados.py
-Grava client/assets/effects/status/<estado>.png e mostra a tabela que vai no CreatureAura.FX.
+Rode dentro desta pasta: python -I exportar_efeitos.py
+Grava os estados em client/assets/effects/status/<estado>.png (tabela no CreatureAura.FX) e as
+Técnicas em client/assets/effects/skills/<técnica>.png (tabela no SkillFx.FX).
 """
 import json
 import os
@@ -11,12 +12,12 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PACK = os.path.join(HERE, "foundry-1.3")
-OUT = os.path.join(HERE, "..", "..", "client", "assets", "effects", "status")
+EFFECTS = os.path.join(HERE, "..", "..", "client", "assets", "effects")
 
 STATES = {
     "burn": ("telegraphs/enrage-flare", {}),
     "poison": ("status/poisoned", {}),
-    "paralysis": ("status/electrified", {"yellow": True}),
+    "paralysis": ("status/electrified", {"ramp": "yellow"}),
     "sleep": ("status/sleep", {}),
     "freeze": ("status/frozen-chill", {}),
     "confusion": ("status/confused", {}),
@@ -28,25 +29,36 @@ STATES = {
     "protect": ("scifi/energy-shield", {}),
     "calm": ("emotes/music-notes", {}),
 }
+## Técnica: [efeito, edições]; `pivot` troca o pivô do pacote pelo ponto que fica no alvo.
+SKILLS = {
+    "arranhao": ("melee/shadow-claw", {"ramp": "brown"}),
+    "rugido_feroz": ("telegraphs/danger-exclamation", {"pivot": [24, 40]}),
+    "investida_veloz": ("melee/spear-thrust", {"ramp": "brown", "pivot": [58, 16]}),
+}
 YELLOW = [(0.0, (60, 30, 5)), (0.25, (150, 90, 10)), (0.5, (235, 180, 25)), (0.65, (255, 225, 60)),
           (0.85, (255, 245, 160)), (1.0, (255, 255, 235))]
+## O marrom do Instinto (pedido do dono), igual no Arranhão e na Investida Veloz.
+BROWN = [(0.0, (30, 16, 8)), (0.2, (70, 40, 20)), (0.4, (115, 72, 38)), (0.6, (165, 112, 62)),
+         (0.8, (212, 168, 112)), (1.0, (248, 232, 200))]
+RAMPS = {"yellow": YELLOW, "brown": BROWN}
 
 
-def ramp(lightness):
-    for (a, ca), (b, cb) in zip(YELLOW, YELLOW[1:]):
+def ramp(stops, lightness):
+    for (a, ca), (b, cb) in zip(stops, stops[1:]):
         if lightness <= b:
             t = (lightness - a) / (b - a)
             return tuple(round(ca[i] + (cb[i] - ca[i]) * t) for i in range(3))
-    return YELLOW[-1][1]
+    return stops[-1][1]
 
 
-def to_yellow(img):
+# Cada pixel ganha a cor da rampa pela claridade dele, mantendo o alfa.
+def recolor(img, stops):
     px = img.load()
     for y in range(img.height):
         for x in range(img.width):
             r, g, b, a = px[x, y]
             if a:
-                px[x, y] = (*ramp((max(r, g, b) + min(r, g, b)) / 510), a)
+                px[x, y] = (*ramp(stops, (max(r, g, b) + min(r, g, b)) / 510), a)
     return img
 
 
@@ -121,29 +133,39 @@ def frames_of(key):
     return frames
 
 
-def main():
-    pack = json.load(open(os.path.join(PACK, "pack.json"), encoding="utf-8"))
-    by_id = {e["id"]: e for e in pack["effects"]}
-    os.makedirs(OUT, exist_ok=True)
-    for slug, (key, edit) in STATES.items():
+def save(frames, path):
+    w, h = frames[0].size
+    strip = Image.new("RGBA", (w * len(frames), h))
+    for i, f in enumerate(frames):
+        strip.alpha_composite(f, (i * w, 0))
+    strip.save(path, optimize=True)
+
+
+def export(table, folder, by_id):
+    os.makedirs(folder, exist_ok=True)
+    for slug, (key, edit) in table.items():
         effect = by_id[key.split(":")[0]]
         frames = frames_of(key)
         if len({f.size for f in frames}) != 1:
             sys.exit(f"{key}: quadros de tamanhos diferentes")
         intro = 0
-        if edit.get("yellow"):
-            frames = [to_yellow(f.copy()) for f in frames]
+        if edit.get("ramp"):
+            frames = [recolor(f.copy(), RAMPS[edit["ramp"]]) for f in frames]
         if edit.get("snare"):
             intro = edit["snare"]
             frames = frames[:intro] + snare_loop(frames[intro - 1])
+        save(frames, os.path.join(folder, slug + ".png"))
         w, h = frames[0].size
-        strip = Image.new("RGBA", (w * len(frames), h))
-        for i, f in enumerate(frames):
-            strip.alpha_composite(f, (i * w, 0))
-        strip.save(os.path.join(OUT, slug + ".png"), optimize=True)
         ms = edit.get("ms", effect["frame_ms"])
-        px, py = effect["pivot"]
+        px, py = edit.get("pivot", effect["pivot"])
         print(f'"{slug}": [{key}] {w}x{h} pivô ({px}, {py}), {len(frames)} quadros de {ms} ms, intro {intro}')
+
+
+def main():
+    pack = json.load(open(os.path.join(PACK, "pack.json"), encoding="utf-8"))
+    by_id = {e["id"]: e for e in pack["effects"]}
+    export(STATES, os.path.join(EFFECTS, "status"), by_id)
+    export(SKILLS, os.path.join(EFFECTS, "skills"), by_id)
 
 
 if __name__ == "__main__":

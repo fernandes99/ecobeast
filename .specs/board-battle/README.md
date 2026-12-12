@@ -109,6 +109,7 @@ A luta nova substitui a de hoje em Explorar zona. A luta atual deixa de ser usad
 | 52 | [52-coin-pop](52-coin-pop.md) | A moedinha que sobe quando o último Ecobeast cai: a moeda em pixel art e o som de moeda | concluída |
 | 53 | [53-status-vfx](53-status-vfx.md) | Os estados com os efeitos do PVFX Foundry: um efeito do pacote para cada estado, o Paralisado amarelo e o Preso que não quebra | concluída |
 | 54 | [54-ground-mark-vfx](54-ground-mark-vfx.md) | As marcas no chão com os efeitos do PVFX Foundry: um efeito do pacote para cada marca, menos o Melado, e a Maré Elétrica como Eletrificado | concluída |
+| 55 | [55-skill-vfx](55-skill-vfx.md) | As primeiras Técnicas com os efeitos do PVFX Foundry (Arranhão, Rugido Feroz e Investida Veloz) e o efeito em quem usa | concluída |
 
 O desenho compartilhado está no [architecture.md](architecture.md).
 

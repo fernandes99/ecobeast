@@ -18,7 +18,7 @@ const MAX_SCALE := 1.75
 
 enum Anchor { FEET, MIDDLE, HEAD, ABOVE, SLEEP, NOTES }
 
-## As tiras do PVFX Foundry de cada estado, cortadas pelo art-source/pvfx/exportar_estados.py.
+## As tiras do PVFX Foundry de cada estado, cortadas pelo art-source/pvfx/exportar_efeitos.py.
 ## `intro`: os quadros que tocam uma vez antes do resto repetir.
 const FX: Dictionary[String, Dictionary] = {
 	"burn": {"size": Vector2i(64, 64), "pivot": Vector2(32, 54), "ms": 75, "anchor": Anchor.FEET},
@@ -145,7 +145,11 @@ func _anchor(anchor: Anchor, fx_scale: float) -> Vector2:
 
 
 func _fx_scale() -> float:
-	return clampf(snappedf(_token.height / BASE_HEIGHT, SCALE_STEP), 1.0, MAX_SCALE)
+	return scale_for(_token.height)
+
+
+static func scale_for(height: float) -> float:
+	return clampf(snappedf(height / BASE_HEIGHT, SCALE_STEP), 1.0, MAX_SCALE)
 
 
 func _update_body() -> void:

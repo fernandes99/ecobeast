@@ -5,6 +5,7 @@ const CREATURES_DIR := "res://assets/creatures"
 const SKILL_ICON_PATH := "res://assets/skills/%s.png"
 const SKILL_EFFECT_PATH := "res://assets/effects/skills/%s.png"
 const SKILL_PROJECTILE_PATH := "res://assets/effects/skills/%s_projectile.png"
+const SKILL_USER_EFFECT_PATH := "res://assets/effects/skills/%s_user.png"
 const SKILL_SOUND_PATH := "res://assets/sounds/skills/%s.wav"
 const CREATURE_CALL_PATH := "res://assets/creatures/%s/call.wav"
 const HIT_SOUND_PATH := "res://assets/sounds/hits/%s.wav"
@@ -183,7 +184,9 @@ static func skill_files(slug: String) -> Array[Entry]:
 static func skill_optional_files(slug: String) -> Array[Entry]:
 	var projectile := Entry.new("projétil", SKILL_PROJECTILE_PATH % slug, Kind.EFFECT)
 	projectile.optional = true
-	var files: Array[Entry] = [projectile]
+	var user := Entry.new("em quem usa", SKILL_USER_EFFECT_PATH % slug, Kind.EFFECT)
+	user.optional = true
+	var files: Array[Entry] = [projectile, user]
 	return files
 
 

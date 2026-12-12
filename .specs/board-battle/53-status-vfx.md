@@ -38,7 +38,7 @@ Desde a [23](23-battle-effect-states.md), o `CreatureAura` desenha à mão, com 
 
 ## Desenho técnico
 
-- `art-source/pvfx/exportar_estados.py`: corta cada efeito (tier `lit`, layout `grid`) numa tira horizontal em `res://assets/effects/status/<estado>.png` e faz as edições: o amarelo do Paralisado (cada pixel ganha a cor de uma rampa de amarelos pela claridade) e o loop do Preso (RF-02). Ele mostra a tabela de tamanho, pivô e tempo de cada estado, que vai no `CreatureAura.FX`.
+- `art-source/pvfx/exportar_efeitos.py`: corta cada efeito (tier `lit`, layout `grid`) numa tira horizontal em `res://assets/effects/status/<estado>.png` e faz as edições: o amarelo do Paralisado (cada pixel ganha a cor de uma rampa de amarelos pela claridade) e o loop do Preso (RF-02). Ele mostra a tabela de tamanho, pivô e tempo de cada estado, que vai no `CreatureAura.FX`.
 - `res://screens/board_battle/creature_aura.gd`: no lugar do desenho, um `Sprite2D` por estado ativo, com a tira em quadros (`hframes`) e filtro `NEAREST`. O pivô do efeito fica no ponto de apoio (`Anchor`), e os quadros são contados pelo tempo desde que o estado entrou. O `intro` do Preso toca uma vez, e o resto repete. Saem a camada de trás (`back`) e o desenho à mão.
 - `res://ui/theme/palette.gd`: saem o `AURA_STAR` e o `AURA_SWEAT`, que eram usados só no desenho antigo.
 

@@ -122,9 +122,10 @@ func _setup_frame(frame: Frame) -> void:
 			else:
 				frame.animate(Vector2i(sheets.cell, sheets.cell), sheets.frame_count(entry.sheet, row), BattleSheets.FRAME_SECONDS[entry.sheet], 0.0, row)
 		ContentFiles.Kind.EFFECT:
-			var side := texture.get_height()
-			var frames := maxi(1, roundi(texture.get_width() / float(side)))
-			frame.animate(Vector2i(side, side), frames, BoardView.EFFECT_FRAME_SECONDS, EFFECT_PAUSE)
+			var fx_name := entry.path.get_file().get_basename()
+			var cell := SkillFx.cell(fx_name, texture)
+			var frames := maxi(1, roundi(texture.get_width() / float(cell.x)))
+			frame.animate(cell, frames, SkillFx.frame_seconds(fx_name), EFFECT_PAUSE)
 		_:
 			frame.animate(Vector2i(texture.get_size()), 1, 1.0, 0.0)
 

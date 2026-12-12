@@ -23,6 +23,8 @@ A folha 398 tem 576 × 576 pixels, em células de 64: 9 linhas de cor com os mes
 ## Requisitos
 
 - **RF-01:** `res://assets/effects/skills/rugido_feroz.png` é a 5ª linha (a marrom) da `Part 8/398.png`, 576 × 64, com 9 quadros de 64, sem mudança nos pixels.
+
+  > Em 2026-12-12, a [55](55-skill-vfx.md) passou este efeito para quem usa (`rugido_feroz_user.png`), e o alvo ganhou o `danger-exclamation` do PVFX Foundry.
 - **RF-02:** `res://assets/sounds/skills/rugido_feroz.wav` é um rugido gerado por síntese, sem gravação de terceiros, por `art-source/sounds/rugido_feroz.py`: um grave áspero que sobe e desce de altura, com um ruído rouco por cima, em 0,6 s (_a revisar_).
 - **RF-03:** Depois do `skill_used`, se a Técnica ainda não tocou o efeito nesse uso, o primeiro `stat_changed` ou `status_applied` toca o som e o efeito dela sobre a criatura do evento, como o `damage` faz (a 09, RF-02 e RF-09), antes da frase. A Rugido Feroz mostra o efeito sobre o alvo e depois escreve "Ataque de … caiu.".
 - **RF-04:** Uma Técnica com dano continua tocando o efeito a cada `damage`, e não toca de novo no `stat_changed` ou `status_applied` que vier depois no mesmo uso.
