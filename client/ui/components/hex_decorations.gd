@@ -253,7 +253,7 @@ const RECIPES: Dictionary = {
 const PLACE_TRIES := 8
 static var _warned_zones: Dictionary = {}
 ## A chance de um hexágono ter um enxame de vagalumes, por bioma (fireflies/01). A revisar.
-const SWARM_CHANCE: Dictionary[String, float] = {"temperate": 0.12, "boreal": 0.18}
+const SWARM_CHANCE: Dictionary[String, float] = {"temperate": 0.06, "boreal": 0.09}
 const SWARM_RADIUS := 6.0
 const MAX_X := 24
 const MAX_Y := 20

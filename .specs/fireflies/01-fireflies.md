@@ -15,7 +15,7 @@ O dono quer vagalumes que só aparecem à noite, desenhados pelo shader da noite
 
 ## Requisitos
 
-- **RF-01:** `HexDecorations.swarm_of(tile: HexTile, map_seed: int) -> Variant` devolve o ponto do enxame (`Vector2i`, a partir do centro do hexágono, pela regra de `random_spot` e `is_free_spot`) ou `null`. O gerador é próprio (`hash([map_seed, tile.coord, "fireflies"])`), e a chance é a de `SWARM_CHANCE` por bioma, _a revisar_: `temperate` 0,12 e `boreal` 0,18. Sem chance para o bioma, ou com `tile.bare`, não há enxame.
+- **RF-01:** `HexDecorations.swarm_of(tile: HexTile, map_seed: int) -> Variant` devolve o ponto do enxame (`Vector2i`, a partir do centro do hexágono, pela regra de `random_spot` e `is_free_spot`) ou `null`. O gerador é próprio (`hash([map_seed, tile.coord, "fireflies"])`), e a chance é a de `SWARM_CHANCE` por bioma, _a revisar_: `temperate` 0,06 e `boreal` 0,09 (a metade das primeiras, 0,12 e 0,18, a pedido do dono em 2026-12-12). Sem chance para o bioma, ou com `tile.bare`, não há enxame.
 - **RF-02:** `HexMapView.firefly_swarms() -> PackedVector2Array` devolve os centros de todos os enxames do mapa, em pixels da arte: o centro do hexágono erguido pela altura dele, mais o ponto do enxame, mais `SWARM_LIFT` (8 px acima do chão).
 - **RF-03:** A tela `exploration` guarda a lista ao carregar o mapa e, a cada mudança de vista, entrega ao `DayLightLayer.set_swarms(points: PackedVector2Array)` os enxames que tocam a área visível, dos mais perto do Domador para os mais longe, até `MAX_SWARMS = 32`.
 - **RF-04:** O shader, para cada enxame a até `SWARM_REACH` (o raio da luz do enxame) do pixel da arte:

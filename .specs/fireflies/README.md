@@ -42,6 +42,7 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | Os enxames não viram peça solta no editor | Eles saem do bioma, como as decorações naturais |
 | Cada enxame é uma luz fraca dentro do próprio shader, fora do limite das 32 luzes | Um campo cheio de vagalumes passaria do limite e apagaria os postes |
 | Nenhum vagalume no tabuleiro da luta | O tabuleiro não tem decorações sorteadas por hexágono |
+| A chance de enxame caiu à metade (Planície 0,06, Boreal 0,09) em 2026-12-12 | Pedido do dono: vagalumes demais nos mapas |
 
 ## Fora do escopo
 
