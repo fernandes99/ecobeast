@@ -256,8 +256,6 @@ const STATUS_COLORS: Dictionary[String, Color] = {
 }
 ## Os efeitos que duram no corpo e no chão (board-battle/23).
 const AURA_FLAME_CORE := Color("#FFE27A")
-const AURA_STAR := Color("#FFE27A")
-const AURA_SWEAT := Color("#BFE9FF")
 const AURA_SHINE := Color("#FFFFFF")
 ## O desenho de cada marca no chão (board-battle/35).
 const GROUND_FEATHER := Color("#FFFFFF")

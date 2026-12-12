@@ -107,6 +107,7 @@ A luta nova substitui a de hoje em Explorar zona. A luta atual deixa de ser usad
 | 50 | [50-battle-popups](50-battle-popups.md) | Os números e os avisos da luta: o número sem palavras, com as divisas em pixel e a estrela do crítico, e a pílula do atributo com o ícone, que vira o chip | concluída |
 | 51 | [51-generic-skill-icons](51-generic-skill-icons.md) | O ícone genérico (só o efeito), o efeito, o projétil e o som das 28 Técnicas que faltavam, em 5 lotes de imagens do dono | concluída |
 | 52 | [52-coin-pop](52-coin-pop.md) | A moedinha que sobe quando o último Ecobeast cai: a moeda em pixel art e o som de moeda | concluída |
+| 53 | [53-status-vfx](53-status-vfx.md) | Os estados com os efeitos do PVFX Foundry: um efeito do pacote para cada estado, o Paralisado amarelo e o Preso que não quebra | concluída |
 
 O desenho compartilhado está no [architecture.md](architecture.md).
 

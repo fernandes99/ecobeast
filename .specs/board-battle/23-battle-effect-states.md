@@ -38,6 +38,9 @@ Claude propôs o desenho abaixo, e o dono respondeu "Pode seguir".
 
 - **RF-01:** Enquanto o efeito dura, o Ecobeast mostra no corpo, desenhado pelo Godot, sem arquivo (_a revisar_):
 
+  > Em 2026-12-12, a [53](53-status-vfx.md) trocou estes desenhos pelos efeitos do PVFX Foundry. A cor e o tremor do corpo continuam.
+
+
   | Efeito | No Ecobeast |
   | --- | --- |
   | Queimado | chaminhas subindo do corpo e o corpo piscando avermelhado |
