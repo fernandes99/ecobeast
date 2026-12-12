@@ -16,15 +16,24 @@ export const ALLY_TARGET = 'ally';
 export const ANY_TARGET = 'any';
 export const NOBODY_THERE = 'Não há Ecobeast nesse hexágono.';
 export const TELEPORT_EFFECT = 'teleport';
+export const DASH_EFFECT = 'dash';
+export const CELL_NOT_FREE = 'Esse hexágono não está livre.';
 
 /** O Teleporte (veilmoth-line/03) leva quem está no alvo para um destino livre. */
 export function isTeleport(skill: BattleSkill): boolean {
   return skill.effects.some((effect) => effect.effectSlug === TELEPORT_EFFECT);
 }
 
+/** O Avançar (starter-skills/07) leva quem usa até o alvo, um hexágono livre em linha reta. */
+export function isDash(skill: BattleSkill): boolean {
+  return skill.effects.some((effect) => effect.effectSlug === DASH_EFFECT);
+}
+
 export interface SkillArea {
   cells: HexCoord[];
   foes: Spot[];
+  /** No Avançar: a saída e o caminho, onde fica a marca no chão. */
+  trail?: HexCoord[];
 }
 
 export function areaOf(
@@ -43,6 +52,7 @@ export function areaOf(
     return allyArea(state, spot, from, skill, target, distance);
   }
   if (distance === 0 || distance > skill.range) return { error: OUT_OF_RANGE };
+  if (isDash(skill)) return dashArea(state, spot, from, target);
   if (skill.areaShape === 'line') {
     return lineArea(state, spot, from, skill, target);
   }
@@ -108,6 +118,55 @@ function singleArea(
   const foe = foeAt(state, spot, target);
   if (!foe && skill.groundEffectId === null) return { error: NO_ENEMY_THERE };
   return { cells: [target], foes: foe ? [foe] : [] };
+}
+
+/**
+ * `cells` é o caminho e a chegada; `foes`, os inimigos de pé no caminho. O autor conta
+ * como livre: na conferência, ele ainda está onde estava antes de andar.
+ */
+function dashArea(
+  state: BoardState,
+  spot: Spot,
+  from: HexCoord,
+  target: HexCoord,
+): SkillArea | { error: string } {
+  const steps = hexDistance(from, target);
+  const direction = HEX_DIRECTIONS.find((dir) =>
+    sameCell({ q: from.q + dir.q * steps, r: from.r + dir.r * steps }, target),
+  );
+  if (!direction) return { error: STRAIGHT_LINE };
+  const cells: HexCoord[] = [];
+  for (let step = 1; step <= steps; step++) {
+    const cell = {
+      q: from.q + direction.q * step,
+      r: from.r + direction.r * step,
+    };
+    if (!hasCell(state, cell)) return { error: OUT_OF_RANGE };
+    cells.push(cell);
+  }
+  const occupant = spotAt(state, target);
+  const isAuthor =
+    occupant !== null &&
+    occupant.side === spot.side &&
+    occupant.position === spot.position;
+  if (occupant && !isAuthor && standingAt(state, occupant)) {
+    return { error: CELL_NOT_FREE };
+  }
+  const path = cells.slice(0, -1);
+  const foes = path
+    .map((cell) => foeAt(state, spot, cell))
+    .filter((foe): foe is Spot => foe !== null);
+  // O fogo não fica embaixo de um aliado atravessado.
+  const trail = [from, ...path].filter((cell) => {
+    const other = spotAt(state, cell);
+    return (
+      !other ||
+      other.side !== spot.side ||
+      other.position === spot.position ||
+      !standingAt(state, other)
+    );
+  });
+  return { cells, foes, trail };
 }
 
 function lineArea(

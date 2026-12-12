@@ -372,6 +372,14 @@ export type BattleEvent =
       from: HexCoord;
       to: HexCoord;
     }
+  | {
+      type: 'dashed';
+      side: SideSlug;
+      position: number;
+      from: HexCoord;
+      to: HexCoord;
+      path: HexCoord[];
+    }
   | { type: 'waited'; side: SideSlug; position: number }
   | { type: 'endured'; side: SideSlug; position: number; item_id: number }
   | { type: 'held_firm'; side: SideSlug; position: number; item_id: number }

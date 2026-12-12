@@ -1,4 +1,4 @@
-"""Gera o som das Técnicas da board-battle/18 e /20 a /22 e /25 a /27 e /29 a /32 e /36 a /39 e /51 (board-battle/19 a /22, /25 a /27, /29 a /32, /36 a /39 e /51, e starter-skills/06), por síntese:
+"""Gera o som das Técnicas da board-battle/18 e /20 a /22 e /25 a /27 e /29 a /32 e /36 a /39 e /51 (board-battle/19 a /22, /25 a /27, /29 a /32, /36 a /39 e /51, e starter-skills/06 e /07), por síntese:
 ruído em filtros, tons com a altura mudando e saturação leve. Cada som dura mais
 ou menos o efeito da Técnica, porque os dois começam juntos; o impacto fica com o
 som de dano. Tudo sai daqui: sem gravação de terceiros.
@@ -2331,6 +2331,22 @@ def charco(rng):
     return mix, 1.3
 
 
+def arrancada_flamejante(rng):
+    """Arrancada Flamejante: o fogo acendendo num baque curto, o sopro que acelera e passa
+    subindo e descendo, como algo correndo rente ao chão, e o rastro em chamas estalando."""
+    length = 1.0
+    mix = silence(length)
+    add(mix, thud(180.0, 70.0, 0.1), 0.0, 0.9)
+    add(mix, decay(band(noise(rng, 0.12), 1200.0, 0.8), 0.08, 0.001), 0.0, 0.8)
+    rush = band(noise(rng, 0.34), [(0.0, 500.0), (0.2, 2600.0), (0.34, 900.0)], 1.1)
+    rush = [a + b for a, b in zip(rush, low(noise(rng, 0.34), [(0.0, 400.0), (0.2, 1400.0), (0.34, 500.0)]))]
+    add(mix, flutter(rng, shape(rush, [(0.0, 0.0), (0.18, 1.0), (0.22, 0.9), (0.34, 0.0)]), 24.0, 0.45), 0.02, 1.3)
+    burn = flutter(rng, low(noise(rng, 0.7), 700.0), 20.0, 0.6)
+    add(mix, shape(burn, [(0.0, 0.0), (0.08, 1.0), (0.3, 0.6), (0.7, 0.0)]), 0.22, 0.9)
+    add(mix, crackles(rng, length, 55.0, 0.15, 0.9, weight=0.7, freq=3200.0), 0.0, 0.6)
+    return mix, 1.7
+
+
 SOUNDS = {
     "mordida_brasa": mordida_brasa,
     "fumaca_densa": fumaca_densa,
@@ -2477,6 +2493,7 @@ SOUNDS = {
     "mergulho_da_fenix": mergulho_da_fenix,
     "fogueira": fogueira,
     "charco": charco,
+    "arrancada_flamejante": arrancada_flamejante,
 }
 
 

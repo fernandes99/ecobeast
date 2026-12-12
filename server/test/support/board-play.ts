@@ -1,6 +1,8 @@
 import { hexDistance, hexNeighbors } from '../../src/domain/exploration/hex.js';
 
 const ARRANHAO_SLOT = 1;
+/** A Arrancada Flamejante (starter-skills/07) mira um hexágono livre, e não o inimigo ao lado. */
+const DASH_SKILL_ID = 150;
 /** Bem mais vezes do que uma luta precisa; só evita um teste sem fim. */
 const MAX_VEZES = 80;
 
@@ -13,7 +15,11 @@ export interface PlayableBattle {
   phase: string;
   board: { cells: Cell[] };
   queue: { side: string; position: number }[];
-  player: { cells: (Cell | null)[] };
+  player: {
+    cells: (Cell | null)[];
+    active_indices?: (number | null)[];
+    team?: unknown[];
+  };
   enemy: { cells: (Cell | null)[] };
 }
 
@@ -31,9 +37,21 @@ export function attackVez(battle: PlayableBattle): object {
     foes.find((foe) => hexDistance(from, foe) === 1);
   const gap = (from: Cell) =>
     Math.min(...foes.map((foe) => hexDistance(from, foe)));
+  const index = battle.player.active_indices?.[position];
+  const active = index == null ? undefined : battle.player.team?.[index];
+  const skills =
+    (
+      active as
+        { skills?: { skill_id: number; cooldown_left?: number }[] } | undefined
+    )?.skills ?? [];
+  // A primeira pronta que mira o inimigo ao lado.
+  const usable = skills.findIndex(
+    ({ skill_id, cooldown_left }) =>
+      skill_id !== DASH_SKILL_ID && (cooldown_left ?? 0) === 0,
+  );
   const scratch = (target: Cell) => ({
     type: 'skill',
-    slot: ARRANHAO_SLOT,
+    slot: usable === -1 ? ARRANHAO_SLOT : usable + 1,
     target,
   });
   const beside = nextTo(me);

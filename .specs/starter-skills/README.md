@@ -29,6 +29,7 @@ Do dono, em 2026-12-12:
 | A Fogueira no Ruvo e o Charco no Nilu, os dois no nível 7 | "Charco, e pode deixar as duas no nível 7" |
 | Os sons das Técnicas que ainda não tinham | "crie os sons das habilidades que ainda não tem" |
 | A Cerca de Espinhos com 3 vezes de espera, e o resto da proposta do Seedlet | "Aplica tudo junto com a Cerca de Espinhos pode manter o cointdown para 3" |
+| Uma Técnica de Fogo de avanço, com o efeito `fire/fire-dash` e som | "Crie um técnica de fogo onde vai se chamar algo parecido com: "Fire dash" (mas em portugues)", avançando até 2 hexágonos, com rastro de fogo e dano em quem estiver no caminho |
 
 ## Fases
 
@@ -40,3 +41,4 @@ Do dono, em 2026-12-12:
 | 4 | [04-grovequill-flora](04-grovequill-flora.md) | O Grovequill só de Flora; o Vento entra no Arbornix | concluída |
 | 5 | [05-fire-water-fields](05-fire-water-fields.md) | A Fogueira do Ruvo e do Snelt e o Charco do Nilu, as Técnicas de campo do nível 7 | concluída |
 | 6 | [06-skill-sounds](06-skill-sounds.md) | O som das 11 Técnicas novas | concluída |
+| 7 | [07-fire-dash](07-fire-dash.md) | A Arrancada Flamejante do Ruvo, que avança até 2 hexágonos e deixa o chão em chamas | concluída |

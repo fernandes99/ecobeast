@@ -68,6 +68,8 @@ import {
   ALLY_TARGET,
   ANY_TARGET,
   areaOf,
+  CELL_NOT_FREE,
+  isDash,
   isTeleport,
   NO_ENEMY_THERE,
 } from './areas.js';
@@ -107,7 +109,9 @@ export const DAZED_NO_MOVE = 'Atordoado: não dá para andar nesta vez.';
 export const TRAPPED_NO_MOVE = 'Preso: não dá para andar nesta vez.';
 export const ENTRY_NOT_FREE = 'Esse hexágono não está livre para entrar.';
 export const CHOOSE_DESTINATION = 'Escolha para onde.';
-export const DESTINATION_NOT_FREE = 'Esse hexágono não está livre.';
+export const DESTINATION_NOT_FREE = CELL_NOT_FREE;
+export const DAZED_NO_DASH = 'Atordoado: não dá para avançar nesta vez.';
+export const TRAPPED_NO_DASH = 'Preso: não dá para avançar nesta vez.';
 export const NO_DESTINATION = 'Essa Técnica não escolhe destino.';
 const CHOOSE_NEXT = 'Escolha o próximo Ecobeast.';
 const NOBODY_WAITING = 'Ninguém está esperando para entrar.';
@@ -282,6 +286,7 @@ function actionRefusal(
       if (!isReady(learned, state.round)) return NOT_READY;
       const skill = catalog.skills.get(learned.skillId)!;
       return (
+        dashRefusal(creature, skill) ??
         areaRefusal(state, spot, from, skill, action.target) ??
         destinationRefusal(state, spot, from, skill, action)
       );
@@ -327,11 +332,19 @@ function areaRefusal(
   return 'error' in area ? area.error : null;
 }
 
+function dashRefusal(creature: Combatant, skill: BattleSkill): string | null {
+  if (!isDash(skill)) return null;
+  if (creature.isDazed) return DAZED_NO_DASH;
+  return isTrapped(creature) ? TRAPPED_NO_DASH : null;
+}
+
 function defaultAim(
   state: BoardState,
   skill: BattleSkill,
 ): HexCoord | undefined {
-  return skill.targetSlug === ALLY_TARGET || skill.targetSlug === ANY_TARGET
+  return skill.targetSlug === ALLY_TARGET ||
+    skill.targetSlug === ANY_TARGET ||
+    isDash(skill)
     ? undefined
     : onlyEnemyCell(state);
 }
@@ -583,7 +596,8 @@ function useSkill(
     (!destination ||
       sameCell(destination, aim!) ||
       !freeAfterMove(state, spot, here, destination));
-  if ('error' in area || lost) {
+  const stuck = isDash(skill) && dashRefusal(author, skill) !== null;
+  if ('error' in area || lost || stuck) {
     // Só a IA chega aqui, e só se o tabuleiro mudou: ela espera.
     events.push({ type: 'waited', ...spot });
     return;
@@ -603,6 +617,16 @@ function useSkill(
     teleport(context, spot, area.foes[0]!, destination);
     return;
   }
+  if (area.trail) {
+    state.cells[spot.side][spot.position] = area.cells.at(-1)!;
+    events.push({
+      type: 'dashed',
+      ...spot,
+      from: here,
+      to: area.cells.at(-1)!,
+      path: area.cells,
+    });
+  }
   let defeated = false;
   if (skill.targetSlug === 'self') {
     resolveSkill(context, spot, skill, null);
@@ -617,7 +641,12 @@ function useSkill(
     }
   }
   if (skill.groundEffectId !== null && skill.groundTurns !== null) {
-    placeMarks(context, area.cells, skill.groundEffectId, skill.groundTurns);
+    placeMarks(
+      context,
+      area.trail ?? area.cells,
+      skill.groundEffectId,
+      skill.groundTurns,
+    );
   }
   faintIfDown(context, spot);
   if (defeated && author.currentHp > 0) applyDefeatTrait(context, spot);

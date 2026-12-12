@@ -12,8 +12,12 @@ import type {
   Random,
   Spot,
 } from '../battle/types.js';
-import { type HexCoord, hexDistance } from '../exploration/hex.js';
-import { ALLY_TARGET, areaOf, isTeleport } from './areas.js';
+import {
+  HEX_DIRECTIONS,
+  type HexCoord,
+  hexDistance,
+} from '../exploration/hex.js';
+import { ALLY_TARGET, areaOf, isDash, isTeleport } from './areas.js';
 import {
   cellOf,
   isFree,
@@ -183,6 +187,7 @@ function attackFrom(
   skill: BattleSkill,
   preferred: Spot,
 ): Attack | null {
+  if (isDash(skill)) return dashFrom(state, spot, cell, skill, preferred);
   const candidates = [
     preferred,
     ...standingOnBoard(state, 'player').filter(
@@ -196,6 +201,41 @@ function attackFrom(
     return { target: targetCell, foe: area.foes[0]! };
   }
   return null;
+}
+
+/**
+ * A chegada que atravessa mais Ecobeasts do jogador, depois a que atravessa o alvo
+ * preferido; no empate, a primeira na ordem das direções (starter-skills/07).
+ */
+function dashFrom(
+  state: BoardState,
+  spot: Spot,
+  cell: HexCoord,
+  skill: BattleSkill,
+  preferred: Spot,
+): Attack | null {
+  const me = combatantAt(state, spot);
+  if (me.isDazed || (me.trappedTurns ?? 0) > 0) return null;
+  let best: { attack: Attack; score: number } | null = null;
+  for (const direction of HEX_DIRECTIONS) {
+    for (let step = 1; step <= skill.range; step++) {
+      const target = {
+        q: cell.q + direction.q * step,
+        r: cell.r + direction.r * step,
+      };
+      const area = areaOf(state, spot, cell, skill, target);
+      if ('error' in area || area.foes.length === 0) continue;
+      const hitsPreferred = area.foes.some(
+        (foe) => foe.position === preferred.position,
+      );
+      const score = area.foes.length * 2 + Number(hitsPreferred);
+      if (!best || score > best.score) {
+        const foe = hitsPreferred ? preferred : area.foes[0]!;
+        best = { attack: { target, foe }, score };
+      }
+    }
+  }
+  return best?.attack ?? null;
 }
 
 /** O aliado ao alcance mais ferido, pela fração do HP; no empate, o próprio autor. */

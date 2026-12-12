@@ -12,6 +12,9 @@ export const STARTING_LEVEL = 1;
 export const ALLY_TARGET = 'ally';
 export const ANY_TARGET = 'any';
 export const TELEPORT_EFFECT = 'teleport';
+export const DASH_EFFECT = 'dash';
+export const ENEMY_TARGET = 'enemy';
+export const LINE_AREA = 'line';
 export const SINGLE_AREA = 'single';
 
 export const EFFECT_COLUMNS = [
@@ -44,6 +47,7 @@ export const EFFECT_PARAMS: Record<
   protect: { required: [], optional: [] },
   switch: { required: [], optional: [] },
   teleport: { required: [], optional: ['skill_target_id'] },
+  dash: { required: [], optional: ['skill_target_id'] },
 };
 
 /** O jogo exige weather_id, e o banco o obriga nulo. */
@@ -127,6 +131,7 @@ export function skillDraftError(
     fieldsError(draft, tables, creating) ??
     effectsError(draft.effects, tables) ??
     teleportError(draft, tables) ??
+    dashError(draft, tables) ??
     learnersError(draft.learners, tables)
   );
 }
@@ -235,6 +240,19 @@ function teleportError(
     return 'O alvo Qualquer Ecobeast só serve para o efeito Teleportar.';
   }
   return null;
+}
+
+/** O Avançar só numa Técnica com o alvo Inimigo e a área Linha reta (starter-skills/07). */
+function dashError(draft: SkillDraft, tables: SkillDraftTables): string | null {
+  const dashes = draft.effects.some(
+    (effect) =>
+      tables.effectTypes.get(effect.effect_type_id)?.slug === DASH_EFFECT,
+  );
+  if (!dashes) return null;
+  return tables.targetSlugs.get(draft.skill_target_id) === ENEMY_TARGET &&
+    tables.areaSlugs.get(draft.area_shape_id) === LINE_AREA
+    ? null
+    : 'O efeito Avançar só vai numa Técnica com o alvo Inimigo e a área Linha reta.';
 }
 
 function learnersError(

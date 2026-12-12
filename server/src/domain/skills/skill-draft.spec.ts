@@ -163,6 +163,39 @@ describe('skillDraftError', () => {
     });
   });
 
+  describe('o Avançar (starter-skills/07)', () => {
+    const withDash = () =>
+      tables({
+        effectTypes: new Map([[13, { slug: 'dash', name: 'Avançar' }]]),
+      });
+    const dash = { effect_type_id: 13, chance: 100, skill_target_id: 2 };
+
+    it('aceita o Avançar numa Técnica de Linha reta no Inimigo', () => {
+      expect(
+        skillDraftError(
+          draft({ area_shape_id: 2, effects: [dash] }),
+          withDash(),
+          false,
+        ),
+      ).toBeNull();
+    });
+
+    it('recusa o Avançar em outra área ou outro alvo', () => {
+      const error =
+        'O efeito Avançar só vai numa Técnica com o alvo Inimigo e a área Linha reta.';
+      expect(
+        skillDraftError(draft({ effects: [dash] }), withDash(), false),
+      ).toBe(error);
+      expect(
+        skillDraftError(
+          draft({ area_shape_id: 2, skill_target_id: 2, effects: [dash] }),
+          withDash(),
+          false,
+        ),
+      ).toBe(error);
+    });
+  });
+
   it('recusa mais golpes no mínimo que no máximo', () => {
     expect(
       skillDraftError(draft({ min_hits: 3, max_hits: 2 }), tables(), false),

@@ -88,6 +88,7 @@ const EMERGENCY_RANGE := 1
 const SELF_TARGET := "self"
 const ALLY_TARGET := "ally"
 const ANY_TARGET := "any"
+const DASH_EFFECT_SUFFIX := "_dash"
 const NO_MOVER := Vector2i(-9999, -9999)
 const MIN_STAGE := -6
 const MAX_STAGE := 6
@@ -1096,7 +1097,7 @@ func _play_event(event: Dictionary) -> void:
 			await _play_user_effect(key, area)
 			if _targets_self() or area.is_empty():
 				await _board.attack_shake(key)
-			else:
+			elif not _dashes():
 				await _board.lunge(key, _area_center(area))
 			var projectile := _projectile_texture()
 			if projectile != null:
@@ -1112,6 +1113,8 @@ func _play_event(event: Dictionary) -> void:
 				_show_statuses([key])
 		"teleported":
 			await _board.teleport(key, BoardBattleView.cell_of(DictFields.get_dict(event, "to")))
+		"dashed":
+			await _dash(key, _path_of(event))
 		"fainted":
 			_shake_screen(SCREEN_SHAKE_KO)
 			_slow_motion(KO_SLOW_SCALE, KO_SLOW_SECONDS)
@@ -1273,6 +1276,25 @@ func _play_skill_sound(skill: Skill) -> void:
 		_skill_sound.play()
 
 
+## O avanço (starter-skills/07): o fogo corre pelo caminho e o Ecobeast desliza junto.
+## O efeito tem o nome `<slug>_dash`, para o golpe no alvo não tocá-lo de novo.
+func _dash(key: String, path: Array[Vector2i]) -> void:
+	var skill := GameData.get_skill(_attack_skill_id) if _attack_skill_id >= 0 else null
+	if skill == null or path.is_empty():
+		return
+	if not _sound_played:
+		_play_skill_sound(skill)
+	var effect_name := skill.slug + DASH_EFFECT_SUFFIX
+	var file := ContentFiles.SKILL_EFFECT_PATH % effect_name
+	var texture: Texture2D = load(file) as Texture2D if ResourceLoader.exists(file) else null
+	await _board.dash(key, path, texture, SkillFx.of(effect_name))
+
+
+func _dashes() -> bool:
+	var skill := GameData.get_skill(_attack_skill_id) if _attack_skill_id >= 0 else null
+	return skill != null and skill.is_dash()
+
+
 func _projectile_texture() -> Texture2D:
 	var skill := GameData.get_skill(_attack_skill_id) if _attack_skill_id >= 0 else null
 	if skill == null:
@@ -1385,7 +1407,7 @@ func _line_for(type: String, side: String, key: String, event: Dictionary) -> St
 			var thrower: String = _names.get("player:%d" % DictFields.get_int(event, "position"), "")
 			var berry := GameData.get_item(DictFields.get_id(event, "item_id")).name
 			return "%s lançou %s em %s. A captura ficou mais fácil." % [thrower, berry, who]
-		"vez_started", "mark_ended", "creature_left":
+		"vez_started", "mark_ended", "creature_left", "dashed":
 			return ""
 	if side == "player" or side == "enemy":
 		_narrator.set_side_name(side, who)
@@ -1759,6 +1781,11 @@ func _choose_skill(slot: int) -> void:
 			_targets.append_array(foes)
 		elif target_slug == ALLY_TARGET:
 			_targets = BoardGeometry.ally_targets(skill, _ally_cells(), _here())
+		elif skill.is_dash():
+			# O autor sai de onde está: o hexágono de onde andou fica livre.
+			var occupied := _view.occupied_cells()
+			occupied.erase(_origin)
+			_targets = BoardGeometry.dash_targets(skill, _view.board_cells, occupied, _here())
 		else:
 			_targets = BoardGeometry.targets(skill, _view.board_cells, foes, _here())
 	_mark_skill()

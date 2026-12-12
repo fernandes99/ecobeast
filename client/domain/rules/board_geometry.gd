@@ -67,6 +67,19 @@ static func targets(skill: Skill, cells: Array[Vector2i], foes: Array[Vector2i],
 	return result
 
 
+## As chegadas livres em linha reta, com o caminho inteiro no tabuleiro.
+static func dash_targets(skill: Skill, cells: Array[Vector2i], occupied: Array[Vector2i], from: Vector2i) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for direction: Vector2i in DIRECTIONS:
+		for step: int in range(1, skill.area_range + 1):
+			var cell := from + direction * step
+			if not cells.has(cell):
+				break
+			if not occupied.has(cell):
+				result.append(cell)
+	return result
+
+
 static func ally_targets(skill: Skill, allies: Array[Vector2i], from: Vector2i) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	for cell: Vector2i in allies:

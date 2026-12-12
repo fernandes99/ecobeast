@@ -33,6 +33,14 @@ func has_ground_effect() -> bool:
 	return ground_effect_id != -1
 
 
+## O Avançar (starter-skills/07): quem usa vai até o alvo, um hexágono livre em linha reta.
+func is_dash() -> bool:
+	for effect: SkillEffect in effects:
+		if effect.effect_slug == "dash":
+			return true
+	return false
+
+
 static func from_row(row: Dictionary) -> Skill:
 	var skill := Skill.new()
 	skill.id = row["id"]

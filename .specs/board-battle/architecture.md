@@ -157,6 +157,7 @@ Os eventos de hoje continuam, com `side` e `position`. Os novos e os que mudam:
 | `capture_attempted` | os de hoje, com `target` sendo a posição do selvagem |
 | `berry_eaten` | `side` (`player`), `position` (de quem lançou), `item_id`, `target` (a posição do selvagem): a fruta que deixa a captura mais fácil até o fim da luta ([berries/01](../berries/01-berry-rules.md)) |
 | `teleported` | `side`, `position` (de quem foi levado), `from`, `to`: depois do `skill_used` do Teleporte, que manda em `cells` o alvo e o destino ([veilmoth-line/03](../veilmoth-line/03-teleport.md)) |
+| `dashed` | `side`, `position` (de quem avançou), `from`, `to`, `path` (o caminho e a chegada): depois do `skill_used` de uma Técnica com o efeito Avançar e antes dos golpes no caminho ([starter-skills/07](../starter-skills/07-fire-dash.md)) |
 
 ## API
 

@@ -69,6 +69,8 @@ const SIGN_END_SCALE := 0.8
 const ATTACK_SHAKE_SECONDS := 0.25
 ## Protótipo do ritmo: o atacante avança em direção ao alvo e volta.
 const LUNGE_DISTANCE := 22.0
+## O avanço sem o efeito do fogo.
+const DASH_SECONDS := 0.24
 const LUNGE_OUT_SECONDS := 0.08
 const LUNGE_BACK_SECONDS := 0.18
 const NUMBER_POP := 1.8
@@ -757,6 +759,52 @@ func teleport(key: String, cell: Vector2i) -> void:
 	snap(key, cell)
 	_puff(_body_middle(token))
 	await _fade_token(token, 1.0)
+
+
+## O avanço (starter-skills/07): o Ecobeast desliza até o fim do caminho junto com a cabeça do
+## fogo. A base das chamas segue a reta da saída até a chegada, e elas ficam em pé: o eixo x
+## do efeito vira a reta, e o y continua para baixo. Volta na chegada, com o fogo ainda sumindo.
+func dash(key: String, path: Array[Vector2i], texture: Texture2D, fx: Dictionary) -> void:
+	if not _tokens.has(key) or path.is_empty():
+		return
+	var token: Token = _tokens[key]
+	var start := token.position
+	var end := cell_center(path[-1])
+	var seconds := DASH_SECONDS
+	if texture != null and not fx.is_empty():
+		seconds = (fx["ms"] as int) / 1000.0 * (fx["head_frames"] as int)
+		_burn_trail(token, start, end, texture, fx)
+	_face(token, end - start)
+	var slide := create_tween().bind_node(token)
+	slide.tween_property(token, ^"position", end, seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await slide.finished
+	token.cell = path[-1]
+	token.body.position = Vector2(0, FEET_Y)
+	_rest(token)
+	_redraw()
+
+
+func _burn_trail(token: Token, start: Vector2, end: Vector2, texture: Texture2D, fx: Dictionary) -> void:
+	var frame_size: Vector2i = fx["size"]
+	var pivot: Vector2 = fx["pivot"]
+	var span: Vector2 = fx["span"]
+	var line := end - start
+	var height := CreatureAura.scale_for(token.height)
+	var effect := Sprite2D.new()
+	effect.texture = texture
+	effect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	effect.hframes = maxi(1, roundi(texture.get_width() / float(frame_size.x)))
+	effect.centered = false
+	effect.offset = -pivot
+	var x_axis := line / (span.y - span.x)
+	var feet := Vector2(0.0, FEET_Y)
+	effect.transform = Transform2D(x_axis, Vector2(0.0, height), start + feet + x_axis * (pivot.x - span.x))
+	add_child(effect)
+	var frames := create_tween().bind_node(effect)
+	for frame: int in effect.hframes:
+		frames.tween_callback(effect.set_frame.bind(frame))
+		frames.tween_interval((fx["ms"] as int) / 1000.0)
+	frames.tween_callback(effect.queue_free)
 
 
 func _fade_token(token: Token, alpha: float) -> void:

@@ -169,3 +169,25 @@ Panels, left to right, top to bottom:
 5. Plain soft dark-grey gradient, empty.
 6. Plain soft dark-grey gradient, empty.
 ```
+
+## Lote 8 — Arrancada Flamejante (1 ícone)
+
+Slugs: `arrancada_flamejante - - - - -`
+
+A Arrancada Flamejante do Ruvo, de 2026-12-12 (`.specs/starter-skills/07-fire-dash.md`), no quadro 1.
+
+```
+Create ONE landscape image (3:2, 1536x1024) containing a grid of 6 square panels, 3 columns x 2 rows, all panels the same size. Separate the panels with straight solid pure-black (#000000) gutters about 12 px wide that run the full width and height of the image, plus a solid pure-black outer border. Panel 1 is a fantasy game ability icon; panels 2 to 6 are only a plain soft dark-grey gradient (not black), with nothing in them. The icon panel is a full-bleed painted scene that reaches the panel edge: no frames, no rounded corners, no inner margins.
+
+Style for the icon: hand-painted digital illustration, like a spell/ability icon of a fantasy RPG. Painterly brushwork with textured surfaces, strong rim light, rich saturated colors of the element, slightly darker vignette toward the edges. NOT anime, NOT chibi, NOT cartoon.
+The icon must be GENERIC: it shows the magical effect itself, because many different creatures can use the same ability. Do NOT draw any creature, character, animal or face. At most, an anonymous body part (fur, claw, horn, tongue, wing) may enter from the edge of the panel, with no face. One clear effect, big and centered, readable even when shrunk to 64 px. No text, no letters, no numbers, no UI symbols, no humans, no weapons.
+
+Panels, left to right, top to bottom:
+
+1. (Fire, orange and red) A blazing streak of fire dashing forward low over the ground from left to right, a bright white-yellow head at the front and a trail of tall flames burning on the cracked ground behind it, sparks flying. Dark night background.
+2. Plain soft dark-grey gradient, empty.
+3. Plain soft dark-grey gradient, empty.
+4. Plain soft dark-grey gradient, empty.
+5. Plain soft dark-grey gradient, empty.
+6. Plain soft dark-grey gradient, empty.
+```

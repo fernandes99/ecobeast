@@ -60,6 +60,7 @@ SKILLS = {
         ("melee/dagger-slash", 0, 0, 0, {"element": "#F2603C", "strong": True, "flip": True}),
         ("shadow/blood-nova", 3, 0, 0, {"element": "#F2603C", "bright": True})]}),
     "uivo": ("status/power-up-aura", {"ramp": "brown"}),
+    "arrancada_flamejante_dash": ("fire/fire-dash", {}),
 }
 YELLOW = [(0.0, (60, 30, 5)), (0.25, (150, 90, 10)), (0.5, (235, 180, 25)), (0.65, (255, 225, 60)),
           (0.85, (255, 245, 160)), (1.0, (255, 255, 235))]

@@ -369,6 +369,7 @@ func _check_skill_effects() -> void:
 	var lines: Array[int] = _lines["skill_effects"]
 	var seen_order: Dictionary = {}
 	var teleporters: Dictionary = {}
+	var dashers: Dictionary = {}
 	for i: int in rows.size():
 		var row := rows[i]
 		var order_key := "%d,%d" % [row["skill_id"], row["sort_order"]]
@@ -386,6 +387,8 @@ func _check_skill_effects() -> void:
 			continue
 		if effect_slug == "teleport":
 			teleporters[row["skill_id"]] = true
+		if effect_slug == "dash":
+			dashers[row["skill_id"]] = true
 		if not CatalogSchema.EFFECT_PARAMS.has(effect_slug):
 			_row_error("skill_effects", lines[i], "tipo de efeito '%s' sem regra em CatalogSchema.EFFECT_PARAMS" % effect_slug)
 			continue
@@ -404,6 +407,11 @@ func _check_skill_effects() -> void:
 		var anyone := _slug_of("skill_targets", skills[i]["skill_target_id"]) == "any"
 		if anyone != teleporters.has(skills[i]["id"]):
 			_row_error("skills", _lines["skills"][i], "o alvo 'any' e o efeito 'teleport' precisam vir juntos")
+		# O Avançar só numa Técnica no Inimigo, em linha reta (starter-skills/07).
+		var straight := _slug_of("skill_targets", skills[i]["skill_target_id"]) == "enemy" \
+				and _slug_of("area_shapes", skills[i]["area_shape_id"]) == "line"
+		if dashers.has(skills[i]["id"]) and not straight:
+			_row_error("skills", _lines["skills"][i], "o efeito 'dash' precisa do alvo 'enemy' e da área line")
 
 
 func _check_evolutions() -> void:
