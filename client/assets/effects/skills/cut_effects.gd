@@ -35,6 +35,11 @@ const EFFECTS := {
 	"erupcao_solar": ["fire", "9/436"],
 	"fagulha": ["fire", "10/485"],
 	"bafo_quente": ["fire", "11/529"],
+	"borrifo": ["water", "10/486"],
+	"estalo_d_agua": ["water", "10/485"],
+	"mare_vazante": ["water", "12/567"],
+	"ressaca": ["water", "11/527"],
+	"quebra_mar": ["water", "9/436"],
 	"jato_de_mare": ["water", "12/566"],
 	"espuma_densa": ["water", "11/519"],
 	"garra_de_mare": ["water", "11/509"],
@@ -193,6 +198,7 @@ const PROJECTILES := {
 	"po_cintilante": ["bug", "12/579"],
 	"chuva_de_mel": ["bug", "12/578"],
 	"fagulha": ["fire", "12/579"],
+	"borrifo": ["water", "12/579"],
 }
 
 

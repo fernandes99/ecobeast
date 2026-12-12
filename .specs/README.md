@@ -118,7 +118,7 @@ O Ecobeast é um jogo mobile (Android/iOS, retrato): o cliente em **Godot 4.7 co
 | [rolling-hills](rolling-hills/) | A Colina e a Montanha sorteadas separadas no mapa sorteado: morros soltos de 1 ou 2 níveis e montanhas em maciços, com ou sem sopé |
 | [creature-faces](creature-faces/) | O rosto de cada Ecobeast, recortado do front por um script, num círculo com a cor do Elemento e o anel de HP em volta, nos lugares pequenos: a equipe da Home, a luta, as listas e as grades |
 | [new-traits](new-traits/) | Traços novos para o catálogo, a começar pelo Rastro Tóxico, o Traço oculto do Snekit que deixa Poça Tóxica por onde ele anda |
-| [starter-skills](starter-skills/) | A revisão das Técnicas dos iniciais, uma linha por vez, a começar pela Fagulha e o Bafo Quente do Ruvo |
+| [starter-skills](starter-skills/) | A revisão das Técnicas dos iniciais, uma linha por vez, a começar pela Fagulha e o Bafo Quente do Ruvo e as Técnicas físicas de Água do Nilu |
 | [performance](performance/) | O mapa de Explorar e o de Liora mais leves no celular, a placa de desempenho e a espera maior do mapa |
 | [berries](berries/) | As Frutas: lançadas no selvagem, gastam a vez e deixam a captura mais fácil até o fim da luta, a começar pela Amora Silvestre e pela Pitanga Doce |
 | [held-items](held-items/) | Os itens equipáveis: cada Ecobeast segura 1 item, a começar pela Fita do Aprendiz (+5% de XP) e pela Seiva Restauradora (1/16 do HP no fim da vez) |

@@ -125,3 +125,25 @@ Panels, left to right, top to bottom:
 5. (Fire, orange and red) A single small bright spark of fire flying forward with a short glowing trail, a few tiny embers crackling off it. Dark background.
 6. (Fire, orange and red) A short wide puff of hot breath fanning out forward in a triangle of heat shimmer and soft orange flame, coming from the edge of the panel. Dark smoky background.
 ```
+
+## Lote 6 — Água (5 ícones)
+
+Slugs: `borrifo estalo_d_agua mare_vazante ressaca quebra_mar -`
+
+As Técnicas físicas de Água do Nilu e o Borrifo, de 2026-12-12 (`.specs/starter-skills/02-nilu-water-skills.md`).
+
+```
+Create ONE landscape image (3:2, 1536x1024) containing a grid of 6 square panels, 3 columns x 2 rows, all panels the same size. Separate the panels with straight solid pure-black (#000000) gutters about 12 px wide that run the full width and height of the image, plus a solid pure-black outer border. Panels 1 to 5 are fantasy game ability icons; panel 6 is only a plain soft dark-grey gradient (not black), with nothing in it. Each icon panel is a full-bleed painted scene that reaches the panel edge: no frames, no rounded corners, no inner margins.
+
+Style for every icon: hand-painted digital illustration, like a spell/ability icon of a fantasy RPG. Painterly brushwork with textured surfaces, strong rim light, rich saturated colors of the element, slightly darker vignette toward the edges. NOT anime, NOT chibi, NOT cartoon.
+The icons must be GENERIC: they show the magical effect itself, because many different creatures can use the same ability. Do NOT draw any creature, character, animal or face. At most, an anonymous body part (fur, claw, horn, tongue, wing) may enter from the edge of the panel, with no face. One clear effect, big and centered, readable even when shrunk to 64 px. No text, no letters, no numbers, no UI symbols, no humans, no weapons.
+
+Panels, left to right, top to bottom:
+
+1. (Water, light blue) A light spray of small water droplets flying forward in a short fan, a few bright drops catching the light. Dark background.
+2. (Water, blue and white) A big crab-like pincer entering from the edge and snapping shut, a sharp burst of water and a white shock ring bursting from the tips. Dark background.
+3. (Water, deep blue and teal) A swirl of dark blue water spiraling inward, pulling small glowing teal motes of life toward the center like an ebbing tide. Dark sea background.
+4. (Water, blue and white foam) A strong surging wave crashing forward low over the ground, white foam churning at its front. Dark stormy sea background.
+5. (Water, deep blue and white) A gigantic wave smashing against dark rocks in a huge explosion of white spray and blue water. Dark stormy background.
+6. Plain soft dark-grey gradient, empty.
+```
