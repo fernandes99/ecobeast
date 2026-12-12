@@ -1,4 +1,4 @@
-"""Gera o som das Técnicas da board-battle/18 e /20 a /22 e /25 a /27 e /29 a /32 e /36 a /39 e /51 (board-battle/19 a /22, /25 a /27, /29 a /32, /36 a /39 e /51), por síntese:
+"""Gera o som das Técnicas da board-battle/18 e /20 a /22 e /25 a /27 e /29 a /32 e /36 a /39 e /51 (board-battle/19 a /22, /25 a /27, /29 a /32, /36 a /39 e /51, e starter-skills/06), por síntese:
 ruído em filtros, tons com a altura mudando e saturação leve. Cada som dura mais
 ou menos o efeito da Técnica, porque os dois começam juntos; o impacto fica com o
 som de dano. Tudo sai daqui: sem gravação de terceiros.
@@ -2103,6 +2103,234 @@ def mordida_sedenta(rng):
     return mix, 1.8
 
 
+def cabecada_zen(rng):
+    """Cabeçada Zen: o avanço num sopro curto, os chifres batendo num estalo seco com um
+    baque, e um sino calmo que fica soando."""
+    length = 0.8
+    mix = silence(length)
+    rush = band(noise(rng, 0.16), [(0.0, 600.0), (0.16, 2000.0)], 1.4)
+    add(mix, shape(rush, [(0.0, 0.0), (0.14, 1.0), (0.16, 0.0)]), 0.0, 0.8)
+    add(mix, click(rng, 1900.0, 0.03, 2.5), 0.16, 1.6)
+    add(mix, thud(160.0, 60.0, 0.16), 0.16, 1.3)
+    add(mix, ping(660.0, 0.6, ((1.0, 1.0), (2.0, 0.35), (2.76, 0.2))), 0.17, 0.5)
+    add(mix, ping(990.0, 0.45, ((1.0, 1.0), (2.0, 0.2))), 0.2, 0.25)
+    return mix, 1.6
+
+
+def mantra_firme(rng):
+    """Mantra Firme: um canto grave e firme ("om") que cresce, três pedras se encaixando
+    em batidas e o escudo fechando num acorde de sino."""
+    length = 1.0
+    mix = silence(length)
+    chant = tone(0.85, 130.0, (1.0, 0.6, 0.45, 0.3, 0.2), (4.5, 0.006))
+    chant = [a * 0.4 + b * 2.0 for a, b in zip(chant, band(chant, 450.0, 2.0))]
+    add(mix, shape(chant, [(0.0, 0.0), (0.2, 0.7), (0.65, 0.8), (0.85, 0.0)]), 0.0, 0.6)
+    for at in (0.2, 0.36, 0.52):
+        add(mix, click(rng, rng.uniform(800.0, 1100.0), 0.05, 3.0), at, 1.2)
+        add(mix, thud(140.0, 80.0, 0.08), at, 0.5)
+    for freq in (523.25, 784.0, 1046.5):
+        add(mix, ping(freq, 0.4, ((1.0, 1.0), (2.76, 0.15))), 0.62, 0.25)
+    return mix, 1.3
+
+
+def olhar_teimoso(rng):
+    """Olhar Teimoso: um zumbido grave que pesa e desce devagar, uma nota alta e parada que
+    não pisca, e uma pressão que aperta no fim."""
+    length = 0.85
+    mix = silence(length)
+    drone = tone(length, [(0.0, 95.0), (0.85, 72.0)], (1.0, 0.5, 0.35), (0.6, 0.01))
+    add(mix, shape(drone, [(0.0, 0.0), (0.2, 0.8), (0.65, 1.0), (0.85, 0.0)]), 0.0, 0.6)
+    stare = tone(0.7, 880.0, (1.0, 0.15), (3.0, 0.004))
+    add(mix, shape(stare, [(0.0, 0.0), (0.15, 0.5), (0.55, 0.5), (0.7, 0.0)]), 0.05, 0.22)
+    beat = tone(0.7, 884.0, (1.0,))
+    add(mix, shape(beat, [(0.0, 0.0), (0.15, 0.5), (0.55, 0.5), (0.7, 0.0)]), 0.05, 0.18)
+    press = low(noise(rng, 0.3), [(0.0, 200.0), (0.3, 600.0)], 1.5)
+    add(mix, shape(press, [(0.0, 0.0), (0.25, 1.0), (0.3, 0.0)]), 0.4, 0.5)
+    add(mix, thud(90.0, 45.0, 0.2), 0.68, 0.9)
+    return mix, 1.4
+
+
+def aura_serena(rng):
+    """Aura Serena: um acorde macio que se abre, um sopro que gira como as pedras em volta
+    e sininhos claros que caem devagar."""
+    length = 1.0
+    mix = silence(length)
+    for freq in (C5, E5, G5):
+        for detune in (1.0, 1.004):
+            pad = tone(0.9, freq * detune, (1.0, 0.25, 0.08), (5.0, 0.003))
+            add(mix, shape(pad, [(0.0, 0.0), (0.3, 0.6), (0.7, 0.5), (0.9, 0.0)]), 0.0, 0.16)
+    swirl = band(noise(rng, 0.85), [(0.0, 900.0), (0.85, 1800.0)], 2.5)
+    swirl = [value * (0.5 + 0.5 * math.sin(2.0 * math.pi * 3.0 * index / RATE)) for index, value in enumerate(swirl)]
+    add(mix, shape(swirl, [(0.0, 0.0), (0.25, 1.0), (0.85, 0.0)]), 0.0, 0.25)
+    for index, freq in enumerate((PENTATONIC[6], PENTATONIC[4], PENTATONIC[3], PENTATONIC[1])):
+        add(mix, ping(freq, 0.35), 0.3 + index * 0.12, 0.18)
+    return mix, 1.0
+
+
+def fagulha(rng):
+    """Fagulha: a faísca acendendo num estalinho, um zunido curto e fino voando e meia dúzia
+    de estalinhos de brasa."""
+    length = 0.45
+    mix = silence(length)
+    add(mix, click(rng, 4200.0, 0.012, 1.5), 0.0, 0.7)
+    fly = band(noise(rng, 0.25), [(0.0, 2600.0), (0.25, 3800.0)], 3.0)
+    add(mix, flutter(rng, shape(fly, [(0.0, 0.0), (0.03, 1.0), (0.2, 0.6), (0.25, 0.0)]), 40.0, 0.5), 0.01, 1.2)
+    add(mix, crackles(rng, length, 30.0, 0.02, 0.4), 0.0, 0.4)
+    return mix, 1.6
+
+
+def bafo_quente(rng):
+    """Bafo Quente: um bafo largo de ar quente ("haaa"), o fogo rugindo baixo dentro dele e
+    a brasa estalando."""
+    length = 0.7
+    mix = silence(length)
+    breath = band(noise(rng, 0.55), [(0.0, 700.0), (0.55, 1100.0)], 0.7)
+    breath = [a + b * 0.8 for a, b in zip(breath, band(noise(rng, 0.55), 2400.0, 1.5))]
+    add(mix, shape(breath, [(0.0, 0.0), (0.06, 1.0), (0.35, 0.8), (0.55, 0.0)]), 0.0, 0.9)
+    roar = flutter(rng, low(noise(rng, 0.55), 500.0), 22.0, 0.6)
+    add(mix, shape(roar, [(0.0, 0.0), (0.1, 1.0), (0.45, 0.6), (0.55, 0.0)]), 0.05, 1.0)
+    add(mix, crackles(rng, length, 55.0, 0.08, 0.65), 0.0, 0.7)
+    return mix, 1.7
+
+
+def borrifo(rng):
+    """Borrifo: um borrifo leve e rápido, um chiado fino como de spray, e gotinhas agudas
+    pingando."""
+    length = 0.45
+    mix = silence(length)
+    spray = high(noise(rng, 0.18), 3500.0)
+    add(mix, shape(spray, [(0.0, 0.0), (0.01, 1.0), (0.12, 0.5), (0.18, 0.0)]), 0.0, 0.8)
+    for _ in range(7):
+        add(mix, bubble(rng.uniform(2200.0, 3600.0), 0.025), rng.uniform(0.08, 0.35), rng.uniform(0.2, 0.4))
+    return mix, 1.2
+
+
+def estalo_d_agua(rng):
+    """Estalo d'Água: a pinça abrindo num rangido curto, fechando num estalo duplo bem seco
+    e a água estourando das pontas."""
+    length = 0.6
+    mix = silence(length)
+    open_ = band(noise(rng, 0.1), [(0.0, 1200.0), (0.1, 700.0)], 4.0)
+    add(mix, shape(open_, [(0.0, 0.0), (0.06, 1.0), (0.1, 0.0)]), 0.0, 0.7)
+    add(mix, click(rng, 3800.0, 0.02, 2.0), 0.13, 2.0)
+    add(mix, click(rng, 2400.0, 0.025, 2.0), 0.142, 1.4)
+    add(mix, thud(220.0, 90.0, 0.1), 0.13, 0.8)
+    burst = decay(band(noise(rng, 0.3), [(0.0, 2600.0), (0.3, 1200.0)], 0.8), 0.25, 0.002)
+    add(mix, burst, 0.14, 1.0)
+    for _ in range(5):
+        add(mix, bubble(rng.uniform(1300.0, 2600.0), 0.035), rng.uniform(0.2, 0.45), 0.3)
+    return mix, 2.2
+
+
+def mare_vazante(rng):
+    """Maré Vazante: a água girando e sendo puxada num ralo que desce de altura, e notas
+    calmas que sobem com a vida voltando."""
+    length = 0.95
+    mix = silence(length)
+    swirl = band(noise(rng, 0.65), [(t, 900.0 + 500.0 * math.sin(2.0 * math.pi * 5.0 * t) - 400.0 * t) for t in [i / 100.0 for i in range(66)]], 1.5)
+    add(mix, flutter(rng, shape(swirl, [(0.0, 0.0), (0.1, 1.0), (0.5, 0.8), (0.65, 0.0)]), 25.0, 0.4), 0.0, 1.0)
+    suck = tone(0.5, [(0.0, 700.0), (0.5, 180.0)], (1.0, 0.3), (9.0, 0.02))
+    add(mix, shape(suck, [(0.0, 0.0), (0.08, 0.5), (0.5, 0.0)]), 0.1, 0.3)
+    for index, freq in enumerate((G4, C5, E5)):
+        add(mix, decay(tone(0.35, freq * 2.0, (1.0, 0.2), (5.0, 0.004)), 0.35, 0.01), 0.5 + index * 0.1, 0.3)
+    for _ in range(4):
+        add(mix, bubble(rng.uniform(800.0, 1500.0), 0.05), rng.uniform(0.1, 0.55), 0.3)
+    return mix, 1.3
+
+
+def ressaca(rng):
+    """Ressaca: a onda crescendo rente ao chão, quebrando num estouro de espuma e o baque de
+    quem se atirou junto."""
+    length = 0.75
+    mix = silence(length)
+    swell = low(noise(rng, 0.3), [(0.0, 300.0), (0.3, 2000.0)], 1.0)
+    add(mix, shape(swell, [(0.0, 0.0), (0.27, 1.0), (0.3, 0.6)]), 0.0, 1.0)
+    foam = [a + b for a, b in zip(high(noise(rng, 0.42), 1500.0), band(noise(rng, 0.42), 900.0, 0.7))]
+    add(mix, flutter(rng, decay(foam, 0.4, 0.005), 35.0, 0.5), 0.28, 1.0)
+    add(mix, thud(130.0, 50.0, 0.2), 0.3, 1.2)
+    add(mix, thud(100.0, 45.0, 0.15), 0.5, 0.6)
+    return mix, 1.8
+
+
+def quebra_mar(rng):
+    """Quebra-Mar: uma onda gigante subindo num ronco, explodindo nas pedras num estrondo
+    grave com um estalo de rocha, e a chuva de espuma caindo."""
+    length = 1.0
+    mix = silence(length)
+    swell = low(noise(rng, 0.38), [(0.0, 150.0), (0.36, 1500.0)], 1.1)
+    add(mix, shape(swell, [(0.0, 0.0), (0.34, 1.0), (0.38, 0.7)]), 0.0, 1.0)
+    add(mix, shape(tone(0.4, [(0.0, 50.0), (0.36, 85.0)]), [(0.0, 0.0), (0.34, 1.0), (0.4, 0.0)]), 0.0, 0.6)
+    add(mix, decay(tone(0.5, [(0.0, 75.0), (0.5, 32.0)], (1.0, 0.3)), 0.45, 0.002), 0.36, 1.4)
+    add(mix, click(rng, 1300.0, 0.04, 2.0), 0.36, 1.2)
+    crash = [a + b for a, b in zip(high(noise(rng, 0.6), 400.0), band(noise(rng, 0.6), 1100.0, 0.6))]
+    add(mix, flutter(rng, decay(crash, 0.55, 0.004), 28.0, 0.4), 0.36, 1.3)
+    spray = shape(high(noise(rng, 0.4), 4500.0), [(0.0, 0.0), (0.1, 1.0), (0.4, 0.0)])
+    add(mix, flutter(rng, spray, 40.0, 0.6), 0.55, 0.25)
+    return mix, 2.0
+
+
+def cerca_de_espinhos(rng):
+    """Cerca de Espinhos: a terra se abrindo num ronco baixo, os galhos rangendo enquanto
+    sobem e os espinhos pipocando em estalos agudos."""
+    length = 0.85
+    mix = silence(length)
+    soil = flutter(rng, low(noise(rng, 0.3), 500.0), 30.0, 0.6)
+    add(mix, shape(soil, [(0.0, 0.0), (0.05, 1.0), (0.3, 0.0)]), 0.0, 0.9)
+    creak = shape(tone(0.45, [(0.0, 140.0), (0.45, 260.0)], (1.0, 0.7, 0.5, 0.35), (23.0, 0.07)), [(0.0, 0.0), (0.06, 1.0), (0.4, 0.8), (0.45, 0.0)])
+    add(mix, band(creak, 800.0, 0.9), 0.08, 0.8)
+    for _ in range(9):
+        add(mix, click(rng, rng.uniform(2600.0, 4200.0), 0.012, 2.0), rng.uniform(0.25, 0.62), rng.uniform(0.6, 1.1))
+    add(mix, click(rng, 1500.0, 0.05, 2.0), 0.55, 1.0)
+    return mix, 1.7
+
+
+def mergulho_da_fenix(rng):
+    """Mergulho da Fênix: um assobio que desce rasgando o ar, as folhas chiando em volta e
+    a pancada no chão com folhas voando."""
+    length = 0.75
+    mix = silence(length)
+    dive = band(noise(rng, 0.35), [(0.0, 4500.0), (0.35, 900.0)], 3.0)
+    add(mix, shape(dive, [(0.0, 0.0), (0.25, 1.0), (0.35, 0.0)]), 0.0, 1.2)
+    whistle = tone(0.35, [(0.0, 2200.0), (0.35, 700.0)], (1.0, 0.2))
+    add(mix, shape(whistle, [(0.0, 0.0), (0.2, 0.5), (0.35, 0.0)]), 0.0, 0.2)
+    leaves = flutter(rng, band(noise(rng, 0.6), 3400.0, 1.0), 50.0, 0.8)
+    add(mix, shape(leaves, [(0.0, 0.0), (0.15, 0.6), (0.4, 1.0), (0.6, 0.0)]), 0.1, 0.45)
+    add(mix, thud(150.0, 45.0, 0.25), 0.35, 1.4)
+    add(mix, decay(low(noise(rng, 0.15), 1200.0), 0.12, 0.002), 0.35, 0.9)
+    for _ in range(4):
+        add(mix, ping(rng.choice(PENTATONIC[3:]), 0.15), rng.uniform(0.38, 0.55), 0.15)
+    return mix, 1.6
+
+
+def fogueira(rng):
+    """Fogueira: o fogo pegando num sopro que sobe, a chama ardendo num ronco baixo e a
+    lenha estalando sem parar."""
+    length = 0.95
+    mix = silence(length)
+    catch = low(noise(rng, 0.25), [(0.0, 300.0), (0.25, 1800.0)], 1.0)
+    add(mix, shape(catch, [(0.0, 0.0), (0.2, 1.0), (0.25, 0.3)]), 0.0, 0.9)
+    burn = flutter(rng, low(noise(rng, 0.75), 650.0), 18.0, 0.6)
+    add(mix, shape(burn, [(0.0, 0.0), (0.1, 1.0), (0.55, 0.8), (0.75, 0.0)]), 0.15, 1.6)
+    add(mix, crackles(rng, length, 45.0, 0.18, 0.9, freq=3000.0), 0.0, 0.5)
+    for _ in range(4):
+        add(mix, click(rng, rng.uniform(900.0, 1400.0), 0.03, 2.0), rng.uniform(0.3, 0.85), 0.5)
+    return mix, 1.6
+
+
+def charco(rng):
+    """Charco: a água batendo no chão num tapa molhado, se espalhando num chiado baixo e
+    as bolhas graves da poça."""
+    length = 0.8
+    mix = silence(length)
+    add(mix, decay(band(noise(rng, 0.2), 900.0, 0.7), 0.15, 0.002), 0.0, 1.4)
+    add(mix, thud(140.0, 70.0, 0.12), 0.0, 0.8)
+    spread = band(noise(rng, 0.45), [(0.0, 1400.0), (0.45, 700.0)], 0.9)
+    add(mix, flutter(rng, shape(spread, [(0.0, 0.0), (0.05, 1.0), (0.45, 0.0)]), 25.0, 0.5), 0.06, 0.7)
+    for _ in range(8):
+        add(mix, bubble(rng.uniform(500.0, 1100.0), rng.uniform(0.05, 0.08)), rng.uniform(0.2, 0.7), rng.uniform(0.4, 0.8))
+    return mix, 1.3
+
+
 SOUNDS = {
     "mordida_brasa": mordida_brasa,
     "fumaca_densa": fumaca_densa,
@@ -2234,6 +2462,21 @@ SOUNDS = {
     "chuva_de_mel": chuva_de_mel,
     "redemoinho": redemoinho,
     "mordida_sedenta": mordida_sedenta,
+    "cabecada_zen": cabecada_zen,
+    "mantra_firme": mantra_firme,
+    "olhar_teimoso": olhar_teimoso,
+    "aura_serena": aura_serena,
+    "fagulha": fagulha,
+    "bafo_quente": bafo_quente,
+    "borrifo": borrifo,
+    "estalo_d_agua": estalo_d_agua,
+    "mare_vazante": mare_vazante,
+    "ressaca": ressaca,
+    "quebra_mar": quebra_mar,
+    "cerca_de_espinhos": cerca_de_espinhos,
+    "mergulho_da_fenix": mergulho_da_fenix,
+    "fogueira": fogueira,
+    "charco": charco,
 }
 
 

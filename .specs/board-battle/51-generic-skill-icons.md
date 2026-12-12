@@ -1,6 +1,6 @@
 # 51. Ícone, efeito e som das 28 Técnicas que faltavam
 
-- **Status:** em andamento (lotes 1 a 4 feitos; falta a imagem do lote 5)
+- **Status:** em andamento (lotes 1 a 4 feitos; o lote 5 tem ícone e som, e falta o efeito)
 - **Depende de:** [39](39-glimshell-moth-skills-art.md) (o mesmo caminho) e [28](28-skill-projectiles.md) (a regra do projétil)
 
 ## Contexto
@@ -17,7 +17,7 @@ O dono mandou as imagens dos lotes 1 a 4 e pediu também o efeito, com o kit "Ef
 | 2 | `metal_volt_gelo_icons.webp` | Metal Fundido, Guarda de Ferro, Choque de Pelo, Estática, Investida Faiscante, Avalanche Estática |
 | 3 | `toxina_inseto_mente_icons.webp` | Língua Ácida, Pele de Néctar, Abraço da Flor, Pó Cintilante, Pó Animador, Ovação |
 | 4 | `inseto_flora_vento_sombra_icons.webp` | Mel Grudento, Zumbido, Nuvem de Pólen, Chuva de Mel, Redemoinho, Mordida Sedenta |
-| 5 | — | Cabeçada Zen, Mantra Firme, Olhar Teimoso, Aura Serena (os 2 quadros que sobram ficam vazios) |
+| 5 | `mente_fogo_icons.webp` | Cabeçada Zen, Mantra Firme, Olhar Teimoso, Aura Serena (os quadros 5 e 6 ficaram com a Fagulha e o Bafo Quente da [starter-skills/01](../starter-skills/01-ruvo-fire-skills.md)) |
 
 ## Escopo
 
@@ -92,12 +92,17 @@ O dono mandou as imagens dos lotes 1 a 4 e pediu também o efeito, com o kit "Ef
   | Chuva de Mel | 0,7 s | o mel lançado num sopro e gotas grossas caindo em respingos graves |
   | Redemoinho | 0,8 s | o vento girando num assobio em ondas, com folhas batendo |
   | Mordida Sedenta | 0,7 s | um sopro sombrio, as presas estalando, a vida sugada num gole e um pulso de coração |
+  | Cabeçada Zen | 0,8 s | o avanço num sopro curto, os chifres batendo num estalo seco com um baque e um sino calmo que fica soando |
+  | Mantra Firme | 1,0 s | um canto grave e firme que cresce, três pedras se encaixando e o escudo fechando num acorde de sino |
+  | Olhar Teimoso | 0,85 s | um zumbido grave que pesa e desce, uma nota alta parada que não pisca e uma pressão que aperta no fim |
+  | Aura Serena | 1,0 s | um acorde macio que se abre, um sopro que gira como as pedras e sininhos que caem devagar |
 
 ## Critérios de aceite
 
 - [x] As 24 Técnicas dos lotes 1 a 4 têm ícone, efeito e som, e as quatro que lançam algo têm o projétil.
 - [x] O Godot importa os arquivos, e o jogo abre sem erros de script.
-- [ ] O lote 5 (Cabeçada Zen, Mantra Firme, Olhar Teimoso e Aura Serena).
+- [x] O ícone e o som do lote 5 (Cabeçada Zen, Mantra Firme, Olhar Teimoso e Aura Serena), em 2026-12-12.
+- [ ] O efeito do lote 5.
 - [ ] O dono vê e ouve as Técnicas numa luta (pelo Testar técnica do F1).
 
 ## Desenho técnico
@@ -132,3 +137,5 @@ Em 2026-12-11, sem janela, para os lotes 1 a 4:
   - Uma imagem com cada ícone, 7 quadros do efeito e o projétil foi mandada ao dono.
 - **Projeto:** o jogo sem janela abre sem erros de script.
 - **Falta o dono:** ver os efeitos e ouvir os sons no jogo. Os sons não foram ouvidos aqui.
+
+Em 2026-12-12, sem janela, para o ícone e o som do lote 5: os 4 ícones têm 256 × 256, com mipmaps, e os 4 sons duram de 0,8 a 1,0 s, com pico de 0,7 e RMS entre 0,18 e 0,33. Os sons não foram ouvidos aqui.
