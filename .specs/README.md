@@ -89,7 +89,7 @@ O Ecobeast é um jogo mobile (Android/iOS, retrato): o cliente em **Godot 4.7 co
 | [seedlet-line](seedlet-line/) | O inicial de Flora com a arte nova e outros nomes: Seedlet, Grovequill e Arbornix, nos ids do Browt, do Eagrow e do Sowingle |
 | [tidebud-line](tidebud-line/) | O cavalo-marinho de folhas e raios, a primeira linha de Volt: Tidebud, Kelpcoil e Tempestide, com as primeiras Técnicas de Volt e a marca Maré Elétrica |
 | [portal-altar](portal-altar/) | O altar-portal do Veilmoth, a mariposa arcana que teleporta, como peça solta com e sem a mariposa |
-| [field-effects](field-effects/) | Os estados Preso (no tabuleiro), Encharcado e Brotando, a marca que cura e mais seis marcas, com dez Técnicas novas |
+| [field-effects](field-effects/) | Os estados Preso (no tabuleiro), Encharcado e Brotando (hoje Revigorado), a marca que cura e mais seis marcas, com dez Técnicas novas |
 | [biome-zones](biome-zones/) | As zonas dos biomas (Bosque, Arbustal, Clareira e outras), com plantas próprias e, no mapa sorteado, quem nasce em cada uma; nas ilhas, pintadas pela ferramenta Zona do F2 |
 | [board-size](board-size/) | O tabuleiro da luta com o tamanho sorteado a cada luta, conforme o formato, os lados começando perto do meio e a pinça num campo de qualquer tamanho |
 | [village-pack](village-pack/) | As casas, os objetos e as cercas do tileset Village do Fantasy Dreamland Reborn: 10 casas em 8 cores, 17 objetos, as placas do Refúgio e da Loja e 2 paredes |

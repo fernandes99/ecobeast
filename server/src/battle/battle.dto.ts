@@ -150,10 +150,10 @@ export class EnemyCreatureDto {
   soaked: boolean;
 
   @ApiProperty({
-    description: 'Brotando: recupera 1/16 do HP no fim de cada vez dele.',
+    description: 'Revigorado: recupera 1/16 do HP no fim de cada vez dele.',
     example: false,
   })
-  sprouting: boolean;
+  invigorated: boolean;
 
   @ApiProperty(STAGES)
   stages: Record<StageSlug, number>;

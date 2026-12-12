@@ -18,8 +18,8 @@ const MIN_CONFUSION_TURNS = 2;
 const MAX_CONFUSION_TURNS = 5;
 const TRAPPED_TURNS = 2;
 const SOAKED_TURNS = 3;
-const SPROUTING_TURNS = 5;
-const SPROUTING_HEAL = 1 / 16;
+const INVIGORATED_TURNS = 5;
+const INVIGORATED_HEAL = 1 / 16;
 
 const END_OF_TURN_LOSS: Record<string, number> = {
   burn: 1 / 16,
@@ -164,8 +164,8 @@ export function hasStatus(creature: Combatant, statusSlug: string): boolean {
       return (creature.trappedTurns ?? 0) > 0;
     case 'soaked':
       return (creature.soakedTurns ?? 0) > 0;
-    case 'sprouting':
-      return (creature.sproutingTurns ?? 0) > 0;
+    case 'invigorated':
+      return (creature.invigoratedTurns ?? 0) > 0;
     case 'dazed':
       return creature.isDazed;
     default:
@@ -196,9 +196,9 @@ function setStatus(
     case 'soaked':
       creature.soakedTurns = SOAKED_TURNS;
       return true;
-    case 'sprouting':
-      if ((creature.sproutingTurns ?? 0) > 0) return false;
-      creature.sproutingTurns = SPROUTING_TURNS;
+    case 'invigorated':
+      if ((creature.invigoratedTurns ?? 0) > 0) return false;
+      creature.invigoratedTurns = INVIGORATED_TURNS;
       return true;
     case 'dazed':
       if (creature.isDazed) return false;
@@ -217,7 +217,7 @@ export function clearVolatile(creature: Combatant): void {
   creature.isFeared = false;
   creature.trappedTurns = 0;
   creature.soakedTurns = 0;
-  creature.sproutingTurns = 0;
+  creature.invigoratedTurns = 0;
   creature.isDazed = false;
   creature.isProtected = false;
 }
@@ -254,12 +254,12 @@ export function applyStatusDamage(context: TurnContext, spot: Spot): void {
   }
 }
 
-/** Fim da vez de quem está brotando: cura 1/16 do HP máximo, sem passar dele. */
-export function applySproutHeal(context: TurnContext, spot: Spot): void {
+/** Fim da vez de quem está revigorado: cura 1/16 do HP máximo, sem passar dele. */
+export function applyInvigoratedHeal(context: TurnContext, spot: Spot): void {
   const creature = combatantAt(context.state, spot);
-  if ((creature.sproutingTurns ?? 0) <= 0 || creature.currentHp <= 0) return;
+  if ((creature.invigoratedTurns ?? 0) <= 0 || creature.currentHp <= 0) return;
   const amount = Math.min(
-    Math.max(1, Math.floor(creature.stats.hp * SPROUTING_HEAL)),
+    Math.max(1, Math.floor(creature.stats.hp * INVIGORATED_HEAL)),
     creature.stats.hp - creature.currentHp,
   );
   if (amount <= 0) return;
@@ -267,7 +267,7 @@ export function applySproutHeal(context: TurnContext, spot: Spot): void {
   context.events.push({
     type: 'status_heal',
     ...spot,
-    status: 'sprouting',
+    status: 'invigorated',
     amount,
     hp: creature.currentHp,
   });
@@ -293,12 +293,12 @@ export function applyHeldHeal(context: TurnContext, spot: Spot): void {
 }
 
 const COUNTED: readonly [
-  'trappedTurns' | 'soakedTurns' | 'sproutingTurns',
+  'trappedTurns' | 'soakedTurns' | 'invigoratedTurns',
   string,
 ][] = [
   ['trappedTurns', 'trapped'],
   ['soakedTurns', 'soaked'],
-  ['sproutingTurns', 'sprouting'],
+  ['invigoratedTurns', 'invigorated'],
 ];
 
 /** Fim da vez: os estados contados por vez perdem uma, e o que chega a 0 acaba. */

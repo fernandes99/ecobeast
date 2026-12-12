@@ -45,7 +45,7 @@ Escolhas de Claude (_a revisar_; ao mudar uma, atualize aqui e na fase):
 | O Traço Instinto (2) no slot 1 e nenhum oculto | O único Traço do catálogo ligado ao Elemento dela; não há Traço de suporte |
 | Nasce na Planície e na Colina, mais no Mato seco e no Campo florido, de Manhã e no Final de tarde | Campo aberto e ervas; os cangurus saem nas horas frescas |
 | A altura de 0,6 m e 1,6 m | A proporção da imagem, com as orelhas |
-| A Pouchmend aprende o Brotar (Flora) ao evoluir | As ervas da bolsa; o Brotando cura aos poucos |
+| A Pouchmend aprende o Brotar (Flora) ao evoluir | As ervas da bolsa; o Revigorado cura aos poucos |
 
 ## Fora do escopo
 

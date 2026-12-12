@@ -11,7 +11,7 @@ O item de Vínculo ficou para a iniciativa [bond](../bond/README.md), por decis�
 O que já existe e os itens equipáveis usam:
 
 - A coluna `creature_instances.held_item_id`, criada na migration `init` com `CHECK (held_item_id IS NULL)` e a nota "FK futura: items". O `/v1/me` já manda `held_item_id` em cada Ecobeast, e o `CreatureInstance` do cliente já lê o campo.
-- A cura do Brotando no fim da vez de quem tem o efeito (`applySproutHeal`, em `server/src/domain/battle/status.ts`), chamada pelo `endVez` do `board-engine.ts` logo depois do dano de status.
+- A cura do Revigorado no fim da vez de quem tem o efeito (`applyInvigoratedHeal`, em `server/src/domain/battle/status.ts`), chamada pelo `endVez` do `board-engine.ts` logo depois do dano de status.
 - O XP da luta: cada inimigo derrubado dá XP, dividido entre quem lutou contra ele (`awardXp`, em `server/src/domain/battle/experience.ts`).
 - O padrão das [Frutas](../berries/README.md): o efeito do item é uma coluna da tabela `items` (`capture_boost`), nula nos itens que não têm o efeito.
 - A luta lê a equipe por `toCombatant` (`server/src/battle/battle.mapper.ts`), também para o time do outro Domador no competitivo.
@@ -57,7 +57,7 @@ Escolhas de Claude (corrigíveis; ao mudar uma, atualize aqui e na fase):
 | Fita do Aprendiz (`apprentice_ribbon`, id 19): × 1,05 no XP, 1.500 moedas | O item é comprado uma vez e dura para sempre, então custa mais que as Esferas (100 a 600). O valor e o preço mudam pelo painel |
 | Seiva Restauradora (`restoring_sap`, id 20): 1/16 do HP máximo, 2.000 moedas | Idem, um degrau acima por agir em toda vez |
 | Uma coluna por efeito: `xp_boost` (multiplicador) e `end_turn_heal` (o divisor do HP máximo: 16 cura 1/16) | O padrão do `capture_boost` das Frutas |
-| A cura acontece depois do dano de status e da cura do Brotando, com no mínimo 1 HP, e não age com o HP cheio nem com ele caído | Segue a cura do Brotando |
+| A cura acontece depois do dano de status e da cura do Revigorado, com no mínimo 1 HP, e não age com o HP cheio nem com ele caído | Segue a cura do Revigorado |
 | O bônus de XP é sobre a parte de cada um, arredondado para baixo | O XP já é dividido entre quem lutou |
 | Os 2 ícones gerados no PixelLab em 32×32, no padrão do `item-icons` (2026-12-06; antes, provisórios por script) | O dono aprovou o gasto e escolheu os candidatos |
 | A cor da categoria é um dourado, `#E0B84A` | Separa das Sementes (ciano), da Cura (vermelho), da Missão (roxo) e das Frutas (laranja) |

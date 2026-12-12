@@ -31,7 +31,7 @@ const FX: Dictionary[String, Dictionary] = {
 	"trapped": {"size": Vector2i(56, 56), "pivot": Vector2(28, 46), "ms": 70, "anchor": Anchor.FEET, "intro": 8},
 	"dazed": {"size": Vector2i(48, 32), "pivot": Vector2(24, 16), "ms": 75, "anchor": Anchor.HEAD},
 	"soaked": {"size": Vector2i(48, 56), "pivot": Vector2(24, 50), "ms": 75, "anchor": Anchor.FEET},
-	"sprouting": {"size": Vector2i(64, 64), "pivot": Vector2(32, 32), "ms": 80, "anchor": Anchor.MIDDLE},
+	"invigorated": {"size": Vector2i(64, 64), "pivot": Vector2(32, 32), "ms": 80, "anchor": Anchor.MIDDLE},
 	"protect": {"size": Vector2i(88, 64), "pivot": Vector2(44, 57), "ms": 75, "anchor": Anchor.FEET},
 	"calm": {"size": Vector2i(48, 48), "pivot": Vector2(24, 42), "ms": 80, "anchor": Anchor.NOTES},
 }

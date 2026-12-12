@@ -29,10 +29,10 @@ export interface Combatant {
   sleepTurns: number;
   confusionTurns: number;
   isFeared: boolean;
-  /** Vezes que faltam presa (não anda nem troca), encharcada e brotando (field-effects/01). */
+  /** Vezes que faltam presa (não anda nem troca), encharcada e revigorada (field-effects/01, status-descriptions/02). */
   trappedTurns: number;
   soakedTurns: number;
-  sproutingTurns: number;
+  invigoratedTurns: number;
   /** Não anda na próxima vez do tabuleiro. */
   isDazed: boolean;
   isProtected: boolean;

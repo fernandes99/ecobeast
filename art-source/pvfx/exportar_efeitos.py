@@ -25,7 +25,7 @@ STATES = {
     "trapped": ("nature/vine-snare", {"snare": 8, "ms": 70}),
     "dazed": ("status/stun-stars", {}),
     "soaked": ("status/soaked", {}),
-    "sprouting": ("ambient/magic-motes:venom", {}),
+    "invigorated": ("ambient/magic-motes:venom", {}),
     "protect": ("scifi/energy-shield", {}),
     "calm": ("emotes/music-notes", {}),
 }

@@ -11,7 +11,7 @@ var confused: bool = false
 var dazed: bool = false
 var trapped: bool = false
 var soaked: bool = false
-var sprouting: bool = false
+var invigorated: bool = false
 ## A Fruta que o selvagem comeu nesta luta (berries/02); 0 sem fruta.
 var berry_item_id: int = 0
 ## O item equipado (held-items/02); 0 sem item.
@@ -36,7 +36,7 @@ func copy() -> BattleCreature:
 	creature.dazed = dazed
 	creature.trapped = trapped
 	creature.soaked = soaked
-	creature.sprouting = sprouting
+	creature.invigorated = invigorated
 	creature.berry_item_id = berry_item_id
 	creature.held_item_id = held_item_id
 	creature.calm_turns = calm_turns
@@ -58,7 +58,7 @@ static func from_dict(d: Dictionary) -> BattleCreature:
 	creature.dazed = DictFields.get_bool(d, "dazed")
 	creature.trapped = DictFields.get_bool(d, "trapped")
 	creature.soaked = DictFields.get_bool(d, "soaked")
-	creature.sprouting = DictFields.get_bool(d, "sprouting")
+	creature.invigorated = DictFields.get_bool(d, "invigorated")
 	creature.berry_item_id = DictFields.get_int(d, "berry_item_id")
 	creature.held_item_id = DictFields.get_int(d, "held_item_id")
 	creature.calm_turns = DictFields.get_int(d, "calm_turns")

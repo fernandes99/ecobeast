@@ -58,7 +58,7 @@ func _icon(slug: String, at: Vector2) -> void:
 				draw_colored_polygon(_moved(_sparkle(3.6), spot), dark)
 		"soaked":
 			draw_colored_polygon(CreatureAura.flame_points(at + Vector2(0.0, 2.5), 6.0), dark)
-		"sprouting":
+		"invigorated":
 			draw_line(at + Vector2(0.0, 7.0), at + Vector2(0.0, -1.0), dark, LINE)
 			draw_colored_polygon(_moved(_leaf(-1.0), at + Vector2(0.0, -1.0)), dark)
 			draw_colored_polygon(_moved(_leaf(1.0), at + Vector2(0.0, -1.0)), dark)

@@ -413,7 +413,7 @@
           "max_hp": 18,
           "soaked": false,
           "species_id": 45,
-          "sprouting": false,
+          "invigorated": false,
           "stages": {
             "accuracy": 0,
             "atk": 0,
@@ -439,7 +439,7 @@
             "max_hp": 18,
             "soaked": false,
             "species_id": 45,
-            "sprouting": false,
+            "invigorated": false,
             "stages": {
               "accuracy": 0,
               "atk": 0,
@@ -464,7 +464,7 @@
             "max_hp": 18,
             "soaked": false,
             "species_id": 45,
-            "sprouting": false,
+            "invigorated": false,
             "stages": {
               "accuracy": 0,
               "atk": 0,
@@ -489,7 +489,7 @@
             "max_hp": 18,
             "soaked": false,
             "species_id": 45,
-            "sprouting": false,
+            "invigorated": false,
             "stages": {
               "accuracy": 0,
               "atk": 0,
@@ -584,7 +584,7 @@
             ],
             "soaked": false,
             "species_id": 4,
-            "sprouting": false,
+            "invigorated": false,
             "stages": {
               "accuracy": 0,
               "atk": 0,
@@ -622,7 +622,7 @@
             ],
             "soaked": false,
             "species_id": 33,
-            "sprouting": false,
+            "invigorated": false,
             "stages": {
               "accuracy": 0,
               "atk": 0,
@@ -660,7 +660,7 @@
             ],
             "soaked": false,
             "species_id": 31,
-            "sprouting": false,
+            "invigorated": false,
             "stages": {
               "accuracy": 0,
               "atk": 0,
@@ -1358,7 +1358,7 @@
               "max_hp": 18,
               "soaked": false,
               "species_id": 45,
-              "sprouting": false,
+              "invigorated": false,
               "stages": {
                 "accuracy": 0,
                 "atk": 0,
@@ -1384,7 +1384,7 @@
                 "max_hp": 18,
                 "soaked": false,
                 "species_id": 45,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -1409,7 +1409,7 @@
                 "max_hp": 18,
                 "soaked": false,
                 "species_id": 45,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -1434,7 +1434,7 @@
                 "max_hp": 18,
                 "soaked": false,
                 "species_id": 45,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -1529,7 +1529,7 @@
                 ],
                 "soaked": false,
                 "species_id": 4,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -1567,7 +1567,7 @@
                 ],
                 "soaked": false,
                 "species_id": 33,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -1605,7 +1605,7 @@
                 ],
                 "soaked": false,
                 "species_id": 31,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -2120,7 +2120,7 @@
               "max_hp": 18,
               "soaked": false,
               "species_id": 45,
-              "sprouting": false,
+              "invigorated": false,
               "stages": {
                 "accuracy": 0,
                 "atk": 0,
@@ -2146,7 +2146,7 @@
                 "max_hp": 18,
                 "soaked": false,
                 "species_id": 45,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -2171,7 +2171,7 @@
                 "max_hp": 18,
                 "soaked": false,
                 "species_id": 45,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -2196,7 +2196,7 @@
                 "max_hp": 18,
                 "soaked": false,
                 "species_id": 45,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -2291,7 +2291,7 @@
                 ],
                 "soaked": false,
                 "species_id": 4,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -2329,7 +2329,7 @@
                 ],
                 "soaked": false,
                 "species_id": 33,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -2367,7 +2367,7 @@
                 ],
                 "soaked": false,
                 "species_id": 31,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -2874,7 +2874,7 @@
               "max_hp": 18,
               "soaked": false,
               "species_id": 45,
-              "sprouting": false,
+              "invigorated": false,
               "stages": {
                 "accuracy": 0,
                 "atk": 0,
@@ -2900,7 +2900,7 @@
                 "max_hp": 18,
                 "soaked": false,
                 "species_id": 45,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -2925,7 +2925,7 @@
                 "max_hp": 18,
                 "soaked": false,
                 "species_id": 45,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -3018,7 +3018,7 @@
                 ],
                 "soaked": false,
                 "species_id": 4,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -3056,7 +3056,7 @@
                 ],
                 "soaked": false,
                 "species_id": 33,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -3094,7 +3094,7 @@
                 ],
                 "soaked": false,
                 "species_id": 31,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -3697,7 +3697,7 @@
               "max_hp": 18,
               "soaked": false,
               "species_id": 45,
-              "sprouting": false,
+              "invigorated": false,
               "stages": {
                 "accuracy": 0,
                 "atk": 0,
@@ -3723,7 +3723,7 @@
                 "max_hp": 18,
                 "soaked": false,
                 "species_id": 45,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -3748,7 +3748,7 @@
                 "max_hp": 18,
                 "soaked": false,
                 "species_id": 45,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -3841,7 +3841,7 @@
                 ],
                 "soaked": false,
                 "species_id": 4,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -3879,7 +3879,7 @@
                 ],
                 "soaked": false,
                 "species_id": 33,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -3917,7 +3917,7 @@
                 ],
                 "soaked": false,
                 "species_id": 31,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -4411,7 +4411,7 @@
               "max_hp": 18,
               "soaked": false,
               "species_id": 45,
-              "sprouting": false,
+              "invigorated": false,
               "stages": {
                 "accuracy": 0,
                 "atk": 0,
@@ -4437,7 +4437,7 @@
                 "max_hp": 18,
                 "soaked": false,
                 "species_id": 45,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -4462,7 +4462,7 @@
                 "max_hp": 18,
                 "soaked": false,
                 "species_id": 45,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -4555,7 +4555,7 @@
                 ],
                 "soaked": false,
                 "species_id": 4,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -4593,7 +4593,7 @@
                 ],
                 "soaked": false,
                 "species_id": 33,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -4631,7 +4631,7 @@
                 ],
                 "soaked": false,
                 "species_id": 31,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -5129,7 +5129,7 @@
               "max_hp": 18,
               "soaked": false,
               "species_id": 45,
-              "sprouting": false,
+              "invigorated": false,
               "stages": {
                 "accuracy": 0,
                 "atk": 0,
@@ -5155,7 +5155,7 @@
                 "max_hp": 18,
                 "soaked": false,
                 "species_id": 45,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -5180,7 +5180,7 @@
                 "max_hp": 18,
                 "soaked": false,
                 "species_id": 45,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -5273,7 +5273,7 @@
                 ],
                 "soaked": false,
                 "species_id": 4,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -5311,7 +5311,7 @@
                 ],
                 "soaked": false,
                 "species_id": 33,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -5349,7 +5349,7 @@
                 ],
                 "soaked": false,
                 "species_id": 31,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -5939,7 +5939,7 @@
               "max_hp": 18,
               "soaked": false,
               "species_id": 45,
-              "sprouting": false,
+              "invigorated": false,
               "stages": {
                 "accuracy": 0,
                 "atk": 0,
@@ -5965,7 +5965,7 @@
                 "max_hp": 18,
                 "soaked": false,
                 "species_id": 45,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -5990,7 +5990,7 @@
                 "max_hp": 18,
                 "soaked": false,
                 "species_id": 45,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -6079,7 +6079,7 @@
                 ],
                 "soaked": false,
                 "species_id": 4,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -6117,7 +6117,7 @@
                 ],
                 "soaked": false,
                 "species_id": 33,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -6155,7 +6155,7 @@
                 ],
                 "soaked": false,
                 "species_id": 31,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -6639,7 +6639,7 @@
               "max_hp": 18,
               "soaked": false,
               "species_id": 45,
-              "sprouting": false,
+              "invigorated": false,
               "stages": {
                 "accuracy": 0,
                 "atk": 0,
@@ -6665,7 +6665,7 @@
                 "max_hp": 18,
                 "soaked": false,
                 "species_id": 45,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -6690,7 +6690,7 @@
                 "max_hp": 18,
                 "soaked": false,
                 "species_id": 45,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -6779,7 +6779,7 @@
                 ],
                 "soaked": false,
                 "species_id": 4,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -6817,7 +6817,7 @@
                 ],
                 "soaked": false,
                 "species_id": 33,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -6855,7 +6855,7 @@
                 ],
                 "soaked": false,
                 "species_id": 31,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -7339,7 +7339,7 @@
               "max_hp": 18,
               "soaked": false,
               "species_id": 45,
-              "sprouting": false,
+              "invigorated": false,
               "stages": {
                 "accuracy": 0,
                 "atk": 0,
@@ -7366,7 +7366,7 @@
                 "max_hp": 18,
                 "soaked": false,
                 "species_id": 45,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -7452,7 +7452,7 @@
                 ],
                 "soaked": false,
                 "species_id": 4,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -7490,7 +7490,7 @@
                 ],
                 "soaked": false,
                 "species_id": 33,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -7528,7 +7528,7 @@
                 ],
                 "soaked": false,
                 "species_id": 31,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -8116,7 +8116,7 @@
               "max_hp": 18,
               "soaked": false,
               "species_id": 45,
-              "sprouting": false,
+              "invigorated": false,
               "stages": {
                 "accuracy": 0,
                 "atk": 0,
@@ -8143,7 +8143,7 @@
                 "max_hp": 18,
                 "soaked": false,
                 "species_id": 45,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -8225,7 +8225,7 @@
                 ],
                 "soaked": false,
                 "species_id": 4,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -8263,7 +8263,7 @@
                 ],
                 "soaked": false,
                 "species_id": 33,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -8301,7 +8301,7 @@
                 ],
                 "soaked": false,
                 "species_id": 31,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -8840,7 +8840,7 @@
                 ],
                 "soaked": false,
                 "species_id": 4,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -8878,7 +8878,7 @@
                 ],
                 "soaked": false,
                 "species_id": 33,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,
@@ -8916,7 +8916,7 @@
                 ],
                 "soaked": false,
                 "species_id": 31,
-                "sprouting": false,
+                "invigorated": false,
                 "stages": {
                   "accuracy": 0,
                   "atk": 0,

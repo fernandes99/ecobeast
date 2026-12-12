@@ -23,7 +23,7 @@ O catálogo tem seis Técnicas de Toxina: quatro Físicas (Espinho Venenoso, Pre
 
   Descrições:
   - **Língua Ácida:** "Estica a língua grudenta num inimigo a até 2 hexágonos. Pode deixar o alvo Envenenado."
-  - **Pele de Néctar:** "Cobre a pele de néctar grosso. Sobe a Defesa e a Defesa Especial e deixa quem usou Brotando."
+  - **Pele de Néctar:** "Cobre a pele de néctar grosso. Sobe a Defesa e a Defesa Especial e deixa quem usou Revigorado."
   - **Abraço da Flor:** "Agarra o inimigo com as patas e as pétalas e aperta forte. O néctar que escorre deixa uma Poça Tóxica no chão."
 
 - **RF-02:** Os efeitos em `skill_effects`, de 83 a 86:
@@ -33,7 +33,7 @@ O catálogo tem seis Técnicas de Toxina: quatro Físicas (Espinho Venenoso, Pre
   | 83 | Língua Ácida | Aplicar status (1) | Envenenado (2) | 30% |
   | 84 | Pele de Néctar | Alterar atributo (2) | Defesa +1, no próprio | 100% |
   | 85 | Pele de Néctar | Alterar atributo (2) | Def. Especial +1, no próprio | 100% |
-  | 86 | Pele de Néctar | Aplicar status (1) | Brotando (11), no próprio | 100% |
+  | 86 | Pele de Néctar | Aplicar status (1) | Revigorado (11), no próprio | 100% |
 
   O efeito 86 fica sem alvo próprio (`skill_target_id` nulo, como pede o `apply_status`): numa Técnica de alvo O próprio, o servidor aplica todo efeito em quem usou (`isOnAuthor`, em `server/src/domain/battle/effects.ts`).
 
@@ -54,5 +54,5 @@ O catálogo tem seis Técnicas de Toxina: quatro Físicas (Espinho Venenoso, Pre
 ## Critérios de aceite
 
 - [x] O `CatalogValidator` aceita as Técnicas novas (o jogo sem janela abre sem erro).
-- [ ] O F1 as mostra na aba Técnicas, e o Testar técnica usa a Pele de Néctar, que sobe as defesas e deixa Brotando, e o Abraço da Flor, que deixa a Poça Tóxica.
+- [ ] O F1 as mostra na aba Técnicas, e o Testar técnica usa a Pele de Néctar, que sobe as defesas e deixa Revigorado, e o Abraço da Flor, que deixa a Poça Tóxica.
 - [x] Os testes de unidade e os e2e do servidor passam, menos as falhas antigas.

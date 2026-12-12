@@ -79,8 +79,6 @@ func describe(event: Dictionary) -> String:
 		"healed":
 			return "%s recuperou %d de HP." % [who, DictFields.get_int(event, "amount")]
 		"status_applied":
-			if DictFields.get_string(event, "status") == "sprouting":
-				return "%s está Brotando." % who
 			return "%s ficou %s." % [who, _status_name(event)]
 		"status_damage":
 			return "%s perdeu %d de HP: %s." % [who, DictFields.get_int(event, "damage"), _status_name(event)]
@@ -88,7 +86,7 @@ func describe(event: Dictionary) -> String:
 			var ended: String = ENDED_LINES.get(DictFields.get_string(event, "status"), "")
 			return ended % who if not ended.is_empty() else "%s não está mais %s." % [who, _status_name(event)]
 		"status_heal":
-			return "%s recuperou %d de HP com o broto." % [who, DictFields.get_int(event, "amount")]
+			return "%s recuperou %d de HP: %s." % [who, DictFields.get_int(event, "amount"), _status_name(event)]
 		"ground_heal":
 			return "%s recuperou %d de HP no Jardim." % [who, DictFields.get_int(event, "amount")]
 		"held_heal":

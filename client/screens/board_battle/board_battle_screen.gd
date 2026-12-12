@@ -1435,7 +1435,7 @@ func _sync_token(key: String, side: String, creature: BattleCreature, cell: Vect
 	_held[key] = creature.held_item_id
 	_hp[key] = creature.hp
 	_board.set_hp(key, creature.hp, creature.max_hp)
-	_statuses.sync(key, creature.status, creature.confused, creature.dazed, creature.trapped, creature.soaked, creature.sprouting, creature.berry_item_id > 0, creature.calm_turns > 0)
+	_statuses.sync(key, creature.status, creature.confused, creature.dazed, creature.trapped, creature.soaked, creature.invigorated, creature.berry_item_id > 0, creature.calm_turns > 0)
 	_board.set_statuses(key, _statuses.of(key))
 	var stages: Dictionary = {}
 	for stat: String in creature.stages:

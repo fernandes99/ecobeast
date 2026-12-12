@@ -26,7 +26,7 @@ Ver o [README](README.md). A regra está toda no servidor ([01](01-held-rules.md
 
 **Luta**
 
-- **RF-10:** O evento `held_heal`: a barra de HP sobe, sai o número verde da cura em cima do Ecobeast, como na cura do Brotando, e o histórico mostra "<Ecobeast> recuperou <N> HP com <item>.".
+- **RF-10:** O evento `held_heal`: a barra de HP sobe, sai o número verde da cura em cima do Ecobeast, como na cura do Revigorado, e o histórico mostra "<Ecobeast> recuperou <N> HP com <item>.".
 - **RF-11:** O XP com a Fita já vem somado no `xp_gained`: a tela não muda.
 - **RF-12:** O `BattleCreature` lê `held_item_id` (0 sem item), e o cartão do Ecobeast na luta (`BoardCreatureCard`) mostra o ícone pequeno do item.
 

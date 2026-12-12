@@ -23,7 +23,7 @@ Desde a [23](23-battle-effect-states.md), o `CreatureAura` desenha à mão, com 
   | Preso | `nature/vine-snare`, editado (RF-02) | nos pés |
   | Atordoado | `status/stun-stars` | em cima da cabeça |
   | Encharcado | `status/soaked` | nos pés |
-  | Brotando | `ambient/magic-motes`, variante `venom` | no meio do corpo |
+  | Revigorado | `ambient/magic-motes`, variante `venom` | no meio do corpo |
   | Protegido | `scifi/energy-shield` | nos pés |
   | Calmo | `emotes/music-notes` | ao lado da cabeça |
 

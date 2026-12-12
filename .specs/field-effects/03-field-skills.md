@@ -50,7 +50,7 @@ As regras e as marcas da [01](01-field-rules.md) só valem na luta quando uma T�
   | --- | --- | --- | --- |
   | Esguicho | Encharcado | 100% | no alvo |
   | Laço de Raízes | Preso | 100% | no alvo |
-  | Brotar | Brotando | 100% | no alvo (o aliado) |
+  | Brotar | Revigorado | 100% | no alvo (o aliado) |
   | Espinho Venenoso | Envenenado | 30% | no alvo |
 
 - **RF-04:** Os learnsets, todos por nível (`level_up`):

@@ -21,7 +21,7 @@ Ver o [README](README.md). A regra está toda no servidor ([01](01-berry-rules.m
 - **RF-05:** O painel da Mochila da luta mostra as frutas, com o Usar, quando ele mostra as Sementes (luta contra selvagem).
 - **RF-06:** Tocar em Usar numa fruta fecha o painel, acende os selvagens que ainda aceitam aquela fruta (sem marca, ou com uma marca mais fraca) e mostra "Toque no Ecobeast selvagem para lançar a fruta.". Sem nenhum, mostra "Nenhum selvagem aceita essa fruta agora.". O toque num deles manda `{type: 'berry', item_id, target}`. Tocar fora, ou o voltar do Android, cancela, como na mira da Semente.
 - **RF-07:** O evento `berry_eaten`: a fruta voa num arco do Ecobeast que lançou até o selvagem, com o som do arremesso, e o selvagem dá um pulinho ao comer. Depois, o selvagem ganha o ícone da marca entre os ícones de estado.
-- **RF-08:** O ícone da marca (`berry` em `StatusIcons`) é uma frutinha desenhada por código, na cor `UiPalette.STATUS_COLORS["berry"]`. Ele também vem do estado que o servidor manda (`berry_item_id`), como o Encharcado e o Brotando.
+- **RF-08:** O ícone da marca (`berry` em `StatusIcons`) é uma frutinha desenhada por código, na cor `UiPalette.STATUS_COLORS["berry"]`. Ele também vem do estado que o servidor manda (`berry_item_id`), como o Encharcado e o Revigorado.
 - **RF-09:** O histórico mostra "<Ecobeast> lançou <fruta> em <selvagem>. A captura ficou mais fácil.", com o nome de quem lançou.
 - **RF-10:** A recusa do servidor aparece no histórico em vermelho, como toda recusa.
 

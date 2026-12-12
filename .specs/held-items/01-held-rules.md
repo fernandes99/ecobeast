@@ -44,7 +44,7 @@ Ver o [README](README.md).
 
 - **RF-12:** O `Combatant` ganha `heldItemId?: number`, lido por `toCombatant`. Os Ecobeasts do jogador e o time do outro Domador no competitivo lutam com o item. O Domador sombra, os Domadores NPC e os selvagens não têm item.
 - **RF-13:** XP: no `awardXp`, a parte de cada um que recebe é multiplicada pelo `xp_boost` do item dele e arredondada para baixo. O evento `xp_gained` traz a conta com o bônus. Sem item, a parte não muda.
-- **RF-14:** Cura: no `endVez`, logo depois de `applySproutHeal`, quem age e está de pé, com um item de `end_turn_heal`, recupera `max(1, floor(hp máximo / end_turn_heal))`, até o HP máximo. Sai o evento `held_heal`: `{ type, side, position, item_id, amount, hp }`. Com o HP cheio, não sai nada.
+- **RF-14:** Cura: no `endVez`, logo depois de `applyInvigoratedHeal`, quem age e está de pé, com um item de `end_turn_heal`, recupera `max(1, floor(hp máximo / end_turn_heal))`, até o HP máximo. Sai o evento `held_heal`: `{ type, side, position, item_id, amount, hp }`. Com o HP cheio, não sai nada.
 - **RF-15:** O estado mandado ao cliente traz `held_item_id` (nulo sem item) em cada Ecobeast visível, dos dois lados.
 - **RF-16:** O item segurado não é gasto: ele não sai da `bag` da luta e não aparece na Mochila da luta.
 
@@ -69,7 +69,7 @@ Ver o [README](README.md).
 - `src/battle/battle-catalog.ts`: as 2 colunas na leitura dos itens.
 - `src/battle/battle.mapper.ts`: `heldItemId` em `toCombatant` e `held_item_id` em `toVisibleCreature`; `battle.dto.ts`: o campo.
 - `src/domain/battle/experience.ts`: o multiplicador no `awardXp`.
-- `src/domain/battle/status.ts` (ao lado de `applySproutHeal`): `applyHeldHeal`, chamada pelo `endVez` do `board-engine.ts`.
+- `src/domain/battle/status.ts` (ao lado de `applyInvigoratedHeal`): `applyHeldHeal`, chamada pelo `endVez` do `board-engine.ts`.
 - `GDD.md`: a categoria Equipáveis na tabela de itens, e o item equipado no XP e na luta.
 - `.specs/inventory-shop/architecture.md`, `.specs/board-battle/architecture.md` e `.specs/progression/` (onde estiver a conta do XP): as colunas, o evento e o bônus.
 

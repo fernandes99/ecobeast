@@ -31,7 +31,7 @@ import {
 import { noStages } from '../battle/stages.js';
 import {
   applyHeldHeal,
-  applySproutHeal,
+  applyInvigoratedHeal,
   applyStatusDamage,
   canAct,
   clearVolatile,
@@ -806,7 +806,7 @@ function endVez(context: BoardContext, actor: Spot): void {
   state.queue.shift();
   if (standingAt(state, actor)) {
     applyStatusDamage(context, actor);
-    applySproutHeal(context, actor);
+    applyInvigoratedHeal(context, actor);
     applyHeldHeal(context, actor);
     combatantAt(state, actor).isFeared = false;
     wakeFromDaze(context, actor);

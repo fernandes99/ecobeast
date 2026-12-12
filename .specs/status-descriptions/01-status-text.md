@@ -19,7 +19,7 @@ A coluna `status_conditions.description` (`TEXT NOT NULL`), com estes textos, ti
 | 8 | Preso | Por 2 vezes, não anda nem pode ser trocado, e o time dele não pode fugir. |
 | 9 | Atordoado | Não anda na próxima vez, mas ainda pode agir. |
 | 10 | Encharcado | Por 3 vezes, recebe 1,5 vez o dano das Técnicas de Volt e metade do das de Fogo. |
-| 11 | Brotando | Recupera 1/16 do HP máximo no fim de cada vez, por 5 vezes. |
+| 11 | Revigorado | Recupera 1/16 do HP máximo no fim de cada vez, por 5 vezes. |
 
 ## Requisitos
 

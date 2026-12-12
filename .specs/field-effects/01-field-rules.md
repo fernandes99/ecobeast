@@ -1,4 +1,4 @@
-# 01. As regras: Preso, Encharcado, Brotando e as marcas novas
+# 01. As regras: Preso, Encharcado, Revigorado e as marcas novas
 
 - **Status:** concluída
 - **Depende de:** [puffcoo-line/01](../puffcoo-line/01-field-rules.md) (o Atordoado e as marcas que mudam atributos)
@@ -10,7 +10,7 @@ O motor da luta (`server/src/domain/battle/` e `board/`) já tem os estados vol�
 ## Escopo
 
 - O Preso no tabuleiro.
-- Os estados Encharcado e Brotando.
+- Os estados Encharcado e Revigorado.
 - A coluna `ground_effects.heal_percent` e a regra da marca que cura.
 - As seis marcas novas e as imunidades novas.
 - A IA com o Preso e as marcas novas.
@@ -34,15 +34,15 @@ O motor da luta (`server/src/domain/battle/` e `board/`) já tem os estados vol�
 - **RF-05:** O dano de uma Técnica de Volt num Ecobeast encharcado é multiplicado por 1,5, e o de uma Técnica de Fogo, por 0,5, junto dos outros multiplicadores do `calculateDamage`. O dano fixo (`fixed_damage`) não muda.
 - **RF-06:** No fim da vez de quem está encharcado, antes das marcas, `soakedTurns` cai 1. Em 0, sai o `status_ended` (`status: "soaked"`).
 
-**Brotando** (`sprouting`)
+**Revigorado** (`invigorated`)
 
-- **RF-07:** `status_conditions` ganha `{ id: 11, slug: "sprouting", name: "Brotando", is_volatile: true }`. Aplicar `sprouting` deixa o Ecobeast brotando por 5 vezes dele (`Combatant.sproutingTurns = 5`). Se ele já está brotando, o efeito falha.
-- **RF-08:** No fim da vez de quem está brotando, depois do dano do Queimado e do Envenenado e antes das marcas, ele recupera 1/16 do HP máximo (no mínimo 1, sem passar do máximo), com o evento novo `status_heal` (`side`, `position`, `status: "sprouting"`, `amount`, `hp`). Com o HP cheio, não há evento. Depois, `sproutingTurns` cai 1, e em 0 sai o `status_ended`.
+- **RF-07:** `status_conditions` ganha `{ id: 11, slug: "invigorated", name: "Revigorado", is_volatile: true }`. Aplicar `invigorated` deixa o Ecobeast revigorado por 5 vezes dele (`Combatant.invigoratedTurns = 5`). Se ele já está revigorado, o efeito falha.
+- **RF-08:** No fim da vez de quem está revigorado, depois do dano do Queimado e do Envenenado e antes das marcas, ele recupera 1/16 do HP máximo (no mínimo 1, sem passar do máximo), com o evento novo `status_heal` (`side`, `position`, `status: "invigorated"`, `amount`, `hp`). Com o HP cheio, não há evento. Depois, `invigoratedTurns` cai 1, e em 0 sai o `status_ended`.
 
 **Os três estados**
 
 - **RF-09:** Os três são voláteis: saem ao desmaiar, ao sair do tabuleiro numa troca e no fim da luta (`clearVolatile`).
-- **RF-10:** A vista de cada Ecobeast na luta ganha `trapped`, `soaked` e `sprouting` (booleanos), ao lado de `dazed`. Uma luta salva antes desta fase, sem os campos novos, conta 0 vezes em cada um.
+- **RF-10:** A vista de cada Ecobeast na luta ganha `trapped`, `soaked` e `invigorated` (booleanos), ao lado de `dazed`. Uma luta salva antes desta fase, sem os campos novos, conta 0 vezes em cada um.
 
 **A marca que cura**
 
@@ -71,7 +71,7 @@ O motor da luta (`server/src/domain/battle/` e `board/`) já tem os estados vol�
 
 - [x] Um teste mostra que um Ecobeast preso não anda (400 com a mensagem) por 2 vezes e, no fim da segunda, recebe o `status_ended` do `trapped`; e que um de Vento recebe `effect_failed`.
 - [x] Um teste mostra que uma Técnica de Volt tira 1,5× e uma de Fogo 0,5× num alvo encharcado, e que molhar de novo renova as 3 vezes.
-- [x] Um teste mostra que quem está brotando recupera 1/16 no fim de cada uma das 5 vezes dele, sem passar do máximo, e que o estado acaba sozinho.
+- [x] Um teste mostra que quem está revigorado recupera 1/16 no fim de cada uma das 5 vezes dele, sem passar do máximo, e que o estado acaba sozinho.
 - [x] Um teste mostra que o Jardim cura todos que estão nele depois de cada vez, e que não há `ground_heal` com o HP cheio.
 - [x] Um teste mostra que quem termina a vez na Areia Movediça continua preso enquanto a marca dura.
 - [x] Um teste mostra que a IA presa não manda `move`.
@@ -83,7 +83,7 @@ O motor da luta (`server/src/domain/battle/` e `board/`) já tem os estados vol�
 - **Banco:** a migração `server/prisma/migrations/<data>_field_effects/`, com SQL à mão e `migrate deploy`: a coluna `heal_percent`, os status 10 e 11, a imunidade do Vento ao Preso, as marcas 6 a 11 e as linhas de `ground_effect_stats` do Lamaçal e da Geada. O `schema.prisma` ganha a coluna. O `seed-data/` não muda.
 - **Catálogo:** `heal_percent` em `server/src/catalog/catalog-tables.ts`; `battle-catalog.ts` leva o `healPercent` ao `BattleGroundEffect`.
 - **Motor:**
-  - `domain/battle/types.ts`: `trappedTurns`, `soakedTurns` e `sproutingTurns` no `Combatant`, no lugar do `isTrapped`;
+  - `domain/battle/types.ts`: `trappedTurns`, `soakedTurns` e `invigoratedTurns` no `Combatant`, no lugar do `isTrapped`;
   - `domain/battle/status.ts`: os três no `setStatus`, no `hasStatus` e no `clearVolatile`, e o `status_heal`;
   - `domain/battle/damage.ts`: o multiplicador do Encharcado;
   - `domain/board/board-engine.ts`: a recusa do `move` com o Preso, ao lado da do Atordoado, e a contagem das três no `endVez`, antes das marcas;

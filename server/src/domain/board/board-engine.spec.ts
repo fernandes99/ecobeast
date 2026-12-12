@@ -935,7 +935,7 @@ describe('Atordoado e as marcas que mudam atributos (puffcoo-line/01)', () => {
   });
 });
 
-describe('Preso, Encharcado e Brotando (field-effects/01)', () => {
+describe('Preso, Encharcado e Revigorado (field-effects/01)', () => {
   const WIND = 6;
   const SOAK = makeSkill({
     id: 66,
@@ -1074,19 +1074,19 @@ describe('Preso, Encharcado e Brotando (field-effects/01)', () => {
     });
     const swapped = playVez(
       makeBoardState(
-        [fighter(30), fighter(20, { soakedTurns: 3, sproutingTurns: 5 })],
+        [fighter(30), fighter(20, { soakedTurns: 3, invigoratedTurns: 5 })],
         [wild(5, ASLEEP)],
       ),
       { position: 0, action: { type: 'switch', team_index: 1 } },
       field,
     );
     expect(swapped.state.player.team[1]!.soakedTurns).toBe(0);
-    expect(swapped.state.player.team[1]!.sproutingTurns).toBe(0);
+    expect(swapped.state.player.team[1]!.invigoratedTurns).toBe(0);
   });
 
-  it('brotando recupera 1/16 no fim de cada vez, por 5 vezes', () => {
+  it('revigorado recupera 1/16 no fim de cada vez, por 5 vezes', () => {
     let state = makeBoardState(
-      [fighter(30, { currentHp: 100, sproutingTurns: 5 })],
+      [fighter(30, { currentHp: 100, invigoratedTurns: 5 })],
       [wild(5, ASLEEP)],
     );
     for (let vez = 1; vez <= 5; vez++) {
@@ -1096,21 +1096,21 @@ describe('Preso, Encharcado e Brotando (field-effects/01)', () => {
           type: 'status_heal',
           side: 'player',
           position: 0,
-          status: 'sprouting',
+          status: 'invigorated',
           amount: 12,
           hp: 100 + 12 * vez,
         },
       ]);
       state = outcome.state;
     }
-    expect(state.player.team[0]!.sproutingTurns).toBe(0);
+    expect(state.player.team[0]!.invigoratedTurns).toBe(0);
     const after = playVez(state, wait, field);
     expect(eventsOf(after.events, 'status_heal')).toEqual([]);
   });
 
-  it('brotando com o HP cheio não cura', () => {
+  it('revigorado com o HP cheio não cura', () => {
     const { events } = playVez(
-      makeBoardState([fighter(30, { sproutingTurns: 5 })], [wild(5, ASLEEP)]),
+      makeBoardState([fighter(30, { invigoratedTurns: 5 })], [wild(5, ASLEEP)]),
       wait,
       field,
     );
@@ -1121,7 +1121,7 @@ describe('Preso, Encharcado e Brotando (field-effects/01)', () => {
     const old: Partial<Combatant> = fighter(30);
     delete old.trappedTurns;
     delete old.soakedTurns;
-    delete old.sproutingTurns;
+    delete old.invigoratedTurns;
     const { state } = playVez(
       makeBoardState([old as Combatant], [wild(5, ASLEEP)]),
       { position: 0, move: at(2, 4), action: { type: 'wait' } },
@@ -1130,7 +1130,7 @@ describe('Preso, Encharcado e Brotando (field-effects/01)', () => {
     const creature = state.player.team[0]!;
     expect(creature.trappedTurns ?? 0).toBe(0);
     expect(creature.soakedTurns ?? 0).toBe(0);
-    expect(creature.sproutingTurns ?? 0).toBe(0);
+    expect(creature.invigoratedTurns ?? 0).toBe(0);
   });
 });
 

@@ -249,7 +249,7 @@ const STATUS_COLORS: Dictionary[String, Color] = {
 	"trapped": Color("#C9A66B"),
 	"dazed": Color("#F2B84B"),
 	"soaked": Color("#4A90D9"),
-	"sprouting": Color("#7FCB6B"),
+	"invigorated": Color("#7FCB6B"),
 	"protect": Color("#5AA9FF"),
 	"berry": Color("#F2873A"),
 	"calm": Color("#9FE3C8"),

@@ -27,7 +27,7 @@ Claude montou o prompt pela skill `creature-front-prompt` (com o fundo magenta, 
 
 ## Anti-objetivos
 
-- Regra nova no motor da luta: as Técnicas usam o dano, o Envenenado, o Brotando, a mudança de atributo e a marca Poça Tóxica, que já existem.
+- Regra nova no motor da luta: as Técnicas usam o dano, o Envenenado, o Revigorado, a mudança de atributo e a marca Poça Tóxica, que já existem.
 - Um subpapel 🆕 (Provocador ou Guarda-costas): a linha é Muralha, que já dá para fazer.
 
 ## Papel

@@ -29,7 +29,7 @@ export function makeCombatant(overrides: Partial<Combatant> = {}): Combatant {
     isFeared: false,
     trappedTurns: 0,
     soakedTurns: 0,
-    sproutingTurns: 0,
+    invigoratedTurns: 0,
     isDazed: false,
     isProtected: false,
     stages: noStages(),

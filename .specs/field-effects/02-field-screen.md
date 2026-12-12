@@ -9,8 +9,8 @@ A luta já desenha, por código, o ícone de cada estado em cima da vida (`statu
 
 ## Escopo
 
-- O ícone e o efeito no corpo do Encharcado e do Brotando, e o efeito do Preso.
-- A cura do Brotando e do Jardim na tela e no log.
+- O ícone e o efeito no corpo do Encharcado e do Revigorado, e o efeito do Preso.
+- A cura do Revigorado e do Jardim na tela e no log.
 - As falas do log dos estados novos.
 - O F3 com os estados e as marcas novas.
 
@@ -21,23 +21,23 @@ A luta já desenha, por código, o ícone de cada estado em cima da vida (`statu
 
 ## Requisitos
 
-- **RF-01:** O `BattleStatuses` conhece `soaked` e `sprouting` como voláteis, depois do `dazed`, e passa a ler da vista os campos `trapped`, `soaked` e `sprouting` ([01](01-field-rules.md), RF-10).
+- **RF-01:** O `BattleStatuses` conhece `soaked` e `invigorated` como voláteis, depois do `dazed`, e passa a ler da vista os campos `trapped`, `soaked` e `invigorated` ([01](01-field-rules.md), RF-10).
 - **RF-02:** Os ícones, desenhados pelo `status_icons.gd` como os outros, com as cores na `UiPalette` (_a revisar_):
   - **Encharcado:** uma gota azul `#4A90D9`;
-  - **Brotando:** um broto de duas folhas verde `#7FCB6B`;
+  - **Revigorado:** um broto de duas folhas verde `#7FCB6B`;
   - o **Preso** mantém o ícone de hoje.
 - **RF-03:** O efeito no corpo, no `creature_aura.gd`, no estilo dos de hoje (_a revisar_):
   - **Encharcado:** gotas que pingam do corpo;
-  - **Brotando:** folhinhas que sobem devagar;
+  - **Revigorado:** folhinhas que sobem devagar;
   - **Preso:** raízes ou areia em volta dos pés.
 - **RF-04:** Os eventos `status_heal` e `ground_heal` fazem a barra de vida subir e mostram o número da cura em verde, como a cura das Técnicas de hoje.
 - **RF-05:** As falas do log (`battle_narrator.gd`), com o nome do Ecobeast (_a revisar_):
   - "… ficou Encharcado." e "… secou." (fim do Encharcado);
-  - "… está Brotando." e "… recuperou HP com o broto.";
+  - "… ficou revigorado." e "… recuperou N de HP: revigorado." (eram "… está Brotando." e "… recuperou HP com o broto." até a [status-descriptions/02](../status-descriptions/02-invigorated.md));
   - "… ficou Preso." e "… se soltou." (fim do Preso);
   - "… recuperou HP no Jardim.";
   - a recusa "Preso: não dá para andar nesta vez." vem do servidor.
-- **RF-06:** O F3 liga e desliga o Encharcado, o Brotando e o Preso em cada Ecobeast e as marcas 6 a 11 no chão.
+- **RF-06:** O F3 liga e desliga o Encharcado, o Revigorado e o Preso em cada Ecobeast e as marcas 6 a 11 no chão.
 
 ## Critérios de aceite
 
@@ -61,4 +61,4 @@ Manual (F5 e F3): os estados e as marcas novas numa luta.
 
 ## Resultado da verificação
 
-Em 2026-11-19, uma cena temporária (já apagada) falhou antes do código e passou depois: a ordem dos estados novos, a leitura dos campos `trapped`, `soaked` e `sprouting` da vista, as cores, as falas do Brotando, do Jardim, do "secou" e do "se soltou", e a tela da luta compilando. O F3 lista os estados pela ordem do `BattleStatuses.ORDER` e as marcas pelo catálogo, então os novos entraram sem código no painel. O Preso já tinha ícone e efeito (o cadeado e a corrente nos pés) e ficou com eles; com ele, o tabuleiro não acende os hexágonos para andar e mostra "Preso: não dá para andar nesta vez.". Com o servidor reiniciado, o jogo sem janela abriu com o catálogo novo, sem erro de script nem do validador. O jogo com janela não foi visto.
+Em 2026-11-19, uma cena temporária (já apagada) falhou antes do código e passou depois: a ordem dos estados novos, a leitura dos campos `trapped`, `soaked` e `invigorated` da vista, as cores, as falas do Revigorado, do Jardim, do "secou" e do "se soltou", e a tela da luta compilando. O F3 lista os estados pela ordem do `BattleStatuses.ORDER` e as marcas pelo catálogo, então os novos entraram sem código no painel. O Preso já tinha ícone e efeito (o cadeado e a corrente nos pés) e ficou com eles; com ele, o tabuleiro não acende os hexágonos para andar e mostra "Preso: não dá para andar nesta vez.". Com o servidor reiniciado, o jogo sem janela abriu com o catálogo novo, sem erro de script nem do validador. O jogo com janela não foi visto.

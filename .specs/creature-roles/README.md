@@ -41,7 +41,7 @@ Faz o time durar e render mais. Atributos: como os do Guardião, com o HP e a De
 
 | Subpapel | O que faz | Motor |
 | --- | --- | --- |
-| **Curandeiro** | Cura o HP de um aliado ou em área e cura aos poucos (Brotando, Jardim) | ✅ |
+| **Curandeiro** | Cura o HP de um aliado ou em área e cura aos poucos (Revigorado, Jardim) | ✅ |
 | | Revive um aliado derrubado | 🆕 Reviver |
 | | Tira os estados ruins de um aliado | 🆕 Limpar estados |
 | **Protetor** | Sobe a Defesa e a Def. Especial dos aliados | ✅ |
