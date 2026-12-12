@@ -1,6 +1,6 @@
 # 06. As pedras do mar e os Nenúfares
 
-- **Status:** planejada
+- **Status:** concluída em 2026-12-12 (falta o dono conferir no F2 e em Explorar)
 - **Depende de:** [03-decoration-art](03-decoration-art.md), [giant-rocks](../giant-rocks/), [sea-life](../sea-life/), [coast-rivers](../coast-rivers/)
 
 ## Contexto
@@ -28,13 +28,26 @@ Ver o [README](README.md#contexto). Duas coisas da água:
 - **RF-05:** O gerador passa a devolver os lagos separados dos rios (`GeneratedMap.lakes`, com as lagoas das nascentes, e `GeneratedMap.rivers`; hoje os dois vêm juntos em `inland`), e os três lugares que chamam `assignZones` os passam para ela. Nos lagos, os hexágonos de Água rasa de ruído mais baixo, até 40% de cada lago (_a revisar_), ficam nos Nenúfares; o resto do lago continua no Lago. Os rios, o mar, a Água profunda e o lago da Geleira nunca têm Nenúfares.
 - **RF-06:** Nas ilhas, a ferramenta Zona oferece os Nenúfares só nos hexágonos de Água rasa. O dono decide onde pinta.
 
+## Decisões da implementação
+
+- **A arte:** o `make_zones.py` grava também, em `client/assets/props/`, `sea_column/1.png` e `2.png`, `sea_arch/1.png` e `sea_boulders/1.png`, as da prévia, com as linhas do pé medidas pela `Rock.image` das pedras gigantes (no arco, uma em cada perna).
+- **A migration `sea_landmarks`:** a zona 70 (`wshallow_lilies`, `share` 0) e os tipos 240 (`sea_column`, 2 variantes), 241 (`sea_arch`) e 242 (`sea_boulders`), na categoria Mar, com as linhas do pé.
+- **As pedras:** no `placeZoneProps`, depois do casco e das tocas, com o sorteio próprio `seed ^ SEA_ROCKS_SALT`, para o casco e as tocas não mudarem. Em 40 mapas, saem cerca de 0,16 pedra por hexágono do Rochedo (a chance é 0,4, e uma não encosta na outra).
+- **As pontes:** o `placeZoneProps` passou a evitar todo hexágono por onde uma ponte passa, e não só as duas pontas (`bridgeHexes`, de 8 em 8 pixels pela linha). As pedras do mar também não ficam ao lado da ponte, porque a arte delas é bem mais larga que o pé.
+- **Os lagos:** o `GeneratedMap` ganhou `lakes`, só os lagos e as lagoas das nascentes. O `inland` continua com os lagos e os rios juntos, porque o Lago, o Brejo e o lixo usam os dois; os rios são o `inland` menos os `lakes`, sem um campo próprio.
+- **Os Nenúfares:** `lilyTiles` em `map-zones.ts`, o último argumento de `assignZones`, com até `LILY_SHARE` (0,4) da Água rasa de cada lago, os de ruído mais baixo, fora do lago da Geleira.
+- **As ilhas:** a ferramenta Zona já só pinta uma zona no bioma dela, então os Nenúfares saem só na Água rasa, sem mudança (RF-06).
+- **A receita do Rochedo** é a aprovada na prévia: `sea_stack` 0,25, `sea_rock` 0,25 e `kelp` 0,05.
+- **Os testes:** `map-zone-props.spec.ts` (as pedras na zona, a chance e a ponte) e `map-zones.spec.ts` (os Nenúfares num lago, num rio, no mar e no lago gelado feitos à mão, e em 3 mapas sorteados). O `map-zones.spec.ts`, que gera muitos mapas, ganhou o limite de 20 s por teste (`vi.setConfig`).
+- **Fotos:** as pedras do mar e os Nenúfares em 3 mapas sorteados, desenhados pelo `HexMapView`, foram ao dono.
+
 ## Critérios de aceite
 
-- [ ] Em 5 seeds com mar, os hexágonos de `wdeep_rocks` têm pedras gigantes perto da chance pedida, e nenhuma fora da zona.
-- [ ] Em 20 seeds com lagos e rios, os Nenúfares aparecem só em Água rasa de lago, nunca num rio, no mar ou no lago da Geleira.
-- [ ] O mapa de uma seed tem o mesmo terreno de antes, hexágono por hexágono.
+- [x] Em 5 seeds com mar, os hexágonos de `wdeep_rocks` têm pedras gigantes perto da chance pedida, e nenhuma fora da zona.
+- [x] Em 20 seeds com lagos e rios, os Nenúfares aparecem só em Água rasa de lago, nunca num rio, no mar ou no lago da Geleira.
+- [x] O mapa de uma seed tem o mesmo terreno de antes, hexágono por hexágono.
 - [ ] No F2 e em Explorar, as pedras gigantes do mar aparecem e bloqueiam pela linha do pé.
-- [ ] `npm run lint`, `npm run typecheck`, `npm test` e a suíte e2e passam, e `godot --headless --path client --quit-after 30` sobe sem erro de script.
+- [x] `npm run lint`, `npm run typecheck`, `npm test` e a suíte e2e passam, e `godot --headless --path client --quit-after 30` sobe sem erro de script.
 
 ## Desenho técnico
 
@@ -46,7 +59,7 @@ Ver o [README](README.md#contexto). Duas coisas da água:
 
 ## Tarefas
 
-- [ ] As pedras gigantes do mar como peças, com o bloqueio.
-- [ ] O sorteio das pedras no Rochedo da Água profunda, com os testes.
-- [ ] A zona Nenúfares, os lagos separados dos rios e os testes.
+- [x] As pedras gigantes do mar como peças, com o bloqueio.
+- [x] O sorteio das pedras no Rochedo da Água profunda, com os testes.
+- [x] A zona Nenúfares, os lagos separados dos rios e os testes.
 - [ ] A conferência no F2 e em Explorar.

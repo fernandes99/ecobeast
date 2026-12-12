@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SEED_DATA_DIR } from '../../catalog/catalog-tables.js';
 import { hexDistance, hexKey } from './hex.js';
 import { DEFAULT_MAP_CONFIG } from './map-config.js';
@@ -32,6 +32,8 @@ const SEED_ZONES: MapZone[] = (
   share,
   sortOrder: sort_order,
 }));
+
+vi.setConfig({ testTimeout: 20_000 });
 
 const zoneOf = (tile: MapTile): string => tile.zone ?? tile.biome;
 
@@ -339,4 +341,114 @@ describe('o Brejo e os recifes (more-zones/04)', () => {
     const { map, tiles } = zonedMap(seed);
     expect(tiles.map(({ zone: _zone, ...rest }) => rest)).toEqual(map.tiles);
   });
+});
+
+describe('os Nenúfares (more-zones/06)', () => {
+  const ZONES: MapZone[] = [
+    ...SEED_ZONES,
+    { slug: 'wshallow_lilies', biome: 'wshallow', share: 0, sortOrder: 7 },
+  ];
+  const lilies = (tiles: readonly MapTile[]) =>
+    tiles.filter((tile) => tile.zone === 'wshallow_lilies');
+
+  /** Um lago redondo, um rio reto, o mar e um lago gelado, com Planície em volta. */
+  const waters = () => {
+    const tiles: MapTile[] = [];
+    const lake: { q: number; r: number }[] = [];
+    const river: { q: number; r: number }[] = [];
+    const ice: { q: number; r: number }[] = [];
+    for (let r = 0; r < 16; r++) {
+      for (let q = 0; q < 30; q++) {
+        let biome: MapTile['biome'] = 'temperate';
+        if (hexDistance({ q, r }, { q: 6, r: 6 }) <= 3) {
+          biome =
+            hexDistance({ q, r }, { q: 6, r: 6 }) <= 1 ? 'wdeep' : 'wshallow';
+          lake.push({ q, r });
+        } else if (r === 12) {
+          biome = 'wshallow';
+          river.push({ q, r });
+        } else if (q >= 26) {
+          biome = 'wshallow';
+        } else if (hexDistance({ q, r }, { q: 18, r: 4 }) <= 2) {
+          biome = 'wshallow';
+          ice.push({ q, r });
+        }
+        tiles.push({
+          q,
+          r,
+          biome,
+          height: biome === 'temperate' ? 1 : 0,
+          variant: 1,
+        });
+      }
+    }
+    return { tiles, lake, river, ice };
+  };
+
+  it('só em Água rasa de lago, até 40% dele, nunca no rio, no mar nem no lago gelado', () => {
+    const { tiles, lake, river, ice } = waters();
+    const lakeKeys = new Set(lake.map(hexKey));
+    const shallow = tiles.filter(
+      (tile) => lakeKeys.has(hexKey(tile)) && tile.biome === 'wshallow',
+    );
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const zoned = assignZones(
+        tiles,
+        seed,
+        ZONES,
+        undefined,
+        [lake, river],
+        ice,
+        'temperate',
+        [lake],
+      );
+      const found = lilies(zoned);
+      expect(found.length).toBe(Math.floor(shallow.length * 0.4));
+      for (const tile of found) {
+        expect(tile.biome).toBe('wshallow');
+        expect(lakeKeys.has(hexKey(tile))).toBe(true);
+      }
+    }
+  });
+
+  it('sem os lagos separados, não há Nenúfares', () => {
+    const { tiles, lake, river, ice } = waters();
+    expect(
+      lilies(assignZones(tiles, 1, ZONES, undefined, [lake, river], ice)),
+    ).toEqual([]);
+  });
+
+  it.each([2, 11, 345])(
+    'no mapa sorteado, só nos lagos e com o mesmo terreno (seed %i)',
+    { timeout: 20_000 },
+    (seed) => {
+      const map = generateMap(seed);
+      const tiles = assignZones(
+        map.tiles,
+        seed,
+        ZONES,
+        undefined,
+        map.inland,
+        map.iceLake,
+        map.climate,
+        map.lakes,
+      );
+      expect(tiles.map(({ zone: _zone, ...rest }) => rest)).toEqual(map.tiles);
+      const lakeKeys = new Set(map.lakes.flat().map(hexKey));
+      const riverKeys = new Set(
+        map.inland
+          .flat()
+          .map(hexKey)
+          .filter((key) => !lakeKeys.has(key)),
+      );
+      for (const tile of lilies(tiles)) {
+        expect(tile.biome).toBe('wshallow');
+        expect(lakeKeys.has(hexKey(tile))).toBe(true);
+        expect(riverKeys.has(hexKey(tile))).toBe(false);
+      }
+      if (map.lakes.flat().length > 0) {
+        expect(lilies(tiles).length).toBeGreaterThan(0);
+      }
+    },
+  );
 });

@@ -1848,7 +1848,7 @@ def submerge(img, depth=10):
     return img
 
 
-def sea_column(seed):
+def sea_column(seed, with_block=False):
     r = giant.Rock((110, 150), SEA_STONE, f"sea_column:{seed}")
     lean = r.rng.randint(-4, 4)
     r.chunk([(34, 140), (32, 84), (36, 40), (44 + lean, 16), (56 + lean, 12), (66, 30), (70, 86), (72, 140)], depth=0.3, stretch=(1.0, 0.12))
@@ -1857,10 +1857,10 @@ def sea_column(seed):
     r.render()
     sea_finish(r, 7)
     img, block = r.image()
-    return submerge(img)
+    return (submerge(img), [block]) if with_block else submerge(img)
 
 
-def sea_arch(seed):
+def sea_arch(seed, with_block=False):
     r = giant.Rock((150, 116), SEA_STONE, f"sea_arch:{seed}")
     outer = [(75 + 52 * math.cos(a), 74 - 54 * math.sin(a)) for a in [math.pi * k / 16 for k in range(16, -1, -1)]]
     inner = [(75 + 30 * math.cos(a), 80 - 34 * math.sin(a)) for a in [math.pi * k / 16 for k in range(17)]]
@@ -1871,10 +1871,10 @@ def sea_arch(seed):
     r.render()
     sea_finish(r, 6)
     img, blocks = r.image(bases=[(18, 48), (102, 132)])
-    return submerge(img)
+    return (submerge(img), blocks) if with_block else submerge(img)
 
 
-def sea_boulders(seed):
+def sea_boulders(seed, with_block=False):
     r = giant.Rock((150, 100), SEA_STONE, f"sea_boulders:{seed}")
     rng = r.rng
     for cx, cy, rx, ry in ((48, 70, 26, 26), (92, 64, 30, 32), (122, 82, 18, 16), (66, 90, 18, 12), (24, 88, 14, 10)):
@@ -1883,7 +1883,7 @@ def sea_boulders(seed):
     r.render()
     sea_finish(r, 5)
     img, block = r.image()
-    return submerge(img)
+    return (submerge(img), [block]) if with_block else submerge(img)
 
 
 def dirt_mound(cell, variant):
@@ -2192,6 +2192,9 @@ PROPS = [
     ("wreck_hull", [lambda: wreck_hull(0), lambda: wreck_hull(1)]),
     ("big_burrow", [lambda: big_burrow(0)]),
     ("big_burrow_mound", [lambda: big_burrow_mound(2)]),
+    ("sea_column", [lambda: sea_column(0, True), lambda: sea_column(1, True)]),
+    ("sea_arch", [lambda: sea_arch(0, True)]),
+    ("sea_boulders", [lambda: sea_boulders(0, True)]),
 ]
 
 
@@ -2200,7 +2203,11 @@ def write_props():
         folder = os.path.join(HERE_ZONES, "..", "props", slug)
         os.makedirs(folder, exist_ok=True)
         for number, draw in enumerate(variants, start=1):
-            draw().save(os.path.join(folder, f"{number}.png"))
+            art = draw()
+            if isinstance(art, tuple):
+                art, blocks = art
+                print(slug, number, art.size, blocks)
+            art.save(os.path.join(folder, f"{number}.png"))
 
 
 def main():

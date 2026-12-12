@@ -85,7 +85,7 @@ function toShowcaseDto(
   zones: readonly MapZone[],
 ): ShowcaseDto {
   const generated = generateShowcase(showcase);
-  const { inland, iceLake, climate, ...shown } = generated;
+  const { inland, lakes, iceLake, climate, ...shown } = generated;
   const tiles = assignZones(
     generated.tiles,
     generated.seed,
@@ -94,6 +94,7 @@ function toShowcaseDto(
     inland,
     iceLake,
     climate,
+    lakes,
   );
   const zoned = {
     ...shown,

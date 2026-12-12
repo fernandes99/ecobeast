@@ -1,5 +1,5 @@
-import { flatCenter } from '../islands/hex-pixels.js';
-import { type HexCoord, hexDistance, hexKey } from './hex.js';
+import { flatCenter, gridCoord } from '../islands/hex-pixels.js';
+import { type HexCoord, hexDistance, hexKey, hexNeighbors } from './hex.js';
 import { isWater, type MapTile } from './map-generator.js';
 import {
   bridgeLinks,
@@ -43,6 +43,31 @@ const BIG_BURROWS: RockKind[] = [
     points: [-38, -20, -19, -6, 19, -6, 38, -20, 19, -34, -19, -34],
   },
 ];
+const SEA_COLUMN = [-30, -20, -15, -8, 15, -8, 30, -20, 15, -32, -15, -32];
+const ARCH_LEFT = [-55, -22, -48, -14, -34, -14, -27, -22, -34, -30, -48, -30];
+const ARCH_RIGHT = [29, -22, 36, -14, 50, -14, 57, -22, 50, -30, 36, -30];
+/** As pedras gigantes do mar, com as linhas da migration sea_landmarks; no arco, só as pernas. */
+const SEA_ROCKS: RockKind[] = [
+  { propTypeId: 240, variants: [1, 2], points: SEA_COLUMN },
+  {
+    propTypeId: 241,
+    variants: [1],
+    points: [...ARCH_LEFT, ...ARCH_RIGHT],
+    lines: [ARCH_LEFT, ARCH_RIGHT],
+  },
+  {
+    propTypeId: 242,
+    variants: [1],
+    points: [-52, -30, -26, -16, 26, -16, 52, -30, 26, -44, -26, -44],
+  },
+];
+export const SEA_ROCK_TYPES = SEA_ROCKS.map(({ propTypeId }) => propTypeId);
+export const SEA_ROCKS_ZONE = 'wdeep_rocks';
+/** A chance de um hexágono do Rochedo da Água profunda ganhar uma pedra gigante. A revisar. */
+export const SEA_ROCK_CHANCE = 0.4;
+const SEA_ROCKS_SALT = 0x5e4c0;
+/** De quantos em quantos pixels se olha a linha de uma ponte. */
+const BRIDGE_STEP = 8;
 export const BURROWS_ZONE = 'hill_burrows';
 /** A chance de um hexágono das Tocas ganhar uma toca grande. A revisar. */
 export const BURROW_CHANCE = 0.2;
@@ -80,7 +105,8 @@ export function placeZoneProps(
   const freshKeys = new Set(fresh.map(hexKey));
   const isSea = (tile: MapTile): boolean =>
     isWater(tile.biome) && !freshKeys.has(hexKey(tile));
-  const free = (tile: MapTile): boolean => !links.has(hexKey(tile));
+  const overBridge = bridgeHexes(map.bridges);
+  const free = (tile: MapTile): boolean => !overBridge.has(hexKey(tile));
   const props: GeneratedProp[] = [];
   const tryPlace = (
     prop: GeneratedProp,
@@ -132,7 +158,51 @@ export function placeZoneProps(
     const kind = BIG_BURROWS[Math.floor(random() * BIG_BURROWS.length)]!;
     tryPlace(rockAt(tile, kind, 1, random() < 0.5), burrowFits);
   }
+
+  const rockRandom = seededRandom(seed ^ SEA_ROCKS_SALT);
+  const rockFits = (tile: ZoneTile): boolean =>
+    tile.zone === SEA_ROCKS_ZONE &&
+    free(tile) &&
+    hexNeighbors(tile).every((next) => !overBridge.has(hexKey(next)));
+  const rocks = tiles
+    .filter((tile) => tile.zone === SEA_ROCKS_ZONE)
+    .map((tile) => ({ tile, roll: rockRandom() }))
+    .sort((a, b) => a.roll - b.roll);
+  for (const { tile } of rocks) {
+    if (rockRandom() >= SEA_ROCK_CHANCE) continue;
+    const kind = SEA_ROCKS[Math.floor(rockRandom() * SEA_ROCKS.length)]!;
+    const variant =
+      kind.variants[Math.floor(rockRandom() * kind.variants.length)]!;
+    tryPlace(rockAt(tile, kind, variant, rockRandom() < 0.5), rockFits);
+  }
   return props;
+}
+
+/** Os hexágonos por onde passa cada ponte, com as duas pontas. */
+function bridgeHexes(
+  bridges: readonly { points: readonly number[] }[],
+): Set<string> {
+  const origin = flatCenter({ q: 0, r: 0 });
+  const keys = new Set<string>();
+  for (const { points } of bridges) {
+    const [x1, y1, x2, y2] = points as [number, number, number, number];
+    const steps = Math.max(
+      1,
+      Math.ceil(Math.hypot(x2 - x1, y2 - y1) / BRIDGE_STEP),
+    );
+    for (let step = 0; step <= steps; step++) {
+      const t = step / steps;
+      keys.add(
+        hexKey(
+          gridCoord({
+            x: origin.x + x1 + (x2 - x1) * t,
+            y: origin.y + y1 + (y2 - y1) * t,
+          }),
+        ),
+      );
+    }
+  }
+  return keys;
 }
 
 /** A popa fica do lado do mar: espelhado com o mar à direita, sorteado em cima ou embaixo. */

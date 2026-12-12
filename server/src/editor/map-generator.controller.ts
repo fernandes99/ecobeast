@@ -120,6 +120,7 @@ export class MapGeneratorController {
       map.inland,
       map.iceLake,
       map.climate,
+      map.lakes,
     );
     const props = [
       ...map.props,

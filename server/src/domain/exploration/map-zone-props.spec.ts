@@ -11,6 +11,7 @@ import {
 import {
   BIG_BURROW_TYPES,
   placeZoneProps,
+  SEA_ROCK_TYPES,
   WRECK_HULL_TYPE,
 } from './map-zone-props.js';
 import { assignZones, WRECK_ZONE, type MapZone } from './map-zones.js';
@@ -246,9 +247,85 @@ describe('as tocas grandes (more-zones/05)', () => {
   });
 });
 
+describe('as pedras gigantes do mar (more-zones/06)', () => {
+  const sea = (): MapTile[] => {
+    const tiles: MapTile[] = [];
+    for (let r = 0; r < 14; r++) {
+      for (let q = 0; q < 24; q++) {
+        const land = q < 3;
+        tiles.push({
+          q,
+          r,
+          biome: land ? 'temperate' : 'wdeep',
+          height: land ? 1 : 0,
+          variant: 1,
+          ...(q >= 5 && q < 20 ? { zone: 'wdeep_rocks' } : {}),
+        });
+      }
+    }
+    return tiles;
+  };
+  const MAP = { start: { q: 1, r: 6 }, bridges: [], props: [] };
+
+  it('só no Rochedo da Água profunda, sem encostar uma na outra', () => {
+    const tiles = sea();
+    const byKey = byKeyOf(tiles);
+    for (const seed of SEEDS.slice(0, 40)) {
+      const blocked = new Set<string>();
+      for (const prop of placeZoneProps(tiles, seed, MAP)) {
+        expect(SEA_ROCK_TYPES).toContain(prop.propTypeId);
+        expect(byKey.get(hexKey(prop))!.zone).toBe('wdeep_rocks');
+        for (const key of rockHexes(prop)) {
+          expect(byKey.get(key)!.zone).toBe('wdeep_rocks');
+          expect(blocked.has(key)).toBe(false);
+          blocked.add(key);
+        }
+      }
+    }
+  });
+
+  it('perto da chance pedida, menos as que encostariam', () => {
+    const tiles = sea();
+    const zone = tiles.filter((tile) => tile.zone === 'wdeep_rocks').length;
+    let total = 0;
+    for (const seed of SEEDS.slice(0, 40)) {
+      total += placeZoneProps(tiles, seed, MAP).length;
+    }
+    const share = total / (40 * zone);
+    expect(share).toBeGreaterThan(0.12);
+    expect(share).toBeLessThan(0.4);
+  });
+
+  it('nenhuma pedra cai na ponte nem ao lado dela', () => {
+    const tiles = sea();
+    const origin = flatCenter({ q: 0, r: 0 });
+    const from = flatCenter({ q: 2, r: 6 });
+    const to = flatCenter({ q: 23, r: 6 });
+    const bridge = {
+      points: [
+        from.x - origin.x,
+        from.y - origin.y,
+        to.x - origin.x,
+        to.y - origin.y,
+      ],
+    };
+    for (const seed of SEEDS.slice(0, 40)) {
+      const props = placeZoneProps(tiles, seed, { ...MAP, bridges: [bridge] });
+      for (const prop of props) {
+        for (const key of rockHexes(prop)) {
+          const [, r] = key.split(',').map(Number);
+          expect(Math.abs(r! - 6)).toBeGreaterThan(1);
+        }
+      }
+    }
+  });
+});
+
 describe('placeZoneProps no mapa sorteado', () => {
   const REAL_ZONES: MapZone[] = [
     ...ZONES,
+    { slug: 'wdeep', biome: 'wdeep', share: 100, sortOrder: 1 },
+    { slug: 'wdeep_rocks', biome: 'wdeep', share: 25, sortOrder: 2 },
     { slug: 'temperate', biome: 'temperate', share: 100, sortOrder: 1 },
   ];
   const maps = [3, 11, 27, 58].map((seed) => {

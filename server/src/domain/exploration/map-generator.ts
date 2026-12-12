@@ -97,6 +97,8 @@ export interface GeneratedMap {
    * não vai para a resposta.
    */
   inland: HexCoord[][];
+  /** Só os lagos de `inland`, com as lagoas das nascentes, para os Nenúfares (more-zones/06). */
+  lakes: HexCoord[][];
   /** O lago da Geleira, na zona Lago gelado (glacier/04); não vai para a resposta. */
   iceLake: HexCoord[];
   /** O clima do mapa, só para as zonas (more-zones/01); não vai para a resposta. */
@@ -275,6 +277,7 @@ export function generateMap(
     bridges: map.bridges,
     props: map.props,
     inland: [...map.lakes, ...map.rivers.map(({ cells }) => cells)],
+    lakes: map.lakes,
     iceLake: map.iceLake,
     climate: map.climate,
   };

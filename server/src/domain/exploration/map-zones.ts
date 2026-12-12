@@ -65,6 +65,9 @@ export const WRECK_CHANCE = 0.3;
 const WRECK_SALT = 0x3e7c1;
 const WRECK_MIN_TILES = 3;
 const WRECK_MAX_TILES = 5;
+/** Os Nenúfares, só nos lagos: até `LILY_SHARE` da Água rasa de cada um (more-zones/06). A revisar. */
+export const LILY_ZONE = 'wshallow_lilies';
+const LILY_SHARE = 0.4;
 const PATCH_SALT = 0x7a54;
 const SEA_PATCH_TILES = 10;
 /** A chance de o próximo hexágono da mancha do mar ser de Água profunda, quando há. */
@@ -87,6 +90,7 @@ export function assignZones(
   inland: readonly (readonly HexCoord[])[] = [],
   iceLake: readonly HexCoord[] = [],
   climate: ClimateSlug = 'temperate',
+  lakes: readonly (readonly HexCoord[])[] = [],
 ): MapTile[] {
   const noise = createNoise(seededRandom(seed ^ ZONE_SALT));
   const scale = config.noiseScale * ZONE_SCALE;
@@ -149,6 +153,11 @@ export function assignZones(
     ];
     if (slug !== undefined && known.has(slug)) zoneOf.set(tile, slug);
   }
+  if (known.has(LILY_ZONE)) {
+    for (const tile of lilyTiles(tiles, lakes, iceKeys, value)) {
+      zoneOf.set(tile, LILY_ZONE);
+    }
+  }
   placePatches(tiles, seed, known, isLake, inland, zoneOf);
   if (known.has(WRECK_ZONE)) {
     for (const tile of wreckTiles(tiles, seed, isLake)) {
@@ -158,6 +167,33 @@ export function assignZones(
   return tiles.map((tile) => {
     const zone = zoneOf.get(tile);
     return zone === undefined ? { ...tile } : { ...tile, zone };
+  });
+}
+
+function lilyTiles(
+  tiles: readonly MapTile[],
+  lakes: readonly (readonly HexCoord[])[],
+  iceKeys: ReadonlySet<string>,
+  value: (tile: MapTile) => number,
+): MapTile[] {
+  const byKey = new Map(tiles.map((tile) => [hexKey(tile), tile]));
+  return lakes.flatMap((lake) => {
+    const shallow = lake
+      .map((coord) => byKey.get(hexKey(coord)))
+      .filter(
+        (tile): tile is MapTile =>
+          tile !== undefined &&
+          tile.biome === 'wshallow' &&
+          !iceKeys.has(hexKey(tile)),
+      )
+      .map((tile) => ({ tile, value: value(tile) }))
+      .sort(
+        (a, b) =>
+          a.value - b.value || a.tile.q - b.tile.q || a.tile.r - b.tile.r,
+      );
+    return shallow
+      .slice(0, Math.floor(shallow.length * LILY_SHARE))
+      .map(({ tile }) => tile);
   });
 }
 

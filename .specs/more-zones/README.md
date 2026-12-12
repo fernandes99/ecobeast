@@ -181,6 +181,6 @@ Também passam pela prévia as peças soltas novas: as duas tocas grandes das To
 | 3 | [03-decoration-art](03-decoration-art.md) | As decorações aprovadas na folha do jogo e como peças soltas no F2 | concluída (falta o dono conferir no F2 e no jogo) |
 | 4 | [04-zones-new-art](04-zones-new-art.md) | As 12 zonas com as decorações novas, com o Brejo na beira da água e o Recife fora do frio | concluída (falta o dono conferir no jogo) |
 | 5 | [05-shipwreck](05-shipwreck.md) | O Naufrágio: o casco, os destroços e a mancha rara na costa | concluída (falta o dono conferir no F2 e em Explorar) |
-| 6 | [06-sea-rocks-and-lilies](06-sea-rocks-and-lilies.md) | As pedras gigantes no Rochedo da Água profunda e os Nenúfares nos lagos | planejada |
+| 6 | [06-sea-rocks-and-lilies](06-sea-rocks-and-lilies.md) | As pedras gigantes no Rochedo da Água profunda e os Nenúfares nos lagos | concluída (falta o dono conferir no F2 e em Explorar) |
 
 As fases 03 a 06 só começam com a prévia das decorações delas aprovada na fase 02.
