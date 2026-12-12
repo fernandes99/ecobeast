@@ -255,32 +255,8 @@ const STATUS_COLORS: Dictionary[String, Color] = {
 	"calm": Color("#9FE3C8"),
 }
 ## Os efeitos que duram no corpo e no chão (board-battle/23).
-const AURA_FLAME_CORE := Color("#FFE27A")
 const AURA_SHINE := Color("#FFFFFF")
-## O desenho de cada marca no chão (board-battle/35).
-const GROUND_FEATHER := Color("#FFFFFF")
-const GROUND_FEATHER_SHAFT := Color("#9CC4BA")
-const GROUND_WHIRL := Color("#E4FFF8")
-const GROUND_WHIRL_DUST := Color("#4E9C8A")
-const GROUND_THORN := Color("#4A2F1C")
-const GROUND_THORN_LIGHT := Color("#B08A5A")
-const GROUND_TIDE_WAVE := Color("#BFE6FF")
-const GROUND_TIDE_SPARK := Color("#FFE45C")
-const GROUND_MUD_BLOT := Color("#4A321E")
-const GROUND_MUD := Color("#5E4128")
-const GROUND_MUD_SHINE := Color("#A88560")
-const GROUND_FROST := Color("#6FB3DE")
-const GROUND_FROST_CORE := Color("#FFFFFF")
-const GROUND_TOXIC := Color("#B565D9")
-const GROUND_TOXIC_SHINE := Color("#E8C6F5")
-const GROUND_TOXIC_VAPOR := Color("#C79BE0")
-const GROUND_SAND_RING := Color("#9C7440")
-const GROUND_SAND_GRAIN := Color("#6E5028")
-const GROUND_STEM := Color("#3F7A2E")
-const GROUND_PETALS: Array[Color] = [Color("#F7A8C8"), Color("#FFE27A"), Color("#FFFFFF")]
-const GROUND_FLOWER_CORE := Color("#F2B33D")
-const GROUND_GARDEN_SPARKLE := Color("#E9FFD9")
-const GROUND_RIPPLE := Color("#DDF0FF")
+## O Melado, a única marca ainda desenhada à mão (board-battle/35 e 54).
 const GROUND_HONEY := Color("#E8A33A")
 const GROUND_HONEY_DARK := Color("#B8741E")
 const GROUND_HONEY_SHINE := Color("#FFE9A8")
