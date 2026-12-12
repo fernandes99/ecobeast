@@ -769,7 +769,7 @@ def grito_congelado(rng):
 
 
 def palavra_guardada(rng):
-    """Palavra Guardada: um sussurro baixinho e um acorde calmo que se abre, nota a nota,
+    """Foco Restaurador (slug palavra_guardada): um sussurro baixinho e um acorde calmo que se abre, nota a nota,
     com um brilho que sobe no fim."""
     length = 0.75
     mix = silence(length)

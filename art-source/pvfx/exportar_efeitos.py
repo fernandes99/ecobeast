@@ -45,6 +45,12 @@ SKILLS = {
     "lamina_sombria": ("shadow/blood-slash", {"element": "#4A3F6B", "strong": True}),
     "garra_de_espinho": ("nature/vine-snare", {}),
     "espuma_densa": ("smoke/dust-puff", {"element": "#3A8FE0"}),
+    "seiva_vital": ("shadow/soul-drain", {"element": "#4CB050", "strong": True, "pivot": [78, 24]}),
+    "mare_restauradora": ("movement/water-dive-splash", {"element": "#3A8FE0", "ms": 70, "layers": [
+        ("ui/loot-beam", 3, 20, 5), ("movement/water-dive-splash", 0, 0, 0)]}),
+    "palavra_guardada": ("holy/purify", {"element": "#E86AA8"}),
+    "tempestade_de_petalas": ("nature/leaf-storm", {"pivot": [17, 27]}),
+    "brotar": ("nature/bloom-heal", {}),
 }
 YELLOW = [(0.0, (60, 30, 5)), (0.25, (150, 90, 10)), (0.5, (235, 180, 25)), (0.65, (255, 225, 60)),
           (0.85, (255, 245, 160)), (1.0, (255, 255, 235))]
@@ -155,6 +161,33 @@ def frames_of(key):
     return frames
 
 
+# Junta efeitos num quadro só, alinhados pelo pivô. Cada camada: (efeito, quadro em que começa,
+# quantos quadros dura, 0 para todos, e em quantos quadros some no fim); a que dura mais que o efeito repete.
+def layered(layers, by_id):
+    parts = []
+    for key, start, length, fade in layers:
+        frames = frames_of(key)
+        parts.append((frames, by_id[key.split(":")[0]]["pivot"], start, length or len(frames), fade))
+    left = max(pivot[0] for _, pivot, *_ in parts)
+    top = max(pivot[1] for _, pivot, *_ in parts)
+    right = max(frames[0].width - pivot[0] for frames, pivot, *_ in parts)
+    bottom = max(frames[0].height - pivot[1] for frames, pivot, *_ in parts)
+    out = []
+    for i in range(max(start + length for _, _, start, length, _ in parts)):
+        canvas = Image.new("RGBA", (left + right, top + bottom), (0, 0, 0, 0))
+        for frames, pivot, start, length, fade in parts:
+            k = i - start
+            if k < 0 or k >= length:
+                continue
+            frame = frames[k % len(frames)]
+            if fade and k >= length - fade:
+                frame = frame.copy()
+                frame.putalpha(frame.getchannel("A").point(lambda v, m=(length - k) / (fade + 1): round(v * m)))
+            canvas.alpha_composite(frame, (left - pivot[0], top - pivot[1]))
+        out.append(canvas)
+    return out, [left, top]
+
+
 def save(frames, path):
     w, h = frames[0].size
     strip = Image.new("RGBA", (w * len(frames), h))
@@ -168,6 +201,9 @@ def export(table, folder, by_id):
     for slug, (key, edit) in table.items():
         effect = by_id[key.split(":")[0]]
         frames = frames_of(key)
+        if edit.get("layers"):
+            frames, pivot = layered(edit["layers"], by_id)
+            edit = {**edit, "pivot": edit.get("pivot", pivot)}
         if len({f.size for f in frames}) != 1:
             sys.exit(f"{key}: quadros de tamanhos diferentes")
         intro = 0

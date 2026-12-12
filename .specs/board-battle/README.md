@@ -112,6 +112,7 @@ A luta nova substitui a de hoje em Explorar zona. A luta atual deixa de ser usad
 | 55 | [55-skill-vfx](55-skill-vfx.md) | As primeiras Técnicas com os efeitos do PVFX Foundry (Arranhão, Rugido Feroz e Investida Veloz) e o efeito em quem usa | concluída |
 | 56 | [56-skill-vfx-batch-2](56-skill-vfx-batch-2.md) | Mais 5 Técnicas com os efeitos do PVFX Foundry, na cor do Elemento (Olhar Manhoso, Beliscão, Couraça, Espinho Venenoso e Nuvem de Poeira) | concluída |
 | 57 | [57-skill-vfx-batch-3](57-skill-vfx-batch-3.md) | O terceiro lote de Técnicas com os efeitos do PVFX Foundry (Vento a Favor, Eco Mental, Lâmina Sombria, Garra de Espinho e Espuma Densa) | concluída |
+| 58 | [58-skill-vfx-batch-4](58-skill-vfx-batch-4.md) | O quarto lote de Técnicas com os efeitos do PVFX Foundry (Seiva Vital, Maré Restauradora, Foco Restaurador, Tempestade de Pétalas e Brotar) e o nome novo da Palavra Guardada | concluída |
 
 O desenho compartilhado está no [architecture.md](architecture.md).
 

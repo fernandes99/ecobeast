@@ -22,6 +22,11 @@ const FX: Dictionary[String, Dictionary] = {
 	"lamina_sombria": {"size": Vector2i(80, 80), "pivot": Vector2(40, 42), "ms": 65, "anchor": Anchor.MIDDLE},
 	"garra_de_espinho": {"size": Vector2i(56, 56), "pivot": Vector2(28, 46), "ms": 70, "anchor": Anchor.FEET},
 	"espuma_densa": {"size": Vector2i(72, 40), "pivot": Vector2(36, 33), "ms": 70, "anchor": Anchor.FEET},
+	"seiva_vital": {"size": Vector2i(96, 48), "pivot": Vector2(78, 24), "ms": 65, "anchor": Anchor.MIDDLE},
+	"mare_restauradora": {"size": Vector2i(76, 98), "pivot": Vector2(38, 84), "ms": 70, "anchor": Anchor.FEET},
+	"palavra_guardada": {"size": Vector2i(60, 88), "pivot": Vector2(30, 76), "ms": 70, "anchor": Anchor.FEET},
+	"tempestade_de_petalas": {"size": Vector2i(80, 56), "pivot": Vector2(17, 27), "ms": 65, "anchor": Anchor.MIDDLE},
+	"brotar": {"size": Vector2i(56, 64), "pivot": Vector2(28, 55), "ms": 70, "anchor": Anchor.FEET},
 }
 
 
