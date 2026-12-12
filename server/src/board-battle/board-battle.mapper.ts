@@ -1,5 +1,9 @@
 import { toBattleDto } from '../battle/battle.mapper.js';
+import type { BattleFinish } from '../battle/battle-records.service.js';
 import type { BattleTamer } from '../battle/battle.store.js';
+import type { BattleEvent } from '../domain/battle/types.js';
+import type { EnergyView } from '../energy/energy.service.js';
+import type { RankedResultDto } from '../ranked/ranked.dto.js';
 import type {
   BoardAction,
   BoardInput,
@@ -8,6 +12,7 @@ import type {
 import type {
   BoardActionDto,
   BoardBattleDto,
+  BoardBattleResponseDto,
   BoardVezBodyDto,
 } from './board-battle.dto.js';
 
@@ -50,6 +55,67 @@ export function toBoardBattleDto(
           bonus_percent: state.weather.bonusPercent,
         }
       : null,
+  };
+}
+
+export const NOT_FINISHED: BattleFinish = {
+  capturedTo: null,
+  progression: [],
+  registeredSpeciesIds: [],
+  tamerProgress: null,
+  islandUnlocked: null,
+  arenaWon: null,
+  milestones: [],
+  league: null,
+};
+
+export function toResponse(
+  state: BoardState,
+  events: BattleEvent[],
+  tamer: BattleTamer | null,
+  {
+    capturedTo,
+    progression,
+    registeredSpeciesIds,
+    tamerProgress,
+    islandUnlocked,
+    arenaWon,
+    milestones,
+    league,
+  }: BattleFinish = NOT_FINISHED,
+  ranked: RankedResultDto | null = null,
+  energy: EnergyView | null = null,
+): BoardBattleResponseDto {
+  return {
+    ranked,
+    energy: energy?.energy ?? null,
+    energy_next_at: energy?.energy_next_at ?? null,
+    battle: toBoardBattleDto(state, tamer),
+    events,
+    captured_to: capturedTo,
+    spawn_id: null,
+    tamer_id: null,
+    progression,
+    registered_species_ids: registeredSpeciesIds,
+    discovered_species_ids: [],
+    codex_seen_count: null,
+    tamer_progress: tamerProgress,
+    island_unlocked: islandUnlocked,
+    arena_won: arenaWon && {
+      id: arenaWon.id,
+      name: arenaWon.name,
+      next_interior_id: arenaWon.nextInteriorId,
+    },
+    league: league && {
+      next_position: league.nextPosition,
+      champion: league.champion,
+    },
+    milestones: milestones.map((milestone) => ({
+      badges: milestone.badges,
+      coins: milestone.coins,
+      item_id: milestone.itemId,
+      item_quantity: milestone.itemQuantity,
+    })),
   };
 }
 

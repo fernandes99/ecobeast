@@ -1,26 +1,28 @@
 class_name HubArrival
 extends Control
 ## A chegada no Hub (hub-start/06 e 07): sem nome, a abertura (a ilha de longe entre as
-## nuvens, a câmera se aproximando do Domador a cada fala) e a criação do Domador por cima
+## nuvens, a câmera se aproximando do Domador a cada fala da Lupa) e a criação do Domador por cima
 ## da ilha; sem inicial, os 3 na ilha, o painel de confirmação ao chegar ao lado de um, o
-## som de sucesso e a fala de parabéns. A música de abertura toca do começo ao fim. O Hub
-## esconde a interface dele até o `finished`.
+## som de sucesso e os parabéns da Lupa; sem o Marco do tutorial, o bando chegando e a luta do
+## tutorial (tutorial/04). A música de abertura toca do começo ao fim. O Hub esconde a interface
+## dele até o `finished`.
 
 signal finished
 ## A área onde a câmera põe o Domador mudou (`focus_area`).
 signal focus_changed
 
-enum Step { OPENING, CREATING, CHOOSING, CONGRATS }
+enum Step { OPENING, CREATING, CHOOSING, CONGRATS, HERD, BATTLE }
 
 const ConfirmScene := preload("res://screens/starter_select/confirm_panel.tscn")
 const SUCCESS_SOUND := preload("res://assets/sounds/ui/success.wav")
-const OPENING_LINES: Array[String] = [
-	"Muito acima do mar, entre as nuvens, flutua um mundo de ilhas: o Arquipélago Auralis.",
-	"Nele vivem os Ecobeasts, criaturas de quinze Elementos, do Fogo e da Água ao Arcano e ao Inseto.",
-	"Alguns são calmos, outros teimosos ou brincalhões. Cada um tem o seu jeito, e todos crescem ao lado de quem cuida deles.",
-	"Quem se une a eles é chamado de Domador: luta junto, explora as ilhas e enfrenta as Arenas atrás das insígnias.",
-	"E hoje uma nova história começa aqui, nesta pequena ilha.",
-	"Você vai ser um Domador ou uma Domadora. Mas antes... como você é?",
+## A expressão da Lupa e a fala.
+const OPENING_LINES: Array[Array] = [
+	[&"happy", "Oi, oi! Eu sou a Lupa, pesquisadora de Ecobeasts! Que bom te ver no Arquipélago Auralis, um mundo de ilhas que flutua acima do mar."],
+	[&"explaining", "Aqui vivem os Ecobeasts, criaturas de quinze Elementos, do Fogo e da Água ao Arcano e ao Inseto."],
+	[&"curious", "Uns são calmos, outros teimosos ou brincalhões. Eu passo os dias anotando o jeito de cada um, e ainda não cansei!"],
+	[&"explaining", "Quem se une a eles é chamado de Domador: luta junto, explora as ilhas e enfrenta as Arenas atrás das insígnias."],
+	[&"happy", "E hoje uma nova história começa aqui, nesta pequena ilha. A sua!"],
+	[&"curious", "Mas antes, me conta: como você é?"],
 ]
 ## O zoom do começo e o de cada fala, que a câmera alcança enquanto ela é escrita.
 const OPENING_ZOOMS: Array[float] = [1.0, 1.5, 2.2, 3.0, 4.0, 5.0, 6.0]
@@ -32,7 +34,15 @@ const STARTER_ZOOM := 3.0
 const STARTER_ZOOM_SECONDS := 1.2
 const PANEL_SLIDE_SECONDS := 0.45
 const HINT_TEXT := "Escolha o seu primeiro Ecobeast"
-const CONGRATS := "Parabéns pelo seu primeiro Ecobeast, %s! Ele é único, só seu, e o primeiro a gente nunca esquece. A partir de agora começa a sua aventura Ecobeast!"
+const CONGRATS := "Uau, %s! %s combina muito com você. O primeiro Ecobeast a gente nunca esquece!"
+const HERD_LINES: Array[Array] = [
+	[&"surprised", "Ei, olha lá! Um bando de Budflit!"],
+	[&"curious", "Eles estão agitados... acho que querem brigar!"],
+	[&"happy", "Toma, leva o Glimshell e o Hopling! Eu te ensino o resto!"],
+]
+const HERD_PAUSE := 0.5
+## Com o bando, a câmera centra a parte de cima da tela, acima da caixa de fala.
+const HERD_FOCUS_RATIO := 0.5
 const HINT_TOP := 32
 const HINT_FONT := 34
 const HINT_OUTLINE := 12
@@ -67,7 +77,10 @@ var _skip := Button.new()
 var _turn := TamerEditorIcons.button(TamerEditorIcons.TURN, ROUND_BUTTON)
 var _dice := TamerEditorIcons.button(TamerEditorIcons.DICE, ROUND_BUTTON)
 var _sound := AudioStreamPlayer.new()
+var _tutorial_skip := TutorialSkip.new()
 var _step := Step.OPENING
+## O treino do F5 (tutorial/04, RF-07): o bando sem a abertura, e a saída sem o Marco.
+var _practice := false
 var _line := -1
 var _turn_index := 0
 
@@ -136,6 +149,9 @@ func _ready() -> void:
 	_sound.stream = SUCCESS_SOUND
 	_sound.bus = AudioSettings.SFX_BUS
 	add_child(_sound)
+	_tutorial_skip.hide()
+	_tutorial_skip.confirmed.connect(_skip_tutorial)
+	add_child(_tutorial_skip)
 
 
 ## Os botões por cima da ilha ganham um fundo escuro, para não sumir na grama.
@@ -155,30 +171,42 @@ static func _paint_floating(button: Button) -> void:
 		button.add_theme_color_override(state, UiPalette.TEXT)
 
 
-## Começa pelo que falta ao Domador: o nome (com a abertura), depois o inicial.
-func begin(island: HubIsland, tamer: TamerSprite) -> void:
+## Começa pelo que falta ao Domador: o nome (com a abertura), o inicial e o tutorial; `practice`
+## começa direto no bando.
+func begin(island: HubIsland, tamer: TamerSprite, practice := false) -> void:
 	_island = island
 	_tamer = tamer
+	_practice = practice
 	_island.starter_reached.connect(_on_starter_reached)
 	_island.set_clear_sky(true)
 	_island.walk_locked = true
 	Music.play_opening()
-	if Session.player.has_name():
+	if practice:
+		_start_herd()
+	elif Session.player.has_name():
 		_show_starters()
 	else:
 		_start_opening()
 
 
-## Na criação, a parte de cima da tela, livre do painel; fora dela, nenhuma (o palco).
+## Na criação, a parte de cima da tela, livre do painel; com o bando, a parte acima da caixa de
+## fala; fora delas, nenhuma (o palco).
 func focus_area() -> Rect2:
-	if _step != Step.CREATING:
+	var ratio := 0.0
+	if _step == Step.CREATING:
+		ratio = TamerCreatorPanel.TOP_RATIO
+	elif _step in [Step.HERD, Step.BATTLE]:
+		ratio = HERD_FOCUS_RATIO
+	if ratio <= 0.0:
 		return Rect2()
 	var rect := get_global_rect()
-	return Rect2(rect.position, Vector2(rect.size.x, rect.size.y * TamerCreatorPanel.TOP_RATIO))
+	return Rect2(rect.position, Vector2(rect.size.x, rect.size.y * ratio))
 
 
 ## O painel de confirmação fecha no Voltar; sem ele, o Voltar não sai da chegada.
 func handle_back() -> bool:
+	if _tutorial_skip.handle_back():
+		return true
 	if _confirm.visible:
 		_confirm.close()
 	elif _creator != null:
@@ -203,7 +231,7 @@ func _next_line() -> void:
 	if _line >= OPENING_LINES.size():
 		_end_opening()
 		return
-	_greeting.say(OPENING_LINES[_line], GameData.voice_by_slug(StoryPlayer.NARRATION_VOICE))
+	Lupa.say(_greeting, OPENING_LINES[_line][1], OPENING_LINES[_line][0])
 	_island.zoom_to(OPENING_ZOOMS[_line + 1], LINE_ZOOM_SECONDS)
 
 
@@ -259,7 +287,7 @@ func _on_creator_done() -> void:
 
 func _show_starters() -> void:
 	if Session.player.has_starter():
-		_finish()
+		_after_starter()
 		return
 	_step = Step.CHOOSING
 	_island.walk_locked = false
@@ -287,7 +315,7 @@ func _choose(species_id: int) -> void:
 	_island.release_starters(species_id)
 	_sound.play()
 	await get_tree().create_timer(DIALOGUE_DELAY).timeout
-	_greeting.say(CONGRATS % Session.player.name, GameData.voice_by_slug(StoryPlayer.NARRATION_VOICE))
+	Lupa.say(_greeting, CONGRATS % [Session.player.name, GameData.get_species(species_id).name], &"surprised")
 
 
 func _on_greeting_tapped() -> void:
@@ -295,7 +323,55 @@ func _on_greeting_tapped() -> void:
 		_next_line()
 	elif _step == Step.CONGRATS:
 		_greeting.close()
+		_after_starter()
+	elif _step == Step.HERD and _line >= 0:
+		_next_herd_line()
+
+
+func _after_starter() -> void:
+	if TutorialFlow.pending():
+		_start_herd()
+	else:
 		_finish()
+
+
+# --- O bando do tutorial ---
+
+
+func _start_herd() -> void:
+	_step = Step.HERD
+	_line = -1
+	_hint.hide()
+	_island.walk_locked = true
+	_tutorial_skip.show()
+	focus_changed.emit()
+	_island.bring_herd(GameData.get_species(TutorialFlow.HERD_SPECIES_ID), TutorialFlow.HERD_SIZE)
+	await _island.herd_arrived
+	await get_tree().create_timer(HERD_PAUSE).timeout
+	if _step == Step.HERD and _line < 0:
+		_next_herd_line()
+
+
+func _next_herd_line() -> void:
+	_line += 1
+	if _line < HERD_LINES.size():
+		Lupa.say(_greeting, HERD_LINES[_line][1], HERD_LINES[_line][0])
+		return
+	_step = Step.BATTLE
+	_greeting.close()
+	if not await TutorialFlow.open_battle(_island.herd_point(), _practice):
+		_step = Step.HERD
+		_line = HERD_LINES.size() - 2
+		_next_herd_line()
+
+
+func _skip_tutorial() -> void:
+	_step = Step.BATTLE
+	_greeting.close()
+	if _practice:
+		TutorialFlow.leave_practice()
+	else:
+		TutorialFlow.finish()
 
 
 func _finish() -> void:

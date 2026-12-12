@@ -1,4 +1,10 @@
+class_name BoardBattleScreen
 extends Control
+
+## Uma vez terminou de tocar e a tela espera de novo (tutorial/02); sai adiada, depois de a tela já esperar o toque.
+signal turn_shown
+## O fim da despedida da Lupa ou o Pular do tutorial; sem ninguém ligado, a tela volta ao Hub.
+signal tutorial_finished
 
 const SkillButtonScene := preload("res://screens/board_battle/battle_skill_button.tscn")
 const SkillDetailScene := preload("res://screens/board_battle/skill_detail_card.tscn")
@@ -98,6 +104,7 @@ const HEX_REFERENCE := Vector2i(3, 6)
 const OPENING_SETUP: Array[String] = ["battle_started", "creature_entered", "round_started"]
 ## Até quanto o dedo pode correr, em pontos da tela lógica, para ainda ser um toque.
 const MAX_TAP_TRAVEL := 24.0
+const HEX_REVEAL_MARGIN := 8.0
 
 var _coord := Vector2i.ZERO
 ## O hostil que alcançou o Domador (hostile-creatures/03), ou 0.
@@ -108,6 +115,11 @@ var _skill_test: Dictionary = {}
 ## A luta do Debug do Hub (debug-panels/02): `slots`, `level` e as espécies de `team` e `enemies`
 ## (0 é Sorteado; `team` vazio é a equipe de verdade), ou vazio.
 var _debug_battle: Dictionary = {}
+## A luta gravada do tutorial (tutorial/02): nada vai ao servidor.
+var _tutorial := false
+var _source: BattleSource = null
+var _director: TutorialDirector = null
+var _tutorial_left := false
 var _retry_button: Button = null
 var _against_tamer: bool = false
 ## O NPC do Domador da ilha (auralis/04); 0 nas outras lutas.
@@ -255,6 +267,18 @@ func setup(params: Dictionary) -> void:
 	_biome = params.get("biome", BoardView.DEFAULT_BIOME)
 	_zone = params.get("zone", "")
 	_height = params.get("height", BoardView.DEFAULT_HEIGHT)
+	_tutorial = bool(params.get("tutorial", false))
+	_source = RecordedBattleSource.new(_tutorial_starter()) if _tutorial else SessionBattleSource.new(params)
+
+
+## O inicial do jogador: o 1º da equipe com uma gravação da linha dele.
+func _tutorial_starter() -> int:
+	if Session.player == null:
+		return 0
+	for creature: CreatureInstance in Session.player.party:
+		if not RecordedBattleSource.recording_path(creature.species_id).is_empty():
+			return creature.species_id
+	return 0
 
 
 func _ready() -> void:
@@ -299,6 +323,12 @@ func _ready() -> void:
 	_weather_badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_next_panel.chosen.connect(_on_creature_chosen)
 	_add_speed_button()
+	if _tutorial:
+		_flee_button.hide()
+		_speed_button.hide()
+		_director = TutorialDirector.new(self, _source as RecordedBattleSource, TutorialSteps.load(_tutorial_starter()))
+		_director.skipped.connect(_leave_tutorial)
+		add_child(_director)
 	_set_busy(true)
 	_begin()
 
@@ -319,8 +349,13 @@ func _add_speed_button() -> void:
 
 
 func _apply_speed() -> void:
-	Engine.time_scale = _speed
+	Engine.time_scale = _play_speed()
 	_speed_button.text = "×2" if _speed > 1.0 else "×1"
+
+
+## O tutorial toca sempre no ×1, sem mudar a escolha do jogador.
+func _play_speed() -> float:
+	return 1.0 if _tutorial else _speed
 
 
 ## Congela a luta inteira por um instante, atacante e alvo juntos (o "hit stop").
@@ -331,7 +366,7 @@ func _hit_stop(seconds: float) -> void:
 
 
 func _slow_motion(factor: float, seconds: float) -> void:
-	Engine.time_scale = _speed * factor
+	Engine.time_scale = _play_speed() * factor
 	await get_tree().create_timer(seconds, true, false, true).timeout
 	_apply_speed()
 
@@ -354,6 +389,9 @@ func _input(event: InputEvent) -> void:
 		if _is_press(event):
 			_skip_opening()
 		get_viewport().set_input_as_handled()
+		return
+	# No tutorial a câmera é do roteiro: sem pinça, arraste nem roda.
+	if _tutorial:
 		return
 	var area := _zoom_area()
 	if _pinch.feed(event, area):
@@ -439,6 +477,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func handle_back() -> bool:
 	if _leaving:
 		return false
+	if _director != null and _director.handle_back():
+		return true
 	if _history.visible:
 		_history.close()
 	elif _codex_overlay.visible:
@@ -474,25 +514,8 @@ func handle_back() -> bool:
 
 func _begin() -> void:
 	_show_message(SEARCHING_TEXT)
-	var result: Result
-	if not _skill_test.is_empty():
-		result = await Session.start_board_skill_test(_skill_test)
-	elif not _debug_battle.is_empty():
-		result = await Session.start_board_test_battle(_debug_side("enemies"), int(_debug_battle["slots"]), _debug_side("team"))
-	elif _test_slots > 0:
-		result = await Session.start_board_test_battle(_test_enemies(), _test_slots)
-	elif _ranked:
-		result = await Session.start_ranked_battle()
-	elif _league:
-		result = await Session.start_league_battle()
-	elif _island_tamer_npc > 0:
-		result = await Session.start_board_island_tamer(_island_tamer_npc)
-	elif _against_tamer:
-		result = await Session.start_board_tamer_battle(_coord)
-	elif _challenge:
-		result = await Session.start_board_challenge()
-	else:
-		result = await Session.start_board_wild_battle(_coord, _hostile_spawn)
+	@warning_ignore("redundant_await")
+	var result: Result = await _source.start()
 	_show_message("")
 	if not result.ok:
 		# A transição não deixa a tela preta sobre o erro (battle-intro/01).
@@ -550,27 +573,6 @@ func _meet_tamer(view: BoardBattleView) -> void:
 		_flee_button.text = FORFEIT_TEXT
 		_flee_button.show()
 		_bag_button.hide()
-
-
-func _test_enemies() -> Array[Dictionary]:
-	var level := 5
-	if Session.player != null and not Session.player.party.is_empty():
-		level = Session.player.party[0].level
-	var all := GameData.get_all_species()
-	var enemies: Array[Dictionary] = []
-	for _index: int in _test_slots:
-		var species: CreatureSpecies = all.pick_random()
-		enemies.append({"species_id": species.id, "level": level})
-	return enemies
-
-
-func _debug_side(key: String) -> Array[Dictionary]:
-	var all := GameData.get_all_species()
-	var side: Array[Dictionary] = []
-	for species_id: int in _debug_battle.get(key, []):
-		var id := species_id if species_id > 0 else (all.pick_random() as CreatureSpecies).id
-		side.append({"species_id": id, "level": int(_debug_battle["level"])})
-	return side
 
 
 ## O teste de Técnica e a luta do Debug do Hub com o lado emprestado não gravam nada.
@@ -799,6 +801,8 @@ func _show_turn(turn: BoardTurn) -> void:
 		_note_entered(event)
 		if not _opening_pending:
 			await _announce_seen()
+		if _director != null and DictFields.get_string(event, "type") == "vez_started" and DictFields.get_string(event, "side") == "enemy":
+			await _director.hold()
 	if _opening_pending:
 		await _play_opening(_first_actor(turn.events))
 	await _announce_seen()
@@ -807,29 +811,36 @@ func _show_turn(turn: BoardTurn) -> void:
 	var destination := _narrator.describe_captured_to(turn.captured_to)
 	if not destination.is_empty():
 		_history.add_line(destination)
-	for species_id: int in turn.registered_species_ids:
-		await _codex_overlay.play(species_id)
+	if not _tutorial:
+		for species_id: int in turn.registered_species_ids:
+			await _codex_overlay.play(species_id)
 	_view = turn.view
 	_sync_board()
 	match _view.phase:
 		"choose_action":
 			_begin_vez()
+			turn_shown.emit.call_deferred()
 		"choose_next":
 			_begin_entries()
+			turn_shown.emit.call_deferred()
 		"ended":
 			_show_controls(false)
 			var highlights := _end_highlights(turn)
 			var extra := _end_lines(turn)
 			if _shows_victory(turn):
+				if _director != null:
+					await _director.hold()
 				await _show_victory(turn, highlights, extra)
 				return
 			highlights.append_array(extra)
-			await _celebrate(turn.progression)
-			await _celebrate_tamer(turn.tamer_progress)
+			if not _tutorial:
+				await _celebrate(turn.progression)
+				await _celebrate_tamer(turn.tamer_progress)
 			if turn.has_ranked:
 				_show_ranked_result(_view.result == "victory", _result_text(), turn.ranked_glory_delta, turn.ranked_glory, highlights, turn.ranked_division_before, turn.ranked_division)
 			else:
 				_show_exit(_exit_text(highlights), true)
+			turn_shown.emit.call_deferred()
 
 
 ## A Insígnia e a Liga, em destaque na vitória, e o que elas mudam no Session.
@@ -861,6 +872,8 @@ func _exit_text(extra: Array[String]) -> String:
 
 
 func _shows_victory(turn: BoardTurn) -> bool:
+	if _tutorial:
+		return _view.result in ["victory", "captured"]
 	return _view.result in ["victory", "captured"] and not turn.has_ranked and not _is_sandbox()
 
 
@@ -870,7 +883,10 @@ func _show_victory(turn: BoardTurn, highlights: Array[String], extra: Array[Stri
 	_board.light([], Color.TRANSPARENT)
 	var members: Array[Dictionary] = []
 	var shown: Array[CreatureProgress] = []
-	for progress: CreatureProgress in turn.progression:
+	var progression: Array[CreatureProgress] = []
+	if not _tutorial:
+		progression = turn.progression
+	for progress: CreatureProgress in progression:
 		if progress.xp_gained <= 0 and not progress.leveled_up():
 			continue
 		var creature: BattleCreature = _view.team[progress.team_index]
@@ -886,7 +902,8 @@ func _show_victory(turn: BoardTurn, highlights: Array[String], extra: Array[Stri
 		shown.append(progress)
 		_xp_by_uid[progress.uid] = progress.xp_ratio()
 	_victory = VictoryResult.new()
-	var captured := _view.result == "captured"
+	# No tutorial, 2 desmaiam e o último é capturado: o motor chama isso de vitória.
+	var captured := _view.result == "captured" or (_tutorial and not _captured_key.is_empty())
 	if captured:
 		_victory.ribbon_text = VictoryResult.CAPTURE_TEXT
 		_victory.hero_species_id = _species.get(_captured_key, -1)
@@ -913,7 +930,14 @@ func _show_victory(turn: BoardTurn, highlights: Array[String], extra: Array[Stri
 		headline = _narrator.describe_captured_to(turn.captured_to)
 		if headline.is_empty():
 			headline = RESULT_TEXTS["captured"]
+	if _tutorial:
+		_victory.open(headline, members, 0, null, highlights, extra)
+		turn_shown.emit.call_deferred()
+		await _victory.continue_pressed
+		_finish_tutorial()
+		return
 	_victory.open(headline, members, _coins_won, turn.tamer_progress, highlights, extra)
+	turn_shown.emit.call_deferred()
 	await _victory.continue_pressed
 	_victory.queue_free()
 	_victory = null
@@ -921,6 +945,28 @@ func _show_victory(turn: BoardTurn, highlights: Array[String], extra: Array[Stri
 	highlights.append_array(extra)
 	_show_exit(_exit_text(highlights), true)
 	_leave()
+
+
+func _finish_tutorial() -> void:
+	if _leaving or _tutorial_left or _victory == null:
+		return
+	_victory.queue_free()
+	_victory = null
+	if _director != null:
+		await _director.farewell(Session.player.name if Session.player != null else "")
+	_leave_tutorial()
+
+
+func _leave_tutorial() -> void:
+	if _leaving or _tutorial_left:
+		return
+	_tutorial_left = true
+	if not tutorial_finished.get_connections().is_empty():
+		tutorial_finished.emit()
+		return
+	_leaving = true
+	Music.fade_out()
+	Home.go()
 
 
 func _victory_headline() -> String:
@@ -969,6 +1015,8 @@ static func league_text(turn: BoardTurn) -> String:
 
 
 func _queue_discovered(turn: BoardTurn) -> void:
+	if _tutorial:
+		return
 	var count := turn.discovered_species_ids.size()
 	for index: int in count:
 		var species_id := turn.discovered_species_ids[index]
@@ -1939,7 +1987,8 @@ func _send(action: Dictionary) -> void:
 		body["move"] = {"q": _destination.x, "r": _destination.y}
 	_set_busy(true)
 	_board.light([], Color.TRANSPARENT)
-	var result: Result = await Session.board_action(body)
+	@warning_ignore("redundant_await")
+	var result: Result = await _source.act(body)
 	if not result.ok:
 		_board.snap(_actor_key(), _origin)
 		_begin_vez()
@@ -1949,6 +1998,118 @@ func _send(action: Dictionary) -> void:
 		_show_battle_gone()
 		return
 	await _show_turn(result.data)
+
+
+## Manda a vez gravada como se o jogador a tocasse, andando antes até o hexágono do `move` (tutorial/02).
+func tutorial_send(body: Dictionary) -> void:
+	if not _can_choose():
+		return
+	_items_panel.close()
+	_cancel_skill()
+	var move: Variant = body.get("move")
+	var cell := BoardBattleView.cell_of(move) if move is Dictionary else _origin
+	if cell != _here():
+		await _step_to(cell)
+	var action: Variant = body.get("action")
+	_send(action if action is Dictionary else {})
+
+
+## O retângulo global do alvo do roteiro (tutorial/03), ou `Rect2()` quando ele não está na tela.
+func tutorial_target_rect(target: String) -> Rect2:
+	var parts := target.split(":")
+	match parts[0]:
+		"card":
+			return _shown_rect(_player_card)
+		"skill":
+			var index := int(parts[1]) - 1 if parts.size() > 1 else -1
+			if index < 0 or index >= _skills_grid.get_child_count() or not _skills_grid.visible:
+				return Rect2()
+			return _shown_rect(_skills_grid.get_child(index))
+		"button":
+			var button: Control = {"bag": _bag_button, "wait": _wait_button}.get(parts[1] if parts.size() > 1 else "")
+			return _shown_rect(button) if button != null else Rect2()
+		"item":
+			return _items_panel.item_rect(parts[1]) if parts.size() > 1 else Rect2()
+		"creature":
+			if parts.size() > 2 and parts[1] == "player" and _items_panel.is_choosing_target():
+				var position := int(parts[2])
+				if _view == null or position >= _view.player_actives.size():
+					return Rect2()
+				return _items_panel.target_rect(_view.player_actives[position])
+	var cell: Variant = _tutorial_cell(target)
+	return _cell_rect(cell) if cell != null else Rect2()
+
+
+## Se o toque em `point` cai no alvo: no tabuleiro, pelo hexágono que o toque escolheria.
+func tutorial_hits(target: String, point: Vector2) -> bool:
+	var cell: Variant = _tutorial_cell(target)
+	if cell == null or (target.begins_with("creature:player") and _items_panel.is_choosing_target()):
+		return tutorial_target_rect(target).has_point(point)
+	if not _board_area.get_global_rect().has_point(point):
+		return false
+	return _board.cell_at(_board.get_global_transform().affine_inverse() * point) == cell
+
+
+## Se o passo do alvo já aconteceu sem mandar a vez: andou, escolheu a Técnica, abriu a Mochila ou o item.
+func tutorial_target_reached(target: String) -> bool:
+	var parts := target.split(":")
+	match parts[0]:
+		"skill":
+			return parts.size() > 1 and _skill_slot == int(parts[1])
+		"hex":
+			return _moved and not _walking and _destination == _tutorial_cell(target)
+		"button":
+			return parts.size() > 1 and parts[1] == "bag" and _items_panel.visible
+		"item":
+			for item: Item in GameData.get_items():
+				if parts.size() > 1 and item.slug == parts[1]:
+					return _items_panel.is_choosing_target() or _sphere_item == item.id
+	return false
+
+
+## Traz o hexágono do alvo para dentro da área do tabuleiro.
+func tutorial_reveal(target: String) -> void:
+	var cell: Variant = _tutorial_cell(target)
+	if cell == null or (target.begins_with("creature:player") and _items_panel.is_choosing_target()):
+		return
+	var area := _board_area.get_global_rect().grow(-HEX_REVEAL_MARGIN)
+	if area.encloses(_cell_rect(cell)):
+		return
+	_follow(_board.cell_center(cell))
+	await get_tree().create_timer(FOLLOW_SECONDS).timeout
+
+
+## Onde a caixa de fala do tutorial se apoia: em cima do painel do pé, no pé dele ou embaixo do alto da tela.
+func tutorial_dialog_floor() -> float:
+	return _bottom_panel.get_global_rect().position.y
+
+
+func tutorial_dialog_bottom() -> float:
+	return _bottom_panel.get_global_rect().end.y
+
+
+func tutorial_dialog_ceiling() -> float:
+	return _enemy_card.get_global_rect().position.y
+
+
+func _tutorial_cell(target: String) -> Variant:
+	var parts := target.split(":")
+	if parts[0] == "hex" and parts.size() > 1:
+		var coords := parts[1].split(",")
+		return Vector2i(int(coords[0]), int(coords[1])) if coords.size() == 2 else null
+	if parts[0] == "creature" and parts.size() > 2:
+		var key := "%s:%s" % [parts[1], parts[2]]
+		return _board.token_cell(key) if _board.has_token(key) else null
+	return null
+
+
+func _cell_rect(cell: Vector2i) -> Rect2:
+	var size := Vector2(BoardView.HEX_WIDTH, BoardView.HEX_HEIGHT)
+	return _board.get_global_transform() * Rect2(_board.cell_center(cell) - size / 2.0, size)
+
+
+static func _shown_rect(control: Control) -> Rect2:
+	return control.get_global_rect() if control.is_visible_in_tree() else Rect2()
 
 
 func _begin_entries() -> void:
@@ -1999,7 +2160,8 @@ func _pick_entry_cell(cell: Vector2i) -> void:
 		return
 	_set_busy(true)
 	_board.light([], Color.TRANSPARENT)
-	var result: Result = await Session.board_action({"entries": _entries})
+	@warning_ignore("redundant_await")
+	var result: Result = await _source.act({"entries": _entries})
 	if not result.ok:
 		_show_message(result.error)
 		_begin_entries()
@@ -2091,7 +2253,7 @@ func _play_end_music(result: String) -> void:
 
 func _show_exit(text: String, needs_reload: bool) -> void:
 	# A luta de teste não grava nada: não há o que recarregar.
-	_needs_reload = needs_reload and not _is_sandbox()
+	_needs_reload = needs_reload and not _is_sandbox() and not _tutorial
 	_exit_button.text = EXIT_TO_HUB_TEXT if _exits_to_hub() else EXIT_TEXT
 	_board.light([], Color.TRANSPARENT)
 	if _out_of_energy():
@@ -2170,7 +2332,7 @@ func _out_of_energy() -> bool:
 
 ## Selvagem, hostil, Domador do mapa ou da ilha: as lutas abertas de dentro de Explorar.
 func _from_exploration() -> bool:
-	return not (_is_sandbox() or _ranked or _league or _challenge or _test_slots > 0 or not _skill_test.is_empty() or not _debug_battle.is_empty())
+	return not (_tutorial or _is_sandbox() or _ranked or _league or _challenge or _test_slots > 0 or not _skill_test.is_empty() or not _debug_battle.is_empty())
 
 
 func _set_busy(busy: bool) -> void:

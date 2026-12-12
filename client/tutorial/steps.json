@@ -1,0 +1,96 @@
+[
+  {
+    "say": [
+      { "text": "Na luta, cada Ecobeast age na sua vez. Quem é mais rápido vai primeiro!", "expression": "explaining" },
+      { "text": "Agora é a vez de {inicial}. O cartão dele fica aqui embaixo.", "expression": "explaining" }
+    ],
+    "target": "card:player",
+    "await": "next"
+  },
+  {
+    "say": [ { "text": "Primeiro, chega mais perto. Toque no hexágono brilhando para andar.", "expression": "explaining" } ],
+    "target": "hex:-1,4",
+    "await": "tap"
+  },
+  {
+    "say": [ { "text": "Agora ataque! Toque na Técnica...", "expression": "explaining" } ],
+    "target": "skill:1",
+    "await": "tap"
+  },
+  {
+    "say": [ { "text": "...e depois no Budflit que você quer acertar.", "expression": "explaining" } ],
+    "target": "creature:enemy:0",
+    "await": "tap"
+  },
+  { "await": "auto" },
+  {
+    "say": [ { "text": "Vez do Glimshell! Luz é muito eficaz contra Inseto. Use a Técnica de Luz!", "expression": "happy" } ],
+    "target": "skill:1",
+    "await": "tap"
+  },
+  { "target": "creature:enemy:2", "await": "tap" },
+  {
+    "say": [
+      { "text": "Viu só? Muito eficaz! Escolher o Elemento certo faz toda a diferença.", "expression": "surprised" },
+      { "text": "Opa, agora é a vez deles. Fique de olho!", "expression": "curious" }
+    ],
+    "await": "turn"
+  },
+  { "await": "turn" },
+  { "await": "auto" },
+  { "await": "auto" },
+  { "await": "auto" },
+  { "await": "turn" },
+  { "await": "turn" },
+  {
+    "say": [ { "text": "Viu o número nessa Técnica? As mais fortes precisam esperar umas vezes antes de usar de novo.", "expression": "explaining" } ],
+    "target": "skill:2",
+    "await": "next"
+  },
+  {
+    "say": [ { "text": "Alguém apanhou bastante. Abra a Mochila!", "expression": "explaining" } ],
+    "target": "button:bag",
+    "await": "tap"
+  },
+  {
+    "say": [ { "text": "Toque no Tônico Leve...", "expression": "explaining" } ],
+    "target": "item:light_tonic",
+    "await": "tap"
+  },
+  {
+    "say": [ { "text": "...e no Ecobeast que vai beber.", "expression": "explaining" } ],
+    "target": "creature:player:0",
+    "await": "tap"
+  },
+  {
+    "say": [ { "text": "Às vezes o melhor é esperar. Toque em Passar para pular a vez.", "expression": "neutral" } ],
+    "target": "button:wait",
+    "await": "tap"
+  },
+  { "await": "auto" },
+  {
+    "say": [ { "text": "Espera, espera! Não derruba esse último! Ele está fraquinho e eu quero estudar ele!", "expression": "surprised" } ],
+    "await": "turn"
+  },
+  {
+    "say": [
+      { "text": "Primeiro, uma Fruta. Ecobeast de barriga cheia fica mais fácil de capturar.", "expression": "explaining" },
+      { "text": "Abra a Mochila, escolha a Amora e jogue nele.", "expression": "explaining" }
+    ],
+    "target": "button:bag",
+    "await": "tap"
+  },
+  { "target": "item:wild_berry", "await": "tap" },
+  { "target": "creature:enemy:1", "await": "tap" },
+  {
+    "say": [ { "text": "Agora a Semente de Vínculo! Mira nele!", "expression": "happy" } ],
+    "target": "button:bag",
+    "await": "tap"
+  },
+  { "target": "item:bond_sphere", "await": "tap" },
+  { "target": "creature:enemy:1", "await": "tap" },
+  {
+    "say": [ { "text": "Conseguimos!!", "expression": "surprised" } ],
+    "await": "turn"
+  }
+]

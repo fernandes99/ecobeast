@@ -83,7 +83,7 @@ var _controls := ShowcaseControls.new()
 var _swipe_from := Vector2.ZERO
 var _swiping := false
 var _quest_alert := HudIcon.make(HudIcon.Kind.ALERT, ALERT_SIZE)
-## A chegada (06-starter-island.md), enquanto falta ao Domador o nome ou o inicial.
+## A chegada (06-starter-island.md), enquanto falta ao Domador o nome, o inicial ou o tutorial.
 var _arrival: HubArrival = null
 var _debug_panel: HubDebugPanel = null
 
@@ -126,7 +126,7 @@ func _ready() -> void:
 	_paint_quest_dot()
 	Session.load_quests()
 	var player := Session.player
-	if player != null and not (player.has_name() and player.has_starter()):
+	if player != null and (not (player.has_name() and player.has_starter()) or TutorialFlow.pending()):
 		_begin_arrival()
 	else:
 		_show_island(false)
@@ -372,6 +372,7 @@ func _build_debug() -> void:
 	_debug_panel.offset_right = -DEBUG_MARGIN
 	_debug_panel.offset_top = DEBUG_TOP
 	_debug_panel.battle_requested.connect(_open_debug_battle)
+	_debug_panel.tutorial_requested.connect(_begin_arrival.bind(true))
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -648,7 +649,8 @@ func _hub_ui() -> Array[Control]:
 	return [_top_bar, _left_column, _shortcuts, _tab_bar]
 
 
-func _begin_arrival() -> void:
+## `practice` é o tutorial do F5, a partir do bando e sem o Marco (tutorial/04).
+func _begin_arrival(practice := false) -> void:
 	for control: Control in _hub_ui():
 		control.hide()
 	_show_island(true)
@@ -658,7 +660,7 @@ func _begin_arrival() -> void:
 	_arrival.finished.connect(_end_arrival)
 	_place_tab_bar()
 	_place_tap()
-	_arrival.begin(_island, _tamer)
+	_arrival.begin(_island, _tamer, practice)
 
 
 ## A interface do Hub aparece aos poucos.

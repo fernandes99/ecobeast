@@ -18,6 +18,9 @@ const DANGER := Color("#E5534B")
 const DANGER_PRESSED := Color("#C0433C")
 const HP_HIGH := Color("#68C661")
 const OVERLAY := Color(0.0, 0.0, 0.0, 0.6)
+## O escurecer do tutorial (tutorial/03) e a borda que pulsa em volta do alvo.
+const TUTORIAL_SHADE := Color(0.0, 0.0, 0.0, 0.65)
+const TUTORIAL_SPOT := Color("#FFF1BF")
 const SILHOUETTE := Color("#060E18")
 
 const SKY := Color("#52C4F5")

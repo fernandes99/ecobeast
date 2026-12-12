@@ -19,6 +19,13 @@ const TAG_RISE := 0.6
 const TAG_LEFT := -2.0
 ## O canto da seta, medido do canto de baixo à direita do texto.
 const MORE_OFFSET := Vector2(-22.0, -18.0)
+const PORTRAIT_ZOOM := 2.0
+const PORTRAIT_LEFT := 12.0
+## Quanto da base do busto fica escondido atrás da borda de cima da caixa.
+const PORTRAIT_SINK := 40.0
+const PORTRAIT_RISE := 28.0
+const PORTRAIT_RISE_SECONDS := 0.15
+const TAG_GAP := -16.0
 
 const TEXT_FONT := preload("res://ui/theme/fonts/figtree_bold.tres")
 const NAME_FONT := preload("res://ui/theme/fonts/figtree_extra_bold.tres")
@@ -27,6 +34,10 @@ var _label := Label.new()
 var _name_tag := PanelContainer.new()
 var _name_label := Label.new()
 var _more_icon := TextureRect.new()
+var _portrait_clip := Control.new()
+var _portrait := PixelArtRect.new()
+var _portrait_tween: Tween = null
+var _rise := 0.0
 var _typing: Tween = null
 var _player := AudioStreamPlayer.new()
 var _voice: Dictionary = {}
@@ -52,6 +63,12 @@ func _init() -> void:
 	var overlay := Control.new()
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(overlay)
+	_portrait_clip.clip_contents = true
+	_portrait_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_portrait_clip.visible = false
+	overlay.add_child(_portrait_clip)
+	_portrait.resized.connect(_place_portrait)
+	_portrait_clip.add_child(_portrait)
 	_name_tag.theme_type_variation = BattleTheme.NAME_TAG
 	_name_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_name_tag.visible = false
@@ -74,15 +91,20 @@ func _init() -> void:
 	_player.bus = VOICE_BUS
 	_player.max_polyphony = 2
 	add_child(_player)
+	visibility_changed.connect(func() -> void:
+		if not visible:
+			_set_portrait(null))
 
 
 ## A fala aparece no ritmo da voz (`GameData.get_voice`), com os bipes dela; sem voz,
-## a 60 letras por segundo e calada. Com `speaker`, o nome vai na plaquinha em cima.
-func say(text: String, voice: Dictionary = {}, speaker := "") -> void:
+## a 60 letras por segundo e calada. Com `speaker`, o nome vai na plaquinha em cima, e com
+## `portrait`, o busto sobe por trás da borda de cima, à esquerda.
+func say(text: String, voice: Dictionary = {}, speaker := "", portrait: Texture2D = null) -> void:
 	if _typing != null:
 		_typing.kill()
 	_player.stop()
 	_more_icon.visible = false
+	_set_portrait(portrait)
 	_set_speaker(speaker)
 	_label.text = text
 	_label.visible_characters = 0
@@ -102,6 +124,7 @@ func close() -> void:
 	if _typing != null:
 		_typing.kill()
 	_player.stop()
+	_set_portrait(null)
 	hide()
 
 
@@ -154,6 +177,11 @@ func _on_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click == null or click.button_index != MOUSE_BUTTON_LEFT or click.pressed:
 		return
+	advance()
+
+
+## O mesmo que tocar na caixa: termina de escrever a fala ou, já escrita, emite o `tapped`.
+func advance() -> void:
 	if _more_icon.visible:
 		tapped.emit()
 	else:
@@ -178,7 +206,45 @@ func _set_speaker(speaker: String) -> void:
 
 
 func _place_name_tag() -> void:
-	_name_tag.position = Vector2(TAG_LEFT, -BattleTheme.DIALOG_MARGIN_TOP - _name_tag.size.y * TAG_RISE)
+	var left := TAG_LEFT
+	if _portrait_clip.visible:
+		left = _portrait_clip.position.x + _portrait.position.x + _portrait.size.x + TAG_GAP
+	_name_tag.position = Vector2(left, -BattleTheme.DIALOG_MARGIN_TOP - _name_tag.size.y * TAG_RISE)
+
+
+func _set_portrait(portrait: Texture2D) -> void:
+	if portrait == null:
+		if _portrait_tween != null:
+			_portrait_tween.kill()
+		_portrait_clip.visible = false
+		return
+	_portrait.texture = portrait
+	_portrait.side = maxf(portrait.get_width(), portrait.get_height()) * PORTRAIT_ZOOM
+	if _portrait_clip.visible:
+		return
+	_portrait_clip.visible = true
+	if _portrait_tween != null:
+		_portrait_tween.kill()
+	_portrait.modulate.a = 0.0
+	_set_rise(PORTRAIT_RISE)
+	_portrait_tween = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_portrait_tween.tween_method(_set_rise, PORTRAIT_RISE, 0.0, PORTRAIT_RISE_SECONDS)
+	_portrait_tween.tween_property(_portrait, "modulate:a", 1.0, PORTRAIT_RISE_SECONDS)
+
+
+func _set_rise(rise: float) -> void:
+	_rise = rise
+	_place_portrait()
+
+
+## O recorte termina na borda de cima da caixa, e o busto passa dela, escondendo a base.
+func _place_portrait() -> void:
+	_portrait.size = _portrait.custom_minimum_size
+	var height := _portrait.size.y + PORTRAIT_RISE
+	_portrait_clip.position = Vector2(-BattleTheme.DIALOG_MARGIN_X, -BattleTheme.DIALOG_MARGIN_TOP - height)
+	_portrait_clip.size = Vector2(PORTRAIT_LEFT + _portrait.size.x, height)
+	_portrait.position = Vector2(PORTRAIT_LEFT, height + PORTRAIT_SINK - _portrait.size.y + _rise)
+	_place_name_tag()
 
 
 static func _style_text(label: Label, font: Font, font_size: int) -> void:

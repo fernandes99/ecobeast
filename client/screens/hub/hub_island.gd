@@ -8,6 +8,8 @@ extends Control
 signal moved
 ## O Domador chegou ao lado de um inicial da chegada (hub-start/06) e se virou para ele.
 signal starter_reached(species_id: int)
+## O bando do tutorial chegou perto do Domador (tutorial/04).
+signal herd_arrived
 
 const ZOOM := 3
 const MAP_SEED := 4242
@@ -56,6 +58,16 @@ const SPOT_FADE_SECONDS := 0.4
 const HALO_PULSE_SECONDS := 0.7
 const HALO_PULSE_LOW := 0.55
 
+## O bando do tutorial (tutorial/04): entra pela beira direita, mais rápido que o Domador, e para
+## a 2 hexágonos dele, pulando agitado.
+const HERD_RING := 2
+const HERD_SPEED := 1.4
+const HERD_FADE_SECONDS := 0.3
+const HOP_HEIGHT := 3.0
+const HOP_SECONDS := 0.16
+const HOP_PERIOD := 1.1
+const HOP_STAGGER := 0.18
+
 
 ## O anel de luz no chão de um inicial, com alguns brilhos em volta.
 class StarterHalo extends Node2D:
@@ -99,6 +111,7 @@ class Walker:
 	var from_surface: Vector2
 	var to_surface: Vector2
 	var progress := 1.0
+	var speed := 1.0
 	var queue: Array[Vector2i] = []
 
 	func moving() -> bool:
@@ -112,6 +125,10 @@ var _map := HubMap.new()
 var _tamer := Walker.new()
 var _creature := Walker.new()
 var _starters: Dictionary[int, Walker] = {}
+var _herd: Array[Walker] = []
+var _herd_walking := false
+## O ponto da arte que a câmera centra no lugar do Domador; sem valor, o Domador.
+var _look := Vector2.INF
 ## O inicial para onde o Domador está indo; -1 sem nenhum.
 var _pending_starter := -1
 var _zoom_tween: Tween = null
@@ -361,6 +378,11 @@ func _process(delta: float) -> void:
 		_step(_tamer, delta, true)
 	if _creature.node != null:
 		_step(_creature, delta, false)
+	for walker: Walker in _herd:
+		_step(walker, delta, false)
+	if _herd_walking and not _herd.any(func(walker: Walker) -> bool: return walker.moving()):
+		_herd_walking = false
+		_settle_herd()
 	_follow_camera(delta, false)
 	if was_moving and not (_tamer.moving() or _creature.moving()):
 		_face_each_other()
@@ -386,7 +408,7 @@ func _step(walker: Walker, delta: float, leads: bool) -> void:
 		_face(walker, walker.to_surface - walker.from_surface)
 		_run(walker)
 	var length := maxf(walker.from_flat.distance_to(walker.to_flat), 1.0)
-	walker.progress = minf(1.0, walker.progress + WalkRoute.WALK_SPEED * delta / length)
+	walker.progress = minf(1.0, walker.progress + WalkRoute.WALK_SPEED * walker.speed * delta / length)
 	_place_walker(walker,
 		walker.from_flat.lerp(walker.to_flat, walker.progress),
 		walker.from_surface.lerp(walker.to_surface, walker.progress))
@@ -564,6 +586,106 @@ func release_starters(chosen_id: int) -> void:
 		fade.tween_callback(_spot.hide)
 
 
+# --- O bando do tutorial ---
+
+
+## `count` Ecobeasts da espécie entram pela beira direita da ilha e param perto do Domador, com a
+## câmera entre ele e o bando; `herd_arrived` sai quando todos param.
+func bring_herd(species: CreatureSpecies, count: int) -> void:
+	var goals: Array[Vector2i] = []
+	if species != null:
+		goals = _herd_goals(count)
+	var used: Dictionary[Vector2i, bool] = {}
+	var center := Vector2.ZERO
+	for goal: Vector2i in goals:
+		var node := creature_for(species)
+		if node == null:
+			continue
+		var walker := Walker.new()
+		walker.speed = HERD_SPEED
+		walker.coord = _herd_entry(goal, used)
+		used[walker.coord] = true
+		var targets: Dictionary[Vector2i, bool] = {goal: true}
+		walker.queue = _map.path_to_any(walker.coord, targets)
+		_put(walker, node)
+		node.modulate.a = 0.0
+		node.create_tween().tween_property(node, "modulate:a", 1.0, HERD_FADE_SECONDS)
+		_herd.append(walker)
+		center += _view.surface_center(goal)
+	if _herd.is_empty():
+		herd_arrived.emit.call_deferred()
+		return
+	center /= _herd.size()
+	var tamer := _view.surface_center(_tamer.coord)
+	_look = (tamer + center) / 2.0
+	_face(_tamer, center - tamer)
+	_rest(_tamer)
+	_herd_walking = true
+
+
+## O meio do bando na tela, para a abertura da luta.
+func herd_point() -> Vector2:
+	if _herd.is_empty():
+		return get_global_transform_with_canvas() * (size / 2.0)
+	var center := Vector2.ZERO
+	for walker: Walker in _herd:
+		center += walker.node.position
+	return get_global_transform_with_canvas() * to_local_point(center / _herd.size())
+
+
+## Os hexágonos livres a `HERD_RING` do Domador, os mais à direita primeiro.
+func _herd_goals(count: int) -> Array[Vector2i]:
+	var taken: Array[Vector2i] = [_tamer.coord, _creature.coord]
+	taken.append_array(_creature.queue)
+	var ring: Array[Vector2i] = []
+	for coord: Vector2i in _map.tiles:
+		if ExplorationMap.distance(coord, _tamer.coord) == HERD_RING and not _map.is_blocked_hex(coord) and not taken.has(coord):
+			var targets: Dictionary[Vector2i, bool] = {coord: true}
+			if not _map.path_to_any(_tamer.coord, targets).is_empty():
+				ring.append(coord)
+	ring.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return HexMapView.flat_center(a).x > HexMapView.flat_center(b).x)
+	return ring.slice(0, count)
+
+
+## A beira direita da ilha mais perto da linha do destino, com caminho até ele.
+func _herd_entry(goal: Vector2i, used: Dictionary[Vector2i, bool]) -> Vector2i:
+	var edges: Array[Vector2i] = []
+	var goal_x := HexMapView.flat_center(goal).x
+	for coord: Vector2i in _map.tiles:
+		if _map.neighbors(coord).size() < ExplorationMap.DIRECTIONS.size() and not _map.is_blocked_hex(coord) and not used.has(coord) and HexMapView.flat_center(coord).x > goal_x:
+			edges.append(coord)
+	edges.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var rows := absi(a.y - goal.y) - absi(b.y - goal.y)
+		return rows < 0 if rows != 0 else HexMapView.flat_center(a).x > HexMapView.flat_center(b).x)
+	var targets: Dictionary[Vector2i, bool] = {goal: true}
+	for edge: Vector2i in edges:
+		if not _map.path_to_any(edge, targets).is_empty():
+			return edge
+	return goal
+
+
+## Parados, viram para o Domador e pulam um de cada vez.
+func _settle_herd() -> void:
+	var tamer := _view.surface_center(_tamer.coord)
+	for index: int in _herd.size():
+		var walker := _herd[index]
+		_face(walker, tamer - walker.node.position)
+		_rest(walker)
+		_hop(walker.node, index * HOP_STAGGER)
+	herd_arrived.emit()
+
+
+func _hop(node: Node2D, delay: float) -> void:
+	var base := node.position.y
+	var lift := func(height: float) -> void: node.position.y = base - roundf(height)
+	var tween := node.create_tween().set_loops()
+	tween.tween_interval(delay)
+	for _hop_index: int in 2:
+		tween.tween_method(lift, 0.0, HOP_HEIGHT, HOP_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_method(lift, HOP_HEIGHT, 0.0, HOP_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_interval(HOP_PERIOD - delay)
+
+
 # --- A câmera ---
 
 
@@ -577,6 +699,8 @@ func _follow_camera(delta: float, snap: bool) -> void:
 	var art_scale := _view.scale.x
 	var bounds := _view.map_bounds().grow_side(SIDE_TOP, TOP_ROOM)
 	var wanted := _view.surface_center(_tamer.coord) if _tamer.node == null else _tamer.node.position
+	if _look.is_finite():
+		wanted = _look
 	var before := focus.y / art_scale
 	var after := (size.y - focus.y) / art_scale
 	var core_end := bounds.end.y - (HALF_WIDTHS.size() - CORE_ROWS) * HexMapView.STEP_Y

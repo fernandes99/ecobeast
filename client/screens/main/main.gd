@@ -122,6 +122,7 @@ func _boot() -> void:
 			_show_load_error(OFFLINE_MESSAGE)
 			return
 		var story_errors := Story.load_scenes()
+		story_errors.append_array(TutorialSteps.errors())
 		if not story_errors.is_empty():
 			_show_data_errors(story_errors)
 			return

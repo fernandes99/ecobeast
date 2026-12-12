@@ -113,6 +113,7 @@ func _choose_target(item: Item) -> void:
 		if item.battle_stat_id > 0:
 			label = DUST_USES % [label, _team[index].item_uses.get(item.id, 0), item.battle_stat_max]
 		row.set_creature(_team[index], label)
+		row.set_meta(&"team_index", index)
 		row.pressed.connect(_pick_creature.bind(item, index))
 		_target_list.add_child(row)
 		# O Sopro mira quem caiu, que a linha apagaria.
@@ -161,6 +162,30 @@ func _choose_skill(item: Item, index: int) -> void:
 		button.pressed.connect(func() -> void: skill_chosen.emit(item.id, index, position + 1))
 		_target_list.add_child(button)
 	_target_list.show()
+
+
+func is_choosing_target() -> bool:
+	return visible and _target_list.visible
+
+
+## O botão de usar do item no painel aberto (tutorial/03), ou `Rect2()`.
+func item_rect(slug: String) -> Rect2:
+	if not visible or not _item_list.visible:
+		return Rect2()
+	for row: Node in _item_list.get_children():
+		if row is BagItemRow and (row as BagItemRow).item.slug == slug and not row.is_queued_for_deletion():
+			return (row.get_node(^"%UseButton") as Control).get_global_rect()
+	return Rect2()
+
+
+## A linha do Ecobeast na escolha de quem usa o item (tutorial/03), ou `Rect2()`.
+func target_rect(team_index: int) -> Rect2:
+	if not is_choosing_target():
+		return Rect2()
+	for row: Node in _target_list.get_children():
+		if row.get_meta(&"team_index", -1) == team_index and not row.is_queued_for_deletion():
+			return (row as Control).get_global_rect()
+	return Rect2()
 
 
 func _clear(list: Control) -> void:

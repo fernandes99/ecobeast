@@ -36,8 +36,9 @@ func _init() -> void:
 
 func set_weather(weather_id: int, element_id: int, bonus_percent: int) -> void:
 	var weather := GameData.get_weather(weather_id)
-	var element := GameData.get_element(element_id)
-	visible = weather != null and element != null and bonus_percent > 0
+	# Sem tempo, o elemento vem 0, e procurá-lo no catálogo acusa erro.
+	var element := GameData.get_element(element_id) if weather != null and bonus_percent > 0 else null
+	visible = element != null
 	if not visible:
 		return
 	var path := ExplorePlates.WEATHER_ICON % weather.slug

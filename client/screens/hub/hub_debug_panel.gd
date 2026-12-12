@@ -3,6 +3,8 @@ extends PanelContainer
 
 ## O Debug do Hub (debug-panels/02): moedas na conta e a luta de teste de 1×1 a 3×3.
 signal battle_requested(params: Dictionary)
+## O tutorial a partir do bando, sem mexer no Marco (tutorial/04).
+signal tutorial_requested
 
 const TITLE_TEXT := "Debug"
 const CLOSE_TEXT := "×"
@@ -167,6 +169,9 @@ func _build_battle(page: VBoxContainer) -> void:
 	var start := _button("Começar")
 	start.pressed.connect(_start)
 	page.add_child(start)
+	var tutorial := _button("Luta do tutorial")
+	tutorial.pressed.connect(_start_tutorial)
+	page.add_child(tutorial)
 
 
 ## A lista de uma vaga: Sorteado (id 0) e depois todas as espécies.
@@ -210,6 +215,11 @@ func _start() -> void:
 		"team": team,
 		"enemies": _chosen(_enemy_picks, slots),
 	})
+
+
+func _start_tutorial() -> void:
+	hide()
+	tutorial_requested.emit()
 
 
 func _chosen(picks: Array[OptionButton], slots: int) -> Array[int]:

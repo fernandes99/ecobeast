@@ -66,80 +66,14 @@ import {
   NO_ISLAND_TAMER,
 } from '../islands/island-tamers.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import {
-  EnergyService,
-  toEnergyView,
-  type EnergyView,
-} from '../energy/energy.service.js';
-import type { RankedResultDto } from '../ranked/ranked.dto.js';
+import { EnergyService, toEnergyView } from '../energy/energy.service.js';
 import { RankedService } from '../ranked/ranked.service.js';
 import { RANKED_TEAM_SIZE } from '../domain/ranked/glory.js';
 import {
   INVALID_SKILL_TEST,
   type BoardBattleResponseDto,
 } from './board-battle.dto.js';
-import { toBoardBattleDto } from './board-battle.mapper.js';
-
-const NOT_FINISHED: BattleFinish = {
-  capturedTo: null,
-  progression: [],
-  registeredSpeciesIds: [],
-  tamerProgress: null,
-  islandUnlocked: null,
-  arenaWon: null,
-  milestones: [],
-  league: null,
-};
-
-function toResponse(
-  state: BoardState,
-  events: BattleEvent[],
-  tamer: BattleTamer | null,
-  {
-    capturedTo,
-    progression,
-    registeredSpeciesIds,
-    tamerProgress,
-    islandUnlocked,
-    arenaWon,
-    milestones,
-    league,
-  }: BattleFinish = NOT_FINISHED,
-  ranked: RankedResultDto | null = null,
-  energy: EnergyView | null = null,
-): BoardBattleResponseDto {
-  return {
-    ranked,
-    energy: energy?.energy ?? null,
-    energy_next_at: energy?.energy_next_at ?? null,
-    battle: toBoardBattleDto(state, tamer),
-    events,
-    captured_to: capturedTo,
-    spawn_id: null,
-    tamer_id: null,
-    progression,
-    registered_species_ids: registeredSpeciesIds,
-    discovered_species_ids: [],
-    codex_seen_count: null,
-    tamer_progress: tamerProgress,
-    island_unlocked: islandUnlocked,
-    arena_won: arenaWon && {
-      id: arenaWon.id,
-      name: arenaWon.name,
-      next_interior_id: arenaWon.nextInteriorId,
-    },
-    league: league && {
-      next_position: league.nextPosition,
-      champion: league.champion,
-    },
-    milestones: milestones.map((milestone) => ({
-      badges: milestone.badges,
-      coins: milestone.coins,
-      item_id: milestone.itemId,
-      item_quantity: milestone.itemQuantity,
-    })),
-  };
-}
+import { NOT_FINISHED, toResponse } from './board-battle.mapper.js';
 
 export const LEAGUE_LOCKED = 'A Liga ainda está trancada.';
 export const LEAGUE_NOT_READY = 'Monte a Liga no painel antes.';
