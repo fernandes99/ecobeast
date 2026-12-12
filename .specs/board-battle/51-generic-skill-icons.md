@@ -1,6 +1,6 @@
 # 51. Ícone, efeito e som das 28 Técnicas que faltavam
 
-- **Status:** em andamento (lotes 1 a 4 feitos; o lote 5 tem ícone e som, e falta o efeito)
+- **Status:** concluída (falta o dono ver e ouvir no jogo)
 - **Depende de:** [39](39-glimshell-moth-skills-art.md) (o mesmo caminho) e [28](28-skill-projectiles.md) (a regra do projétil)
 
 ## Contexto
@@ -59,6 +59,10 @@ O dono mandou as imagens dos lotes 1 a 4 e pediu também o efeito, com o kit "Ef
   | Chuva de Mel | Inseto | 11/519 | gotas grossas que caem e se espalham |
   | Redemoinho | Vento | 6/295 | três braços de espiral girando |
   | Mordida Sedenta | Sombra | 2/64 | presas que se fecham |
+  | Cabeçada Zen | Psíquico | 9/427 | um estouro com pontas que vira um anel |
+  | Mantra Firme | Psíquico | 14/674 | um escudo hexagonal que se fecha |
+  | Olhar Teimoso | Psíquico | 14/672 | um globo com órbita que vira um olho em crescente |
+  | Aura Serena | Psíquico | 9/439 | um halo que gira em volta |
 
 - **RF-04:** Ganham projétil, pela regra da [28](28-skill-projectiles.md), as quatro Técnicas de dano que lançam algo: o Estilhaço ("atira uma lasca", 12/579), o Jato de Escória ("cospe um jato", 12/578), o Pó Cintilante ("joga um pó", 12/579) e a Chuva de Mel ("lança uma chuva de mel", 12/578). Não ganham projétil:
   - as de contato: Choque de Pelo, Investida Faiscante, Língua Ácida, Abraço da Flor e Mordida Sedenta;
@@ -102,7 +106,7 @@ O dono mandou as imagens dos lotes 1 a 4 e pediu também o efeito, com o kit "Ef
 - [x] As 24 Técnicas dos lotes 1 a 4 têm ícone, efeito e som, e as quatro que lançam algo têm o projétil.
 - [x] O Godot importa os arquivos, e o jogo abre sem erros de script.
 - [x] O ícone e o som do lote 5 (Cabeçada Zen, Mantra Firme, Olhar Teimoso e Aura Serena), em 2026-12-12.
-- [ ] O efeito do lote 5.
+- [x] O efeito do lote 5, em 2026-12-12. Nenhuma das quatro ganha projétil: a Cabeçada Zen é de contato, e as outras três são de suporte e de estado.
 - [ ] O dono vê e ouve as Técnicas numa luta (pelo Testar técnica do F1).
 
 ## Desenho técnico
@@ -137,5 +141,7 @@ Em 2026-12-11, sem janela, para os lotes 1 a 4:
   - Uma imagem com cada ícone, 7 quadros do efeito e o projétil foi mandada ao dono.
 - **Projeto:** o jogo sem janela abre sem erros de script.
 - **Falta o dono:** ver os efeitos e ouvir os sons no jogo. Os sons não foram ouvidos aqui.
+
+Em 2026-12-12, os 4 efeitos do lote 5 têm de 8 a 18 quadros, e uma prévia deles foi conferida aqui.
 
 Em 2026-12-12, sem janela, para o ícone e o som do lote 5: os 4 ícones têm 256 × 256, com mipmaps, e os 4 sons duram de 0,8 a 1,0 s, com pico de 0,7 e RMS entre 0,18 e 0,33. Os sons não foram ouvidos aqui.
