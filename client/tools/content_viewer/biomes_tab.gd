@@ -13,6 +13,7 @@ func _init(content_viewer: ContentViewer) -> void:
 	for biome: Dictionary in GameData.get_rows("biomes"):
 		var count := _spawns(biome["id"]).size()
 		var row := ListDetail.Row.new(biome["id"], biome["name"])
+		row.keywords = str(biome.get("slug", ""))
 		row.tail = str(count)
 		row.tail_color = UiPalette.TEXT_SECONDARY if count > 0 else UiPalette.DANGER
 		rows.append(row)

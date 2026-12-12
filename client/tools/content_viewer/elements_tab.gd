@@ -28,6 +28,7 @@ func _init(content_viewer: ContentViewer) -> void:
 	for element: Element in GameData.get_elements():
 		var count := _species_with(element.id).size()
 		var row := ListDetail.Row.new(element.id, element.name + (" · raro" if element.is_rare else ""))
+		row.keywords = element.slug
 		if ElementIcon.texture_of(element.id) != null:
 			row.lead = _icon(element.id, LIST_ICON_SIZE)
 			row.height = ROW_HEIGHT_WITH_ICON

@@ -11,11 +11,13 @@ func _init(content_viewer: ContentViewer) -> void:
 	for status: Dictionary in GameData.get_rows("status_conditions"):
 		var row := ListDetail.Row.new(status["id"], status["name"])
 		row.tail = "só na luta" if status.get("is_volatile", false) else "dura"
+		row.keywords = str(status.get("slug", ""))
 		rows.append(row)
 	for ground: Dictionary in GameData.get_rows("ground_effects"):
 		var row := ListDetail.Row.new(GROUND_OFFSET + int(ground["id"]), ground["name"])
 		row.dot = Color(str(ground.get("color_hex", "#FFFFFF")))
 		row.tail = "marca"
+		row.keywords = "%s marca" % ground.get("slug", "")
 		rows.append(row)
 	set_rows(rows)
 

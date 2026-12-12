@@ -20,6 +20,9 @@ func _init(content_viewer: ContentViewer) -> void:
 		var files := ContentFiles.creature_files(species.slug)
 		var done := ContentFiles.count_complete(files)
 		var row := ListDetail.Row.new(species.id, "#%d %s" % [species.id, species.name])
+		row.keywords = species.slug
+		for element_id: int in species.element_ids:
+			row.keywords += " " + ContentViewer.row_name("elements", element_id)
 		row.tail = "%d/%d" % [done, files.size()]
 		row.tail_color = ContentViewer.status_color(done, files.size())
 		row.height = ROW_HEIGHT_WITH_FACE

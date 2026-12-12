@@ -27,6 +27,7 @@ func _init(content_viewer: ContentViewer) -> void:
 		var element := GameData.get_element(skill_row["element_id"])
 		if element != null:
 			row.dot = element.color
+		row.keywords = "%s %s %s" % [skill_row["slug"], element.name if element != null else "", ContentViewer.row_name("skill_categories", skill_row.get("skill_category_id"))]
 		row.tail = "%d/%d" % [done, files.size()]
 		row.tail_color = ContentViewer.status_color(done, files.size())
 		rows.append(row)

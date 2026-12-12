@@ -254,9 +254,16 @@ func _retry() -> void:
 
 func _on_window_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo and key.keycode == KEY_F1:
+	if key == null or not key.pressed or key.echo:
+		return
+	if key.keycode == KEY_F1:
 		set_input_as_handled()
 		hide()
+	elif key.keycode == KEY_F and key.is_command_or_control_pressed():
+		set_input_as_handled()
+		var page: Control = _pages.get(_current_tab())
+		if page is ListDetail:
+			(page as ListDetail).focus_search()
 
 
 func _place_beside_game() -> Vector2i:

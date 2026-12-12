@@ -15,6 +15,7 @@ func _init(content_viewer: ContentViewer) -> void:
 		else:
 			row.dot = UiPalette.DANGER
 		row.tail = ContentViewer.row_name("item_categories", item.get("item_category_id"))
+		row.keywords = "%s %s" % [item["slug"], row.tail]
 		rows.append(row)
 	set_rows(rows)
 

@@ -72,5 +72,6 @@ Tomadas no planejamento e apresentadas ao dono (corrigíveis; ao mudar uma, atua
 | [06-species-list](06-species-list.md) | O rosto e os Elementos na lista de Ecobeasts, e as setas ↑ ↓ trocando o item em toda lista | concluída (aprovada pelo dono em 2026-12-05) |
 | [07-no-board-sprite](07-no-board-sprite.md) | O `board.png` sai do jogo: da luta, do visualizador, dos arquivos e do gerador | concluída (aprovada pelo dono em 2026-12-05) |
 | [08-species-day-phases](08-species-day-phases.md) | As partes do dia em que cada Ecobeast nasce, no detalhe da aba Ecobeasts | concluída (aprovada pelo dono em 2026-12-05) |
+| [09-list-search](09-list-search.md) | A busca no alto de toda lista, pelo nome, slug, Elemento e categoria, com o Ctrl+F | concluída em 2026-12-12; falta o dono conferir no F1 |
 
 O desenho que as fases compartilham está no [architecture.md](architecture.md).

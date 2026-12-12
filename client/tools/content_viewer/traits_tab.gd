@@ -8,6 +8,7 @@ func _init(content_viewer: ContentViewer) -> void:
 	for creature_trait: Dictionary in GameData.get_rows("traits"):
 		var count := _holders(creature_trait["id"]).size()
 		var row := ListDetail.Row.new(creature_trait["id"], creature_trait["name"])
+		row.keywords = str(creature_trait.get("slug", ""))
 		row.tail = str(count)
 		row.tail_color = UiPalette.TEXT_SECONDARY if count > 0 else UiPalette.DANGER
 		rows.append(row)
