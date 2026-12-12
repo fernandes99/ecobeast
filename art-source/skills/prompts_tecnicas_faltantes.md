@@ -108,7 +108,7 @@ Panels, left to right, top to bottom:
 
 Slugs: `cabecada_zen mantra_firme olhar_teimoso aura_serena fagulha bafo_quente`
 
-Os quadros 5 e 6 entraram em 2026-12-12, com a Fagulha e o Bafo Quente do Ruvo e do Snelt (`.specs/starter-skills/01-ruvo-fire-skills.md`).
+Os quadros 5 e 6 entraram em 2026-12-12, com a Fagulha e o Bafo Quente do Ruvo e do Snelt (`.specs/starter-skills/01-ruvo-fire-skills.md`). Gerado em 2026-12-12: `mente_fogo_icons.webp`.
 
 ```
 Create ONE landscape image (3:2, 1536x1024) containing a grid of 6 square fantasy game ability icons, 3 columns x 2 rows, all panels the same size. Separate the panels with straight solid pure-black (#000000) gutters about 12 px wide that run the full width and height of the image, plus a solid pure-black outer border. Each panel is a full-bleed painted scene that reaches the panel edge: no frames, no rounded corners, no inner margins.
