@@ -51,6 +51,15 @@ SKILLS = {
     "palavra_guardada": ("holy/purify", {"element": "#E86AA8"}),
     "tempestade_de_petalas": ("nature/leaf-storm", {"pivot": [17, 27]}),
     "brotar": ("nature/bloom-heal", {}),
+    "fogueira": ("explosions/fire-nova", {}),
+    "fumaca_densa": ("smoke/soot-burst", {"pivot": [32, 29]}),
+    "bafo_quente_user": ("fire/fire-breath", {}),
+    "bafo_quente": ("fire/incinerate", {"ms": 70, "layers": [("fire/incinerate", 0, 6, 2)]}),
+    "presa_ignea": ("melee/dagger-slash", {"ms": 60, "layers": [
+        ("melee/dagger-slash", 0, 0, 0, {"element": "#F2603C", "strong": True}),
+        ("melee/dagger-slash", 0, 0, 0, {"element": "#F2603C", "strong": True, "flip": True}),
+        ("shadow/blood-nova", 3, 0, 0, {"element": "#F2603C", "bright": True})]}),
+    "uivo": ("status/power-up-aura", {"ramp": "brown"}),
 }
 YELLOW = [(0.0, (60, 30, 5)), (0.25, (150, 90, 10)), (0.5, (235, 180, 25)), (0.65, (255, 225, 60)),
           (0.85, (255, 245, 160)), (1.0, (255, 255, 235))]
@@ -61,11 +70,13 @@ RAMPS = {"yellow": YELLOW, "brown": BROWN}
 
 
 # A rampa da cor do Elemento no catálogo: escura nas sombras, a cor nos tons médios e clara no brilho.
-# `strong` segura a cor nos claros, para efeitos finos que viram quase branco.
-def element_ramp(hex_color, strong=False):
+# `strong` segura a cor nos claros, para efeitos finos que viram quase branco; `bright` clareia as sombras.
+def element_ramp(hex_color, strong=False, bright=False):
     c = tuple(int(hex_color[i:i + 2], 16) for i in (1, 3, 5))
     dark = lambda k: tuple(round(v * k) for v in c)
     light = lambda k: tuple(round(v + (255 - v) * k) for v in c)
+    if bright:
+        return [(0.0, dark(0.45)), (0.25, dark(0.75)), (0.5, c), (0.85, light(0.3)), (1.0, light(0.75))]
     if strong:
         return [(0.0, dark(0.15)), (0.25, dark(0.5)), (0.5, c), (0.85, light(0.25)), (1.0, light(0.7))]
     return [(0.0, dark(0.15)), (0.25, dark(0.5)), (0.5, c), (0.7, light(0.35)), (0.85, light(0.65)), (1.0, light(0.9))]
@@ -163,11 +174,21 @@ def frames_of(key):
 
 # Junta efeitos num quadro só, alinhados pelo pivô. Cada camada: (efeito, quadro em que começa,
 # quantos quadros dura, 0 para todos, e em quantos quadros some no fim); a que dura mais que o efeito repete.
+# Um quinto item opcional muda a camada: skip (pula quadros do começo), flip (vira de cabeça para baixo),
+# pivot, e element, strong e bright (a cor só dessa camada).
 def layered(layers, by_id):
     parts = []
-    for key, start, length, fade in layers:
-        frames = frames_of(key)
-        parts.append((frames, by_id[key.split(":")[0]]["pivot"], start, length or len(frames), fade))
+    for key, start, length, fade, *rest in layers:
+        opts = rest[0] if rest else {}
+        frames = frames_of(key)[opts.get("skip", 0):]
+        pivot = list(opts.get("pivot", by_id[key.split(":")[0]]["pivot"]))
+        if opts.get("flip"):
+            frames = [f.transpose(Image.FLIP_TOP_BOTTOM) for f in frames]
+            pivot[1] = frames[0].height - pivot[1]
+        if opts.get("element"):
+            stops = element_ramp(opts["element"], opts.get("strong", False), opts.get("bright", False))
+            frames = [recolor(f.copy(), stops) for f in frames]
+        parts.append((frames, pivot, start, length or len(frames), fade))
     left = max(pivot[0] for _, pivot, *_ in parts)
     top = max(pivot[1] for _, pivot, *_ in parts)
     right = max(frames[0].width - pivot[0] for frames, pivot, *_ in parts)

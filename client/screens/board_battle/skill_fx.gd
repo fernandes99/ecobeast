@@ -27,6 +27,12 @@ const FX: Dictionary[String, Dictionary] = {
 	"palavra_guardada": {"size": Vector2i(60, 88), "pivot": Vector2(30, 76), "ms": 70, "anchor": Anchor.FEET},
 	"tempestade_de_petalas": {"size": Vector2i(80, 56), "pivot": Vector2(17, 27), "ms": 65, "anchor": Anchor.MIDDLE},
 	"brotar": {"size": Vector2i(56, 64), "pivot": Vector2(28, 55), "ms": 70, "anchor": Anchor.FEET},
+	"fogueira": {"size": Vector2i(96, 64), "pivot": Vector2(48, 44), "ms": 60, "anchor": Anchor.FEET},
+	"fumaca_densa": {"size": Vector2i(74, 62), "pivot": Vector2(32, 29), "ms": 70, "anchor": Anchor.MIDDLE},
+	"bafo_quente_user": {"size": Vector2i(160, 96), "pivot": Vector2(8, 50), "ms": 60, "anchor": Anchor.EYE},
+	"bafo_quente": {"size": Vector2i(64, 64), "pivot": Vector2(22, 60), "ms": 70, "anchor": Anchor.FEET},
+	"presa_ignea": {"size": Vector2i(96, 96), "pivot": Vector2(48, 48), "ms": 60, "anchor": Anchor.MIDDLE},
+	"uivo": {"size": Vector2i(56, 56), "pivot": Vector2(28, 50), "ms": 70, "anchor": Anchor.FEET},
 }
 
 
