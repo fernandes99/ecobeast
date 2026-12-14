@@ -165,6 +165,7 @@ O Ecobeast é um jogo mobile (Android/iOS, retrato): o cliente em **Godot 4.7 co
 | [tutorial](tutorial/) | O tutorial da luta 3×3 e da captura com a Lupa, a pesquisadora guia: só exibição, sem nada na conta, com o Marco `tutorial_concluido` |
 | [more-zones](more-zones/) | Mais zonas nos biomas, com as decorações novas aprovadas numa prévia, o Naufrágio, as pedras gigantes do mar e os Nenúfares dos lagos |
 | [npc-busts](npc-busts/) | O busto de cada NPC na caixa de fala, com 3 expressões escolhidas pela pontuação, e a grade dos bustos no F2 |
+| [hub-tour](hub-tour/) | O tour do Hub com a Lupa, guiado e travado: a Loja com a compra das primeiras Sementes, a Batalha, o Arquipélago e o avanço pelas ilhas, e Liora com a primeira missão aceita; e os Primeiros passos |
 
 As próximas iniciativas estão no [roadmap.md](roadmap.md).
 
