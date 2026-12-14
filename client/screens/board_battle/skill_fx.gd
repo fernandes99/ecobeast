@@ -45,6 +45,11 @@ const FX: Dictionary[String, Dictionary] = {
 	"cabecada_zen_user": {"size": Vector2i(48, 48), "pivot": Vector2(24, 24), "ms": 60, "anchor": Anchor.HEAD},
 	"cabecada_zen": {"size": Vector2i(96, 80), "pivot": Vector2(48, 40), "ms": 70, "anchor": Anchor.MIDDLE},
 	"casca_fechada": {"size": Vector2i(70, 76), "pivot": Vector2(35, 70), "ms": 75, "anchor": Anchor.FEET},
+	"casco_prismatico": {"size": Vector2i(40, 56), "pivot": Vector2(20, 30), "ms": 60, "anchor": Anchor.MIDDLE},
+	"danca_da_foice": {"size": Vector2i(120, 76), "pivot": Vector2(60, 38), "ms": 60, "anchor": Anchor.MIDDLE},
+	"emboscada": {"size": Vector2i(104, 64), "pivot": Vector2(52, 32), "ms": 70, "anchor": Anchor.MIDDLE},
+	"garra_de_pedra": {"size": Vector2i(64, 56), "pivot": Vector2(30, 28), "ms": 55, "anchor": Anchor.MIDDLE},
+	"estalo_d_agua": {"size": Vector2i(50, 48), "pivot": Vector2(24, 24), "ms": 60, "anchor": Anchor.MIDDLE},
 	## O avanço (starter-skills/07): `span` é onde o fogo começa e termina na largura, e
 	## `head_frames` quantos quadros a cabeça do fogo leva para chegar ao fim.
 	"arrancada_flamejante_dash": {"size": Vector2i(128, 56), "pivot": Vector2(64, 46), "ms": 70, "anchor": Anchor.FEET, "span": Vector2(4, 116), "head_frames": 3},

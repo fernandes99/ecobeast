@@ -116,6 +116,7 @@ A luta nova substitui a de hoje em Explorar zona. A luta atual deixa de ser usad
 | 59 | [59-skill-vfx-ruvo](59-skill-vfx-ruvo.md) | As Técnicas do ruvo com os efeitos do PVFX Foundry (Fogueira, Fumaça Densa, Bafo Quente, Presa Ígnea e Uivo) | concluída |
 | 60 | [60-skill-vfx-batch-6](60-skill-vfx-batch-6.md) | O sexto lote de Técnicas com os efeitos do PVFX Foundry (Cochilo, Garra do Eclipse, Halo Protetor, Geada Silenciosa e Golpe de Foice) | concluída |
 | 61 | [61-skill-vfx-batch-7](61-skill-vfx-batch-7.md) | O sétimo lote de Técnicas com os efeitos do PVFX Foundry (Desabamento, Laço de Raízes, Voo Silencioso, Cabeçada Zen e Casca Fechada) | concluída |
+| 62 | [62-skill-vfx-batch-8](62-skill-vfx-batch-8.md) | O oitavo lote de Técnicas com os efeitos do PVFX Foundry (Casco Prismático, Dança da Foice, Emboscada, Garra de Pedra e Estalo d'Água) | concluída |
 
 O desenho compartilhado está no [architecture.md](architecture.md).
 

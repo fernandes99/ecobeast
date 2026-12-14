@@ -75,6 +75,19 @@ SKILLS = {
     "cabecada_zen_user": ("impacts/magic-hit", {"element": "#E86AA8", "strong": True}),
     "cabecada_zen": ("impacts/crit-hit", {"ms": 70, "layers": [("impacts/crit-hit", 0, 0, 0, {"element": "#E86AA8", "bright": True})]}),
     "casca_fechada": ("water/bubble-shield", {"ms": 75, "layers": [("water/bubble-shield", 0, 20, 6, {"fade_in": 3})]}),
+    "casco_prismatico": ("holy/barrier-block", {"ms": 60, "layers": [
+        ("holy/barrier-block", 0, 0, 0, {"pivot": [20, 30], "element": "#F7E7A6", "strong": True})]}),
+    "danca_da_foice": ("melee/spin-slash", {"ms": 60, "layers": [
+        ("melee/spin-slash", 0, 0, 0, {"element": "#96B32E", "strong": True}),
+        ("melee/spin-slash", 5, 0, 0, {"element": "#96B32E", "strong": True, "flip": True})]}),
+    "emboscada": ("melee/quickdraw-slash", {"element": "#96B32E", "strong": True}),
+    "garra_de_pedra": ("melee/shadow-claw", {"ms": 55, "layers": [
+        ("melee/shadow-claw", 0, 0, 0, {"element": "#B07A43", "bright": True}),
+        ("impacts/rock-shatter", 3, 0, 0, {"pivot": [30, 28]})]}),
+    "estalo_d_agua": ("melee/dagger-slash", {"ms": 60, "layers": [
+        ("melee/dagger-slash", 0, 0, 0, {"element": "#3A8FE0", "strong": True}),
+        ("melee/dagger-slash", 0, 0, 0, {"element": "#3A8FE0", "strong": True, "flip": True}),
+        ("water/bubble-burst", 3, 0, 0)]}),
     "arrancada_flamejante_dash": ("fire/fire-dash", {}),
 }
 YELLOW = [(0.0, (60, 30, 5)), (0.25, (150, 90, 10)), (0.5, (235, 180, 25)), (0.65, (255, 225, 60)),
