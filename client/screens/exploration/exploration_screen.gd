@@ -1454,8 +1454,9 @@ func _say_line() -> void:
 	if _talking_prop >= 0:
 		_greeting.say(_talk_lines[_talk_index], GameData.voice_by_slug(StoryPlayer.NARRATION_VOICE))
 		return
-	var npc_name := str(GameData.get_npc(_talking.npc.npc_id).get("name", ""))
-	_greeting.say(_talk_lines[_talk_index], GameData.npc_voice(_talking.npc.npc_id), npc_name)
+	var npc_id := _talking.npc.npc_id
+	var line := _talk_lines[_talk_index]
+	_greeting.say(line, GameData.npc_voice(npc_id), str(GameData.get_npc(npc_id).get("name", "")), NpcBust.for_npc(npc_id, line))
 
 
 func _on_greeting_tapped() -> void:

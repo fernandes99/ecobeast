@@ -453,6 +453,8 @@ model Npc {
   voiceId         Int     @default(4) @map("voice_id")
   /// A fala que o NPC ganha ao ser posto no F2. CHECK até 2.000 caracteres (migration village_crowd)
   defaultDialogue String  @default("") @map("default_dialogue")
+  /// A pasta assets/characters/busts/<bust>/ do jogo; nulo é sem busto. CHECK ^[a-z0-9_]+$, até 40 (migration npc_busts)
+  bust            String?
 
   bodyType        BodyType?           @relation(fields: [bodyTypeId], references: [id], onDelete: Restrict)
   voice           Voice               @relation(fields: [voiceId], references: [id], onDelete: Restrict)

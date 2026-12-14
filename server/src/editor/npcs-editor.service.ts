@@ -22,6 +22,7 @@ import type { AppearanceDto } from '../player/player.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type {
   NpcAppearanceResponseDto,
+  NpcBustResponseDto,
   NpcCreateBodyDto,
   NpcDeleteResponseDto,
   NpcRowDto,
@@ -37,6 +38,8 @@ export const NPC_IS_PERSON =
 export const NPC_KIND_REQUIRED =
   'Escolha um Ecobeast (`sprite`) ou um corpo (`body_type_id`), só um.';
 export const SPRITE_NOT_FOUND = 'Esse Ecobeast não existe.';
+export const MAX_BUST = 40;
+export const BUST_INVALID = `O busto é o nome de uma pasta: letras minúsculas, números e _, até ${MAX_BUST}.`;
 export const BODY_NOT_FOUND = 'Esse corpo não existe.';
 export const NPC_NAME_SIZE = `O nome precisa ter de 1 a ${MAX_NPC_NAME} letras.`;
 export const NPC_DESCRIPTION_SIZE = `A descrição pode ter até ${MAX_NPC_DESCRIPTION} letras.`;
@@ -118,6 +121,24 @@ export class NpcsEditorService {
     await this.prisma.npc.update({ where: { id }, data: { voiceId } });
     this.bundle.invalidate();
     return { id, voice_id: voiceId };
+  }
+
+  /** Troca o busto de um NPC e libera o catálogo novo; a pasta mora no jogo. */
+  async setBust(id: number, bust: string | null): Promise<NpcBustResponseDto> {
+    const npc =
+      id >= 1 && id <= MAX_ID
+        ? await this.prisma.npc.findUnique({
+            where: { id },
+            select: { id: true },
+          })
+        : null;
+    if (!npc) throw new NotFoundException(NPC_NOT_FOUND);
+    if (bust !== null && !/^[a-z0-9_]{1,40}$/.test(bust))
+      throw new BadRequestException(BUST_INVALID);
+
+    await this.prisma.npc.update({ where: { id }, data: { bust } });
+    this.bundle.invalidate();
+    return { id, bust };
   }
 
   /** Cria um NPC Ecobeast (`sprite`) ou pessoa (`body_type_id`), já vestido. */
@@ -310,6 +331,7 @@ function npcRow(npc: {
   skinPaletteId: number | null;
   voiceId: number;
   defaultDialogue: string;
+  bust: string | null;
 }): NpcRowDto {
   return {
     id: npc.id,
@@ -321,5 +343,6 @@ function npcRow(npc: {
     skin_palette_id: npc.skinPaletteId,
     voice_id: npc.voiceId,
     default_dialogue: npc.defaultDialogue,
+    bust: npc.bust,
   };
 }

@@ -60,6 +60,7 @@ var _selected_about: Label
 var _appearance_button: Button
 var _dialogue: TextEdit
 var _voice: NpcVoiceRow
+var _bust: NpcBustRow
 var _action: OptionButton
 var _fight_status: Label
 var _fight_button: Button
@@ -137,6 +138,7 @@ func show_npc(npc: InteriorNpc) -> void:
 	if _dialogue.text != npc.dialogue:
 		_dialogue.text = npc.dialogue
 	_voice.set_npc(npc.npc_id)
+	_bust.set_npc(npc.npc_id)
 	_action.select(maxi(0, _action.get_item_index(npc.action_type_id if npc.action_type_id > 0 else NO_ACTION)))
 	_refresh_fight()
 
@@ -245,6 +247,9 @@ func _build_selected_card() -> void:
 	_voice.dialogue_of = func() -> String: return _dialogue.text
 	_voice.message.connect(func(text: String, error: bool) -> void: message.emit(text, error))
 	card.add_child(_voice)
+	_bust = NpcBustRow.new()
+	_bust.message.connect(func(text: String, error: bool) -> void: message.emit(text, error))
+	card.add_child(_bust)
 	var action_row := HBoxContainer.new()
 	card.add_child(action_row)
 	var action_label := Label.new()

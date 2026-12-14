@@ -206,6 +206,11 @@ func set_npc_voice(npc_id: int, voice_id: int) -> void:
 	catalog.set_npc_voice(npc_id, voice_id)
 
 
+## `bust` é o nome da pasta ou `null`.
+func set_npc_bust(npc_id: int, bust: Variant) -> void:
+	catalog.set_npc_bust(npc_id, bust)
+
+
 func get_rows(table_name: String) -> Array[Dictionary]:
 	return catalog.get_rows(table_name)
 

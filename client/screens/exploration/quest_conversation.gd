@@ -78,8 +78,9 @@ func _play(steps: Array) -> Outcome:
 		var step: Dictionary = steps[i]
 		if step.get("type") == "say":
 			var speaker := _speaker_name(DictFields.get_string(step, "speaker"))
+			var is_npc := DictFields.get_string(step, "speaker") == NPC
 			for line: String in _lines(step):
-				_greeting.say(line, _voice(step), speaker)
+				_greeting.say(line, _voice(step), speaker, NpcBust.for_npc(_npc_id, line) if is_npc else null)
 				await _greeting.tapped
 			if not StoryPlayer._is_choice(steps[i + 1] if i + 1 < steps.size() else null):
 				_greeting.close()
@@ -137,7 +138,7 @@ func _say_all(lines: Array[String]) -> void:
 	var voice := GameData.npc_voice(_npc_id)
 	var npc_name := str(GameData.get_npc(_npc_id).get("name", ""))
 	for line: String in lines:
-		_greeting.say(line, voice, npc_name)
+		_greeting.say(line, voice, npc_name, NpcBust.for_npc(_npc_id, line))
 		await _greeting.tapped
 	_greeting.close()
 

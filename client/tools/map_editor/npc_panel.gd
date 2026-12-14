@@ -43,6 +43,7 @@ var _dialogue: TextEdit
 var _action_option: OptionButton
 var _appearance_button: Button
 var _voice: NpcVoiceRow
+var _bust: NpcBustRow
 var _tamer_button: Button
 var _tamers: Dictionary[int, bool] = {}
 var _group := ButtonGroup.new()
@@ -184,6 +185,9 @@ func _build_voice_row() -> void:
 		return str(_draft.npcs[selected].get("dialogue", "")) if _draft != null and selected >= 0 else ""
 	_voice.message.connect(func(text: String, error: bool) -> void: message.emit(text, error))
 	_selected_box.add_child(_voice)
+	_bust = NpcBustRow.new()
+	_bust.message.connect(func(text: String, error: bool) -> void: message.emit(text, error))
+	_selected_box.add_child(_bust)
 
 
 func _build_list() -> void:
@@ -253,6 +257,7 @@ func refresh() -> void:
 	var row := GameData.get_npc(int(npc.get("npc_id", 0)))
 	_appearance_button.visible = TamerAppearance.for_npc(int(npc.get("npc_id", 0))) != null
 	_voice.set_npc(int(npc.get("npc_id", 0)))
+	_bust.set_npc(int(npc.get("npc_id", 0)))
 	_tamer_button.disabled = _draft.id <= 0
 	_tamer_button.tooltip_text = TAMER_TIP if _draft.id > 0 else TAMER_SAVE_FIRST
 	var coord := _draft.npc_coord(selected)

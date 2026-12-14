@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsInt, IsOptional, IsString } from 'class-validator';
+import { IsInt, IsOptional, IsString, ValidateIf } from 'class-validator';
 import { AppearanceDto } from '../player/player.dto.js';
 
 export class NpcAppearanceResponseDto extends AppearanceDto {
@@ -19,6 +19,27 @@ export class NpcVoiceResponseDto {
 
   @ApiProperty({ description: 'Id da voz (`voices`).', example: 3 })
   voice_id: number;
+}
+
+export class NpcBustBodyDto {
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    description:
+      'A pasta `assets/characters/busts/<bust>/` do jogo, ou nulo para tirar o busto.',
+    example: 'tome',
+  })
+  @ValidateIf((_, value) => value !== null)
+  @IsString({ message: '`bust` deve ser um texto ou nulo.' })
+  bust: string | null;
+}
+
+export class NpcBustResponseDto {
+  @ApiProperty({ description: 'Id do NPC (`npcs`).', example: 7 })
+  id: number;
+
+  @ApiProperty({ nullable: true, type: String, example: 'tome' })
+  bust: string | null;
 }
 
 const text = (field: string) => ({
@@ -110,6 +131,14 @@ export class NpcRowDto {
 
   @ApiProperty({ example: 'Bom dia!' })
   default_dialogue: string;
+
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    description: 'A pasta do busto; nulo é sem busto.',
+    example: null,
+  })
+  bust: string | null;
 }
 
 export class NpcDeleteResponseDto {

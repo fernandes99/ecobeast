@@ -27,6 +27,8 @@ import { AppearanceDto } from '../player/player.dto.js';
 import { EditorGuard } from './editor.guard.js';
 import {
   NpcAppearanceResponseDto,
+  NpcBustBodyDto,
+  NpcBustResponseDto,
   NpcCreateBodyDto,
   NpcDeleteResponseDto,
   NpcRowDto,
@@ -36,6 +38,7 @@ import {
 } from './npcs-editor.dto.js';
 import {
   BODY_NOT_FOUND,
+  BUST_INVALID,
   NPC_IS_CREATURE,
   NPC_IS_PERSON,
   NPC_KIND_REQUIRED,
@@ -102,6 +105,25 @@ export class NpcsEditorController {
     @Body() body: NpcVoiceBodyDto,
   ): Promise<NpcVoiceResponseDto> {
     return this.npcs.setVoice(id, body.voice_id);
+  }
+
+  @Put(':id/bust')
+  @ApiOperation({
+    summary: 'Trocar o busto de um NPC',
+    description:
+      'Troca o busto que sobe atrás da caixa de fala quando o NPC fala, em todas as ilhas. ' +
+      'O busto é uma pasta de arte do jogo, que o servidor não confere. ' +
+      'O próximo `GET /v1/catalog` já o traz.',
+  })
+  @ApiOkResponse({ type: NpcBustResponseDto })
+  @ApiBadRequestResponse({
+    description: `Nome fora do formato: "${BUST_INVALID}"; \`bust\` que não é texto nem nulo.`,
+  })
+  setBust(
+    @Param('id', npcId) id: number,
+    @Body() body: NpcBustBodyDto,
+  ): Promise<NpcBustResponseDto> {
+    return this.npcs.setBust(id, body.bust ?? null);
   }
 
   @Post()

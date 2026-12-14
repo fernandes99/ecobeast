@@ -286,6 +286,13 @@ func set_npc_voice(npc_id: int, voice_id: int) -> void:
 		row["voice_id"] = voice_id
 
 
+## Troca o busto de um NPC depois que o editor o salvou (npc-busts/01).
+func set_npc_bust(npc_id: int, bust: Variant) -> void:
+	var row: Dictionary = _rows_by_id.get("npcs", {}).get(npc_id, {})
+	if not row.is_empty():
+		row["bust"] = bust
+
+
 func _text_by_id(table_name: String, id: int, column: String) -> String:
 	var row: Dictionary = _rows_by_id.get(table_name, {}).get(id, {})
 	return row.get(column, "")

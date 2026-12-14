@@ -8,7 +8,8 @@
 		"body_type_id": null,
 		"skin_palette_id": null,
 		"voice_id": 6,
-		"default_dialogue": ""
+		"default_dialogue": "",
+		"bust": null
 	},
 	{
 		"id": 7,
@@ -19,7 +20,8 @@
 		"body_type_id": 1,
 		"skin_palette_id": 4,
 		"voice_id": 4,
-		"default_dialogue": "Bom dia! A colheita está boa este ano."
+		"default_dialogue": "Bom dia! A colheita está boa este ano.",
+		"bust": null
 	},
 	{
 		"id": 8,
@@ -30,7 +32,8 @@
 		"body_type_id": 1,
 		"skin_palette_id": 6,
 		"voice_id": 3,
-		"default_dialogue": "Na minha época, os Ecobeasts selvagens chegavam até a praça."
+		"default_dialogue": "Na minha época, os Ecobeasts selvagens chegavam até a praça.",
+		"bust": null
 	},
 	{
 		"id": 10,
@@ -41,7 +44,8 @@
 		"body_type_id": 1,
 		"skin_palette_id": 7,
 		"voice_id": 3,
-		"default_dialogue": "Cuidado com o mato alto. Sempre tem Ecobeast escondido lá."
+		"default_dialogue": "Cuidado com o mato alto. Sempre tem Ecobeast escondido lá.",
+		"bust": null
 	},
 	{
 		"id": 11,
@@ -52,7 +56,8 @@
 		"body_type_id": 1,
 		"skin_palette_id": 1,
 		"voice_id": 4,
-		"default_dialogue": "O vento está forte hoje. Bom dia para soltar pipa."
+		"default_dialogue": "O vento está forte hoje. Bom dia para soltar pipa.",
+		"bust": null
 	},
 	{
 		"id": 12,
@@ -63,7 +68,8 @@
 		"body_type_id": 2,
 		"skin_palette_id": 4,
 		"voice_id": 5,
-		"default_dialogue": "Que bom te ver por aqui! A vila anda movimentada."
+		"default_dialogue": "Que bom te ver por aqui! A vila anda movimentada.",
+		"bust": null
 	},
 	{
 		"id": 13,
@@ -74,7 +80,8 @@
 		"body_type_id": 2,
 		"skin_palette_id": 5,
 		"voice_id": 4,
-		"default_dialogue": "Já passou no Refúgio? Eles cuidam muito bem dos Ecobeasts."
+		"default_dialogue": "Já passou no Refúgio? Eles cuidam muito bem dos Ecobeasts.",
+		"bust": null
 	},
 	{
 		"id": 17,
@@ -85,7 +92,8 @@
 		"body_type_id": 3,
 		"skin_palette_id": 5,
 		"voice_id": 5,
-		"default_dialogue": "Aposto que eu corro mais rápido que o seu Ecobeast!"
+		"default_dialogue": "Aposto que eu corro mais rápido que o seu Ecobeast!",
+		"bust": null
 	},
 	{
 		"id": 18,
@@ -96,7 +104,8 @@
 		"body_type_id": 4,
 		"skin_palette_id": 7,
 		"voice_id": 5,
-		"default_dialogue": "Quando eu crescer, vou ter um Ecobeast de cada Elemento!"
+		"default_dialogue": "Quando eu crescer, vou ter um Ecobeast de cada Elemento!",
+		"bust": null
 	},
 	{
 		"id": 19,
@@ -107,6 +116,7 @@
 		"body_type_id": 4,
 		"skin_palette_id": 1,
 		"voice_id": 5,
-		"default_dialogue": "Psiu! Tem um Puffcoo dormindo ali. Não acorda ele!"
+		"default_dialogue": "Psiu! Tem um Puffcoo dormindo ali. Não acorda ele!",
+		"bust": null
 	}
 ]

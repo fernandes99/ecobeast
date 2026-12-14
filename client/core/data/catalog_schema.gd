@@ -276,6 +276,7 @@ const TABLES := {
 			"skin_palette_id": {"type": "int", "nullable": true, "fk": "palettes"},
 			"voice_id": {"type": "int", "fk": "voices"},
 			"default_dialogue": TEXT,
+			"bust": {"type": "string", "nullable": true, "pattern": "^[a-z0-9_]+$"},
 		},
 	},
 	"npc_appearance_parts": {

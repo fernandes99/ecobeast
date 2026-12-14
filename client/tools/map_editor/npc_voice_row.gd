@@ -94,4 +94,4 @@ func _listen() -> void:
 	var lines := npc.lines()
 	var text := lines[0] if not lines.is_empty() else LISTEN_FALLBACK
 	var voice := GameData.get_voice(_option.get_selected_id())
-	_preview.say(text, voice, str(GameData.get_npc(_npc_id).get("name", "")))
+	_preview.say(text, voice, str(GameData.get_npc(_npc_id).get("name", "")), NpcBust.for_npc(_npc_id, text))

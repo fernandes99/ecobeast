@@ -46,6 +46,10 @@ static func set_npc_voice(id: int, voice_id: int) -> ApiResponse:
 	return await _call(HTTPClient.METHOD_PUT, "%s/%d/voice" % [NPCS_PATH, id], {"voice_id": voice_id})
 
 
+static func set_npc_bust(id: int, bust: Variant) -> ApiResponse:
+	return await _call(HTTPClient.METHOD_PUT, "%s/%d/bust" % [NPCS_PATH, id], {"bust": bust})
+
+
 static func create_npc(body: Dictionary) -> ApiResponse:
 	return await _call(HTTPClient.METHOD_POST, NPCS_PATH, body)
 
