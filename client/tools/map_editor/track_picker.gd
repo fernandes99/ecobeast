@@ -5,6 +5,9 @@ extends VBoxContainer
 
 signal changed(tracks: Array[int])
 
+## Tocar uma música faz parar a que toca em outra lista do F2.
+const PREVIEWS := &"track_previews"
+
 var _boxes: Dictionary[int, CheckBox] = {}
 var _plays: Dictionary[int, Button] = {}
 var _preview := AudioStreamPlayer.new()
@@ -12,6 +15,7 @@ var _playing_id := 0
 
 
 func _init() -> void:
+	add_to_group(PREVIEWS)
 	add_theme_constant_override(&"separation", 2)
 	var title := Label.new()
 	title.text = "Músicas"
@@ -69,14 +73,17 @@ func stop_preview() -> void:
 	_preview.stop()
 	if _plays.has(_playing_id):
 		_plays[_playing_id].text = "▶"
+	if _playing_id != 0:
+		Music.hold(false)
 	_playing_id = 0
 
 
 func _toggle_preview(id: int, path: String) -> void:
 	var again := _playing_id == id
-	stop_preview()
+	get_tree().call_group(PREVIEWS, &"stop_preview")
 	if again:
 		return
+	Music.hold(true)
 	_preview.stream = load(path) as AudioStream
 	_preview.play()
 	_playing_id = id

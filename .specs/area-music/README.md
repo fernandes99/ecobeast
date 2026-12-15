@@ -36,3 +36,4 @@ Hoje Explorar toca uma música só, a `explore.ogg`, que se repete sem parar, pe
 | [03-playback](03-playback.md) | Explorar toca a lista do hexágono do Domador, sorteando, e troca suavemente entre listas | concluída (aprovada pelo dono em 2026-12-05) |
 | [04-new-tracks](04-new-tracks.md) | As 6 músicas novas, 2 de Cidade, 2 de Campo e 2 de Perigo | concluída (aprovada pelo dono em 2026-12-05) |
 | [05-more-tracks](05-more-tracks.md) | Mais 15 músicas, cada uma com o seu jeito, 2 delas bem calmas (a Brisa e o Lago) | concluída (aprovada pelo dono em 2026-12-05) |
+| [06-twenty-tracks](06-twenty-tracks.md) | Mais 20 músicas, todas diferentes, 2 delas calmas (o Amanhecer e a Cantiga de ninar) | concluída (falta o dono ouvir) |

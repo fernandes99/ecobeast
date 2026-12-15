@@ -108,5 +108,105 @@
 		"id": 22,
 		"slug": "tropical",
 		"name": "Ilha tropical"
+	},
+	{
+		"id": 23,
+		"slug": "dawn",
+		"name": "Amanhecer (calma)"
+	},
+	{
+		"id": 24,
+		"slug": "rain",
+		"name": "Chuva"
+	},
+	{
+		"id": 25,
+		"slug": "meadow",
+		"name": "Campina"
+	},
+	{
+		"id": 26,
+		"slug": "castle",
+		"name": "Castelo"
+	},
+	{
+		"id": 27,
+		"slug": "lullaby",
+		"name": "Cantiga de ninar (calma)"
+	},
+	{
+		"id": 28,
+		"slug": "mine",
+		"name": "Mina"
+	},
+	{
+		"id": 29,
+		"slug": "sky",
+		"name": "Céu"
+	},
+	{
+		"id": 30,
+		"slug": "deep_sea",
+		"name": "Fundo do mar"
+	},
+	{
+		"id": 31,
+		"slug": "chase",
+		"name": "Perseguição"
+	},
+	{
+		"id": 32,
+		"slug": "campfire",
+		"name": "Fogueira"
+	},
+	{
+		"id": 33,
+		"slug": "temple",
+		"name": "Templo"
+	},
+	{
+		"id": 34,
+		"slug": "carnival",
+		"name": "Parque"
+	},
+	{
+		"id": 35,
+		"slug": "haunted",
+		"name": "Mansão assombrada"
+	},
+	{
+		"id": 36,
+		"slug": "sunset",
+		"name": "Pôr do sol"
+	},
+	{
+		"id": 37,
+		"slug": "journey",
+		"name": "Jornada"
+	},
+	{
+		"id": 38,
+		"slug": "jungle",
+		"name": "Selva"
+	},
+	{
+		"id": 39,
+		"slug": "river",
+		"name": "Rio"
+	},
+	{
+		"id": 40,
+		"slug": "workshop",
+		"name": "Oficina"
+	},
+	{
+		"id": 41,
+		"slug": "starry_night",
+		"name": "Noite estrelada"
+	},
+	{
+		"id": 42,
+		"slug": "bounce",
+		"name": "Brincadeira"
 	}
 ]

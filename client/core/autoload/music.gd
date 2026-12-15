@@ -32,6 +32,8 @@ var _current_slug := ""
 var _spare_slug := ""
 var _tracks: Dictionary[String, AudioStream] = {}
 var _opening: AudioStreamOggVorbis = null
+var _held := false
+var _held_mutes: Dictionary[StringName, bool] = {}
 
 
 func _ready() -> void:
@@ -109,6 +111,24 @@ func play_list(slugs: PackedStringArray) -> void:
 	_crossfade_to(_track(slug), slug)
 
 
+## Cala o jogo enquanto o F2 toca uma música para ouvir: pausa a música e silencia
+## os outros sons, devolvendo cada barramento como estava (area-music/06).
+func hold(on: bool) -> void:
+	if on == _held:
+		return
+	_held = on
+	_apply_hold()
+	for bus: StringName in [AudioSettings.VOICES_BUS, AudioSettings.SFX_BUS, AudioSettings.AMBIENCE_BUS]:
+		var index := AudioServer.get_bus_index(bus)
+		if index < 0:
+			continue
+		if on:
+			_held_mutes[bus] = AudioServer.is_bus_mute(index)
+			AudioServer.set_bus_mute(index, true)
+		else:
+			AudioServer.set_bus_mute(index, bool(_held_mutes.get(bus, false)))
+
+
 func fade_out(seconds: float = 1.0) -> void:
 	_list = []
 	_current_slug = ""
@@ -142,6 +162,7 @@ func _start(stream: AudioStream) -> void:
 	_player.volume_db = 0.0
 	_player.stream = stream
 	_player.play()
+	_apply_hold()
 
 
 func _crossfade_to(stream: AudioStream, slug: String) -> void:
@@ -155,6 +176,7 @@ func _crossfade_to(stream: AudioStream, slug: String) -> void:
 	_player.stream = stream
 	_player.volume_db = SILENT_DB
 	_player.play()
+	_apply_hold()
 	_fade = create_tween()
 	_fade.tween_property(_player, "volume_db", 0.0, CROSSFADE)
 	if old.playing:
@@ -200,6 +222,7 @@ func _on_finished(player: AudioStreamPlayer) -> void:
 	_player.stream = _track(_current_slug)
 	_player.volume_db = 0.0
 	_player.play()
+	_apply_hold()
 
 
 func _pick() -> String:
@@ -225,6 +248,11 @@ func _track(slug: String) -> AudioStream:
 		(stream as AudioStreamOggVorbis).loop = false
 	_tracks[slug] = stream
 	return stream
+
+
+func _apply_hold() -> void:
+	for player: AudioStreamPlayer in [_player, _spare]:
+		player.stream_paused = _held
 
 
 func _stop_fade() -> void:

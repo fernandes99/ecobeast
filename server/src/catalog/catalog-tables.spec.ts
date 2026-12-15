@@ -666,7 +666,7 @@ describe('carga inicial das músicas (area-music/01)', () => {
     readFileSync(join(SEED_DATA_DIR, 'music_tracks.json'), 'utf8'),
   ) as { id: number; slug: string; name: string }[];
 
-  it('tem as 22 músicas com ids estáveis', () => {
+  it('tem as 42 músicas com ids estáveis', () => {
     expect(tracks.map(({ id, slug, name }) => [id, slug, name])).toEqual([
       [1, 'explore', 'Explorar'],
       [2, 'town_1', 'Cidade 1'],
@@ -690,6 +690,26 @@ describe('carga inicial das músicas (area-music/01)', () => {
       [20, 'volcano', 'Vulcão'],
       [21, 'swamp', 'Pântano'],
       [22, 'tropical', 'Ilha tropical'],
+      [23, 'dawn', 'Amanhecer (calma)'],
+      [24, 'rain', 'Chuva'],
+      [25, 'meadow', 'Campina'],
+      [26, 'castle', 'Castelo'],
+      [27, 'lullaby', 'Cantiga de ninar (calma)'],
+      [28, 'mine', 'Mina'],
+      [29, 'sky', 'Céu'],
+      [30, 'deep_sea', 'Fundo do mar'],
+      [31, 'chase', 'Perseguição'],
+      [32, 'campfire', 'Fogueira'],
+      [33, 'temple', 'Templo'],
+      [34, 'carnival', 'Parque'],
+      [35, 'haunted', 'Mansão assombrada'],
+      [36, 'sunset', 'Pôr do sol'],
+      [37, 'journey', 'Jornada'],
+      [38, 'jungle', 'Selva'],
+      [39, 'river', 'Rio'],
+      [40, 'workshop', 'Oficina'],
+      [41, 'starry_night', 'Noite estrelada'],
+      [42, 'bounce', 'Brincadeira'],
     ]);
   });
 

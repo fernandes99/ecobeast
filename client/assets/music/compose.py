@@ -14,6 +14,7 @@ explore.ogg (a música de fundo de Explorar zona, battle-intro/03) e as 6 das
 calm_2.ogg (Campo) e danger_1.ogg e danger_2.ogg (Perigo), e as 15 de
 area-music/05 (breeze e still_lake, as bem calmas, market, harbor, forest, cave,
 dunes, snowfall, festival, night_waltz, ruins, road, volcano, swamp e tropical),
+e as 20 de area-music/06 (de dawn a bounce, cada uma com o seu jeito),
 que tocam inteiras, sem loop, e terminam numa cadência para a próxima da lista
 entrar, e a opening.ogg, a música calma da abertura do Hub (hub-start/07), em
 loop e tocada baixinha, e a hub_1.ogg e a hub_2.ogg, as do Hub e das telas de menu
@@ -70,6 +71,15 @@ CHORDS = {
     "Fm": ["F", "G#", "C"],
     "F#": ["F#", "A#", "C#"],
     "Bdim": ["B", "D", "F"],
+    "C#": ["C#", "F", "G#"],
+    "C#m": ["C#", "E", "G#"],
+    "G#": ["G#", "C", "D#"],
+    "G#m": ["G#", "B", "D#"],
+    "A#m": ["A#", "C#", "F"],
+    "D#m": ["D#", "F#", "A#"],
+    "Adim": ["A", "C", "D#"],
+    "F#dim": ["F#", "A", "C"],
+    "Bb7": ["A#", "D", "F", "G#"],
     "B7": ["B", "D#", "F#", "A"],
     "C7": ["C", "E", "G", "A#"],
     "D7": ["D", "F#", "A", "C"],
@@ -127,15 +137,20 @@ class Song:
     swing: float = 0.0
     melody_wave: str = "pulse"
     # "up" (arpejo subindo), "updown", "pad" (o acorde sustentado) ou "waltz"
-    # (o acorde nos tempos 2 e 3).
+    # (o acorde nos tempos 2 e 3), "alberti" (1-5-3-5) ou "offbeat" (o acorde
+    # nos contratempos, o "um-pá").
     arp_style: str = "up"
-    # "octave" (fundamental e oitava), "root", "fifth" (fundamental e quinta) ou
-    # "drone" (uma nota longa por acorde).
+    # "octave" (fundamental e oitava), "root", "fifth" (fundamental e quinta),
+    # "walk" (1-3-5-3) ou "drone" (uma nota longa por acorde).
     bass_style: str = "octave"
     # (atraso em segundos, quanto volta): o eco por cima da música inteira.
     echo: tuple[float, float] | None = None
     # O pico depois de normalizar: mais baixo deixa a música mais calma.
     peak: float = PEAK
+    # A melodia balançando, em semitons (0 desliga).
+    vibrato: float = 0.0
+    # A melodia repetida no segundo pulso, esses semitons abaixo (0 desliga).
+    double: int = 0
 
 
 # --- Partituras ----------------------------------------------------------------
@@ -943,6 +958,601 @@ def tropical() -> Song:
     )
 
 
+# --- Mais 20 músicas das áreas (area-music/06) ----------------------------------
+
+def dawn() -> Song:
+    """Amanhecer: calma, em mi maior, 72 batidas por minuto, a triangular sobre o Alberti."""
+    a = [
+        (["E"], notes("B4:4 E5:4 G#5:8")),
+        (["B"], notes("F#5:8 D#5:8")),
+        (["C#m"], notes("E5:4 G#5:4 C#6:8")),
+        (["A"], notes("B5:12 A5:4")),
+        (["E"], notes("G#5:8 B5:8")),
+        (["G#m"], notes("B5:4 D#6:4 B5:8")),
+        (["A"], notes("C#6:8 B5:4 A5:4")),
+        (["B"], notes("F#5:16")),
+    ]
+    b = [
+        (["A"], notes("E5:8 A5:8")),
+        (["E"], notes("G#5:8 E5:8")),
+        (["C#m"], notes("C#6:8 B5:4 G#5:4")),
+        (["B"], notes("F#5:12 R:4")),
+        (["A"], notes("A5:4 C#6:4 E6:8")),
+        (["B"], notes("D#6:8 B5:8")),
+    ]
+    ending = [(["A", "B"], notes("C#6:8 D#6:8")), (["E"], notes("E6:16"))]
+    return Song(
+        "dawn", 72, a + b + a + ending, loop=False, drums="none", tail=3.0, peak=0.55,
+        melody_wave="triangle", arp_style="alberti", arp_step=2, bass_style="drone", echo=(0.4, 0.25),
+        volumes={"melody": 0.52, "harmony": 0.06, "bass": 0.26},
+    )
+
+
+def rain() -> Song:
+    """Chuva: em lá menor, 88 batidas por minuto, o arpejo agudo como gotas."""
+    a = [
+        (["Am"], notes("E5:6 D5:2 C5:4 B4:4")),
+        (["F"], notes("A4:8 C5:8")),
+        (["C"], notes("G4:4 C5:4 E5:4 G5:4")),
+        (["G"], notes("F5:6 E5:2 D5:8")),
+        (["Am"], notes("C5:4 E5:4 A5:6 G5:2")),
+        (["Em"], notes("G5:4 E5:4 B4:8")),
+        (["F"], notes("C5:4 F5:4 A5:4 G5:4")),
+        (["E"], notes("G#5:12 R:4")),
+    ]
+    b = [
+        (["Dm"], notes("F5:4 A5:4 D6:8")),
+        (["Am"], notes("C6:6 B5:2 A5:8")),
+        (["G"], notes("B5:4 G5:4 D5:8")),
+        (["C"], notes("E5:4 G5:4 C6:8")),
+        (["F"], notes("A5:6 G5:2 F5:4 E5:4")),
+        (["Dm"], notes("D5:4 F5:4 A5:8")),
+        (["E"], notes("B5:4 G#5:4 E5:8")),
+        (["E"], notes("E5:16")),
+    ]
+    ending = [(["F", "E"], notes("A5:4 G#5:4 F5:4 E5:4")), (["Am"], notes("A4:16"))]
+    return Song(
+        "rain", 88, a + b + a + ending, loop=False, melody_duty=0.25, drums="rain", tail=2.5,
+        harmony_octave=5, arp_style="updown", bass_style="root", bass_step=4, echo=(0.34, 0.35),
+        volumes={"melody": 0.26, "harmony": 0.06, "bass": 0.3, "hat": 0.05},
+    )
+
+
+def meadow() -> Song:
+    """Campina: uma giga em 6/8, em ré maior."""
+    a = [
+        (["D"], notes("F#5:2 A5:2 F#5:2 D5:4 F#5:2")),
+        (["G"], notes("G5:2 B5:2 G5:2 D5:6")),
+        (["D"], notes("A5:4 F#5:2 A5:4 D6:2")),
+        (["A"], notes("C#6:4 B5:2 A5:6")),
+        (["D"], notes("F#5:2 A5:2 D6:2 C#6:2 B5:2 A5:2")),
+        (["G"], notes("B5:4 G5:2 E5:4 G5:2")),
+        (["A"], notes("E5:2 F#5:2 G5:2 A5:2 C#5:2 E5:2")),
+        (["D"], notes("D5:6 R:6")),
+    ]
+    b = [
+        (["G"], notes("D6:4 B5:2 G5:4 B5:2")),
+        (["D"], notes("A5:4 F#5:2 D5:6")),
+        (["Em"], notes("E5:2 G5:2 B5:2 E6:4 D6:2")),
+        (["A"], notes("C#6:6 A5:6")),
+        (["Bm"], notes("B5:2 D6:2 F#6:2 E6:2 D6:2 B5:2")),
+        (["G"], notes("D6:4 B5:2 G5:6")),
+        (["A"], notes("A5:2 G5:2 F#5:2 E5:2 C#5:2 A4:2")),
+        (["D"], notes("D5:6 R:6")),
+    ]
+    ending = [(["G", "A"], notes("B5:2 A5:2 G5:2 E5:2 C#5:2 A4:2")), (["D"], notes("D5:12"))]
+    return Song(
+        "meadow", 112, a + b + a + b + a + ending, loop=False, melody_duty=0.25, drums="jig", tail=1.2,
+        meter=12, arp_step=2, bass_step=6, bass_style="fifth",
+        volumes={"melody": 0.27, "kick": 0.3, "hat": 0.05},
+    )
+
+
+def castle() -> Song:
+    """Castelo: nobre, em mi bemol maior, 100 batidas por minuto, a melodia dobrada como metais."""
+    a = [
+        (["Eb"], notes("A#4:4 D#5:4 G5:6 D#5:2")),
+        (["Ab"], notes("G#5:4 C6:4 D#6:8")),
+        (["Bb"], notes("D6:4 A#5:2 F5:2 A#5:4 D6:4")),
+        (["Eb"], notes("D#6:12 R:4")),
+        (["Cm"], notes("G5:4 C6:2 D#6:2 C6:4 G5:4")),
+        (["Ab"], notes("G#5:4 F5:4 C5:8")),
+        (["Fm", "Bb7"], notes("C6:4 G#5:4 D6:4 F6:4")),
+        (["Eb"], notes("D#6:8 A#5:8")),
+    ]
+    b = [
+        (["Ab"], notes("C6:4 D#6:4 G#6:8")),
+        (["Eb"], notes("G6:4 D#6:4 A#5:8")),
+        (["Fm"], notes("G#5:4 C6:4 F6:8")),
+        (["Bb"], notes("F6:4 D6:4 A#5:8")),
+        (["Gm"], notes("A#5:4 D6:4 G6:4 F6:4")),
+        (["Cm"], notes("D#6:4 C6:4 G5:8")),
+        (["Ab", "Bb7"], notes("G#5:4 C6:4 D6:4 F6:4")),
+        (["Eb"], notes("G6:16")),
+    ]
+    ending = [(["Ab", "Bb7"], notes("D#6:4 C6:4 D6:4 F6:4")), (["Eb"], notes("D#6:12 R:4"))]
+    return Song(
+        "castle", 100, a + b + a + b[:4] + ending, loop=False, melody_duty=0.5, drums="royal", tail=1.6,
+        double=12, arp_style="pad", bass_style="octave",
+        volumes={"melody": 0.22, "double": 0.1, "harmony": 0.06, "kick": 0.38, "snare": 0.15},
+    )
+
+
+def lullaby() -> Song:
+    """Cantiga de ninar: bem calma, em 3/4, em si bemol maior, 72 batidas por minuto."""
+    a = [
+        (["Bb"], notes("F5:8 D5:4")),
+        (["Eb"], notes("D#5:8 G5:4")),
+        (["Bb"], notes("F5:4 D5:4 A#4:4")),
+        (["F"], notes("C5:12")),
+        (["Bb"], notes("D5:8 F5:4")),
+        (["Gm"], notes("A#5:8 G5:4")),
+        (["F"], notes("G5:8 A5:4")),
+        (["Bb"], notes("A#5:12")),
+    ]
+    b = [
+        (["Gm"], notes("D6:8 A#5:4")),
+        (["Dm"], notes("A5:8 F5:4")),
+        (["Eb"], notes("G5:8 A#5:4")),
+        (["F"], notes("A5:12")),
+        (["Gm"], notes("A#5:4 A5:4 G5:4")),
+        (["Eb"], notes("G5:8 D#5:4")),
+        (["F"], notes("C5:4 D5:4 D#5:4")),
+        (["F"], notes("F5:12")),
+    ]
+    ending = [(["Eb"], notes("G5:8 F5:4")), (["F"], notes("C5:12")), (["Bb"], notes("A#4:12"))]
+    return Song(
+        "lullaby", 72, a + b + a + ending, loop=False, drums="none", tail=3.0, peak=0.5,
+        meter=12, melody_wave="triangle", arp_style="waltz", bass_step=12, bass_style="root", echo=(0.45, 0.3),
+        volumes={"melody": 0.55, "harmony": 0.05, "bass": 0.26},
+    )
+
+
+def mine() -> Song:
+    """Mina: em fá sustenido menor, 112 batidas por minuto, o tambor das picaretas."""
+    a = [
+        (["F#m"], notes("F#5:2 R:2 F#5:2 A5:2 C#6:4 A5:4")),
+        (["E"], notes("G#5:2 R:2 G#5:2 B5:2 E5:8")),
+        (["D"], notes("F#5:2 A5:2 D6:2 A5:2 F#5:4 D5:4")),
+        (["C#"], notes("C#5:4 F5:4 G#5:8")),
+        (["F#m"], notes("A5:2 C#6:2 F#6:4 E6:2 C#6:2 A5:4")),
+        (["Bm"], notes("B5:4 D6:4 F#5:8")),
+        (["D", "C#"], notes("A5:4 F#5:4 F5:4 G#5:4")),
+        (["F#m"], notes("F#5:8 R:8")),
+    ]
+    b = [
+        (["D"], notes("D6:4 C#6:4 A5:8")),
+        (["A"], notes("C#6:4 E6:4 A5:8")),
+        (["Bm"], notes("B5:2 C#6:2 D6:2 F#6:2 E6:4 D6:4")),
+        (["C#"], notes("C#6:4 G#5:4 F5:8")),
+        (["D"], notes("A5:2 B5:2 A5:2 F#5:2 D5:8")),
+        (["E"], notes("E5:2 F#5:2 G#5:2 B5:2 E6:8")),
+        (["Bm", "C#"], notes("D6:4 B5:4 C#6:4 G#5:4")),
+        (["C#"], notes("F5:8 R:8")),
+    ]
+    ending = [(["Bm", "C#"], notes("D6:4 C#6:4 B5:4 F5:4")), (["F#m"], notes("F#5:12 R:4"))]
+    return Song(
+        "mine", 112, a + b + a + b + ending, loop=False, melody_duty=0.25, drums="mine", tail=1.2,
+        arp_style="alberti", bass_style="walk", bass_octave=1,
+        volumes={"melody": 0.26, "harmony": 0.08, "bass": 0.4, "kick": 0.4, "snare": 0.12, "tom": 0.3},
+    )
+
+
+def sky() -> Song:
+    """Céu: aguda e aberta, em lá lídio, 104 batidas por minuto."""
+    a = [
+        (["A"], notes("E5:4 A5:4 C#6:4 D#6:4")),
+        (["B"], notes("E6:8 D#6:4 B5:4")),
+        (["A"], notes("C#6:4 B5:4 A5:4 E5:4")),
+        (["B"], notes("F#5:12 R:4")),
+        (["F#m"], notes("A5:4 C#6:4 F#6:8")),
+        (["B"], notes("F#6:4 D#6:4 B5:8")),
+        (["C#m"], notes("G#5:4 B5:4 E6:4 C#6:4")),
+        (["B"], notes("D#6:16")),
+    ]
+    b = [
+        (["E"], notes("E6:4 B5:4 G#5:8")),
+        (["A"], notes("A5:4 C#6:4 E6:8")),
+        (["B"], notes("D#6:4 F#6:4 B6:8")),
+        (["A"], notes("A6:8 E6:8")),
+        (["F#m"], notes("F#6:4 C#6:4 A5:8")),
+        (["B"], notes("B5:4 D#6:4 F#6:8")),
+        (["E"], notes("G#6:8 E6:8")),
+        (["B"], notes("D#6:16")),
+    ]
+    ending = [(["B"], notes("B5:8 D#6:8")), (["A"], notes("A5:16"))]
+    return Song(
+        "sky", 104, a + b + a + b[:4] + ending, loop=False, melody_duty=0.125, drums="sky", tail=2.0,
+        harmony_octave=5, bass_style="octave", echo=(0.29, 0.2),
+        volumes={"melody": 0.3, "harmony": 0.05, "bass": 0.3, "kick": 0.26, "hat": 0.04},
+    )
+
+
+def deep_sea() -> Song:
+    """Fundo do mar: grave e lenta, em dó sustenido menor, a triangular com vibrato."""
+    a = [
+        (["C#m"], notes("G#4:8 C#5:8")),
+        (["A"], notes("E5:12 C#5:4")),
+        (["E"], notes("B4:8 G#4:8")),
+        (["G#"], notes("C5:16")),
+        (["C#m"], notes("E5:8 G#5:8")),
+        (["F#m"], notes("A5:8 F#5:8")),
+        (["A"], notes("E5:8 C#5:4 E5:4")),
+        (["G#"], notes("D#5:16")),
+    ]
+    b = [
+        (["A"], notes("C#5:8 E5:8")),
+        (["E"], notes("G#5:8 B5:8")),
+        (["F#m"], notes("A5:12 G#5:4")),
+        (["C#m"], notes("E5:16")),
+    ]
+    ending = [(["F#m", "G#"], notes("F#5:8 D#5:8")), (["C#m"], notes("C#5:16"))]
+    return Song(
+        "deep_sea", 64, a + b + a + ending, loop=False, drums="deep", tail=4.0, peak=0.7,
+        melody_wave="triangle", vibrato=0.25, harmony_octave=3, bass_octave=1,
+        arp_style="pad", bass_style="drone", echo=(0.55, 0.45),
+        volumes={"melody": 0.5, "harmony": 0.05, "bass": 0.32, "kick": 0.3, "hat": 0.03},
+    )
+
+
+def chase() -> Song:
+    """Perseguição: rápida, em fá menor, 176 batidas por minuto, o baixo batendo sem parar."""
+    a = [
+        (["Fm"], notes("C5:2 F5:2 G#5:2 C6:2 A#5:2 G#5:2 G5:2 F5:2")),
+        (["C#"], notes("G#5:4 F5:4 C#5:8")),
+        (["Eb"], notes("G5:2 A#5:2 D#6:2 A#5:2 G5:2 D#5:2 G5:4")),
+        (["C"], notes("E5:4 G5:4 C6:8")),
+        (["Fm"], notes("F5:2 G#5:2 C6:2 F6:2 D#6:4 C6:4")),
+        (["A#m"], notes("C#6:4 A#5:2 F5:2 A#5:4 C#6:4")),
+        (["C#", "C"], notes("C6:4 G#5:4 G5:4 E5:4")),
+        (["Fm"], notes("F5:8 R:8")),
+    ]
+    b = [
+        (["C#"], notes("F5:4 G#5:4 C#6:8")),
+        (["Eb"], notes("D#6:4 A#5:4 G5:8")),
+        (["Fm"], notes("G#5:2 C6:2 F6:2 C6:2 G#5:4 C6:4")),
+        (["C"], notes("E6:8 C6:4 G5:4")),
+        (["A#m"], notes("A#5:2 C#6:2 F6:2 C#6:2 A#5:8")),
+        (["Fm"], notes("C6:2 F6:2 G#6:2 F6:2 C6:8")),
+        (["C#", "Eb"], notes("C#6:4 C6:4 A#5:4 G5:4")),
+        (["C"], notes("E5:2 G5:2 A#5:2 C6:2 E6:8")),
+    ]
+    ending = [(["C#", "C"], notes("F6:4 D#6:4 C#6:4 E6:4")), (["Fm"], notes("F6:4 R:12"))]
+    return Song(
+        "chase", 176, a + b + a + b + a + b + ending, loop=False, melody_duty=0.5, drums="chase", tail=0.8,
+        bass_style="root", bass_step=1,
+        volumes={"melody": 0.24, "bass": 0.3, "kick": 0.45, "snare": 0.17, "hat": 0.06},
+    )
+
+
+def campfire() -> Song:
+    """Fogueira: com balanço, em sol maior, 84 batidas por minuto, o arpejo de violão."""
+    a = [
+        (["G"], notes("D5:4 G5:2 A5:2 B5:6 A5:2")),
+        (["C"], notes("G5:4 E5:4 C5:8")),
+        (["G"], notes("B4:2 D5:2 G5:4 B5:4 D6:4")),
+        (["D"], notes("C6:4 B5:2 A5:2 F#5:8")),
+        (["Em"], notes("G5:4 B5:4 E6:4 D6:4")),
+        (["C"], notes("C6:4 B5:2 A5:2 G5:4 E5:4")),
+        (["D"], notes("F#5:4 A5:4 D6:4 C6:4")),
+        (["G"], notes("B5:12 R:4")),
+    ]
+    b = [
+        (["Am"], notes("A5:4 C6:4 E6:6 D6:2")),
+        (["Em"], notes("B5:4 G5:4 E5:8")),
+        (["C"], notes("E5:2 G5:2 C6:4 E6:4 C6:4")),
+        (["G"], notes("D6:6 B5:2 G5:8")),
+        (["Am"], notes("C6:4 A5:4 E5:4 A5:4")),
+        (["D"], notes("F#5:4 A5:4 C6:4 F#5:4")),
+        (["C", "D"], notes("E5:4 G5:4 F#5:4 A5:4")),
+        (["G"], notes("G5:12 R:4")),
+    ]
+    ending = [(["C", "D"], notes("E6:4 D6:4 C6:4 A5:4")), (["G"], notes("G5:12 R:4"))]
+    return Song(
+        "campfire", 84, a + b + a + ending, loop=False, melody_duty=0.5, drums="campfire", tail=1.8,
+        swing=0.25, vibrato=0.12, harmony_octave=3, arp_style="alberti", arp_step=2, bass_style="root", bass_step=8,
+        volumes={"melody": 0.22, "harmony": 0.11, "bass": 0.3, "kick": 0.26, "snare": 0.08, "hat": 0.04},
+    )
+
+
+def temple() -> Song:
+    """Templo: pentatônica, em lá menor, 76 batidas por minuto, o tambor e o bordão."""
+    a = [
+        (["Am"], notes("E5:4 G5:4 A5:8")),
+        (["Am"], notes("C6:4 A5:4 G5:8")),
+        (["G"], notes("D5:4 E5:4 G5:8")),
+        (["Em"], notes("E5:16")),
+        (["Am"], notes("A5:4 C6:4 D6:8")),
+        (["G"], notes("E6:4 D6:4 C6:8")),
+        (["Dm"], notes("D6:8 A5:4 G5:4")),
+        (["Am"], notes("A5:16")),
+    ]
+    b = [
+        (["Dm"], notes("D5:8 E5:4 G5:4")),
+        (["Am"], notes("A5:8 G5:4 E5:4")),
+        (["G"], notes("D5:4 G5:4 A5:4 C6:4")),
+        (["Em"], notes("D6:8 E6:8")),
+        (["Dm"], notes("D6:4 C6:4 A5:8")),
+        (["Em"], notes("G5:4 E5:4 D5:8")),
+        (["Dm", "Em"], notes("C5:4 D5:4 E5:8")),
+        (["Am"], notes("A4:16")),
+    ]
+    ending = [(["Dm"], notes("D5:8 C5:8")), (["Am"], notes("A4:16"))]
+    return Song(
+        "temple", 76, a + b + a + ending, loop=False, melody_duty=0.25, drums="temple", tail=3.0,
+        vibrato=0.15, harmony_octave=3, bass_octave=1, arp_style="pad", bass_style="drone", echo=(0.4, 0.35),
+        volumes={"melody": 0.26, "harmony": 0.05, "bass": 0.3, "kick": 0.36, "tom": 0.34},
+    )
+
+
+def carnival() -> Song:
+    """Parque: cromática, em dó maior, 138 batidas por minuto, com o um-pá nos contratempos."""
+    a = [
+        (["C"], notes("E5:2 D#5:2 E5:2 G5:2 C6:4 G5:4")),
+        (["G7"], notes("F5:2 E5:2 F5:2 B5:2 D6:4 B5:4")),
+        (["G7"], notes("A5:2 G#5:2 A5:2 D6:2 C6:2 B5:2 A5:2 G5:2")),
+        (["C"], notes("E5:4 G5:4 C5:8")),
+        (["F"], notes("A5:2 G#5:2 A5:2 C6:2 F6:4 C6:4")),
+        (["C"], notes("G5:2 F#5:2 G5:2 C6:2 E6:4 C6:4")),
+        (["D7"], notes("F#5:2 A5:2 C6:2 D6:2 F#6:4 D6:4")),
+        (["G7"], notes("G6:8 R:8")),
+    ]
+    b = [
+        (["Am"], notes("C6:4 B5:2 A5:2 E5:4 A5:4")),
+        (["F"], notes("C6:4 A5:2 F5:2 C5:8")),
+        (["C"], notes("G5:2 A5:2 G5:2 E5:2 C6:8")),
+        (["G7"], notes("B5:2 A5:2 G5:2 F5:2 D5:8")),
+        (["Am"], notes("A5:2 B5:2 C6:2 D6:2 E6:4 C6:4")),
+        (["D7"], notes("D6:2 C6:2 A5:2 F#5:2 A5:8")),
+        (["F", "G7"], notes("A5:4 C6:4 B5:4 D6:4")),
+        (["C"], notes("C6:8 G5:8")),
+    ]
+    ending = [
+        (["F", "G7"], notes("A5:2 G#5:2 A5:2 C6:2 B5:2 A#5:2 B5:2 D6:2")),
+        (["C"], notes("C6:4 G5:4 C5:4 R:4")),
+    ]
+    return Song(
+        "carnival", 138, a + b + a + b + a + ending, loop=False, melody_duty=0.25, drums="carnival", tail=1.0,
+        arp_style="offbeat", bass_style="fifth", bass_step=4,
+        volumes={"melody": 0.26, "harmony": 0.08, "kick": 0.36, "hat": 0.06},
+    )
+
+
+def haunted() -> Song:
+    """Mansão assombrada: em 3/4, em sol menor, 108 batidas por minuto, cromática e com vibrato."""
+    a = [
+        (["Gm"], notes("D5:4 C#5:4 D5:4")),
+        (["Gm"], notes("A#5:8 A5:4")),
+        (["Cm"], notes("G5:4 F#5:4 G5:4")),
+        (["D7"], notes("D6:12")),
+        (["Gm"], notes("G5:4 A#5:4 D6:4")),
+        (["Eb"], notes("D#6:8 D6:4")),
+        (["Adim"], notes("C6:4 A5:4 F#5:4")),
+        (["D7"], notes("A5:12")),
+    ]
+    b = [
+        (["Cm"], notes("D#5:4 G5:4 C6:4")),
+        (["Gm"], notes("A#5:4 A5:4 G5:4")),
+        (["F#dim"], notes("F#5:4 A5:4 C6:4")),
+        (["Gm"], notes("D6:12")),
+        (["Eb"], notes("G6:4 F#6:4 G6:4")),
+        (["Cm"], notes("D#6:8 C6:4")),
+        (["D7"], notes("F#6:4 D#6:4 C6:4")),
+        (["D7"], notes("A5:12")),
+    ]
+    ending = [(["Cm"], notes("D#5:4 D5:4 C5:4")), (["D7"], notes("F#4:12")), (["Gm"], notes("G4:12"))]
+    return Song(
+        "haunted", 108, a + b + a + b + a + ending, loop=False, melody_wave="triangle", drums="haunt", tail=2.5,
+        meter=12, vibrato=0.35, harmony_octave=3, arp_style="waltz", bass_step=12, bass_style="root",
+        bass_octave=1, echo=(0.22, 0.3),
+        volumes={"melody": 0.5, "harmony": 0.08, "bass": 0.34, "kick": 0.3, "hat": 0.04},
+    )
+
+
+def sunset() -> Song:
+    """Pôr do sol: com balanço, em ré bemol maior, 80 batidas por minuto, o baixo andando."""
+    a = [
+        (["C#"], notes("F5:4 G#5:4 C#6:6 A#5:2")),
+        (["A#m"], notes("C#6:4 A#5:4 F5:8")),
+        (["F#"], notes("A#5:4 C#6:4 F6:6 D#6:2")),
+        (["G#"], notes("C6:12 R:4")),
+        (["C#"], notes("G#5:4 F5:4 C#5:4 F5:4")),
+        (["Fm"], notes("G#5:8 C6:8")),
+        (["F#", "G#"], notes("A#5:4 C#6:4 C6:4 D#6:4")),
+        (["C#"], notes("C#6:12 R:4")),
+    ]
+    b = [
+        (["D#m"], notes("F#5:4 A#5:4 D#6:8")),
+        (["G#"], notes("C6:4 D#6:4 G#5:8")),
+        (["A#m"], notes("A#5:4 C#6:4 F6:4 C#6:4")),
+        (["F#"], notes("F6:8 D#6:4 C#6:4")),
+        (["D#m"], notes("D#6:4 C#6:4 A#5:8")),
+        (["G#"], notes("G#5:4 A#5:4 C6:8")),
+    ]
+    ending = [(["F#", "G#"], notes("A#5:4 F#5:4 G#5:4 C6:4")), (["C#"], notes("C#6:16"))]
+    return Song(
+        "sunset", 80, a + b + a + ending, loop=False, melody_duty=0.25, drums="sunset", tail=2.0,
+        swing=0.2, vibrato=0.1, arp_step=2, bass_style="walk", bass_step=4, echo=(0.37, 0.2),
+        volumes={"melody": 0.27, "harmony": 0.08, "bass": 0.32, "kick": 0.28, "snare": 0.09, "hat": 0.04},
+    )
+
+
+def journey() -> Song:
+    """Jornada: heroica, em lá maior, 132 batidas por minuto, galopando."""
+    a = [
+        (["A"], notes("E5:4 A5:4 C#6:6 B5:2")),
+        (["E"], notes("B5:4 G#5:4 E5:8")),
+        (["F#m"], notes("F#5:2 A5:2 C#6:4 F#6:4 E6:4")),
+        (["D"], notes("D6:8 A5:8")),
+        (["A"], notes("C#6:4 E6:4 A6:6 G#6:2")),
+        (["E"], notes("F#6:4 E6:4 B5:8")),
+        (["D", "E"], notes("A5:4 D6:4 B5:4 E6:4")),
+        (["A"], notes("C#6:8 R:8")),
+    ]
+    b = [
+        (["D"], notes("F#5:4 A5:4 D6:8")),
+        (["A"], notes("C#6:4 A5:4 E5:8")),
+        (["Bm"], notes("D6:4 C#6:4 B5:4 F#5:4")),
+        (["E"], notes("G#5:4 B5:4 E6:8")),
+        (["F#m"], notes("C#6:4 F#6:4 E6:4 C#6:4")),
+        (["C#m"], notes("E6:4 C#6:4 G#5:8")),
+        (["D", "E"], notes("F#5:4 A5:4 G#5:4 B5:4")),
+        (["E"], notes("E6:16")),
+    ]
+    ending = [(["D", "E"], notes("F#6:4 E6:4 D6:4 B5:4")), (["A"], notes("A5:12 R:4"))]
+    return Song(
+        "journey", 132, a + b + a + b + a + ending, loop=False, melody_duty=0.5, drums="gallop", tail=1.2,
+        double=12,
+        volumes={"melody": 0.2, "double": 0.09, "kick": 0.36, "snare": 0.15},
+    )
+
+
+def jungle() -> Song:
+    """Selva: em sol menor, 112 batidas por minuto, com os tambores na frente."""
+    a = [
+        (["Gm"], notes("G5:2 R:2 A#5:2 C6:2 D6:4 A#5:4")),
+        (["F"], notes("C6:2 R:2 A5:2 F5:2 G5:8")),
+        (["Gm"], notes("D6:2 F6:2 D6:2 C6:2 A#5:4 G5:4")),
+        (["F"], notes("A5:4 C6:4 F5:8")),
+        (["Eb"], notes("G5:2 A#5:2 D#6:4 D6:2 C6:2 A#5:4")),
+        (["F"], notes("C6:4 A5:4 F5:4 A5:4")),
+        (["Cm", "D"], notes("C6:4 A#5:4 A5:4 F#5:4")),
+        (["Gm"], notes("G5:8 R:8")),
+    ]
+    b = [
+        (["Cm"], notes("C6:4 D#6:4 G6:8")),
+        (["Gm"], notes("F6:4 D6:4 A#5:8")),
+        (["Eb"], notes("D#6:2 F6:2 G6:2 F6:2 D#6:4 C6:4")),
+        (["F"], notes("D6:4 C6:4 A5:8")),
+        (["Gm"], notes("A#5:2 C6:2 D6:2 F6:2 G6:8")),
+        (["Eb"], notes("F6:4 D#6:4 C6:8")),
+        (["Cm", "D"], notes("D#6:4 C6:4 A5:4 F#5:4")),
+        (["D"], notes("D6:8 R:8")),
+    ]
+    ending = [(["Cm", "D"], notes("C6:4 A#5:4 A5:4 F#5:4")), (["Gm"], notes("G5:12 R:4"))]
+    return Song(
+        "jungle", 112, a + b + a + b + ending, loop=False, melody_duty=0.125, drums="jungle", tail=1.2,
+        bass_style="fifth", bass_octave=1, arp_step=2,
+        volumes={"melody": 0.3, "harmony": 0.07, "bass": 0.36, "kick": 0.42, "snare": 0.12, "tom": 0.42},
+    )
+
+
+def river() -> Song:
+    """Rio: em dó maior, 100 batidas por minuto, o Alberti correndo em semicolcheias."""
+    a = [
+        (["C"], notes("E5:8 G5:8")),
+        (["G"], notes("D5:8 B4:8")),
+        (["Am"], notes("C5:4 E5:4 A5:8")),
+        (["Em"], notes("G5:12 R:4")),
+        (["F"], notes("A5:8 C6:8")),
+        (["C"], notes("G5:8 E5:4 C5:4")),
+        (["Dm"], notes("D5:4 F5:4 A5:4 C6:4")),
+        (["G"], notes("B5:16")),
+    ]
+    b = [
+        (["F"], notes("C6:8 A5:8")),
+        (["G"], notes("B5:8 D6:8")),
+        (["Em"], notes("G5:8 B5:4 E6:4")),
+        (["Am"], notes("C6:12 R:4")),
+        (["F"], notes("A5:4 C6:4 F6:8")),
+        (["C"], notes("E6:8 C6:8")),
+        (["Dm", "G"], notes("D6:8 B5:8")),
+        (["C"], notes("C6:16")),
+    ]
+    ending = [(["F", "G"], notes("A5:8 B5:8")), (["C"], notes("C6:16"))]
+    return Song(
+        "river", 100, a + b + a + b[:4] + ending, loop=False, melody_duty=0.25, drums="river", tail=2.0,
+        arp_style="alberti", bass_style="root", bass_step=4,
+        volumes={"melody": 0.28, "harmony": 0.1, "bass": 0.3, "kick": 0.26, "hat": 0.04},
+    )
+
+
+def workshop() -> Song:
+    """Oficina: em ré menor, 126 batidas por minuto, a melodia em engrenagem e o chimbal de relógio."""
+    a = [
+        (["Dm"], notes("D5:1 F5:1 A5:1 D6:1 A5:1 F5:1 D5:2 E5:2 F5:2 A5:4")),
+        (["C"], notes("C5:1 E5:1 G5:1 C6:1 G5:1 E5:1 C5:2 D5:2 E5:2 G5:4")),
+        (["Bb"], notes("A#4:1 D5:1 F5:1 A#5:1 F5:1 D5:1 A#4:2 C5:2 D5:2 F5:4")),
+        (["A"], notes("A4:2 C#5:2 E5:2 A5:2 G5:2 E5:2 C#5:4")),
+        (["Dm"], notes("F5:1 A5:1 D6:1 F6:1 D6:1 A5:1 F5:2 G5:2 A5:2 D6:4")),
+        (["Gm"], notes("G5:1 A#5:1 D6:1 G6:1 D6:1 A#5:1 G5:2 A5:2 A#5:2 D6:4")),
+        (["Bb", "A"], notes("F6:2 D6:2 A#5:2 F5:2 E5:2 C#5:2 A4:4")),
+        (["Dm"], notes("D5:8 R:8")),
+    ]
+    b = [
+        (["F"], notes("A5:2 C6:2 F6:4 E6:2 C6:2 A5:4")),
+        (["C"], notes("G5:2 C6:2 E6:4 D6:2 C6:2 G5:4")),
+        (["Dm"], notes("F5:2 A5:2 D6:4 C6:2 A5:2 F5:4")),
+        (["A"], notes("E5:2 A5:2 C#6:4 E6:8")),
+        (["Bb"], notes("D6:2 C6:2 A#5:2 A5:2 A#5:2 C6:2 D6:4")),
+        (["Gm"], notes("A#5:2 A5:2 G5:2 F5:2 G5:2 A5:2 A#5:4")),
+        (["A"], notes("C#6:2 E6:2 A6:4 G6:2 E6:2 C#6:4")),
+        (["A"], notes("A5:8 R:8")),
+    ]
+    ending = [(["Bb", "A"], notes("D6:2 C6:2 A#5:2 A5:2 G5:2 E5:2 C#5:4")), (["Dm"], notes("D5:4 R:12"))]
+    return Song(
+        "workshop", 126, a + b + a + b + ending, loop=False, melody_duty=0.125, drums="workshop", tail=1.0,
+        harmony_octave=3, arp_style="alberti", bass_style="walk", bass_step=2,
+        volumes={"melody": 0.3, "harmony": 0.08, "bass": 0.32, "kick": 0.34, "snare": 0.1, "hat": 0.05},
+    )
+
+
+def starry_night() -> Song:
+    """Noite estrelada: em lá bemol maior, 76 batidas por minuto, o arpejo cintilando lá em cima."""
+    a = [
+        (["G#"], notes("C5:4 D#5:4 G#5:8")),
+        (["Fm"], notes("G#5:4 C6:4 F5:8")),
+        (["C#"], notes("F5:4 G#5:4 C#6:8")),
+        (["Eb"], notes("A#5:12 R:4")),
+        (["G#"], notes("D#6:8 C6:8")),
+        (["Cm"], notes("D#6:4 C6:4 G5:8")),
+        (["C#", "Eb"], notes("F5:8 G5:8")),
+        (["G#"], notes("G#5:16")),
+    ]
+    b = [
+        (["C#"], notes("C#6:8 F6:8")),
+        (["A#m"], notes("F6:4 C#6:4 A#5:8")),
+        (["Fm"], notes("C6:8 G#5:8")),
+        (["Eb"], notes("G5:8 A#5:8")),
+    ]
+    ending = [(["C#", "Eb"], notes("F5:8 G5:8")), (["G#"], notes("G#5:16"))]
+    return Song(
+        "starry_night", 76, a + b + a + ending, loop=False, melody_duty=0.25, drums="none", tail=3.0, peak=0.6,
+        vibrato=0.15, harmony_octave=5, bass_style="root", bass_step=8, echo=(0.5, 0.3),
+        volumes={"melody": 0.26, "harmony": 0.05, "bass": 0.3},
+    )
+
+
+def bounce() -> Song:
+    """Brincadeira: saltitante, em si maior, 144 batidas por minuto, as notas soltas."""
+    a = [
+        (["B"], notes("F#5:2 R:2 B5:2 R:2 D#6:2 R:2 B5:4")),
+        (["E"], notes("G#5:2 R:2 B5:2 R:2 E6:2 R:2 B5:4")),
+        (["F#"], notes("A#5:2 C#6:2 F#6:2 C#6:2 A#5:4 F#5:4")),
+        (["B"], notes("B5:4 D#6:4 B5:8")),
+        (["G#m"], notes("D#6:2 R:2 B5:2 R:2 G#5:2 R:2 B5:4")),
+        (["C#m"], notes("E6:2 R:2 C#6:2 R:2 G#5:2 R:2 C#6:4")),
+        (["F#"], notes("C#6:2 D#6:2 E6:2 F#6:2 A#5:4 C#6:4")),
+        (["B"], notes("B5:8 R:8")),
+    ]
+    b = [
+        (["E"], notes("B5:4 E6:4 G#6:8")),
+        (["B"], notes("F#6:4 D#6:4 B5:8")),
+        (["C#m"], notes("C#6:2 E6:2 G#6:2 E6:2 C#6:8")),
+        (["F#"], notes("A#5:2 C#6:2 F#6:2 C#6:2 A#5:8")),
+        (["D#m"], notes("F#6:4 D#6:4 A#5:8")),
+        (["G#m"], notes("G#5:2 B5:2 D#6:2 G#6:2 F#6:8")),
+        (["E", "F#"], notes("E6:4 D#6:4 C#6:4 A#5:4")),
+        (["B"], notes("B5:8 R:8")),
+    ]
+    ending = [(["E", "F#"], notes("G#5:2 B5:2 E6:2 G#6:2 F#6:4 A#5:4")), (["B"], notes("B5:4 R:12"))]
+    return Song(
+        "bounce", 144, a + b + a + b + a + ending, loop=False, melody_duty=0.25, drums="bounce", tail=1.0,
+        arp_style="updown", arp_step=2, bass_style="octave",
+        volumes={"melody": 0.27, "harmony": 0.08, "kick": 0.36, "snare": 0.13, "hat": 0.06},
+    )
+
+
 def opening() -> Song:
     """Abertura: calma e com cara de começo de viagem, em ré maior, 72 batidas por minuto."""
     a = [
@@ -1124,6 +1734,40 @@ def kick(volume: float) -> list[float]:
     return out
 
 
+def tom(volume: float) -> list[float]:
+    """Um tom que cai de 220 Hz para 110 Hz, mais agudo e mais longo que o bumbo."""
+    count = int(0.16 * RATE)
+    out = []
+    phase = 0.0
+    for i in range(count):
+        t = i / count
+        phase += (110.0 + 110.0 * (1.0 - t) ** 2) / RATE
+        out.append(volume * (1.0 - t) ** 1.5 * math.sin(2.0 * math.pi * phase))
+    return out
+
+
+def vibrato_wave(freq: float, gate: int, wave: str, duty: float, volume: float, depth: float) -> list[float]:
+    """A melodia com vibrato de 5,5 Hz, que entra depois de 0,12 s."""
+    count = gate + int(0.04 * RATE)
+    if wave == "triangle":
+        env = envelope(count, gate, decay=0.02, sustain=0.9, release=0.03)
+    else:
+        env = envelope(count, gate)
+    delay = int(0.12 * RATE)
+    phase = 0.0
+    out = []
+    for i in range(count):
+        bend = depth * math.sin(2.0 * math.pi * 5.5 * (i - delay) / RATE) if i > delay else 0.0
+        phase = (phase + freq * 2.0 ** (bend / 12.0) / RATE) % 1.0
+        if wave == "triangle":
+            value = 4.0 * phase - 1.0 if phase < 0.5 else 3.0 - 4.0 * phase
+            value = round(value * 7.5) / 7.5
+        else:
+            value = 1.0 if phase < duty else -1.0
+        out.append(volume * env[i] * value)
+    return out
+
+
 DRUM_PATTERNS = {
     # Por semicolcheia de um compasso: "k" bumbo, "s" caixa, "h" chimbal, "." nada.
     "wild": "k.h.s.h.k.h.s.hh",
@@ -1147,6 +1791,24 @@ DRUM_PATTERNS = {
     "volcano": "kk..s..kk.k.s...",
     "swamp": "k..h..h.k.s.h..h",
     "calypso": "k..sk.s.k..sk.s.",
+    # area-music/06: "t" tambor e "o" chimbal aberto.
+    "rain": "....h..h..h...h.",
+    "jig": "k.h.h.k.h.h.",
+    "royal": "k...s...k.k.s...",
+    "mine": "k.t.s.t.k.tts.t.",
+    "sky": "k.......k.h.....",
+    "deep": "k.......h.......",
+    "chase": "kh.hskh.khkhsk.h",
+    "campfire": "k.....h.s.....h.",
+    "temple": "k.......t.......",
+    "carnival": "k...h...k...h.h.",
+    "haunt": "k.......h...",
+    "sunset": "k...h...k.s.h...",
+    "gallop": "k.kks.kkk.kks.kk",
+    "jungle": "k..t..t.k.t.t.s.",
+    "river": "k.......h...h...",
+    "workshop": "khhhshhhkhhhshhh",
+    "bounce": "k.os.k.sk.os.kos",
     "none": "................",
 }
 
@@ -1163,6 +1825,10 @@ def play_drums(track: Track, pattern: str, bar_start: int, step, volumes: dict[s
             track.add(start, noise(0.06, volumes["snare"] * (0.6 + 0.15 * (at % 4)), period=2, seed=seed + at))
         elif hit == "h":
             track.add(start, noise(0.03, volumes["hat"], period=1, seed=at))
+        elif hit == "o":
+            track.add(start, noise(0.14, volumes["hat"] * 0.8, period=1, seed=at))
+        elif hit == "t":
+            track.add(start, tom(volumes["tom"]))
 
 
 def render(song: Song) -> tuple[array, int]:
@@ -1172,7 +1838,8 @@ def render(song: Song) -> tuple[array, int]:
     intro = len(song.intro) * bar_samples
     music = intro + len(song.bars) * bar_samples
     total = music if song.loop else music + int(song.tail * RATE)
-    volumes = {"melody": 0.30, "harmony": 0.10, "bass": 0.34, "kick": 0.55, "snare": 0.22, "hat": 0.07, "stab": 0.16}
+    volumes = {"melody": 0.30, "harmony": 0.10, "bass": 0.34, "kick": 0.55, "snare": 0.22, "hat": 0.07, "stab": 0.16,
+               "double": 0.12, "tom": 0.36}
     volumes.update(song.volumes)
     track = Track(total, song.loop, intro)
     step = lambda count: round(count * sixteenth * RATE)  # noqa: E731
@@ -1185,11 +1852,16 @@ def render(song: Song) -> tuple[array, int]:
         for note, length in melody:
             if note != "R":
                 gate = int(step(length) * 0.9)
-                if song.melody_wave == "triangle":
+                if song.vibrato:
+                    sound = vibrato_wave(frequency(note), gate, song.melody_wave, song.melody_duty, volumes["melody"], song.vibrato)
+                elif song.melody_wave == "triangle":
                     sound = triangle(frequency(note), gate, volumes["melody"])
                 else:
                     sound = pulse(frequency(note), gate, song.melody_duty, volumes["melody"])
                 track.add(bar_start + beat_at(position), sound)
+                if song.double:
+                    lower = frequency(note) * 2.0 ** (-song.double / 12.0)
+                    track.add(bar_start + beat_at(position), pulse(lower, gate, 0.25, volumes["double"]))
             position += length
         if position != song.meter:
             raise ValueError(f"{song.name}: {where} tem {position} semicolcheias")
@@ -1223,10 +1895,16 @@ def render(song: Song) -> tuple[array, int]:
                 for beat in (4, 8):
                     for tone in tones[:3]:
                         track.add(bar_start + beat_at(first + beat), pulse(frequency(f"{tone}{song.harmony_octave}"), int(step(3) * 0.9), 0.125, volumes["harmony"]))
+            elif song.arp_style == "offbeat":
+                for beat in range(2, span, 4):
+                    for tone in tones[:3]:
+                        track.add(bar_start + beat_at(first + beat), pulse(frequency(f"{tone}{song.harmony_octave}"), int(step(1.5)), 0.25, volumes["harmony"]))
             else:
                 order = list(range(len(tones)))
                 if song.arp_style == "updown":
                     order += list(range(len(tones) - 2, 0, -1))
+                elif song.arp_style == "alberti":
+                    order = [0, 2, 1, 2]
                 for sixteen in range(0, span, song.arp_step):
                     tone = tones[order[(sixteen // song.arp_step) % len(order)]]
                     gate = int(step(song.arp_step) * 0.8)
@@ -1239,6 +1917,8 @@ def render(song: Song) -> tuple[array, int]:
                     note = f"{tones[0]}{song.bass_octave}"
                 elif song.bass_style == "fifth":
                     note = f"{tones[2] if eighth % 2 else tones[0]}{song.bass_octave}"
+                elif song.bass_style == "walk":
+                    note = f"{tones[(0, 1, 2, 1)[eighth % 4]]}{song.bass_octave}"
                 else:
                     note = f"{tones[0]}{song.bass_octave + (eighth % 2)}"
                 gate = int(step(song.bass_step) * 0.85)
@@ -1302,7 +1982,10 @@ def main() -> None:
              town_1(), town_2(), calm_1(), calm_2(), danger_1(), danger_2(),
              breeze(), still_lake(), market(), harbor(), forest(), cave(), dunes(), snowfall(),
              festival(), night_waltz(), ruins(), road(), volcano(), swamp(), tropical(), opening(),
-             hub_1(), hub_2())
+             hub_1(), hub_2(),
+             dawn(), rain(), meadow(), castle(), lullaby(), mine(), sky(), deep_sea(), chase(), campfire(),
+             temple(), carnival(), haunted(), sunset(), journey(), jungle(), river(), workshop(),
+             starry_night(), bounce())
     # Com nomes na linha de comando, só essas: python compose.py breeze cave
     wanted = set(sys.argv[1:])
     for song in songs:
