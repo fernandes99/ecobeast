@@ -61,6 +61,8 @@ func back() -> void:
 	# Com a transição da luta cobrindo a tela, o voltar espera (battle-intro/01).
 	if BattleIntro.is_covering():
 		return
+	if Tour.handle_back():
+		return
 	if not _stack.is_empty():
 		var current := _stack.back() as Control
 		if current.has_method(&"handle_back") and current.call(&"handle_back"):

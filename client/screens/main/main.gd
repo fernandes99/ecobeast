@@ -123,6 +123,7 @@ func _boot() -> void:
 			return
 		var story_errors := Story.load_scenes()
 		story_errors.append_array(TutorialSteps.errors())
+		story_errors.append_array(TourScript.errors())
 		if not story_errors.is_empty():
 			_show_data_errors(story_errors)
 			return

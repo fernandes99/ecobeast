@@ -4,7 +4,7 @@ extends Control
 ## O escurecer do tutorial (tutorial/03): a tela inteira escura, menos o buraco no alvo, com a
 ## borda que pulsa. Não recebe toque: quem decide o que passa é o `TutorialDirector`.
 
-const SHADER := preload("res://screens/board_battle/tutorial_spot.gdshader")
+const SHADER := preload("res://ui/tutorial/tutorial_spot.gdshader")
 const PAD := 8.0
 const FADE_SECONDS := 0.15
 

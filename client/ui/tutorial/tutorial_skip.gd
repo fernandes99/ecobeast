@@ -64,6 +64,13 @@ func close() -> void:
 	_modal.hide()
 
 
+## Fecha a pergunta e religa as respostas, para quem usa o Pular mais de uma vez.
+func reset() -> void:
+	close()
+	for answer: Button in _answers:
+		answer.disabled = false
+
+
 func is_open() -> bool:
 	return _modal.visible
 

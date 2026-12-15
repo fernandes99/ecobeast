@@ -1,0 +1,247 @@
+[
+  {
+    "mark": "tour_hub",
+    "steps": [
+      {
+        "screen": "hub",
+        "say": [
+          {
+            "text": "Bem-vindo ao seu cantinho, {nome}! Antes de você sair por aí, deixa eu te mostrar umas coisas.",
+            "expression": "happy"
+          }
+        ],
+        "target": "",
+        "await": "next"
+      },
+      {
+        "screen": "hub",
+        "say": [
+          {
+            "text": "Primeiro, a Loja. Sem Sementes de Vínculo, nenhum Ecobeast vai com você!",
+            "expression": "explaining"
+          }
+        ],
+        "target": "tile:shop",
+        "await": "tap"
+      },
+      {
+        "screen": "shop",
+        "say": [
+          {
+            "text": "Olha a Semente de Vínculo aqui. Toca nela!",
+            "expression": "happy"
+          }
+        ],
+        "target": "shop:item:bond_sphere",
+        "await": "tap"
+      },
+      {
+        "screen": "shop",
+        "say": [
+          {
+            "text": "Leva 3 para começar. Você ganhou moedas para isso!",
+            "expression": "explaining"
+          }
+        ],
+        "target": "shop:buy",
+        "await": "event:bought",
+        "quantity": 3
+      },
+      {
+        "screen": "shop",
+        "say": [
+          {
+            "text": "Pronto! Elas já estão na sua Mochila.",
+            "expression": "happy"
+          }
+        ],
+        "target": "button:back",
+        "await": "tap"
+      },
+      {
+        "screen": "shop",
+        "say": [],
+        "target": "button:back",
+        "await": "tap"
+      },
+      {
+        "screen": "hub",
+        "say": [
+          {
+            "text": "Aqui é a Batalha: você monta um time de 3 Ecobeasts e enfrenta os times de outros Domadores para ganhar Glória.",
+            "expression": "explaining"
+          }
+        ],
+        "target": "button:battle",
+        "await": "next"
+      },
+      {
+        "screen": "hub",
+        "say": [
+          {
+            "text": "Mas por enquanto você só tem o {inicial}... Capture mais Ecobeasts na sua aventura e monte o seu time!",
+            "expression": "curious"
+          }
+        ],
+        "target": "button:battle",
+        "await": "next"
+      },
+      {
+        "screen": "hub",
+        "say": [
+          {
+            "text": "E aqui ficam os seus Primeiros passos. Cada um que você cumprir te dá um presente!",
+            "expression": "happy"
+          }
+        ],
+        "target": "card:first_steps",
+        "await": "next"
+      }
+    ]
+  },
+  {
+    "mark": "tour_arquipelago",
+    "steps": [
+      {
+        "screen": "hub",
+        "say": [
+          {
+            "text": "Agora a parte mais legal: explorar!",
+            "expression": "happy"
+          }
+        ],
+        "target": "button:explore",
+        "await": "tap"
+      },
+      {
+        "screen": "explore_menu",
+        "say": [
+          {
+            "text": "As Ilhas Errantes surgem da névoa e mudam a cada viagem.",
+            "expression": "explaining"
+          }
+        ],
+        "target": "banner:wild",
+        "await": "next"
+      },
+      {
+        "screen": "explore_menu",
+        "say": [
+          {
+            "text": "Cada ilha que você abre no Arquipélago traz Ecobeasts, biomas e segredos novos para elas!",
+            "expression": "curious"
+          }
+        ],
+        "target": "banner:wild",
+        "await": "next"
+      },
+      {
+        "screen": "explore_menu",
+        "say": [
+          {
+            "text": "Mas a sua jornada começa no Arquipélago Auralis.",
+            "expression": "explaining"
+          }
+        ],
+        "target": "banner:archipelago",
+        "await": "tap"
+      },
+      {
+        "screen": "archipelago",
+        "say": [
+          {
+            "text": "Esta é Liora, a primeira ilha.",
+            "expression": "happy"
+          }
+        ],
+        "target": "island:open:first",
+        "await": "next"
+      },
+      {
+        "screen": "archipelago",
+        "say": [
+          {
+            "text": "Para abrir a próxima, cumpra as missões dos moradores, vença os Domadores e ganhe as Arenas de Liora. Aqui você vê o que falta.",
+            "expression": "explaining"
+          }
+        ],
+        "target": "island:progress",
+        "await": "next"
+      },
+      {
+        "screen": "archipelago",
+        "say": [
+          {
+            "text": "Cada ilha nova tem Ecobeasts, biomas e segredos que você nunca viu!",
+            "expression": "surprised"
+          }
+        ],
+        "target": "island:next",
+        "await": "next"
+      },
+      {
+        "screen": "archipelago",
+        "say": [
+          {
+            "text": "Vamos para Liora!",
+            "expression": "happy"
+          }
+        ],
+        "target": "island:open:first",
+        "await": "tap"
+      }
+    ]
+  },
+  {
+    "mark": "tour_liora",
+    "steps": [
+      {
+        "screen": "exploration",
+        "say": [
+          {
+            "text": "Tá vendo o \"!\"? Esse morador tem uma missão para você. Vai lá falar com ele!",
+            "expression": "curious"
+          }
+        ],
+        "target": "npc:offer",
+        "await": "event:quest_accepted",
+        "free": true,
+        "skip_if": "no_offer"
+      },
+      {
+        "screen": "exploration",
+        "say": [
+          {
+            "text": "Isso! Suas missões ficam no pergaminho da Home e na tela de Missões.",
+            "expression": "happy"
+          }
+        ],
+        "target": "",
+        "await": "next",
+        "skip_if": "no_offer"
+      },
+      {
+        "screen": "exploration",
+        "say": [
+          {
+            "text": "Liora inteira está cheia de missões, segredos e Ecobeasts: uns ótimos para o seu time, outros hostis, e alguns bem raros!",
+            "expression": "explaining"
+          }
+        ],
+        "target": "",
+        "await": "next"
+      },
+      {
+        "screen": "exploration",
+        "say": [
+          {
+            "text": "Explore cada cantinho e me conta tudo depois. A gente se vê, {nome}!",
+            "expression": "happy"
+          }
+        ],
+        "target": "",
+        "await": "next"
+      }
+    ]
+  }
+]

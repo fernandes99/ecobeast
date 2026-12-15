@@ -160,7 +160,7 @@ Na Home, o cartão dos Primeiros passos mostra o próximo que falta, com a barra
 
 | Fase | Entrega | Status |
 | --- | --- | --- |
-| 01-tour-overlay | O escurecer, a mãozinha, a Lupa e o toque travado tirados da tela da luta para servir a qualquer tela, o roteiro do tour num arquivo com o conferidor, e o diretor do tour que atravessa as telas. A luta do tutorial fica igual | rascunho |
+| [01-tour-overlay](01-tour-overlay.md) | O escurecer, a mãozinha, a Lupa e o toque travado tirados da tela da luta para servir a qualquer tela, o roteiro do tour num arquivo com o conferidor, e o diretor do tour que atravessa as telas. A luta do tutorial fica igual | concluída; falta o dono conferir no jogo |
 | 02-archipelago-progress | O que falta na ilha da vez vindo do servidor, e a tela do Arquipélago no padrão azul com o que falta, depois da prévia | rascunho |
 | 03-first-steps-server | O catálogo `first_steps`, o progresso do jogador e as rotas de ver e de pegar | rascunho |
 | 04-first-steps-screen | O cartão na Home e a pílula na tela de Missões, depois da prévia | rascunho |

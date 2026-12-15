@@ -27,14 +27,14 @@ TutorialDirector (a luta do tutorial) ── usa o mesmo TutorialOverlay
 
 - O escurecer (`TutorialSpotlight`, `tutorial_spot.gdshader`), a mãozinha (o `PixelArtRect` com o balanço), a caixa da Lupa com o lugar escolhido para não cobrir o alvo (`_place_box` e `_covered`), o seguir do alvo que se move (`_follow_target`, `_steady`) e o toque travado (`_input` e `_passes`) saem do `tutorial_director.gd` para `client/ui/tutorial/tutorial_overlay.gd` (`class_name TutorialOverlay`). Os arquivos do escurecer e o `TutorialSkip` vão para `client/ui/tutorial/` também.
 - O `TutorialDirector` da luta passa a montar um `TutorialOverlay` e fica só com o que é da luta: a gravação, os passos `turn` e `auto`, o `hold` e a despedida. A luta do tutorial tem que ficar **igual**, passo por passo; é o anti-objetivo principal da fase.
-- O overlay recebe o alvo como uma função (`Callable` que devolve o `Rect2` global, ou `Rect2()` quando o alvo ainda não existe), e não uma tela. A luta passa o `tutorial_target_rect` dela; o `Tour` passa o da tela da vez.
+- O overlay recebe um anfitrião (`host`), um objeto com o `tutorial_target_rect` (o `Rect2` global, ou `Rect2()` quando o alvo ainda não existe) e, se quiser, o `tutorial_hits` e o lugar da caixa. A luta passa a tela dela; o `Tour` passa a tela da vez ([fase 01](01-tour-overlay.md#o-anfitrião)).
 
 ### O autoload `Tour` (fase 01)
 
 Um autoload é um nó que o Godot cria sozinho no boot e que vive o jogo inteiro, por cima de toda troca de tela; os outros (`Router`, `Session`, `BattleIntro`) são assim. O tour precisa de um porque atravessa telas: a Home, a Loja, o Explorar, o Arquipélago e o mapa de Liora.
 
 - `client/core/autoload/tour.gd` (ou `.tscn`, como o `BattleIntro`), registrado no `project.godot`, com uma `CanvasLayer` acima das telas e abaixo do `BattleIntro`.
-- `Tour.start(trecho: StringName) -> void`, `Tour.is_running() -> bool`, `Tour.pending_section(player: Player) -> StringName` (o primeiro trecho sem Marco, ou vazio), e os sinais `section_finished(trecho)` e `skipped`.
+- `Tour.start(trecho: StringName, treino := false) -> void`, `Tour.is_running() -> bool`, `Tour.pending() -> StringName` (o primeiro trecho sem Marco do jogador, ou vazio), `Tour.notify(evento)`, `Tour.handle_back() -> bool` e os sinais `section_finished(trecho)` e `skipped`. O `Tour` passa a ser o último filho da raiz quando um trecho começa, porque o `_input` vai do último nó para o primeiro e a trava tem que ver o toque antes das telas.
 - O `Tour` lê o alvo da tela que o `Router` mostra (`Router.current_screen()`), quando ela tem `tutorial_target_rect`. Até o alvo existir e parar de se mexer (a tela carregando, uma animação), o overlay escurece sem buraco e espera, como o `_steady` da luta. Um alvo que não aparece em 10 s pula o passo e avisa no log de depuração; isso atende o anti-objetivo de não travar.
 - O voltar do aparelho, com o tour rodando, só funciona quando o alvo é o Voltar; senão, abre o Pular.
 
@@ -46,7 +46,7 @@ Um autoload é um nó que o Godot cria sozinho no boot e que vive o jogo inteiro
 - `say`: as falas, cada uma com o texto e a expressão da Lupa (`neutral`, `happy`, `explaining`, `curious`, `surprised`), com `{nome}` e `{inicial}`.
 - `target`: o alvo aceso, por nome, ou nada. Os nomes do tour: `tile:shop`, `button:battle`, `button:explore`, `button:back`, `card:first_steps`, `shop:item:<slug>`, `shop:buy`, `banner:wild`, `banner:archipelago`, `island:open:first`, `island:progress`, `island:next`, `npc:offer`.
 - `await`: o que encerra o passo. `next` (um toque em qualquer lugar), `tap` (o toque no alvo, que passa para a tela de baixo) ou `event:<nome>` (um sinal do jogo, com o toque no alvo liberado até ele chegar). Os eventos: `bought` (a compra deu certo), `quest_accepted`, `quest_declined`.
-- `free` (opcional): o overlay some e o toque fica livre até o `await` chegar. É o passo 17, em que o jogador anda até o NPC e conversa com ele. Enquanto outra tela estiver na frente (uma sala, uma luta), o `Tour` espera; quando o mapa de Liora volta, ele segue esperando o evento. Se a tela de Explorar sair de Liora (`Home.go()`, outra ilha), o `Tour` fecha sem gravar o Marco.
+- `free` (opcional): a fala fica na tela com o alvo aceso até um toque; depois o overlay solta a tela, e o toque fica livre até o `await` chegar. É o passo 17, em que o jogador anda até o NPC e conversa com ele. Enquanto outra tela estiver na frente (uma sala, uma luta), o `Tour` espera; quando o mapa de Liora volta, ele segue esperando o evento. Se a tela de Explorar sair de Liora (`Home.go()`, outra ilha), o `Tour` fecha sem gravar o Marco.
 - `quantity` (opcional, só no alvo `shop:buy`): o `Tour` chama `tutorial_set_quantity(n)` da tela da Loja, que põe a quantidade no painel aberto antes de acender o Comprar.
 - `skip_if` (opcional): `no_offer`, para pular os passos 17 e 18 quando Liora não tem NPC com "!".
 
@@ -115,5 +115,5 @@ As tabelas novas mudam juntas o `schema.prisma`, o `catalog_schema.gd` e a `.spe
 ## Para conferir
 
 - **Servidor:** os testes dos Primeiros passos e do `progress` do Arquipélago; a migration `tour_done` dá os Marcos só a quem tem `tutorial_concluido`; o `migrate diff` vazio.
-- **Cliente, sem janela** (o jeito de `client/zz_tmp_check`): o conferidor do `tour.json` recusa um alvo, uma tela e um evento desconhecidos; o `pending_section` com cada combinação de Marcos; a luta do tutorial tocada do bando ao fim com o overlay novo.
+- **Cliente, sem janela** (o jeito de `client/zz_tmp_check`): o conferidor do `tour.json` recusa um alvo, uma tela e um evento desconhecidos; o `TourScript.pending_mark` com cada combinação de Marcos; a luta do tutorial tocada do bando ao fim com o overlay novo.
 - **No jogo, pelo dono:** uma conta nova da criação até o fim do tour em Liora; fechar o jogo em cada trecho e reabrir; o Pular em cada trecho; Liora sem NPC com "!"; recusar a missão; uma conta antiga, que não vê o tour e ganha os Primeiros passos; as moedas descontadas pela compra.

@@ -6,7 +6,7 @@ O jogo, em **Godot 4.7 com GDScript**. Esta pasta é o projeto Godot: `res://` a
 
 ```
 res://
-  core/autoload/   GameData (catálogo), Router (telas), Api (HTTP e sessão), Session (jogador e login), Music (música, no canal Music), BattleIntro (transição da luta), WorldClock (a hora do mundo), WorldWeather (o tempo do mundo), Story (as cenas da história e os Marcos), PearlStore (a compra de Pérolas pela Google Play)
+  core/autoload/   GameData (catálogo), Router (telas), Api (HTTP e sessão), Session (jogador e login), Music (música, no canal Music), BattleIntro (transição da luta), WorldClock (a hora do mundo), WorldWeather (o tempo do mundo), Story (as cenas da história e os Marcos), PearlStore (a compra de Pérolas pela Google Play), Tour (o tour do Hub com a Lupa)
   core/auth/       AuthSession (a sessão no aparelho) e AuthService (login pelo navegador)
   core/data/       leitura do catálogo (da API) e validação
   core/story/      StoryLibrary (lê res://story/scenes/), StoryValidator e StoryGraph (a Linha da história)
