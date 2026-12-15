@@ -50,6 +50,14 @@ const HUD_PHASE_COLORS: Dictionary[String, Color] = {
 	"dusk": Color("#FF9A5A"),
 	"night": Color("#A9B4FF"),
 }
+## A raridade no F2 (editor-ui/04), pelo slug de `rarities`.
+const RARITY_COLORS: Dictionary[String, Color] = {
+	"common": Color("#9AA8B6"),
+	"uncommon": Color("#68C661"),
+	"rare": Color("#0DA4F6"),
+	"epic": Color("#B77CE6"),
+	"ancestral": Color("#F2B33D"),
+}
 const MAP_ROUTE := Color("#FFFFFFD9")
 const MAP_ROUTE_SHADOW := Color("#0000004D")
 const MAP_AREA_COLORS: Array[Color] = [
