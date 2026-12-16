@@ -13,10 +13,13 @@ signal logged_in
 signal quests_changed
 ## Uma missão aceita ficou pronta entre duas leituras da lista.
 signal quest_ready(quest: ActiveQuest)
+## A lista dos Primeiros passos mudou (hub-tour/04).
+signal first_steps_changed
 
 const DISCOVERY_BATCH := 1000
 const PING_INTERVAL := 60.0
 const NO_ENERGY_ERROR := "Sem energia."
+const CLAIM_BUSY_ERROR := "Aguarde um instante."
 
 var player: Player = null
 ## A ilha casa, onde o jogo abre; 0 sem casa (home-island/02).
@@ -30,10 +33,13 @@ var storage: Array[CreatureInstance] = []
 var quests: Array[ActiveQuest] = []
 ## As entregues mais recentes, da mais nova à mais velha (hub-start/28).
 var completed_quests: Array[ActiveQuest] = []
+## Os Primeiros passos, vazios antes do tutorial (hub-tour/04).
+var first_steps: Array[FirstStep] = []
 ## Os NPCs com uma missão para oferecer, por (ilha, NPC), para o "!" (quest-markers/01).
 var quest_offers: Dictionary[Vector2i, bool] = {}
 ## A ilha da exploração aberta; 0 no mapa sorteado.
 var exploring_island_id: int = 0
+var _claiming_steps: Dictionary[int, bool] = {}
 var _quests_loaded := false
 
 var _service: GameService = ApiGameService.new()
@@ -153,6 +159,8 @@ func add_story_marks(marks: Array[String]) -> Result:
 	if result.ok and player != null:
 		player.story_marks = result.data
 		player_changed.emit()
+	if result.ok and marks.has(TutorialFlow.MARK):
+		await load_first_steps()
 	return result
 
 
@@ -318,6 +326,7 @@ func load_quests() -> Result:
 	quests_changed.emit()
 	for quest in ready:
 		quest_ready.emit(quest)
+	load_first_steps()
 	return result
 
 
@@ -689,6 +698,53 @@ func _set_player(value: Player) -> void:
 	player_changed.emit()
 
 
+func load_first_steps() -> Result:
+	@warning_ignore("redundant_await")
+	var result: Result = await _service.load_first_steps()
+	if result.ok:
+		first_steps = result.data
+		first_steps_changed.emit()
+	return result
+
+
+## Um toque por vez em cada passo: o segundo, com o primeiro no ar, falha sem chamar o servidor.
+func claim_first_step(id: int) -> Result:
+	if _claiming_steps.has(id):
+		return Result.failure(CLAIM_BUSY_ERROR)
+	_claiming_steps[id] = true
+	@warning_ignore("redundant_await")
+	var result: Result = await _service.claim_first_step(id)
+	_claiming_steps.erase(id)
+	if not result.ok:
+		return result
+	var fresh: FirstStep = result.data["step"]
+	for index in first_steps.size():
+		if first_steps[index].id == fresh.id:
+			fresh.position = first_steps[index].position
+			first_steps[index] = fresh
+	if player != null:
+		player.coins = result.data["coins"]
+		player.pearls = result.data["pearls"]
+		player_changed.emit()
+	first_steps_changed.emit()
+	return result
+
+
+func first_step_ready() -> bool:
+	return first_steps.any(func(step: FirstStep) -> bool: return step.is_ready())
+
+
+## O passo da vez na Home: o primeiro pronto, ou o primeiro que falta; nulo com todos pegos.
+func next_first_step() -> FirstStep:
+	var missing: FirstStep = null
+	for step in first_steps:
+		if step.is_ready():
+			return step
+		if missing == null and not step.claimed:
+			missing = step
+	return missing
+
+
 ## O NPC da ilha explorada tem uma missão para oferecer.
 func has_quest_offer(npc_id: int) -> bool:
 	return exploring_island_id > 0 and quest_offers.has(Vector2i(exploring_island_id, npc_id))
@@ -697,6 +753,9 @@ func has_quest_offer(npc_id: int) -> bool:
 func _forget_quests() -> void:
 	quests = []
 	completed_quests = []
+	first_steps = []
+	_claiming_steps = {}
+	first_steps_changed.emit()
 	quest_offers = {}
 	_quests_loaded = false
 	quests_changed.emit()

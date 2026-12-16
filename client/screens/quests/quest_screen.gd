@@ -1,8 +1,12 @@
+class_name QuestScreen
 extends Control
 ## A tela de Missões azul (.specs/hub-start/28-quest-screen.md), aberta por cima da Home e de
-## Explorar: o título, as pílulas Em andamento e Concluídas, a lista de cartões, que rola, e o
-## rodapé com o Voltar. Tocar num cartão abre o detalhe.
+## Explorar: o título, as pílulas Em andamento, Concluídas e Primeiros passos (hub-tour/04), a
+## lista de cartões, que rola, e o rodapé com o Voltar. Tocar num cartão abre o detalhe.
 
+const ACTIVE_TAB := &"active"
+const DONE_TAB := &"done"
+const FIRST_STEPS_TAB := &"first_steps"
 const SIDE := 32.0
 const TOP_GAP := 24.0
 const BAR := 76.0
@@ -10,7 +14,7 @@ const TITLE_FONT := 44
 const GAP := 28.0
 const PILL_HEIGHT := 56.0
 const PILL_GAP := 12
-const PILL_FONT := 23
+const PILL_FONT := 20
 const PILL_GLOW := 8
 const LIST_GAP := 16
 const ISLAND_FONT := 22
@@ -27,18 +31,22 @@ const EMPTY_GAP := 16
 const SCROLL_ICON := preload("res://assets/ui/hud_icons/scroll.png")
 const ACTIVE_TEXT := "Em andamento (%d)"
 const DONE_TEXT := "Concluídas (%d)"
+const STEPS_TEXT := "Primeiros passos"
+const STEPS_INTRO := "Cumpra as metas e ganhe presentes da Lupa."
+const STEPS_INTRO_FONT := 22
 const EMPTY_ACTIVE_TITLE := "Nenhuma missão em andamento"
 const EMPTY_ACTIVE_TEXT := "Fale com quem tem o ! na cabeça para pegar uma."
 const EMPTY_DONE_TITLE := "Nenhuma missão concluída"
 const EMPTY_DONE_TEXT := "As missões entregues aparecem aqui."
 
 var _island_id := -1
-var _show_done := false
+var _tab := ACTIVE_TAB
 
 var _title := Label.new()
 var _pill_row := HBoxContainer.new()
 var _active_pill := Button.new()
 var _done_pill := Button.new()
+var _steps_pill := Button.new()
 var _scroll := ScrollContainer.new()
 var _list := VBoxContainer.new()
 var _fade := TextureRect.new()
@@ -52,6 +60,7 @@ var _detail := QuestDetailPanel.new()
 ## `island_id`: a ilha aberta em Explorar, cujas missões vêm primeiro.
 func setup(params: Dictionary) -> void:
 	_island_id = params.get("island_id", -1)
+	_tab = StringName(params.get("tab", ACTIVE_TAB))
 
 
 func _ready() -> void:
@@ -65,11 +74,13 @@ func _ready() -> void:
 	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_child(_title)
 	_pill_row.add_theme_constant_override(&"separation", PILL_GAP)
-	for pill: Button in [_active_pill, _done_pill]:
+	for pill: Button in [_active_pill, _done_pill, _steps_pill]:
 		_build_pill(pill)
 		_pill_row.add_child(pill)
-	_active_pill.pressed.connect(_show.bind(false))
-	_done_pill.pressed.connect(_show.bind(true))
+	_steps_pill.text = STEPS_TEXT
+	_active_pill.pressed.connect(_show.bind(ACTIVE_TAB))
+	_done_pill.pressed.connect(_show.bind(DONE_TAB))
+	_steps_pill.pressed.connect(_show.bind(FIRST_STEPS_TAB))
 	add_child(_pill_row)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
@@ -94,6 +105,7 @@ func _ready() -> void:
 	add_child(_detail)
 	resized.connect(_layout)
 	Session.quests_changed.connect(_refresh)
+	Session.first_steps_changed.connect(_refresh)
 	_refresh()
 	Session.load_quests()
 
@@ -191,25 +203,40 @@ static func _place(node: Control, rect: Rect2) -> void:
 # --- Conteúdo ---
 
 
-func _show(done: bool) -> void:
-	_show_done = done
+## A aba pedida fica guardada: a dos Primeiros passos sem a lista mostra a de andamento até ela chegar.
+func shown_tab() -> StringName:
+	return ACTIVE_TAB if _tab == FIRST_STEPS_TAB and Session.first_steps.is_empty() else _tab
+
+
+func _show(tab: StringName) -> void:
+	_tab = tab
 	_scroll.scroll_vertical = 0
 	_refresh()
 
 
 func _refresh() -> void:
+	_steps_pill.visible = not Session.first_steps.is_empty()
+	var tab := shown_tab()
+	var show_done := tab == DONE_TAB
 	_active_pill.text = ACTIVE_TEXT % Session.quests.size()
 	_done_pill.text = DONE_TEXT % Session.completed_quests.size()
-	_paint_pill(_active_pill, not _show_done)
-	_paint_pill(_done_pill, _show_done)
+	_paint_pill(_active_pill, tab == ACTIVE_TAB)
+	_paint_pill(_done_pill, show_done)
+	_paint_pill(_steps_pill, tab == FIRST_STEPS_TAB)
 	var scroll_position := _scroll.scroll_vertical
 	for child: Node in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
-	var quests := Session.completed_quests if _show_done else ActiveQuest.ordered(Session.quests, _island_id)
+	if tab == FIRST_STEPS_TAB:
+		_fill_first_steps()
+		_scroll.set_deferred(&"scroll_vertical", scroll_position)
+		_empty.hide()
+		_layout()
+		return
+	var quests := Session.completed_quests if show_done else ActiveQuest.ordered(Session.quests, _island_id)
 	var island := -2
 	for quest: ActiveQuest in quests:
-		if not _show_done and quest.island_id != island:
+		if not show_done and quest.island_id != island:
 			island = quest.island_id
 			_list.add_child(_island_header(quest.island_name, _list.get_child_count() > 0))
 		var card := QuestCard.make(quest)
@@ -217,13 +244,44 @@ func _refresh() -> void:
 		_list.add_child(card)
 	_scroll.set_deferred(&"scroll_vertical", scroll_position)
 	_empty.visible = quests.is_empty()
-	_empty_title.text = EMPTY_DONE_TITLE if _show_done else EMPTY_ACTIVE_TITLE
-	_empty_text.text = EMPTY_DONE_TEXT if _show_done else EMPTY_ACTIVE_TEXT
+	_empty_title.text = EMPTY_DONE_TITLE if show_done else EMPTY_ACTIVE_TITLE
+	_empty_text.text = EMPTY_DONE_TEXT if show_done else EMPTY_ACTIVE_TEXT
 	if _detail.visible and _detail.quest != null:
 		for quest: ActiveQuest in quests:
 			if quest.id == _detail.quest.id:
 				_detail.open(quest)
 	_layout()
+
+
+## Os prontos primeiro, depois os que faltam e por fim os pegos, cada grupo na ordem da lista.
+func _fill_first_steps() -> void:
+	var intro := Label.new()
+	ShopStyle.text(intro, STEPS_INTRO_FONT, UiPalette.HUD_DIM, true)
+	intro.text = STEPS_INTRO
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_list.add_child(intro)
+	var steps := Session.first_steps.duplicate()
+	steps.sort_custom(func(a: FirstStep, b: FirstStep) -> bool:
+		var rank_a := _step_rank(a)
+		var rank_b := _step_rank(b)
+		return rank_a < rank_b if rank_a != rank_b else a.position < b.position)
+	for step: FirstStep in steps:
+		var card := FirstStepCard.make(step, Session.first_steps.size())
+		card.claim_pressed.connect(_claim_first_step.bind(card))
+		_list.add_child(card)
+
+
+static func _step_rank(step: FirstStep) -> int:
+	if step.is_ready():
+		return 0
+	return 2 if step.claimed else 1
+
+
+func _claim_first_step(card: FirstStepCard) -> void:
+	var result: Result = await Session.claim_first_step(card.step.id)
+	if not result.ok and is_instance_valid(card):
+		card.set_busy(false)
+		card.show_error(result.error)
 
 
 func _island_header(island_name: String, spaced: bool) -> Control:

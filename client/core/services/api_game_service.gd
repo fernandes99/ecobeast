@@ -59,6 +59,8 @@ const DISCOVERIES_PATH := "/v1/me/islands/%d/discoveries"
 const ARCHIPELAGO_PATH := "/v1/me/archipelago"
 const QUESTS_PATH := "/v1/me/quests"
 const QUEST_TALK_PATH := "/v1/me/quests/talk"
+const FIRST_STEPS_PATH := "/v1/me/first-steps"
+const FIRST_STEP_CLAIM_PATH := "/v1/me/first-steps/%d/claim"
 const QUEST_REACH_PATH := "/v1/me/quests/reach"
 const QUEST_ACCEPT_PATH := "/v1/me/quests/accept"
 const GROUND_ITEM_PICK_PATH := "/v1/me/ground-items/pick"
@@ -216,6 +218,29 @@ func load_quests() -> Result:
 		"quests": ActiveQuest.list_from(DictFields.get_array(response.data, "quests")),
 		"offers": offers,
 		"completed": ActiveQuest.list_from(DictFields.get_array(response.data, "completed")),
+	})
+
+
+func load_first_steps() -> Result:
+	var response: ApiResponse = await Api.request(HTTPClient.METHOD_GET, FIRST_STEPS_PATH, null, true)
+	if not response.ok:
+		return Result.failure(response.error)
+	if not response.data is Dictionary:
+		return Result.failure(ApiResponse.SERVER_ERROR)
+	return Result.success(FirstStep.list_from(DictFields.get_array(response.data, "steps")))
+
+
+func claim_first_step(id: int) -> Result:
+	var response: ApiResponse = await Api.request(HTTPClient.METHOD_POST, FIRST_STEP_CLAIM_PATH % id, {}, true)
+	if not response.ok:
+		return Result.failure(response.error)
+	var step := FirstStep.from_dict(DictFields.get_dict(response.data, "step")) if response.data is Dictionary else null
+	if step == null:
+		return Result.failure(ApiResponse.SERVER_ERROR)
+	return Result.success({
+		"step": step,
+		"coins": DictFields.get_int(response.data, "coins"),
+		"pearls": DictFields.get_int(response.data, "pearls"),
 	})
 
 

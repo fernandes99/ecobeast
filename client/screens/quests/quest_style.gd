@@ -16,8 +16,10 @@ const ICON_BY_TYPE: Dictionary[StringName, String] = {
 	&"stay_minutes": "map",
 	&"talk_npc": "scroll",
 	&"find_item": "tab_bag",
+	FIRST_STEP: "gift",
 }
 const CAPTURE := &"capture_any"
+const FIRST_STEP := &"first_step"
 const ICON_RATIO := 0.66
 const DISC_EDGE := 3
 const BAR_RADIUS := 7
@@ -79,19 +81,29 @@ static func progress_bar(ratio: float, height: float, fill: Color) -> Control:
 
 ## As recompensas em pílulas: as moedas, o XP e o item com o "×N".
 static func rewards(quest: ActiveQuest, font: int, icon: float) -> HBoxContainer:
+	return gifts(quest.reward_coins, 0, quest.reward_xp, quest.reward_item_id, quest.reward_item_quantity, font, icon)
+
+
+## As pílulas na ordem moedas, Pérolas, XP e item; os zerados não aparecem.
+static func gifts(coins: int, pearls: int, xp: int, item_id: int, item_quantity: int, font: int, icon: float) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override(&"separation", 8)
-	if quest.reward_coins > 0:
+	if coins > 0:
 		var content := ShopStyle.row(6)
 		content.add_child(ShopStyle.coin(icon))
-		content.add_child(_label(NumberFormat.thousands(quest.reward_coins), font, Color.WHITE))
+		content.add_child(_label(NumberFormat.thousands(coins), font, Color.WHITE))
 		row.add_child(_pill(content, font))
-	if quest.reward_xp > 0:
+	if pearls > 0:
+		var content := ShopStyle.row(6)
+		content.add_child(ShopStyle.coin(icon, ShopStyle.PEARL))
+		content.add_child(_label(NumberFormat.thousands(pearls), font, Color.WHITE))
+		row.add_child(_pill(content, font))
+	if xp > 0:
 		var content := ShopStyle.row(0)
-		content.add_child(_label(XP_TEXT % quest.reward_xp, font, UiPalette.HUD_GEAR))
+		content.add_child(_label(XP_TEXT % xp, font, UiPalette.HUD_GEAR))
 		row.add_child(_pill(content, font))
-	var item := GameData.get_item(quest.reward_item_id) if quest.reward_item_id > 0 else null
+	var item := GameData.get_item(item_id) if item_id > 0 else null
 	if item != null:
 		var content := ShopStyle.row(4)
 		var picture: ItemIcon = ICON_SCENE.instantiate()
@@ -99,7 +111,7 @@ static func rewards(quest: ActiveQuest, font: int, icon: float) -> HBoxContainer
 		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(picture)
 		picture.set_item(item)
-		content.add_child(_label(COUNT_TEXT % maxi(1, quest.reward_item_quantity), font, Color.WHITE))
+		content.add_child(_label(COUNT_TEXT % maxi(1, item_quantity), font, Color.WHITE))
 		row.add_child(_pill(content, font))
 	return row
 

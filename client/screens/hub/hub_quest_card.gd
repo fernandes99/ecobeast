@@ -30,36 +30,36 @@ const READY := "Pronta!"
 const BUMP_SCALE := 1.04
 const BUMP_SECONDS := 0.25
 
+var _label := Label.new()
 var _title := Label.new()
 var _count := Label.new()
 var _bar := ProgressBar.new()
+var _icon := TextureRect.new()
+var _style := StyleBoxFlat.new()
 
 
 func _init() -> void:
 	custom_minimum_size = SIZE
 	mouse_default_cursor_shape = CURSOR_POINTING_HAND
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(UiPalette.HUD_NAVY_DEEP, FILL_ALPHA)
-	style.set_corner_radius_all(RADIUS)
-	style.anti_aliasing = true
-	add_theme_stylebox_override(&"panel", style)
+	_style.bg_color = Color(UiPalette.HUD_NAVY_DEEP, FILL_ALPHA)
+	_style.set_corner_radius_all(RADIUS)
+	_style.anti_aliasing = true
+	add_theme_stylebox_override(&"panel", _style)
 	var inside := Control.new()
 	inside.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(inside)
-	var icon := TextureRect.new()
-	icon.texture = SCROLL
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	icon.mouse_filter = MOUSE_FILTER_IGNORE
-	icon.size = Vector2(ICON, ICON)
-	icon.position = ICON_CENTER - icon.size / 2.0
-	inside.add_child(icon)
-	var label := Label.new()
-	_text(label, LABEL_FONT, UiPalette.HUD_DIM)
-	label.text = LABEL
-	inside.add_child(label)
-	_at_baseline(label, TEXT_X, LABEL_BASELINE)
+	_icon.texture = SCROLL
+	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_icon.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_icon.mouse_filter = MOUSE_FILTER_IGNORE
+	_icon.size = Vector2(ICON, ICON)
+	_icon.position = ICON_CENTER - _icon.size / 2.0
+	inside.add_child(_icon)
+	_text(_label, LABEL_FONT, UiPalette.HUD_DIM)
+	_label.text = LABEL
+	inside.add_child(_label)
+	_at_baseline(_label, TEXT_X, LABEL_BASELINE)
 	_text(_title, TITLE_FONT, UiPalette.HUD_ICE)
 	_title.clip_text = true
 	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

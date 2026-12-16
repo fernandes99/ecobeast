@@ -76,6 +76,7 @@ var _effects := TamerEffectsRow.new()
 var _energy := HubEnergy.new()
 var _energy_panel := EnergyPanel.new()
 var _quest_card := HubQuestCard.new()
+var _first_steps_card := HubFirstStepsCard.new()
 var _left_column := VBoxContainer.new()
 var _refuge_tile: HubTile = null
 var _showcase := HubShowcase.new()
@@ -123,6 +124,7 @@ func _ready() -> void:
 	Session.player_changed.connect(_refresh)
 	_refresh()
 	Session.quests_changed.connect(_paint_quest_dot)
+	Session.first_steps_changed.connect(_paint_quest_dot)
 	_paint_quest_dot()
 	Session.load_quests()
 	var player := Session.player
@@ -222,6 +224,10 @@ func _build_top_bar() -> void:
 	_quest_card.pressed.connect(_open_quests)
 	_quest_card.hide()
 	_left_column.add_child(_quest_card)
+	_first_steps_card.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	_first_steps_card.pressed.connect(_open_first_steps)
+	_first_steps_card.hide()
+	_left_column.add_child(_first_steps_card)
 	_left_column.add_child(_effects)
 	_home_page.add_child(_left_column)
 	_home_page.move_child(_left_column, _top_bar.get_index() + 1)
@@ -398,14 +404,23 @@ func _paint_quest_dot() -> void:
 	var any_done := false
 	for quest: ActiveQuest in Session.quests:
 		any_done = any_done or quest.done
-	_quest_alert.visible = any_done
+	_quest_alert.visible = any_done or Session.first_step_ready()
 	_quest_card.visible = _arrival == null and not Session.quests.is_empty()
 	if _quest_card.visible:
 		_quest_card.set_quest(Session.quests[0])
+	var step := Session.next_first_step()
+	_first_steps_card.visible = _arrival == null and step != null
+	if step != null:
+		_first_steps_card.set_step(step)
+	_place_left_column()
 
 
 func _open_quests() -> void:
 	Router.push(&"quests")
+
+
+func _open_first_steps() -> void:
+	Router.push(&"quests", {"tab": QuestScreen.FIRST_STEPS_TAB})
 
 
 func _paint_sky() -> void:

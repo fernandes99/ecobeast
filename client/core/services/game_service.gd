@@ -133,6 +133,15 @@ extends RefCounted
 @abstract func load_quests() -> Result
 
 
+## Os Primeiros passos (hub-tour/03); `data` é `Array[FirstStep]`, vazio antes do tutorial.
+@abstract func load_first_steps() -> Result
+
+
+## Pega o presente do passo cumprido; `data` é `{step: FirstStep, coins: int, pearls: int}`,
+## com os saldos novos.
+@abstract func claim_first_step(id: int) -> Result
+
+
 ## A conversa da missão ao tocar no NPC (auralis/06 e 10); `data` é um `QuestTalk`.
 @abstract func talk_quest(npc_id: int) -> Result
 

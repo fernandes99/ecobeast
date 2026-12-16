@@ -1,6 +1,6 @@
 # 04. Os Primeiros passos no jogo
 
-- **Status:** aprovada pelo dono em 2026-12-15 ("Pode aplicar")
+- **Status:** concluída em 2026-12-16 (prévia aprovada em 2026-12-15, "Pode aplicar"); falta o dono conferir no jogo
 - **Depende de:** [03-first-steps-server](03-first-steps-server.md) (as rotas), [hub-start/28](../hub-start/28-quest-screen.md) (a tela de Missões), [hub-start/31](../hub-start/31-home-showcase.md) (o cartão da missão na Home), [README](README.md) e [arquitetura](architecture.md) desta iniciativa
 - **Prévia:** [mockups/first-steps.png](mockups/first-steps.png). À esquerda, a Home com o cartão em andamento e com um presente pronto; à direita, a pílula na tela de Missões.
 
@@ -62,34 +62,42 @@
 
 ### Tarefa 1: o modelo e as rotas
 
-- [ ] Checagem sem janela: o `FirstStep.from_dict` com um passo completo, um pego, um pronto e os estranhos (meta 0, progresso negativo, sem `id`). Ver falhar, escrever o modelo e o `ApiGameService`, ver passar.
+- [x] Checagem sem janela: o `FirstStep.from_dict` com um passo completo, um pego, um pronto e os estranhos (meta 0, progresso negativo, sem `id`). Ver falhar, escrever o modelo e o `ApiGameService`, ver passar.
 
 ### Tarefa 2: o `Session`
 
-- [ ] Checagem sem janela, com um serviço falso: a leitura enche a lista e emite o sinal; o `next_first_step` escolhe o pronto antes do que falta e devolve nulo com todos pegos; o pegar troca o passo, põe os saldos no jogador e emite os sinais; o pegar recusado não muda nada; o `add_story_marks` com `tutorial_concluido` relê a lista. Ver falhar, escrever, ver passar.
+- [x] Checagem sem janela, com um serviço falso: a leitura enche a lista e emite o sinal; o `next_first_step` escolhe o pronto antes do que falta e devolve nulo com todos pegos; o pegar troca o passo, põe os saldos no jogador e emite os sinais; o pegar recusado não muda nada; o `add_story_marks` com `tutorial_concluido` relê a lista. Ver falhar, escrever, ver passar.
 
 ### Tarefa 3: o cartão da Home
 
-- [ ] Checagem sem janela: o cartão mostra o passo da vez, o "Pronto!" no pronto, some na chegada, sem lista e com todos pegos; o pergaminho tem o "!" com um passo pronto; tocar abre as Missões com `{"tab": "first_steps"}`. Ver falhar, escrever, ver passar.
+- [x] Checagem sem janela: o cartão mostra o passo da vez, o "Pronto!" no pronto, some na chegada, sem lista e com todos pegos; o pergaminho tem o "!" com um passo pronto; tocar abre as Missões com `{"tab": "first_steps"}`. Ver falhar, escrever, ver passar.
 
 ### Tarefa 4: a pílula na tela de Missões
 
-- [ ] Checagem sem janela: a pílula aparece só com a lista; abrir com o `tab` mostra a pílula; a ordem pronto, falta, pego; o "Pegar" chama uma vez só com dois toques; o erro aparece no cartão e religa o botão; a lista se redesenha com o sinal. Ver falhar, escrever, ver passar.
-- [ ] Renderizar a Home e a tela de Missões com janela e comparar com `mockups/first-steps.png`.
+- [x] Checagem sem janela: a pílula aparece só com a lista; abrir com o `tab` mostra a pílula; a ordem pronto, falta, pego; o "Pegar" chama uma vez só com dois toques; o erro aparece no cartão e religa o botão; a lista se redesenha com o sinal. Ver falhar, escrever, ver passar.
+- [x] Renderizar a Home e a tela de Missões com janela e comparar com `mockups/first-steps.png`.
 
 ### Tarefa 5: conferir tudo e commitar
 
-- [ ] O boot do cliente com `-d` sem aviso novo; apagar `client/zz_tmp_check/`.
-- [ ] A seção "Como ficou", o status no README, o parágrafo no `.specs/history.md` e os Primeiros passos na seção "Hub" do `client/SYSTEMS.md`.
-- [ ] Commit: `feat: os Primeiros passos na Home e na tela de Missões (hub-tour 04)`.
+- [x] O boot do cliente com `-d` sem aviso novo; apagar `client/zz_tmp_check/`.
+- [x] A seção "Como ficou", o status no README, o parágrafo no `.specs/history.md` e os Primeiros passos na seção "Hub" do `client/SYSTEMS.md`.
+- [x] Commit: `feat: os Primeiros passos na Home e na tela de Missões (hub-tour 04)`.
 
 ## Critérios de aceite
 
-- [ ] O cartão e a pílula ficam como a prévia aprovada.
-- [ ] Pegar um presente atualiza o saldo na Home sem reabrir o jogo.
+- [x] O cartão e a pílula ficam como a prévia aprovada.
+- [x] Pegar um presente atualiza o saldo na Home sem reabrir o jogo.
 - [ ] **Pelo dono, no jogo:** uma conta com o `tutorial_concluido` vê os 5 passos, cumpre um e pega o presente.
 
 ## Verificação
 
 - **Cliente, sem janela:** o modelo, o `Session`, o cartão e a tela, com um serviço falso; o boot com `-d`.
 - **Com janela:** a captura comparada com a prévia.
+
+## Como ficou
+
+- **O modelo e as rotas:** o `FirstStep` (`client/domain/models/first_step.gd`) e o `GameService.load_first_steps` e `claim_first_step`, como no desenho. O item nulo vira 0, e a `position` é dada pelo `FirstStep.list_from`, não pelo `Session`.
+- **O `Session`:** o `first_steps`, o `first_steps_changed`, o `load_first_steps`, o `claim_first_step`, o `first_step_ready` e o `next_first_step`. O segundo toque com o primeiro no ar falha com "Aguarde um instante." sem chamar o servidor. O `load_quests` relê a lista no fim sem esperar por ela, e o `add_story_marks` com o `TutorialFlow.MARK` espera a releitura, para o cartão existir no passo 8 do tour.
+- **O cartão da Home:** o `HubFirstStepsCard` herda do `HubQuestCard`, que passou a guardar o nome, o ícone e o fundo em variáveis (`_label`, `_icon` e `_style`) para a filha trocar. O `_init` da filha chama o `super()`: o Godot não chama o da mãe sozinho. A Home repinta o cartão no `first_steps_changed` e recalcula a coluna da esquerda a cada repintura, para ela encolher quando um cartão some.
+- **A tela de Missões:** ganhou o `class_name QuestScreen`, com as abas `ACTIVE_TAB`, `DONE_TAB` e `FIRST_STEPS_TAB`. A aba pedida fica guardada, e o `shown_tab()` mostra a de andamento enquanto a lista não chega. Sem isso, a tela aberta pela Home perdia a aba, porque o `load_quests` do `_ready` relê a lista. As pílulas do presente saíram do `QuestStyle.rewards` para o `QuestStyle.gifts`, que também mostra as Pérolas, e o disco usa o tipo `QuestStyle.FIRST_STEP` (o `gift.png`).
+- **Conferido:** quatro cenas sem janela, cada uma vista falhando antes do código: o modelo, o `Session` com um serviço falso, a Home e a tela de Missões. A captura com janela bate com a prévia, e o boot com `-d` não tem aviso novo.
