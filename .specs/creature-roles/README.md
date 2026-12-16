@@ -160,7 +160,7 @@ Escolhas de Claude (_a revisar_):
 | --- | --- | --- | --- |
 | 1 | O guia | Este README, o GDD, a skill `catalog-balance` lendo os papéis daqui | concluída |
 | 2 | [O papel no catálogo](02-role-in-catalog.md) | As tabelas `roles` e `sub_roles` e o subpapel de cada espécie, no catálogo e no F1 | concluída |
-| 3 | O Curandeiro completo | Os efeitos Reviver e Limpar estados | proposta |
+| 3 | [O Curandeiro completo](03-healer-complete.md) | Os efeitos Reviver e Limpar estados, e as Técnicas Primeiros Socorros e Chá de Ervas da Pouchmend | aprovada (spec) |
 | 4 | O Guardião completo | Os efeitos Provocar e Proteger aliado | proposta |
 | 5 | O Posicionador completo | Os efeitos Empurrar e Puxar | proposta |
 | 6 | O resto | Escudo, Adiantar a vez, Obstáculo, Contra-ataque e Avanço | proposta |
