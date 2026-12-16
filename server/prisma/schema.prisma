@@ -269,7 +269,8 @@ model Counter {
   /// CHECK none, element, day_phase ou biome (migration counters)
   subject String
 
-  players PlayerCounter[]
+  players    PlayerCounter[]
+  firstSteps FirstStep[]
 
   @@map("counters")
   @@schema("ecobeasts")
@@ -1135,6 +1136,7 @@ model Item {
   milestones     BadgeMilestone[]
   heldBy         CreatureInstance[]
   pearlEntries   PearlLedgerEntry[]
+  firstSteps     FirstStep[]
   statModifiers  ItemStatModifier[]
   teachesSkill   Skill?             @relation(fields: [teachesSkillId], references: [id], onDelete: Restrict)
   evolutions     Evolution[]
@@ -1328,6 +1330,7 @@ model Player {
   leagueWins      PlayerLeagueWin[]
   rankedProfile   RankedProfile?
   rankedTeam      RankedTeamSlot[]
+  firstSteps      PlayerFirstStep[]
   rankedAttacks   RankedMatch[]          @relation("RankedAttacker")
   rankedDefenses  RankedMatch[]          @relation("RankedDefender")
   arenas          PlayerArena[]
@@ -2685,5 +2688,67 @@ model RankedMatch {
   @@index([attackerId, finishedAt])
   @@index([defenderId, finishedAt])
   @@map("ranked_matches")
+  @@schema("ecobeasts")
+}
+
+/// O que um Primeiro passo conta (hub-tour/03). Ids fixos: 1 counter, 2 quests_claimed,
+/// 3 ranked_team, 4 badges.
+model FirstStepKind {
+  id   Int    @id
+  /// CHECK ^[a-z_]{1,40}$ (migration first_steps)
+  slug String @unique
+
+  steps FirstStep[]
+
+  @@map("first_step_kinds")
+  @@schema("ecobeasts")
+}
+
+/// Uma meta dos Primeiros passos, com o presente (hub-tour/03). Não entra no catálogo baixado.
+model FirstStep {
+  id              Int    @id @default(autoincrement())
+  /// CHECK > 0 (migration first_steps)
+  position        Int    @unique
+  /// CHECK 1–60 caracteres (migration first_steps)
+  title           String
+  firstStepKindId Int    @map("first_step_kind_id")
+  /// Só no tipo counter. CHECK (migration first_steps)
+  counterId       Int?   @map("counter_id")
+  /// CHECK > 0 (migration first_steps)
+  amount          Int
+  /// CHECK ≥ 0 (migration first_steps)
+  coins           Int    @default(0)
+  /// CHECK ≥ 0 (migration first_steps)
+  pearls          Int    @default(0)
+  itemId          Int?   @map("item_id")
+  /// Junto com o item_id. CHECK > 0 (migration first_steps)
+  itemQuantity    Int?   @map("item_quantity")
+
+  kind    FirstStepKind     @relation(fields: [firstStepKindId], references: [id], onDelete: Restrict)
+  counter Counter?          @relation(fields: [counterId], references: [id], onDelete: Restrict)
+  item    Item?             @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  players PlayerFirstStep[]
+
+  @@index([firstStepKindId])
+  @@index([counterId])
+  @@index([itemId])
+  @@map("first_steps")
+  @@schema("ecobeasts")
+}
+
+/// O progresso de um Primeiro passo para o Domador (hub-tour/03).
+model PlayerFirstStep {
+  playerId    String    @map("player_id") @db.Uuid
+  firstStepId Int       @map("first_step_id")
+  /// O valor quando a linha nasceu, para não contar o que veio antes. CHECK ≥ 0 (migration first_steps)
+  base        Int       @default(0)
+  claimedAt   DateTime? @map("claimed_at") @db.Timestamptz(3)
+
+  player    Player    @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  firstStep FirstStep @relation(fields: [firstStepId], references: [id], onDelete: Cascade)
+
+  @@id([playerId, firstStepId])
+  @@index([firstStepId])
+  @@map("player_first_steps")
   @@schema("ecobeasts")
 }

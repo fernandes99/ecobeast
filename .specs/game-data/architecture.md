@@ -343,6 +343,7 @@ O cliente nunca lê essas tabelas: recebe o jogador pronto, no formato do contra
 - `creature_instance_skills` (`creature_uid`, `slot` 1–3, `skill_id`, `current_pp`).
 - `inventory_items` (`player_id`, `item_id`, `quantity`).
 - `codex_entries` (`player_id`, `species_id`, `seen_at`, `caught_at?`): o Bestiário, uma linha por espécie que o jogador já viu numa luta ([codex](../codex/architecture.md#tabela)).
+- `player_first_steps` (`player_id`, `first_step_id`, `base`, `claimed_at?`): o progresso dos Primeiros passos ([hub-tour/03](../hub-tour/03-first-steps-server.md)). O catálogo deles, `first_step_kinds` (ids fixos: 1 `counter`, 2 `quests_claimed`, 3 `ranked_team`, 4 `badges`) e `first_steps` (`position`, `title`, `first_step_kind_id`, `counter_id?` só no `counter`, `amount`, `coins`, `pearls`, `item_id?` e `item_quantity?` juntos), mora no banco e se edita pelo Supabase, mas não entra no `GET /v1/catalog`: como as missões de ilha, o jogo recebe a lista pronta pelo `GET /v1/me/first-steps`.
 
 ## Como o jogo lê o catálogo
 

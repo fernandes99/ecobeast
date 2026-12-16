@@ -24,6 +24,7 @@ import { QuestsModule } from './quests/quests.module.js';
 import { RankedModule } from './ranked/ranked.module.js';
 import { GroundItemsModule } from './ground-items/ground-items.module.js';
 import { StoryModule } from './story/story.module.js';
+import { FirstStepsModule } from './first-steps/first-steps.module.js';
 import { TeamModule } from './team/team.module.js';
 import { WeatherModule } from './weather/weather.module.js';
 import { WorldClockModule } from './world-clock/world-clock.module.js';
@@ -63,6 +64,7 @@ import { WorldClockModule } from './world-clock/world-clock.module.js';
     StoryModule,
     QuestsModule,
     GroundItemsModule,
+    FirstStepsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

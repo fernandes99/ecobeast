@@ -93,12 +93,12 @@ Na chegada em Liora, o trecho 3 só começa quando o `Story` não está tocando 
 - `first_steps` (catálogo): `id`, `position` (única, maior que 0), `title` (1 a 60 caracteres), `first_step_kind_id`, `counter_id` (só no `counter`), `amount` (maior que 0), `coins`, `pearls`, `item_id` e `item_quantity` (juntos), com um CHECK que pede o `counter_id` só no `counter`.
 - `player_first_steps`: `player_id`, `first_step_id`, `base` (o valor do que conta no momento em que a lista começou, para não contar o que veio antes), `claimed_at` (nulo até pegar).
 
-As tabelas novas mudam juntas o `schema.prisma`, o `catalog_schema.gd` e a `.specs/game-data/architecture.md`, com a migration, como pede a regra do catálogo.
+As tabelas novas mudam juntas o `schema.prisma` e a `.specs/game-data/architecture.md`, com a migration. Elas não entram no catálogo baixado nem no `catalog_schema.gd`: como as missões de ilha, o jogo recebe a lista pronta pela rota do jogador ([fase 03](03-first-steps-server.md)).
 
 ### As rotas
 
 - `GET /v1/me/first-steps`: a lista em ordem, com o título, a meta, o progresso (`valor de agora − base`, até a meta), o presente e se já foi pego. As linhas de `player_first_steps` nascem na primeira chamada em que o jogador tem o Marco `tutorial_concluido`, com o `base` de cada uma; antes disso, a lista vem vazia. O jogo chama a rota logo depois de gravar esse Marco, então o cartão já existe no passo 8 do tour. O `ranked_team` conta o time de agora, sem `base`.
-- `POST /v1/me/first-steps/:id/claim`: recusa o que não chegou à meta ou já foi pego; entrega o presente numa transação, como a entrega das missões de ilha.
+- `POST /v1/me/first-steps/:id/claim`: recusa o que não chegou à meta ou já foi pego; entrega o presente numa transação, como a entrega das missões de ilha, e devolve o passo e os saldos de moedas e Pérolas.
 - Testes do servidor: o `base` não conta o que veio antes, a recusa antes da meta e na segunda vez, e o presente entregue uma vez só.
 
 ### No jogo
