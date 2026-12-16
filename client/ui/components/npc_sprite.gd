@@ -165,8 +165,13 @@ func hold(on: bool, toward: Vector2 = Vector2.ZERO) -> void:
 
 
 func hits(art_point: Vector2) -> bool:
+	return art_rect().grow(HIT_MARGIN).has_point(art_point)
+
+
+## O desenho em pixels da arte do mapa, com os pés no meio da borda de baixo.
+func art_rect() -> Rect2:
 	var cell := Vector2(_look.cell_size() if _look != null else cell_size()) * scale
-	return Rect2(position - Vector2(cell.x / 2.0, cell.y), cell).grow(HIT_MARGIN).has_point(art_point)
+	return Rect2(position - Vector2(cell.x / 2.0, cell.y), cell)
 
 
 ## Anda até o hexágono pelo caminho dos NPCs; sem caminho, aparece lá.

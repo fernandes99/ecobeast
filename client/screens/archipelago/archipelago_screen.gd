@@ -67,6 +67,26 @@ func handle_back() -> bool:
 
 
 ## Monta a lista sem passar pelo servidor (a prévia da spec); uma carga em andamento é descartada.
+## Os alvos do tour (hub-tour/06): a primeira ilha aberta, o que falta na ilha da vez e a
+## próxima, levados para a área visível.
+func tutorial_target_rect(target: String) -> Rect2:
+	var shown: Control = null
+	match target:
+		"island:open:first":
+			var first := _list.get_child(0) as ArchipelagoCard if _list.get_child_count() > 0 else null
+			shown = first if first != null and first.island.state == ArchipelagoIsland.OPEN else null
+		"island:progress":
+			shown = _current_card.progress_block if _current_card != null else null
+		"island:next":
+			for card: Node in _list.get_children():
+				if card is ArchipelagoCard and (card as ArchipelagoCard).island.state == ArchipelagoIsland.NEXT:
+					shown = card
+	if shown == null or not shown.is_visible_in_tree() or shown.is_queued_for_deletion():
+		return Rect2()
+	_scroll.ensure_control_visible(shown)
+	return shown.get_global_rect().intersection(_scroll.get_global_rect())
+
+
 func show_islands(islands: Array[ArchipelagoIsland]) -> void:
 	_load_id += 1
 	_set_loading(false)

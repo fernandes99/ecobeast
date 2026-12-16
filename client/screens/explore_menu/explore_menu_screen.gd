@@ -76,6 +76,15 @@ func _ready() -> void:
 	_load()
 
 
+## Os alvos do tour (hub-tour/06): os dois banners, levados para a área visível.
+func tutorial_target_rect(target: String) -> Rect2:
+	var banner: Control = {"banner:wild": _wild, "banner:archipelago": _archipelago}.get(target)
+	if banner == null or not banner.is_visible_in_tree():
+		return Rect2()
+	_scroll.ensure_control_visible(banner)
+	return banner.get_global_rect().intersection(_scroll.get_global_rect())
+
+
 ## As contas das pílulas, sem passar pelo servidor (a prévia da spec).
 func show_counts(islands: Vector2i, badges: Vector2i) -> void:
 	_islands = islands

@@ -136,16 +136,15 @@ func _ready() -> void:
 		_start_tour.call_deferred()
 
 
-## O trecho 1 do tour, logo depois da luta do tutorial; os outros trechos são da fase 06.
+## Os trechos 1 e 2 do tour, logo depois da luta do tutorial; o 3 começa em Liora.
 func _start_tour() -> void:
-	var first: StringName = TourScript.MARKS[0]
-	if Tour.pending() == first and not Tour.is_running():
-		Tour.start(first)
+	if Tour.pending() in [TourScript.MARKS[0], TourScript.MARKS[1]] and not Tour.is_running():
+		Tour.play_from_hub()
 
 
 func _practice_tour() -> void:
 	if not Tour.is_running():
-		Tour.start(TourScript.MARKS[0], true)
+		Tour.play_from_hub(true)
 
 
 ## Os alvos do tour (hub-tour/05); `Rect2()` com o alvo fora da tela.

@@ -1,6 +1,8 @@
 class_name QuestConversation
 extends RefCounted
 
+signal declined(quest_id: int)
+
 ## A conversa com um NPC numa ilha (auralis/06 e 10), em Explorar e nas salas: pergunta ao
 ## servidor em que ponto está a missão dele e toca a conversa escrita daquele momento
 ## no lugar da fala padrão, com as escolhas, a recusa e as falas automáticas no fim.
@@ -60,6 +62,7 @@ func _offer(npc: MapNpc, quest_id: int, dialogue: Array, scene: String, play_sce
 		elif default_first:
 			await _say_all(_default_lines(npc))
 	if outcome == Outcome.DECLINE:
+		declined.emit(quest_id)
 		return
 	var accepted: Result = await Session.accept_quest(quest_id)
 	if accepted.ok:

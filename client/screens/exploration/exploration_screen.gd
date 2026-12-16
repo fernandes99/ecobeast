@@ -72,6 +72,7 @@ const TAMER_LIGHT_COLOR := Color("ffe8c0")
 const PERF_MARGIN := 16.0
 const PERF_TOP_RATIO := 0.22
 const PERF_NIGHT_HOUR := 0.0
+const TOUR_CAMERA_SECONDS := 0.6
 
 var _island_id: int = 0
 var _map: ExplorationMap = null
@@ -142,6 +143,9 @@ var _story := StoryPlayer.new()
 var _story_choices := StoryChoicePanel.new()
 var _story_fade := ColorRect.new()
 var _story_test := false
+var _tour_npc: NpcSprite = null
+var _tour_offer_checked := false
+var _tour_has_offer := false
 ## A cena de área que espera a caminhada acabar.
 var _area_scene: StoryScene = null
 ## O ponto da arte no centro da tela; INF é o Domador.
@@ -411,6 +415,7 @@ func _begin() -> void:
 	Story.begin_entry()
 	_refresh_team_controls()
 	_start_story.call_deferred()
+	_start_liora_tour.call_deferred()
 
 
 func _input(event: InputEvent) -> void:
@@ -2000,6 +2005,7 @@ func _build_story() -> void:
 	column.move_child(_story_choices, _greeting.get_index())
 	_story.setup(self, _greeting, _story_choices, _story_fade)
 	_conversation = QuestConversation.new(_greeting, _story_choices)
+	_conversation.declined.connect(Session.decline_quest)
 	add_child(_story)
 
 
@@ -2053,6 +2059,95 @@ func _reveal_home_field() -> void:
 
 func _story_busy() -> bool:
 	return _story.playing or _creating
+
+
+# O trecho 3 do tour do Hub (hub-tour/06), na primeira ilha do Arquipélago.
+
+## Espera a cena da chegada e relê as ofertas, para o `no_offer` não decidir com a lista velha.
+## O Marco do trecho 2 pode ainda estar indo para o servidor quando Liora abre.
+func _start_liora_tour() -> void:
+	if _map == null or _map.island_id <= 0:
+		return
+	var island_id := _map.island_id
+	while is_inside_tree() and Tour.is_busy():
+		await get_tree().process_frame
+	if not is_inside_tree() or not Tour.liora_due():
+		return
+	var islands: Result = await Session.load_archipelago()
+	if not is_inside_tree() or not islands.ok or _first_island(islands.data) != island_id:
+		return
+	await Session.load_quests()
+	while is_inside_tree() and (Tour.is_busy() or tutorial_busy()):
+		await get_tree().process_frame
+	if is_inside_tree() and _map != null and _map.island_id == island_id and Tour.liora_due():
+		Tour.start_liora(self)
+
+
+static func _first_island(islands: Array[ArchipelagoIsland]) -> int:
+	var first: ArchipelagoIsland = null
+	for island: ArchipelagoIsland in islands:
+		if island.state != ArchipelagoIsland.HIDDEN and (first == null or island.order < first.order):
+			first = island
+	return first.id if first != null else 0
+
+
+func tutorial_busy() -> bool:
+	return _loading or _in_talk() or _story_busy()
+
+
+## Decidido uma vez por entrada: depois do aceite, o NPC já não tem "!", e o passo 18 ainda toca.
+func tutorial_skip(condition: String) -> bool:
+	if condition != "no_offer":
+		return false
+	if not _tour_offer_checked:
+		_tour_offer_checked = true
+		_tour_has_offer = _tour_offer_npc() != null
+	return not _tour_has_offer
+
+
+func tutorial_target_rect(target: String) -> Rect2:
+	if target != "npc:offer":
+		return Rect2()
+	var npc := _tour_npc if is_instance_valid(_tour_npc) else _tour_offer_npc()
+	if npc == null:
+		return Rect2()
+	var art := npc.art_rect()
+	var to_screen := _map_area.get_global_transform()
+	var scale_now := _map_view.pixel_scale()
+	var top_left := to_screen * (_map_view.position + art.position * scale_now)
+	var bottom_right := to_screen * (_map_view.position + art.end * scale_now)
+	return Rect2(top_left, bottom_right - top_left).intersection(_map_area.get_global_rect())
+
+
+func tutorial_focus(target: String) -> void:
+	var npc := _tour_offer_npc() if target == "npc:offer" else null
+	if npc == null:
+		return
+	_tour_npc = npc
+	npc.hold(true, _player_art_point())
+	await story_camera_to(npc.coord, TOUR_CAMERA_SECONDS)
+
+
+func tutorial_unfocus() -> void:
+	if is_instance_valid(_tour_npc) and not _followers.has(_tour_npc) and not _in_talk():
+		_tour_npc.hold(false)
+	_tour_npc = null
+	if is_inside_tree():
+		story_camera_back(TOUR_CAMERA_SECONDS)
+
+
+## O NPC com "!" mais perto do Domador, sem cena própria da história.
+func _tour_offer_npc() -> NpcSprite:
+	var best: NpcSprite = null
+	var player := _player_art_point()
+	for sprite: NpcSprite in _npc_sprites:
+		if not _can_talk_to(sprite) or not Session.has_quest_offer(sprite.npc.npc_id):
+			continue
+		if Story.scene_for_npc(_map.island_id, sprite.npc.npc_id) != null:
+			continue
+		if best == null or sprite.position.distance_squared_to(player) < best.position.distance_squared_to(player):
+			best = sprite
+	return best
 
 
 func _has_team() -> bool:

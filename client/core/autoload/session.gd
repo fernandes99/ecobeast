@@ -17,6 +17,9 @@ signal quest_ready(quest: ActiveQuest)
 signal first_steps_changed
 ## Uma compra da Loja deu certo (hub-tour/05).
 signal item_bought(item_id: int, quantity: int)
+## A missão oferecida foi aceita, ou recusada na conversa (hub-tour/06).
+signal quest_accepted(quest_id: int)
+signal quest_declined(quest_id: int)
 
 const DISCOVERY_BATCH := 1000
 const PING_INTERVAL := 60.0
@@ -354,7 +357,13 @@ func accept_quest(quest_id: int) -> Result:
 	if result.ok:
 		quest_places = (result.data as QuestTalk).places
 		load_quests()
+		quest_accepted.emit(quest_id)
 	return result
+
+
+## A recusa na conversa não passa pelo servidor: só avisa quem espera o aceite (o tour).
+func decline_quest(quest_id: int) -> void:
+	quest_declined.emit(quest_id)
 
 
 ## Pega um item no chão (auralis/09) e relê o Domador, para a Mochila.
