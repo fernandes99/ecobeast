@@ -5,6 +5,8 @@ extends PanelContainer
 signal battle_requested(params: Dictionary)
 ## O tutorial a partir do bando, sem mexer no Marco (tutorial/04).
 signal tutorial_requested
+## O tour do Hub em treino, sem gravar Marco (hub-tour/05).
+signal tour_requested
 
 const TITLE_TEXT := "Debug"
 const CLOSE_TEXT := "×"
@@ -172,6 +174,9 @@ func _build_battle(page: VBoxContainer) -> void:
 	var tutorial := _button("Luta do tutorial")
 	tutorial.pressed.connect(_start_tutorial)
 	page.add_child(tutorial)
+	var tour := _button("Tour do Hub")
+	tour.pressed.connect(_start_tour)
+	page.add_child(tour)
 
 
 ## A lista de uma vaga: Sorteado (id 0) e depois todas as espécies.
@@ -220,6 +225,11 @@ func _start() -> void:
 func _start_tutorial() -> void:
 	hide()
 	tutorial_requested.emit()
+
+
+func _start_tour() -> void:
+	hide()
+	tour_requested.emit()
 
 
 func _chosen(picks: Array[OptionButton], slots: int) -> Array[int]:

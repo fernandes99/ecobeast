@@ -20,7 +20,7 @@ const TAMER_NAME := "{nome}"
 const FAREWELL: Array[Dictionary] = [
 	{"expression": &"happy", "text": "Que luta! Você leva jeito, {nome}!"},
 	{"expression": &"explaining", "text": "Vou levar esse Budflit para o laboratório estudar. O Glimshell e o Hopling voltam comigo também."},
-	{"expression": &"happy", "text": "Agora é com você: explore as ilhas, capture Ecobeasts e me conta tudo! A gente se vê!"},
+	{"expression": &"happy", "text": "Mas ainda não acabou: vem comigo, que eu te mostro o resto!"},
 ]
 const MODES: Dictionary[State, TutorialOverlay.Mode] = {
 	State.IDLE: TutorialOverlay.Mode.OFF,

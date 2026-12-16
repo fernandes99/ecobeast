@@ -15,6 +15,8 @@ signal quests_changed
 signal quest_ready(quest: ActiveQuest)
 ## A lista dos Primeiros passos mudou (hub-tour/04).
 signal first_steps_changed
+## Uma compra da Loja deu certo (hub-tour/05).
+signal item_bought(item_id: int, quantity: int)
 
 const DISCOVERY_BATCH := 1000
 const PING_INTERVAL := 60.0
@@ -177,6 +179,7 @@ func buy_item(item_id: int, quantity: int = 1, currency: StringName = &"coins") 
 	var result: Result = await _service.buy_item(item_id, quantity, currency)
 	if result.ok:
 		_set_player(result.data)
+		item_bought.emit(item_id, quantity)
 	return result
 
 

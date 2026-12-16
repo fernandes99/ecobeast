@@ -79,6 +79,7 @@ var _quest_card := HubQuestCard.new()
 var _first_steps_card := HubFirstStepsCard.new()
 var _left_column := VBoxContainer.new()
 var _refuge_tile: HubTile = null
+var _shop_tile: HubTile = null
 var _showcase := HubShowcase.new()
 var _controls := ShowcaseControls.new()
 var _swipe_from := Vector2.ZERO
@@ -132,6 +133,38 @@ func _ready() -> void:
 		_begin_arrival()
 	else:
 		_show_island(false)
+		_start_tour.call_deferred()
+
+
+## O trecho 1 do tour, logo depois da luta do tutorial; os outros trechos são da fase 06.
+func _start_tour() -> void:
+	var first: StringName = TourScript.MARKS[0]
+	if Tour.pending() == first and not Tour.is_running():
+		Tour.start(first)
+
+
+func _practice_tour() -> void:
+	if not Tour.is_running():
+		Tour.start(TourScript.MARKS[0], true)
+
+
+## Os alvos do tour (hub-tour/05); `Rect2()` com o alvo fora da tela.
+func tutorial_target_rect(target: String) -> Rect2:
+	var shown: Array[Control] = []
+	match target:
+		"tile:shop":
+			shown = [_shop_tile]
+		"button:battle":
+			shown = [_battle_button, _glory]
+		"button:explore":
+			shown = [_explore_button]
+		"card:first_steps":
+			shown = [_first_steps_card]
+	var rect := Rect2()
+	for control: Control in shown:
+		if control != null and control.is_visible_in_tree():
+			rect = control.get_global_rect() if not rect.has_area() else rect.merge(control.get_global_rect())
+	return rect
 
 
 func handle_back() -> bool:
@@ -158,6 +191,8 @@ func _build_tab_bar() -> void:
 		_tabs.add_child(button)
 		if tile["id"] == REFUGE:
 			_refuge_tile = button
+		elif tile["id"] == SHOP:
+			_shop_tile = button
 
 
 ## As abas ficam acima da área segura de baixo; o Explorar e a Batalha ficam
@@ -379,6 +414,7 @@ func _build_debug() -> void:
 	_debug_panel.offset_top = DEBUG_TOP
 	_debug_panel.battle_requested.connect(_open_debug_battle)
 	_debug_panel.tutorial_requested.connect(_begin_arrival.bind(true))
+	_debug_panel.tour_requested.connect(_practice_tour)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

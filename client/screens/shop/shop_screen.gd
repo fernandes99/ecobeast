@@ -35,6 +35,10 @@ const PLUS_FONT := 26
 const PURCHASED_ONE := "Item comprado!"
 const PURCHASED_MANY := "%d itens comprados!"
 const SECONDS_PER_DAY := 86400.0
+const BUY_TARGET := "shop:buy"
+const BACK_TARGET := "button:back"
+const ITEM_TARGET := "shop:item:"
+const NO_COINS := "no_coins"
 
 ## Os filtros: null é a Todos (e a Pérolas, no _pearl_index).
 var _filters: Array[ItemCategory] = []
@@ -121,6 +125,32 @@ func _ready() -> void:
 	Session.player_changed.connect(_refresh)
 	_layout()
 	_show_filter(_pearl_index if _start_pearls and _pearl_index >= 0 else 0)
+
+
+## Os alvos do tour (hub-tour/05): o cartão do item na grade, o Comprar e o Voltar, que com o
+## painel aberto é o Fechar dele.
+func tutorial_target_rect(target: String) -> Rect2:
+	if target == BUY_TARGET:
+		return _detail.buy_rect() if _detail.visible else Rect2()
+	if target == BACK_TARGET:
+		return _detail.close_rect() if _detail.visible else _footer.back.get_global_rect()
+	if not target.begins_with(ITEM_TARGET) or _detail.visible:
+		return Rect2()
+	for card: ShopItemCard in _grid.get_children():
+		if card.item.slug == target.trim_prefix(ITEM_TARGET) and not card.is_queued_for_deletion():
+			_scroll.ensure_control_visible(card)
+			return card.get_global_rect().intersection(_scroll.get_global_rect())
+	return Rect2()
+
+
+func tutorial_set_quantity(quantity: int) -> void:
+	if _detail.visible:
+		_detail.quantity = quantity
+		_refresh()
+
+
+func tutorial_skip(condition: String) -> bool:
+	return condition == NO_COINS and _detail.visible and not _detail.can_pay_one()
 
 
 func handle_back() -> bool:

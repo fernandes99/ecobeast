@@ -161,6 +161,19 @@ func reset_quantity() -> void:
 	quantity = 1
 
 
+## O Comprar e o Fechar, para o tour (hub-tour/05).
+func buy_rect() -> Rect2:
+	return _buy.get_global_rect()
+
+
+func close_rect() -> Rect2:
+	return _close.get_global_rect()
+
+
+func can_pay_one() -> bool:
+	return item != null and (_pearls if currency == &"pearls" else _coins) >= _unit_price()
+
+
 func _show_quantity() -> void:
 	var balance := _pearls if currency == &"pearls" else _coins
 	@warning_ignore("integer_division")

@@ -11,6 +11,7 @@ const LAYER := 90
 const ASSUMED_FPS := 60.0
 const NAME_TOKEN := "{nome}"
 const STARTER_TOKEN := "{inicial}"
+const BOUGHT := &"bought"
 
 var steady_timeout_seconds := 10.0
 var _overlay := TutorialOverlay.new()
@@ -33,6 +34,10 @@ func _init() -> void:
 	_overlay.target_tapped.connect(func() -> void: _target_tap = true)
 	_overlay.skipped.connect(_on_skipped)
 	add_child(_overlay)
+
+
+func _ready() -> void:
+	Session.item_bought.connect(func(_item_id: int, _quantity: int) -> void: notify(BOUGHT))
 
 
 func is_running() -> bool:
@@ -98,8 +103,14 @@ func _play_step(step: Dictionary, run: int) -> void:
 		await _wait_screen(step["screen"], run)
 		if run != _run_id:
 			return
-		_overlay.host = Router.current_screen()
+		var screen := Router.current_screen()
+		if _skips(screen, step["skip_if"]):
+			_overlay.clear()
+			return
+		_overlay.host = screen
 		_overlay.show()
+		if step["quantity"] > 0 and screen.has_method(&"tutorial_set_quantity"):
+			screen.call(&"tutorial_set_quantity", step["quantity"])
 		if not target.is_empty():
 			_overlay.mode = TutorialOverlay.Mode.BLOCK
 			_overlay.darken()
@@ -121,6 +132,11 @@ func _play_step(step: Dictionary, run: int) -> void:
 			_overlay.release_target()
 			_overlay.close_box()
 			return
+
+
+## A tela da vez confirma a condição do `skip_if`; sem o método, o passo toca.
+static func _skips(screen: Control, condition: String) -> bool:
+	return not condition.is_empty() and screen != null and screen.has_method(&"tutorial_skip") and bool(screen.call(&"tutorial_skip", condition))
 
 
 ## Enquanto a tela da vez não é a do passo, o overlay some e o toque fica livre.

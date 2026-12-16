@@ -164,7 +164,7 @@ Na Home, o cartão dos Primeiros passos mostra o próximo que falta, com a barra
 | [02-archipelago-progress](02-archipelago-progress.md) | O que falta na ilha da vez vindo do servidor, e a tela do Arquipélago no padrão azul com o que falta, depois da prévia | concluída; falta o dono conferir no jogo |
 | [03-first-steps-server](03-first-steps-server.md) | O catálogo `first_steps`, o progresso do jogador e as rotas de ver e de pegar | concluída; falta o dono revisar a lista |
 | [04-first-steps-screen](04-first-steps-screen.md) | O cartão na Home e a pílula na tela de Missões, depois da prévia | concluída; falta o dono conferir no jogo |
-| 05-tour-hub | O trecho 1 (a Loja com a compra e a Batalha), o Marco, o Pular e a migration de quem já joga | rascunho |
+| [05-tour-hub](05-tour-hub.md) | O trecho 1 (a Loja com a compra e a Batalha), o Marco, o Pular e a migration de quem já joga | concluída; falta o dono conferir no jogo |
 | 06-tour-liora | Os trechos 2 e 3 (o Explorar, o Arquipélago e Liora, com a missão aceita) | rascunho |
 
 As specs das fases são escritas quando cada uma for planejada.
