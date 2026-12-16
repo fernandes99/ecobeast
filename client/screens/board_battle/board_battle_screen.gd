@@ -88,6 +88,8 @@ const EMERGENCY_RANGE := 1
 const SELF_TARGET := "self"
 const ALLY_TARGET := "ally"
 const ANY_TARGET := "any"
+const REVIVE_TITLE := "%s: quem volta?"
+const NOBODY_DOWN := "Ninguém caiu."
 const DASH_EFFECT_SUFFIX := "_dash"
 const NO_MOVER := Vector2i(-9999, -9999)
 const MIN_STAGE := -6
@@ -180,6 +182,7 @@ var _moved: bool = false
 var _destination := Vector2i.ZERO
 var _reach: Dictionary[Vector2i, Array] = {}
 var _skill_slot := 0
+var _revive_slot := 0
 var _sphere_item := -1
 ## O tipo da ação da mira de item: "capture" (a Semente) ou "berry" (a Fruta).
 var _aim_action := "capture"
@@ -313,6 +316,7 @@ func _ready() -> void:
 	_items_panel.skill_chosen.connect(_use_item_on_skill)
 	_items_panel.calm_chosen.connect(_aim_calm)
 	_items_panel.flee_chosen.connect(_flee_with_item)
+	_items_panel.revive_chosen.connect(_revive)
 	_log_box.gui_input.connect(_on_log_input)
 	_exit_button.pressed.connect(_leave)
 	_board.cell_tapped.connect(_on_cell_tapped)
@@ -1387,6 +1391,13 @@ func _enter(key: String, side: String, event: Dictionary) -> void:
 	_refresh_cards()
 
 
+func _revived_name(side: String, event: Dictionary) -> String:
+	var team_index := DictFields.get_int(event, "team_index")
+	if side == "player" and _incoming != null and team_index < _incoming.team.size():
+		return _player_name(_incoming.team[team_index])
+	return GameData.get_species(DictFields.get_int(event, "species_id")).name
+
+
 func _line_for(type: String, side: String, key: String, event: Dictionary) -> String:
 	var who: String = _names.get(key, "")
 	if BOARD_LINES.has(type):
@@ -1403,6 +1414,12 @@ func _line_for(type: String, side: String, key: String, event: Dictionary) -> St
 			return "Você perdeu %d moedas." % DictFields.get_int(event, "amount")
 		"teleported":
 			return ("%s se teleportou." if key == _attacker_key else "%s foi teleportado.") % who
+		"revived":
+			var back := _revived_name(side, event)
+			var hp := DictFields.get_int(event, "hp")
+			if DictFields.get_bool(event, "entered"):
+				return "%s voltou com %d de HP!" % [back, hp]
+			return "%s voltou com %d de HP e está na reserva." % [back, hp]
 		"berry_eaten":
 			var thrower: String = _names.get("player:%d" % DictFields.get_int(event, "position"), "")
 			var berry := GameData.get_item(DictFields.get_id(event, "item_id")).name
@@ -1772,6 +1789,9 @@ func _choose_skill(slot: int) -> void:
 	else:
 		var skill := GameData.get_skill(_view.player_at(_actor).skills[slot - 1].skill_id)
 		var target_slug: String = GameData.get_row("skill_targets", skill.skill_target_id).get("slug", "")
+		if skill.is_revive():
+			_choose_revived(slot, skill)
+			return
 		if target_slug == SELF_TARGET:
 			_send({"type": "skill", "slot": slot})
 			return
@@ -1881,6 +1901,19 @@ func _open_bag() -> void:
 	_disarm_flee()
 	_cancel_skill()
 	_items_panel.open(_view.items, _view.team, _team_names(_view), _tamer_name.is_empty(), _view.player_actives)
+
+
+func _choose_revived(slot: int, skill: Skill) -> void:
+	if not _view.team.any(func(creature: BattleCreature) -> bool: return creature.hp <= 0):
+		_show_message(NOBODY_DOWN)
+		return
+	_revive_slot = slot
+	_items_panel.open_revive(REVIVE_TITLE % skill.name, _view.team, _team_names(_view))
+
+
+func _revive(team_index: int) -> void:
+	_items_panel.close()
+	_send({"type": "skill", "slot": _revive_slot, "team_index": team_index})
 
 
 func _use_item(item_id: int, team_index: int) -> void:

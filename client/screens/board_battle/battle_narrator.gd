@@ -80,6 +80,8 @@ func describe(event: Dictionary) -> String:
 			return "%s recuperou %d de HP." % [who, DictFields.get_int(event, "amount")]
 		"status_applied":
 			return "%s ficou %s." % [who, _status_name(event)]
+		"status_cleansed":
+			return "%s não está mais %s." % [who, cleansed_list(DictFields.get_array(event, "statuses"))]
 		"status_damage":
 			return "%s perdeu %d de HP: %s." % [who, DictFields.get_int(event, "damage"), _status_name(event)]
 		"status_ended":
@@ -189,6 +191,16 @@ func _capture_attempted(event: Dictionary) -> String:
 	var item_name := GameData.get_item(DictFields.get_id(event, "item_id")).name
 	var outcome := "foi capturado!" if DictFields.get_bool(event, "success") else "escapou!"
 	return "Você usou %s: %s %s" % [item_name, _names["enemy"], outcome]
+
+
+## "envenenado, confuso nem preso" (creature-roles/03).
+static func cleansed_list(slugs: Array) -> String:
+	var names: Array[String] = []
+	for slug: Variant in slugs:
+		names.append(GameData.get_status_name(str(slug)).to_lower())
+	if names.size() <= 1:
+		return "".join(names)
+	return "%s nem %s" % [", ".join(names.slice(0, -1)), names[-1]]
 
 
 func _status_name(event: Dictionary) -> String:

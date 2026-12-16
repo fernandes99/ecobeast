@@ -196,6 +196,88 @@ describe('skillDraftError', () => {
     });
   });
 
+  describe('o Reviver e o Limpar estados (creature-roles/03)', () => {
+    const withHealer = () =>
+      tables({
+        effectTypes: new Map([
+          [3, { slug: 'heal', name: 'Curar' }],
+          [14, { slug: 'revive', name: 'Reviver' }],
+          [15, { slug: 'cleanse', name: 'Limpar estados' }],
+        ]),
+      });
+    const revive = { effect_type_id: 14, chance: 100, percent: 25 };
+    const cleanse = { effect_type_id: 15, chance: 100 };
+    const forTeam = (overrides: Partial<SkillDraft>) =>
+      draft({
+        skill_target_id: 4,
+        power: 0,
+        skill_category_id: 3,
+        ...overrides,
+      });
+    const reviveError =
+      'O efeito Reviver só vai sozinho numa Técnica com o alvo Meu time, sem marca no chão.';
+    const cleanseError =
+      'O efeito Limpar estados só vai numa Técnica com o alvo Meu time ou Si mesmo.';
+
+    it('aceita o Reviver sozinho no Meu time e pede o %', () => {
+      expect(
+        skillDraftError(forTeam({ effects: [revive] }), withHealer(), false),
+      ).toBeNull();
+      expect(
+        skillDraftError(
+          forTeam({ effects: [{ effect_type_id: 14, chance: 100 }] }),
+          withHealer(),
+          false,
+        ),
+      ).toBe('O efeito 1 (Reviver) precisa de o %.');
+    });
+
+    it('recusa o Reviver noutro alvo, com outro efeito ou com marca', () => {
+      expect(
+        skillDraftError(draft({ effects: [revive] }), withHealer(), false),
+      ).toBe(reviveError);
+      expect(
+        skillDraftError(
+          forTeam({
+            effects: [revive, { effect_type_id: 3, chance: 100, percent: 50 }],
+          }),
+          withHealer(),
+          false,
+        ),
+      ).toBe(reviveError);
+      expect(
+        skillDraftError(
+          forTeam({ effects: [revive], ground_effect_id: 1, ground_turns: 3 }),
+          withHealer(),
+          false,
+        ),
+      ).toBe(reviveError);
+    });
+
+    it('aceita o Limpar estados no Meu time e em Si mesmo, e recusa no Inimigo', () => {
+      expect(
+        skillDraftError(forTeam({ effects: [cleanse] }), withHealer(), false),
+      ).toBeNull();
+      expect(
+        skillDraftError(
+          draft({ skill_target_id: 2, effects: [cleanse] }),
+          withHealer(),
+          false,
+        ),
+      ).toBeNull();
+      expect(
+        skillDraftError(draft({ effects: [cleanse] }), withHealer(), false),
+      ).toBe(cleanseError);
+      expect(
+        skillDraftError(
+          forTeam({ effects: [{ ...cleanse, percent: 10 }] }),
+          withHealer(),
+          false,
+        ),
+      ).toBe('O efeito 1 (Limpar estados) não usa o %.');
+    });
+  });
+
   it('recusa mais golpes no mínimo que no máximo', () => {
     expect(
       skillDraftError(draft({ min_hits: 3, max_hits: 2 }), tables(), false),

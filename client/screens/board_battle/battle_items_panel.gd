@@ -8,6 +8,8 @@ signal berry_chosen(item_id: int)
 signal skill_chosen(item_id: int, team_index: int, skill_slot: int)
 signal calm_chosen(item_id: int)
 signal flee_chosen(item_id: int)
+## creature-roles/03: o caído que a Técnica de Reviver levanta.
+signal revive_chosen(team_index: int)
 
 const ItemRowScene := preload("res://screens/bag/bag_item_row.tscn")
 const TargetRowScene := preload("res://screens/board_battle/next_creature_row.tscn")
@@ -24,6 +26,7 @@ var _team: Array[BattleCreature] = []
 var _names: Array[String] = []
 var _allow_capture: bool = true
 var _actives: Array[int] = []
+var _reviving := false
 
 @onready var _dim: ColorRect = %Dim
 @onready var _title: Label = %Title
@@ -47,7 +50,24 @@ func open(slots: Array[InventorySlot], team: Array[BattleCreature], names: Array
 		return GameData.get_item(first.item_id).sort_order < GameData.get_item(second.item_id).sort_order)
 	_team = team
 	_names = names
+	_reviving = false
 	_show_items()
+	show()
+
+
+## Só a lista dos caídos, para a Técnica de Reviver; o voltar fecha o painel.
+func open_revive(title: String, team: Array[BattleCreature], names: Array[String]) -> void:
+	_team = team
+	_names = names
+	_reviving = true
+	_title.text = title
+	_item_list.hide()
+	_empty_label.hide()
+	_clear(_target_list)
+	for index: int in team.size():
+		if team[index].hp <= 0:
+			_add_target_row(index, names[index]).pressed.connect(func() -> void: revive_chosen.emit(index))
+	_target_list.show()
 	show()
 
 
@@ -56,7 +76,7 @@ func close() -> void:
 
 
 func go_back() -> void:
-	if _target_list.visible:
+	if _target_list.visible and not _reviving:
 		_show_items()
 	else:
 		close()
@@ -108,18 +128,22 @@ func _choose_target(item: Item) -> void:
 	_item_list.hide()
 	_clear(_target_list)
 	for index: int in targets:
-		var row: NextCreatureRow = TargetRowScene.instantiate()
 		var label := _names[index]
 		if item.battle_stat_id > 0:
 			label = DUST_USES % [label, _team[index].item_uses.get(item.id, 0), item.battle_stat_max]
-		row.set_creature(_team[index], label)
-		row.set_meta(&"team_index", index)
-		row.pressed.connect(_pick_creature.bind(item, index))
-		_target_list.add_child(row)
-		# O Sopro mira quem caiu, que a linha apagaria.
-		row.disabled = false
-		row.modulate.a = 1.0
+		_add_target_row(index, label).pressed.connect(_pick_creature.bind(item, index))
 	_target_list.show()
+
+
+func _add_target_row(index: int, label: String) -> NextCreatureRow:
+	var row: NextCreatureRow = TargetRowScene.instantiate()
+	row.set_creature(_team[index], label)
+	row.set_meta(&"team_index", index)
+	_target_list.add_child(row)
+	# O Sopro e o Reviver miram quem caiu, que a linha apagaria.
+	row.disabled = false
+	row.modulate.a = 1.0
+	return row
 
 
 ## O Sopro mira só os caídos; os Pós, só quem está no tabuleiro; os outros, quem está de pé.

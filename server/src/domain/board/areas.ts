@@ -18,6 +18,8 @@ export const NOBODY_THERE = 'Não há Ecobeast nesse hexágono.';
 export const TELEPORT_EFFECT = 'teleport';
 export const DASH_EFFECT = 'dash';
 export const CELL_NOT_FREE = 'Esse hexágono não está livre.';
+export const REVIVE_EFFECT = 'revive';
+export const CLEANSE_EFFECT = 'cleanse';
 
 /** O Teleporte (veilmoth-line/03) leva quem está no alvo para um destino livre. */
 export function isTeleport(skill: BattleSkill): boolean {
@@ -27,6 +29,15 @@ export function isTeleport(skill: BattleSkill): boolean {
 /** O Avançar (starter-skills/07) leva quem usa até o alvo, um hexágono livre em linha reta. */
 export function isDash(skill: BattleSkill): boolean {
   return skill.effects.some((effect) => effect.effectSlug === DASH_EFFECT);
+}
+
+/** O Reviver (creature-roles/03) levanta um caído da equipe, escolhido pelo `team_index`. */
+export function isRevive(skill: BattleSkill): boolean {
+  return skill.effects.some((effect) => effect.effectSlug === REVIVE_EFFECT);
+}
+
+export function isCleanse(skill: BattleSkill): boolean {
+  return skill.effects.some((effect) => effect.effectSlug === CLEANSE_EFFECT);
 }
 
 export interface SkillArea {

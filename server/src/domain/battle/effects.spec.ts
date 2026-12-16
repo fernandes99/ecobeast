@@ -449,6 +449,83 @@ describe('recoil', () => {
   });
 });
 
+describe('cleanse (creature-roles/03)', () => {
+  const CLEANSE = support(152, {
+    effects: [makeEffect({ effectSlug: 'cleanse' })],
+  });
+  const troubled: Partial<Combatant> = {
+    statusSlug: 'poison',
+    confusionTurns: 3,
+    isFeared: true,
+    trappedTurns: 2,
+    soakedTurns: 3,
+    isDazed: true,
+    invigoratedTurns: 4,
+    isProtected: true,
+  };
+
+  it('tira o estado principal e os passageiros ruins', () => {
+    const { state, events } = cast(
+      makeState(
+        knowing([CLEANSE], {
+          ...troubled,
+          stages: { ...makeCombatant().stages, atk: -2 },
+        }),
+        idleEnemy(),
+      ),
+      CLEANSE,
+      catalog,
+    );
+    const creature = state.player.team[0]!;
+    expect(creature).toMatchObject({
+      statusSlug: null,
+      confusionTurns: 0,
+      isFeared: false,
+      trappedTurns: 0,
+      soakedTurns: 0,
+      isDazed: false,
+      invigoratedTurns: 4,
+      isProtected: true,
+    });
+    expect(creature.stages.atk).toBe(-2);
+    expect(eventsOf(events, 'status_cleansed')).toEqual([
+      {
+        type: 'status_cleansed',
+        side: 'player',
+        position: 0,
+        statuses: ['poison', 'confusion', 'fear', 'trapped', 'dazed', 'soaked'],
+      },
+    ]);
+  });
+
+  it('acorda quem dorme', () => {
+    const { state } = cast(
+      makeState(
+        knowing([CLEANSE], { statusSlug: 'sleep', sleepTurns: 2 }),
+        idleEnemy(),
+      ),
+      CLEANSE,
+      catalog,
+    );
+    expect(state.player.team[0]).toMatchObject({
+      statusSlug: null,
+      sleepTurns: 0,
+    });
+  });
+
+  it('sem estado ruim, dá effect_failed', () => {
+    const { events } = cast(
+      makeState(knowing([CLEANSE], { invigoratedTurns: 4 }), idleEnemy()),
+      CLEANSE,
+      catalog,
+    );
+    expect(eventsOf(events, 'status_cleansed')).toEqual([]);
+    expect(eventsOf(events, 'effect_failed')).toEqual([
+      { type: 'effect_failed', side: 'player', position: 0 },
+    ]);
+  });
+});
+
 describe('protect', () => {
   const shell = () => knowing([CLOSED_SHELL, SCRATCH]);
   const scratcher = () => knowing([SCRATCH]);

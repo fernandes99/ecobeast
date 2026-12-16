@@ -225,12 +225,13 @@ export function clearVolatile(creature: Combatant): void {
 export function faintIfDown(context: TurnContext, spot: Spot): void {
   const creature = combatantAt(context.state, spot);
   if (creature.currentHp > 0) return;
+  const firstFall = creature.fainted !== true;
   creature.fainted = true;
   creature.statusSlug = null;
   creature.sleepTurns = 0;
   clearVolatile(creature);
   context.events.push({ type: 'fainted', ...spot });
-  if (spot.side === 'enemy') awardXp(context, creature);
+  if (spot.side === 'enemy' && firstFall) awardXp(context, creature);
 }
 
 export function applyStatusDamage(context: TurnContext, spot: Spot): void {

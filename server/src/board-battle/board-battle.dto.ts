@@ -163,10 +163,15 @@ export class BoardActionDto {
   slot?: number;
 
   @ApiPropertyOptional({
-    description: 'Em `switch` e `item`: a posição do Ecobeast na equipe.',
+    description:
+      'Em `switch` e `item`: a posição do Ecobeast na equipe. Em `skill` ' +
+      'com o Reviver: o caído da equipe que volta.',
     example: 1,
   })
-  @ValidateIf((body: BoardActionDto) => ['switch', 'item'].includes(body.type))
+  @ValidateIf(
+    (body: BoardActionDto) =>
+      ['switch', 'item'].includes(body.type) || body.team_index !== undefined,
+  )
   @IsInt({ message: INVALID_ACTION })
   team_index?: number;
 

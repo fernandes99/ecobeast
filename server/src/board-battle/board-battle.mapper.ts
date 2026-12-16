@@ -147,6 +147,9 @@ function toBoardAction(action: BoardActionDto): BoardAction {
         ...(action.destination && {
           destination: { q: action.destination.q, r: action.destination.r },
         }),
+        ...(action.team_index !== undefined && {
+          team_index: action.team_index,
+        }),
       };
     case 'emergency':
       return { type: 'emergency', ...(target && { target }) };

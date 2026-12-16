@@ -229,3 +229,76 @@ describe('o selvagem preso e o Jardim (field-effects/01)', () => {
     expect(vez.move).not.toEqual(at(2, 1));
   });
 });
+
+describe('o Domador e o Curandeiro (creature-roles/03)', () => {
+  const REVIVE = makeSkill({
+    id: 151,
+    category: 'support',
+    power: 0,
+    accuracy: 0,
+    targetSlug: 'ally',
+    effects: [makeEffect({ effectSlug: 'revive', percent: 25 })],
+  });
+  const TEA = makeSkill({
+    id: 152,
+    category: 'support',
+    power: 0,
+    accuracy: 0,
+    targetSlug: 'ally',
+    range: 2,
+    effects: [makeEffect({ effectSlug: 'cleanse' })],
+  });
+  const healerCatalog = boardCatalog([REVIVE, TEA]);
+  const down = (level: number, hp = 200) =>
+    wild(5, {
+      level,
+      currentHp: 0,
+      fainted: true,
+      stats: { ...wild(5).stats, hp },
+    });
+
+  it('revive o caído de maior nível e, no empate, o de mais HP máximo', () => {
+    const healer = wild(30, { skills: [{ skillId: REVIVE.id, currentPp: 3 }] });
+    const state = makeBoardState(
+      [fighter(10)],
+      [healer, down(10), down(20, 150), down(20, 180)],
+      { cells: { enemy: [at(1, 0)] }, queue: [ENEMY] },
+    );
+    const vez = chooseEnemyVez(state, healerCatalog, always(0.5), ENEMY);
+    expect(vez.action).toEqual({ type: 'skill', slot: 1, team_index: 3 });
+  });
+
+  it('prefere reviver a atacar', () => {
+    const healer = wild(30, {
+      skills: [
+        { skillId: 1, currentPp: 35 },
+        { skillId: REVIVE.id, currentPp: 3 },
+      ],
+    });
+    const state = makeBoardState([fighter(10)], [healer, down(10)], {
+      cells: { enemy: [at(1, 3)] },
+      queue: [ENEMY],
+    });
+    const vez = chooseEnemyVez(state, healerCatalog, always(0.5), ENEMY);
+    expect(vez.action).toMatchObject({ slot: 2, team_index: 1 });
+  });
+
+  it('limpa o envenenado antes do confuso, e sem estado ruim não usa', () => {
+    const healer = wild(30, { skills: [{ skillId: TEA.id, currentPp: 10 }] });
+    const confused = wild(5, { confusionTurns: 3, isDazed: true });
+    const poisoned = wild(5, { statusSlug: 'poison' });
+    const state = makeBoardState([fighter(10)], [healer, confused, poisoned], {
+      slots: { player: 1, enemy: 3 },
+      cells: { enemy: [at(1, 0), at(0, 1), at(2, 1)] },
+      queue: [ENEMY],
+    });
+    const vez = chooseEnemyVez(state, healerCatalog, always(0.5), ENEMY);
+    expect(vez.action).toEqual({ type: 'skill', slot: 1, target: at(2, 1) });
+
+    state.enemy.team[1]!.confusionTurns = 0;
+    state.enemy.team[1]!.isDazed = false;
+    state.enemy.team[2]!.statusSlug = null;
+    const idle = chooseEnemyVez(state, healerCatalog, always(0.5), ENEMY);
+    expect(idle.action.type).toBe('wait');
+  });
+});

@@ -5,6 +5,7 @@ import { statusChanceFactor } from '../items/held-effects.js';
 import type {
   BattleSkill,
   BattleSkillEffect,
+  Combatant,
   Spot,
   StageSlug,
   TurnContext,
@@ -81,7 +82,40 @@ function applyEffect(
     case 'self_damage':
       hurtAuthor(context, spot, portion(creature.stats.hp, percent));
       break;
+    case 'cleanse':
+      cleanse(context, spot);
+      break;
   }
+}
+
+/** Os estados ruins, na ordem do catálogo: o principal e os passageiros, sem o Revigorado. */
+export function badStatuses(creature: Combatant): string[] {
+  return [
+    ...(creature.statusSlug ? [creature.statusSlug] : []),
+    ...(creature.confusionTurns > 0 ? ['confusion'] : []),
+    ...(creature.isFeared ? ['fear'] : []),
+    ...(creature.trappedTurns > 0 ? ['trapped'] : []),
+    ...(creature.isDazed ? ['dazed'] : []),
+    ...(creature.soakedTurns > 0 ? ['soaked'] : []),
+  ];
+}
+
+/** Tira os estados ruins; o Revigorado, o Protegido e os atributos ficam (creature-roles/03). */
+function cleanse(context: TurnContext, spot: Spot): void {
+  const creature = combatantAt(context.state, spot);
+  const statuses = badStatuses(creature);
+  if (statuses.length === 0) {
+    context.events.push({ type: 'effect_failed', ...spot });
+    return;
+  }
+  creature.statusSlug = null;
+  creature.sleepTurns = 0;
+  creature.confusionTurns = 0;
+  creature.isFeared = false;
+  creature.trappedTurns = 0;
+  creature.isDazed = false;
+  creature.soakedTurns = 0;
+  context.events.push({ type: 'status_cleansed', ...spot, statuses });
 }
 
 export function changeStage(

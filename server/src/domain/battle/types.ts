@@ -286,6 +286,22 @@ export type BattleEvent =
       amount: number;
       hp: number;
     }
+  | {
+      type: 'revived';
+      side: SideSlug;
+      position: number;
+      team_index: number;
+      species_id: number;
+      hp: number;
+      max_hp: number;
+      entered: boolean;
+    }
+  | {
+      type: 'status_cleansed';
+      side: SideSlug;
+      position: number;
+      statuses: string[];
+    }
   | { type: 'status_applied'; side: SideSlug; position: number; status: string }
   | {
       type: 'status_damage';

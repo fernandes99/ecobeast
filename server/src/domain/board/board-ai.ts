@@ -4,6 +4,7 @@ import {
   skillWeight,
   type SkillOption,
 } from '../battle/ai.js';
+import { badStatuses } from '../battle/effects.js';
 import { hasPp } from '../battle/emergency.js';
 import { combatantAt } from '../battle/field.js';
 import type {
@@ -17,7 +18,14 @@ import {
   type HexCoord,
   hexDistance,
 } from '../exploration/hex.js';
-import { ALLY_TARGET, areaOf, isDash, isTeleport } from './areas.js';
+import {
+  ALLY_TARGET,
+  areaOf,
+  isCleanse,
+  isDash,
+  isRevive,
+  isTeleport,
+} from './areas.js';
 import {
   cellOf,
   isFree,
@@ -33,6 +41,8 @@ import type { BoardAction, BoardState, BoardVez } from './types.js';
 export const HEAL_BELOW = 0.5;
 /** A IA foge pelo Teleporte de quem chega a esta distância (veilmoth-line/03, a revisar). */
 export const ESCAPE_DISTANCE = 2;
+/** Um Ecobeast a mais vale mais que qualquer cura (creature-roles/03, a revisar). */
+export const REVIVE_WEIGHT = 100;
 
 interface Attack {
   target: HexCoord;
@@ -84,7 +94,8 @@ export function chooseEnemyVez(
     ) ||
     usable.some(
       ({ skill }) =>
-        skill.targetSlug === ALLY_TARGET && hurtAlly(state, spot, from, skill),
+        skill.targetSlug === ALLY_TARGET &&
+        allyTarget(state, spot, from, skill),
     );
   const stuck = me.isDazed || (me.trappedTurns ?? 0) > 0;
   const garden =
@@ -238,6 +249,61 @@ function dashFrom(
   return best?.attack ?? null;
 }
 
+function allyTarget(
+  state: BoardState,
+  spot: Spot,
+  cell: HexCoord,
+  skill: BattleSkill,
+): HexCoord | null {
+  return isCleanse(skill)
+    ? troubledAlly(state, spot, cell, skill)
+    : hurtAlly(state, spot, cell, skill);
+}
+
+/** O caído de maior nível e, no empate, o de maior HP máximo. */
+function reviveChoice(state: BoardState, spot: Spot): number | null {
+  const fallen = state[spot.side].team
+    .map((creature, index) => ({ creature, index }))
+    .filter(({ creature }) => creature.currentHp === 0 && !creature.captured)
+    .sort(
+      (a, b) =>
+        b.creature.level - a.creature.level ||
+        b.creature.stats.hp - a.creature.stats.hp,
+    );
+  return fallen[0]?.index ?? null;
+}
+
+/** O aliado ao alcance com estado ruim: o principal primeiro, depois mais passageiros, depois menos HP. */
+function troubledAlly(
+  state: BoardState,
+  spot: Spot,
+  cell: HexCoord,
+  skill: BattleSkill,
+): HexCoord | null {
+  const troubled = standingOnBoard(state, spot.side)
+    .map((ally) => {
+      const creature = combatantAt(state, ally);
+      const statuses = badStatuses(creature);
+      return {
+        target: ally.position === spot.position ? cell : cellOf(state, ally)!,
+        main: creature.statusSlug !== null,
+        count: statuses.length,
+        fraction: creature.currentHp / creature.stats.hp,
+      };
+    })
+    .filter(
+      ({ target, count }) =>
+        count > 0 && !('error' in areaOf(state, spot, cell, skill, target)),
+    )
+    .sort(
+      (a, b) =>
+        Number(b.main) - Number(a.main) ||
+        b.count - a.count ||
+        a.fraction - b.fraction,
+    );
+  return troubled[0]?.target ?? null;
+}
+
 /** O aliado ao alcance mais ferido, pela fração do HP; no empate, o próprio autor. */
 function hurtAlly(
   state: BoardState,
@@ -287,11 +353,19 @@ function chooseAction(
       ? { type: 'emergency', target: cellOf(state, adjacent)! }
       : { type: 'wait' };
   }
-  const options: (SkillOption & { target?: HexCoord })[] = [];
+  const options: (SkillOption & { target?: HexCoord; teamIndex?: number })[] =
+    [];
   for (const { slot, skill } of usable) {
     if (isTeleport(skill)) continue;
+    if (isRevive(skill)) {
+      const teamIndex = reviveChoice(state, spot);
+      if (teamIndex !== null) {
+        options.push({ slot, weight: REVIVE_WEIGHT, teamIndex });
+      }
+      continue;
+    }
     if (skill.targetSlug === ALLY_TARGET) {
-      const ally = hurtAlly(state, spot, cell, skill);
+      const ally = allyTarget(state, spot, cell, skill);
       if (ally) {
         const weight = skillWeight(me, me, skill, catalog);
         options.push({ slot, weight, target: ally });
@@ -321,6 +395,9 @@ function chooseAction(
   if (options.length === 0) return { type: 'wait' };
   const slot = pickSlot(options, random);
   const chosen = options.find((option) => option.slot === slot)!;
+  if (chosen.teamIndex !== undefined) {
+    return { type: 'skill', slot, team_index: chosen.teamIndex };
+  }
   return chosen.target
     ? { type: 'skill', slot, target: chosen.target }
     : { type: 'skill', slot };

@@ -370,6 +370,9 @@ func _check_skill_effects() -> void:
 	var seen_order: Dictionary = {}
 	var teleporters: Dictionary = {}
 	var dashers: Dictionary = {}
+	var revivers: Dictionary = {}
+	var cleansers: Dictionary = {}
+	var effect_counts: Dictionary = {}
 	for i: int in rows.size():
 		var row := rows[i]
 		var order_key := "%d,%d" % [row["skill_id"], row["sort_order"]]
@@ -382,9 +385,14 @@ func _check_skill_effects() -> void:
 		if row["stages"] != null and row["stages"] == 0:
 			_row_error("skill_effects", lines[i], "stages não pode ser 0")
 
+		effect_counts[row["skill_id"]] = effect_counts.get(row["skill_id"], 0) + 1
 		var effect_slug := _slug_of("effect_types", row["effect_type_id"])
 		if effect_slug.is_empty():
 			continue
+		if effect_slug == "revive":
+			revivers[row["skill_id"]] = true
+		if effect_slug == "cleanse":
+			cleansers[row["skill_id"]] = true
 		if effect_slug == "teleport":
 			teleporters[row["skill_id"]] = true
 		if effect_slug == "dash":
@@ -412,6 +420,13 @@ func _check_skill_effects() -> void:
 				and _slug_of("area_shapes", skills[i]["area_shape_id"]) == "line"
 		if dashers.has(skills[i]["id"]) and not straight:
 			_row_error("skills", _lines["skills"][i], "o efeito 'dash' precisa do alvo 'enemy' e da área line")
+		# O Reviver vai sozinho no Meu time, sem marca; o Limpar estados, só no próprio time (creature-roles/03).
+		var target := _slug_of("skill_targets", skills[i]["skill_target_id"])
+		if revivers.has(skills[i]["id"]) and (target != "ally" \
+				or effect_counts[skills[i]["id"]] != 1 or skills[i]["ground_effect_id"] != null):
+			_row_error("skills", _lines["skills"][i], "o efeito 'revive' vai sozinho, com o alvo 'ally' e sem marca no chão")
+		if cleansers.has(skills[i]["id"]) and target != "ally" and target != "self":
+			_row_error("skills", _lines["skills"][i], "o efeito 'cleanse' precisa do alvo 'ally' ou 'self'")
 
 
 func _check_evolutions() -> void:

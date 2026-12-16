@@ -50,6 +50,10 @@ func apply(event: Dictionary, key: String) -> Array[String]:
 		"status_ended":
 			if _remove(key, DictFields.get_string(event, "status")):
 				changed.append(key)
+		"status_cleansed":
+			for slug: Variant in DictFields.get_array(event, "statuses"):
+				if _remove(key, str(slug)) and not changed.has(key):
+					changed.append(key)
 		"cannot_act":
 			if DictFields.get_string(event, "reason") == "fear" and _remove(key, "fear"):
 				changed.append(key)

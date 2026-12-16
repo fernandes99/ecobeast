@@ -53,7 +53,14 @@ export interface BoardContext extends TurnContext {
 }
 
 export type BoardAction =
-  | { type: 'skill'; slot: number; target?: HexCoord; destination?: HexCoord }
+  | {
+      type: 'skill';
+      slot: number;
+      target?: HexCoord;
+      destination?: HexCoord;
+      /** No Reviver (creature-roles/03): o caído da equipe que volta. */
+      team_index?: number;
+    }
   | { type: 'emergency'; target?: HexCoord }
   | {
       type: 'item';

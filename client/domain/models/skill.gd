@@ -41,6 +41,18 @@ func is_dash() -> bool:
 	return false
 
 
+## O Reviver (creature-roles/03): levanta um caído da equipe, escolhido numa lista.
+func is_revive() -> bool:
+	return _has_effect("revive")
+
+
+func _has_effect(wanted: String) -> bool:
+	for effect: SkillEffect in effects:
+		if effect.effect_slug == wanted:
+			return true
+	return false
+
+
 static func from_row(row: Dictionary) -> Skill:
 	var skill := Skill.new()
 	skill.id = row["id"]

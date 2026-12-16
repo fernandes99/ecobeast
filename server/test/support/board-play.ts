@@ -3,6 +3,8 @@ import { hexDistance, hexNeighbors } from '../../src/domain/exploration/hex.js';
 const ARRANHAO_SLOT = 1;
 /** A Arrancada Flamejante (starter-skills/07) mira um hexágono livre, e não o inimigo ao lado. */
 const DASH_SKILL_ID = 150;
+/** Os Primeiros Socorros (creature-roles/03) pedem um caído, e não um alvo. */
+const REVIVE_SKILL_ID = 151;
 /** Bem mais vezes do que uma luta precisa; só evita um teste sem fim. */
 const MAX_VEZES = 80;
 
@@ -47,7 +49,9 @@ export function attackVez(battle: PlayableBattle): object {
   // A primeira pronta que mira o inimigo ao lado.
   const usable = skills.findIndex(
     ({ skill_id, cooldown_left }) =>
-      skill_id !== DASH_SKILL_ID && (cooldown_left ?? 0) === 0,
+      skill_id !== DASH_SKILL_ID &&
+      skill_id !== REVIVE_SKILL_ID &&
+      (cooldown_left ?? 0) === 0,
   );
   const scratch = (target: Cell) => ({
     type: 'skill',

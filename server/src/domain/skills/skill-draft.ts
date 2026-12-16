@@ -13,6 +13,9 @@ export const ALLY_TARGET = 'ally';
 export const ANY_TARGET = 'any';
 export const TELEPORT_EFFECT = 'teleport';
 export const DASH_EFFECT = 'dash';
+export const REVIVE_EFFECT = 'revive';
+export const CLEANSE_EFFECT = 'cleanse';
+export const SELF_TARGET = 'self';
 export const ENEMY_TARGET = 'enemy';
 export const LINE_AREA = 'line';
 export const SINGLE_AREA = 'single';
@@ -48,6 +51,8 @@ export const EFFECT_PARAMS: Record<
   switch: { required: [], optional: [] },
   teleport: { required: [], optional: ['skill_target_id'] },
   dash: { required: [], optional: ['skill_target_id'] },
+  revive: { required: ['percent'], optional: [] },
+  cleanse: { required: [], optional: [] },
 };
 
 /** O jogo exige weather_id, e o banco o obriga nulo. */
@@ -132,6 +137,8 @@ export function skillDraftError(
     effectsError(draft.effects, tables) ??
     teleportError(draft, tables) ??
     dashError(draft, tables) ??
+    reviveError(draft, tables) ??
+    cleanseError(draft, tables) ??
     learnersError(draft.learners, tables)
   );
 }
@@ -253,6 +260,41 @@ function dashError(draft: SkillDraft, tables: SkillDraftTables): string | null {
     tables.areaSlugs.get(draft.area_shape_id) === LINE_AREA
     ? null
     : 'O efeito Avançar só vai numa Técnica com o alvo Inimigo e a área Linha reta.';
+}
+
+function hasEffect(
+  draft: SkillDraft,
+  tables: SkillDraftTables,
+  slug: string,
+): boolean {
+  return draft.effects.some(
+    (effect) => tables.effectTypes.get(effect.effect_type_id)?.slug === slug,
+  );
+}
+
+/** O Reviver vai sozinho, no Meu time, sem marca (creature-roles/03). */
+function reviveError(
+  draft: SkillDraft,
+  tables: SkillDraftTables,
+): string | null {
+  if (!hasEffect(draft, tables, REVIVE_EFFECT)) return null;
+  return tables.targetSlugs.get(draft.skill_target_id) === ALLY_TARGET &&
+    draft.effects.length === 1 &&
+    (draft.ground_effect_id ?? null) === null
+    ? null
+    : 'O efeito Reviver só vai sozinho numa Técnica com o alvo Meu time, sem marca no chão.';
+}
+
+/** O Limpar estados só no próprio time (creature-roles/03). */
+function cleanseError(
+  draft: SkillDraft,
+  tables: SkillDraftTables,
+): string | null {
+  if (!hasEffect(draft, tables, CLEANSE_EFFECT)) return null;
+  const target = tables.targetSlugs.get(draft.skill_target_id);
+  return target === ALLY_TARGET || target === SELF_TARGET
+    ? null
+    : 'O efeito Limpar estados só vai numa Técnica com o alvo Meu time ou Si mesmo.';
 }
 
 function learnersError(

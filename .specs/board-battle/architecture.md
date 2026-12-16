@@ -157,6 +157,8 @@ Os eventos de hoje continuam, com `side` e `position`. Os novos e os que mudam:
 | `capture_attempted` | os de hoje, com `target` sendo a posição do selvagem |
 | `berry_eaten` | `side` (`player`), `position` (de quem lançou), `item_id`, `target` (a posição do selvagem): a fruta que deixa a captura mais fácil até o fim da luta ([berries/01](../berries/01-berry-rules.md)) |
 | `teleported` | `side`, `position` (de quem foi levado), `from`, `to`: depois do `skill_used` do Teleporte, que manda em `cells` o alvo e o destino ([veilmoth-line/03](../veilmoth-line/03-teleport.md)) |
+| `revived` | `side`, `position` (de quem usou), `team_index`, `species_id`, `hp`, `max_hp` e `entered`: depois do `skill_used` do Reviver; com `entered`, o `creature_entered` vem logo depois ([creature-roles/03](../creature-roles/03-healer-complete.md)) |
+| `status_cleansed` | `side`, `position` (do alvo), `statuses` (os estados ruins tirados, na ordem do catálogo): o Limpar estados ([creature-roles/03](../creature-roles/03-healer-complete.md)) |
 | `dashed` | `side`, `position` (de quem avançou), `from`, `to`, `path` (o caminho e a chegada): depois do `skill_used` de uma Técnica com o efeito Avançar e antes dos golpes no caminho ([starter-skills/07](../starter-skills/07-fire-dash.md)) |
 
 ## API
@@ -169,7 +171,7 @@ Rotas novas, ao lado das antigas, num `BoardBattleController` em `server/src/boa
 | `POST /v1/me/board-battle/wild` | `q`, `r` e `god`, como `/battle/wild` | O encontro de Explorar zona, com 1 vaga |
 | `POST /v1/me/board-battle/action` | `{position, move?, action}` ou, no `choose_next`, `{entries: [{position, team_index, cell}]}` | A vez do jogador |
 
-`action` é `{type: 'skill', slot, target?}`, `{type: 'emergency', target?}`, `{type: 'item', item_id, team_index}`, `{type: 'switch', team_index}`, `{type: 'capture', item_id, target}`, `{type: 'berry', item_id, target}` ([berries/01](../berries/01-berry-rules.md)), `{type: 'flee'}` ou `{type: 'wait'}`. `move` e `target` são `{q, r}`.
+`action` é `{type: 'skill', slot, target?, destination?, team_index?}` (o `destination` no Teleporte; o `team_index`, o caído que volta, no Reviver da [creature-roles/03](../creature-roles/03-healer-complete.md)), `{type: 'emergency', target?}`, `{type: 'item', item_id, team_index}`, `{type: 'switch', team_index}`, `{type: 'capture', item_id, target}`, `{type: 'berry', item_id, target}` ([berries/01](../berries/01-berry-rules.md)), `{type: 'flee'}` ou `{type: 'wait'}`. `move` e `target` são `{q, r}`.
 
 A resposta é `{battle, events}`, como hoje, e `battle` acrescenta ao DTO de hoje `round`, `board`, `marks`, `queue`, a `cell` de cada Ecobeast em campo e, no `choose_next`, `entry_cells`. Os nomes exatos ficam na [03](03-board-api.md).
 

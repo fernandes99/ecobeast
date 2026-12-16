@@ -1,6 +1,6 @@
 # 03. O Curandeiro completo
 
-- **Status:** aprovada (pelo dono em 2026-12-16)
+- **Status:** concluída em 2026-12-16 (falta o dono conferir no jogo)
 - **Depende de:** [README](README.md) (os papéis e a ordem das regras novas), o alvo "Meu time" da [skill-editor](../skill-editor/), as Técnicas da [hopling-line/02](../hopling-line/02-support-skills.md) e o Sopro de Volta da [new-items/01](../new-items/01-battle-consumables.md)
 
 ## Contexto
@@ -35,7 +35,8 @@ Escolhas de Claude (_a revisar_):
 | O revivido entra no hexágono livre mais perto do Curandeiro e só age a partir da rodada seguinte | Fica perto de quem o salvou, e a fila da rodada já está montada (`roundQueue`), sem uma vez extra |
 | O inimigo dá XP só na primeira queda; a queda continua contando para o Vínculo | Reviver e derrubar de novo não pode virar fonte de XP |
 | Os inimigos também revivem e limpam, e a IA usa as duas | A regra vale para todos os lados, como as outras Técnicas |
-| Sem limite de "uma vez por luta": o limite é o PP e o countdown | Igual às outras Técnicas; o PP 3 e o countdown 5 já seguram o Reviver |
+| Sem limite de "uma vez por luta": o limite é o PP e o countdown | Igual às outras Técnicas; o PP 5 e o countdown 5 já seguram o Reviver |
+| O PP do Primeiros Socorros é 5, e não 3 | Na implementação, o banco recusou o 3: o `max_pp` vai de 5 a 40 (CHECK da migração `init`). O 5 é o menor possível |
 | O Sopro de Volta continua como está, só como reserva | Mudar o item fica para outra conversa; esta fase é das Técnicas |
 
 ## Requisitos
@@ -47,7 +48,7 @@ Escolhas de Claude (_a revisar_):
 
   | id | slug | name | Alvo | Alcance | PP | Cooldown | Efeito |
   | --- | --- | --- | --- | --- | --- | --- | --- |
-  | 151 | `primeiros_socorros` | Primeiros Socorros | Meu time (4) | 1 | 3 | 5 | Revive um aliado caído com 25% do HP máximo |
+  | 151 | `primeiros_socorros` | Primeiros Socorros | Meu time (4) | 1 | 5 | 5 | Revive um aliado caído com 25% do HP máximo |
   | 152 | `cha_de_ervas` | Chá de Ervas | Meu time (4) | 2 | 10 | 3 | Tira os estados ruins de um aliado |
 
   O alcance do Primeiros Socorros não é usado (o caído não está no tabuleiro), e fica 1, o mínimo do banco (CHECK 1–6).
@@ -80,11 +81,11 @@ Escolhas de Claude (_a revisar_):
 - **RF-06:** A ordem do que acontece:
   1. o `skill_used`, que gasta o PP e começa o countdown, com `cells` vazio;
   2. o caído volta com `percent` do HP máximo, no mínimo 1, sem estado e sem os passageiros (o `faintIfDown` já os tirou). O `fainted` continua verdadeiro, para o Vínculo;
-  3. se o lado tem uma vaga vazia (uma posição com `activeIndices` nulo) e um hexágono livre no tabuleiro, ele entra na primeira vaga, no hexágono livre mais perto de quem usou (a menor distância de hexágonos; no empate, o primeiro na ordem das direções a partir do autor). A entrada é a de sempre (`enterBoard`): os atributos voltam ao normal e o Traço de entrada vale, com o `creature_entered`;
+  3. se o lado tem uma vaga vazia (uma posição com `activeIndices` nulo) e um hexágono livre no tabuleiro, ele entra na primeira vaga, no hexágono livre mais perto de quem usou (a menor distância de hexágonos; no empate, o primeiro na ordem das casas do tabuleiro, `state.board.cells`). A entrada é a de sempre (`enterBoard`): os atributos voltam ao normal e o Traço de entrada vale, com o `creature_entered`;
   4. sem vaga ou sem hexágono livre, ele fica na reserva e entra pela troca ou quando alguém cair, como o revivido do Sopro de Volta.
 
   O revivido que entra não está na fila desta rodada: ele age a partir da próxima, quando o `roundQueue` monta a fila de novo.
-- **RF-07:** O evento novo `revived`, depois do `skill_used`, com `side`, `position` (de quem usou), `team_index` (do revivido), `hp`, `max_hp` e `entered` (verdadeiro se ele entrou no tabuleiro). Quando entra, o `creature_entered` vem logo depois.
+- **RF-07:** O evento novo `revived`, depois do `skill_used`, com `side`, `position` (de quem usou), `team_index` e `species_id` (do revivido, para o narrador dizer o nome do inimigo), `hp`, `max_hp` e `entered` (verdadeiro se ele entrou no tabuleiro). Quando entra, o `creature_entered` vem logo depois.
 - **RF-08:** O XP de um inimigo sai só na primeira vez que ele cai na luta. O `faintIfDown` olha o `fainted` de antes de marcar: se ele já tinha caído, não chama o `awardXp`.
 - **RF-09:** Quando só a IA chega com um `team_index` que deixou de valer (o tabuleiro mudou), ela espera (`waited`), como hoje no `useSkill`.
 
@@ -101,7 +102,7 @@ Escolhas de Claude (_a revisar_):
 **O F1**
 
 - **RF-14:** O editor de Técnicas (`skill-draft.ts`, `EFFECT_PARAMS`) e o `CatalogValidator` aceitam:
-  - o `revive` com o `percent` obrigatório e nenhuma outra coluna, só numa Técnica de Suporte com o alvo Meu time e a área Um alvo, e sem outro efeito nem marca. A recusa: "O efeito Reviver só vai sozinho numa Técnica de Suporte com o alvo Meu time e a área Um alvo.";
+  - o `revive` com o `percent` obrigatório e nenhuma outra coluna, só numa Técnica com o alvo Meu time, sem outro efeito nem marca. O alvo Meu time já obriga o poder 0 e a área Um alvo. A recusa: "O efeito Reviver só vai sozinho numa Técnica com o alvo Meu time, sem marca no chão.";
   - o `cleanse` sem nenhuma coluna, só numa Técnica com o alvo Meu time ou Si mesmo. A recusa: "O efeito Limpar estados só vai numa Técnica com o alvo Meu time ou Si mesmo.".
 - **RF-15:** O Testar técnica funciona com as duas. No 1×1, o Primeiros Socorros é recusado com "Ninguém caiu." até um Ecobeast da equipe cair, o que no 1×1 de teste não acontece; ele se testa no 2×2 ou no 3×3, com o oponente atacando.
 
@@ -129,7 +130,7 @@ Escolhas de Claude (_a revisar_):
 
 **Servidor**
 
-- A migração `2027MMDD000000_healer_complete` (a data depois da última, `20270422000000_first_steps`), com SQL à mão e `migrate deploy`, porque o `migrate dev` trava, depois de conferir os maiores ids no banco: os tipos 14 e 15, as Técnicas 151 e 152, os efeitos 680 e 681 e os learnsets, com o `setval` das sequências.
+- A migração `20270424000000_healer_complete`, com SQL à mão e `migrate deploy`, porque o `migrate dev` trava, depois de conferir os maiores ids no banco: os tipos 14 e 15, as Técnicas 151 e 152, os efeitos 680 e 681 e os learnsets, com o `setval` das sequências.
 - `server/src/domain/board/types.ts`: o `team_index` opcional na ação `skill`.
 - `server/src/domain/board/areas.ts`: `REVIVE_EFFECT`, `isRevive` e `CLEANSE_EFFECT`, como o `isTeleport` e o `isDash`.
 - `server/src/domain/board/board-engine.ts`:
@@ -163,27 +164,41 @@ Depois, no F1, o Testar técnica de 2×2 com as duas, com o oponente atacando.
 
 ## Critérios de aceite
 
-- [ ] Testes de unidade do motor (`server/src/domain/board/revive.spec.ts`):
+- [x] Testes de unidade do motor (`server/src/domain/board/revive.spec.ts`):
   - no 2×2 sem reserva, o revivido entra na vaga vazia, no hexágono livre mais perto de quem usou, com 25% do HP, sem estado e com os atributos normais;
   - no 1×1, o revivido fica na reserva, e a troca o põe no tabuleiro;
   - com vaga mas sem hexágono livre, ele fica na reserva;
   - o revivido que entra não age na mesma rodada e age na próxima;
   - recusa a ação sem `team_index`, com um Ecobeast de pé, fora da equipe ou com ninguém caído;
   - o inimigo revivido que cai de novo não dá XP outra vez, e o `fainted` continua verdadeiro.
-- [ ] Testes do efeito Limpar estados (`server/src/domain/battle/effects.spec.ts`): tira o estado principal e os passageiros ruins, deixa o Revigorado, o Protegido e os atributos, e sem estado ruim sai o `effect_failed`.
-- [ ] Testes da IA: ela revive o caído de maior nível, limpa o aliado envenenado antes do confuso e não usa o Chá de Ervas sem estado ruim.
-- [ ] Testes do `skill-draft` para o RF-14.
-- [ ] Os testes de unidade e e2e do servidor passam, e o jogo sem janela abre sem erro, com o `CatalogValidator` aceitando as duas Técnicas.
+- [x] Testes do efeito Limpar estados (`server/src/domain/battle/effects.spec.ts` e, no tabuleiro, `revive.spec.ts`): tira o estado principal e os passageiros ruins, deixa o Revigorado, o Protegido e os atributos, e sem estado ruim sai o `effect_failed`.
+- [x] Testes da IA (`board-ai.spec.ts`): ela revive o caído de maior nível, limpa o aliado envenenado antes do confuso e não usa o Chá de Ervas sem estado ruim.
+- [x] Testes do `skill-draft` para o RF-14.
+- [x] Os testes de unidade e e2e do servidor passam, menos as falhas que não são desta fase (veja o resultado), e o jogo sem janela abre sem erro, com o `CatalogValidator` aceitando as duas Técnicas.
 - [ ] No Testar técnica de 2×2, o Primeiros Socorros levanta o aliado que caiu, que entra perto da Pouchmend, e o Chá de Ervas tira o veneno de um aliado, com as frases do narrador.
 - [ ] O dono conferir no jogo.
 
 ## Tarefas
 
-- [ ] Conferir os maiores ids no banco e escrever a migração.
-- [ ] O Reviver no motor (recusas, entrada na vaga, reserva e XP), com os testes.
-- [ ] O Limpar estados, com os testes.
-- [ ] A IA, com os testes.
-- [ ] O `skill-draft` e o `CatalogValidator`.
-- [ ] A tela: a lista dos caídos, a mira do Chá, os eventos e o narrador.
-- [ ] A verificação.
+- [x] Conferir os maiores ids no banco e escrever a migração.
+- [x] O Reviver no motor (recusas, entrada na vaga, reserva e XP), com os testes.
+- [x] O Limpar estados, com os testes.
+- [x] A IA, com os testes.
+- [x] O `skill-draft` e o `CatalogValidator`.
+- [x] A tela: a lista dos caídos, a mira do Chá, os eventos e o narrador.
+- [x] A verificação.
 - [ ] O dono conferir no jogo.
+
+## Resultado da verificação
+
+Em 2026-12-16:
+
+- O lint, o typecheck e os 1708 testes de unidade do servidor passaram, com os 8 novos do `revive.spec.ts`, os 3 do Limpar estados no `effects.spec.ts`, os 3 da IA no `board-ai.spec.ts` e os 3 do `skill-draft.spec.ts`.
+- A migração `healer_complete` foi aplicada em duas partes. Na primeira, o PP 3 do Primeiros Socorros bateu no CHECK de 5 a 40 do `max_pp`, depois de os tipos 14 e 15 já terem entrado (a migração não roda numa transação só). O PP virou 5 no arquivo, o resto foi aplicado pelo `prisma db execute` e a migração foi marcada como aplicada. O `GET /v1/catalog` devolve os tipos 14 e 15, as Técnicas 151 e 152, os efeitos 680 e 681 e os 3 learnsets.
+- Nos e2e, passaram 947 de 953. Nenhuma das 6 falhas passa pelo código desta fase:
+  - o `seed.e2e-spec.ts` (os learnsets do Nilu) e a peça 238 do mapa sorteado no `islands.e2e-spec.ts`, que já falhavam na [starter-skills/07](../starter-skills/07-fire-dash.md#resultado-da-verificação);
+  - o `database.e2e-spec.ts` conta 131 tabelas, e não 128: as 3 novas são dos Primeiros passos da [hub-tour/03](../hub-tour/03-first-steps-server.md);
+  - no `board-battle.e2e-spec.ts`, a captura com a equipe cheia estoura o limite de 5 s da transação do fim da luta (5,2 s), nas duas rodadas, com o banco remoto lento; o `battle-records.service.ts` não muda desde 2026-12-09;
+  - o `items.e2e-spec.ts` (um 409) e o `arenas.e2e-spec.ts` (a chave estrangeira de `player_islands`) falharam na rodada inteira e passaram quando rodados de novo sozinhos.
+- O jogo sem janela abriu sem aviso novo nos arquivos desta fase. Numa cena temporária com o código do jogo, já apagada, o catálogo baixado passou no `CatalogValidator`, a Técnica 151 é Reviver e a 152 não, o `open_revive` mostrou só os 2 caídos de uma equipe de 3 e emitiu o índice tocado, o voltar fechou o painel, o `status_cleansed` tirou os ícones e o narrador escreveu "Puffcoo não está mais envenenado nem confuso.".
+- Não foi visto numa luta de verdade: a lista dos caídos na tela, a entrada do revivido no tabuleiro e a IA usando as duas. Fica para o dono, no último critério de aceite.

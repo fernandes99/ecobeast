@@ -62,15 +62,17 @@ import {
   WILD_ONLY,
 } from '../items/battle-items.js';
 import { equipHeldEffects } from '../items/held-effects.js';
-import { CANNOT_USE, NO_ITEM } from '../items/use-item.js';
-import { type HexCoord, hexKey } from '../exploration/hex.js';
+import { CANNOT_USE, NO_ITEM, STILL_STANDING } from '../items/use-item.js';
+import { type HexCoord, hexDistance, hexKey } from '../exploration/hex.js';
 import {
   ALLY_TARGET,
   ANY_TARGET,
   areaOf,
   CELL_NOT_FREE,
   isDash,
+  isRevive,
   isTeleport,
+  REVIVE_EFFECT,
   NO_ENEMY_THERE,
 } from './areas.js';
 import { chooseEnemyVez } from './board-ai.js';
@@ -113,6 +115,10 @@ export const DESTINATION_NOT_FREE = CELL_NOT_FREE;
 export const DAZED_NO_DASH = 'Atordoado: não dá para avançar nesta vez.';
 export const TRAPPED_NO_DASH = 'Preso: não dá para avançar nesta vez.';
 export const NO_DESTINATION = 'Essa Técnica não escolhe destino.';
+export const NOBODY_DOWN = 'Ninguém caiu.';
+export const CHOOSE_REVIVED = 'Escolha quem volta.';
+export const NOT_IN_TEAM = 'Esse Ecobeast não está na sua equipe.';
+export const REVIVE_STANDING = STILL_STANDING;
 const CHOOSE_NEXT = 'Escolha o próximo Ecobeast.';
 const NOBODY_WAITING = 'Ninguém está esperando para entrar.';
 
@@ -285,6 +291,7 @@ function actionRefusal(
       const learned = creature.skills[action.slot - 1]!;
       if (!isReady(learned, state.round)) return NOT_READY;
       const skill = catalog.skills.get(learned.skillId)!;
+      if (isRevive(skill)) return reviveRefusal(state, spot, action.team_index);
       return (
         dashRefusal(creature, skill) ??
         areaRefusal(state, spot, from, skill, action.target) ??
@@ -330,6 +337,23 @@ function areaRefusal(
   if (!aim) return CHOOSE_TARGET;
   const area = areaOf(state, spot, from, skill, aim);
   return 'error' in area ? area.error : null;
+}
+
+export function reviveRefusal(
+  state: BoardState,
+  spot: Spot,
+  teamIndex: number | undefined,
+): string | null {
+  const team = state[spot.side].team;
+  if (!team.some(isRevivable)) return NOBODY_DOWN;
+  if (teamIndex === undefined) return CHOOSE_REVIVED;
+  const creature = team[teamIndex];
+  if (!creature || creature.captured) return NOT_IN_TEAM;
+  return isRevivable(creature) ? null : REVIVE_STANDING;
+}
+
+function isRevivable(creature: Combatant): boolean {
+  return creature.currentHp === 0 && !creature.captured;
 }
 
 function dashRefusal(creature: Combatant, skill: BattleSkill): string | null {
@@ -586,6 +610,10 @@ function useSkill(
   const skill = learned
     ? catalog.skills.get(learned.skillId)!
     : EMERGENCY_SKILL;
+  if (learned && isRevive(skill)) {
+    reviveSkill(context, spot, learned, skill, action);
+    return;
+  }
   const aim = action.target ?? defaultAim(state, skill);
   const here = cellOf(state, spot)!;
   const area = areaOf(state, spot, here, skill, aim);
@@ -650,6 +678,67 @@ function useSkill(
   }
   faintIfDown(context, spot);
   if (defeated && author.currentHp > 0) applyDefeatTrait(context, spot);
+}
+
+/** O caído volta com `percent` do HP e entra numa vaga vazia, perto de quem usou; sem vaga ou sem lugar, fica na reserva. */
+function reviveSkill(
+  context: BoardContext,
+  spot: Spot,
+  learned: Combatant['skills'][number],
+  skill: BattleSkill,
+  action: SkillAction,
+): void {
+  const { state, events } = context;
+  const teamIndex = action.type === 'skill' ? action.team_index : undefined;
+  if (reviveRefusal(state, spot, teamIndex)) {
+    events.push({ type: 'waited', ...spot });
+    return;
+  }
+  if (!(state.freeSkills && spot.side === 'player')) {
+    learned.currentPp -= 1;
+    startCooldown(learned, state.round, skill.cooldown);
+  }
+  events.push({ type: 'skill_used', ...spot, skill_id: skill.id, cells: [] });
+
+  const creature = state[spot.side].team[teamIndex!]!;
+  const percent =
+    skill.effects.find((effect) => effect.effectSlug === REVIVE_EFFECT)
+      ?.percent ?? 0;
+  creature.currentHp = Math.max(
+    1,
+    Math.floor((creature.stats.hp * percent) / 100),
+  );
+  creature.statusSlug = null;
+  creature.sleepTurns = 0;
+  clearVolatile(creature);
+
+  const position = state[spot.side].activeIndices.indexOf(null);
+  const cell = position === -1 ? null : nearestFreeCell(state, spot);
+  events.push({
+    type: 'revived',
+    ...spot,
+    team_index: teamIndex!,
+    species_id: creature.speciesId,
+    hp: creature.currentHp,
+    max_hp: creature.stats.hp,
+    entered: cell !== null,
+  });
+  if (cell === null) return;
+  state[spot.side].activeIndices[position] = teamIndex!;
+  enterBoard(context, { side: spot.side, position }, cell);
+}
+
+/** O hexágono livre mais perto de quem está em `spot`; no empate, o primeiro do tabuleiro. */
+function nearestFreeCell(state: BoardState, spot: Spot): HexCoord | null {
+  const here = cellOf(state, spot)!;
+  let best: HexCoord | null = null;
+  for (const cell of state.board.cells) {
+    if (!isFree(state, cell)) continue;
+    if (best === null || hexDistance(cell, here) < hexDistance(best, here)) {
+      best = cell;
+    }
+  }
+  return best;
 }
 
 /** O Protegido do outro lado fica onde está; de resto, o alvo muda de hexágono e nada mais. */
