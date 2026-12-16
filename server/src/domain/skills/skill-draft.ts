@@ -113,6 +113,8 @@ export interface SkillDraftTables {
   areaSlugs: Map<number, string>;
   groundEffectIds: Set<number>;
   statusConditionIds: Set<number>;
+  /** id → slug, de `status_conditions`. */
+  statusSlugs: Map<number, string>;
   statIds: Set<number>;
   /** id → slug e nome. */
   effectTypes: Map<number, { slug: string; name: string }>;
@@ -139,6 +141,7 @@ export function skillDraftError(
     dashError(draft, tables) ??
     reviveError(draft, tables) ??
     cleanseError(draft, tables) ??
+    linkedStatusError(draft, tables) ??
     learnersError(draft.learners, tables)
   );
 }
@@ -295,6 +298,40 @@ function cleanseError(
   return target === ALLY_TARGET || target === SELF_TARGET
     ? null
     : 'O efeito Limpar estados só vai numa Técnica com o alvo Meu time ou Si mesmo.';
+}
+
+const LINKED_STATUSES: Record<string, { target: string; error: string }> = {
+  provoked: {
+    target: 'enemy',
+    error:
+      'O estado Provocado só vai numa Técnica com o alvo Inimigo, sem alvo próprio no efeito.',
+  },
+  guarded: {
+    target: ALLY_TARGET,
+    error:
+      'O estado Guardado só vai numa Técnica com o alvo Meu time, sem alvo próprio no efeito.',
+  },
+};
+
+/** O Provocado e o Guardado dependem de quem aplicou e de quem recebe (creature-roles/04). */
+function linkedStatusError(
+  draft: SkillDraft,
+  tables: SkillDraftTables,
+): string | null {
+  const target = tables.targetSlugs.get(draft.skill_target_id);
+  for (const effect of draft.effects) {
+    if (
+      tables.effectTypes.get(effect.effect_type_id)?.slug !== 'apply_status'
+    ) {
+      continue;
+    }
+    const rule =
+      LINKED_STATUSES[
+        tables.statusSlugs.get(effect.status_condition_id ?? -1) ?? ''
+      ];
+    if (rule && target !== rule.target) return rule.error;
+  }
+  return null;
 }
 
 function learnersError(

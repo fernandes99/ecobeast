@@ -72,10 +72,23 @@ func _icon(slug: String, at: Vector2) -> void:
 			draw_line(at + Vector2(0.6, 4.5), at + Vector2(0.6, -6.5), dark, LINE)
 			draw_line(at + Vector2(0.6, -6.5), at + Vector2(5.0, -4.0), dark, LINE)
 		"protect":
-			draw_colored_polygon(_moved(PackedVector2Array([
-				Vector2(0.0, -7.5), Vector2(6.0, -5.0), Vector2(5.0, 2.0),
-				Vector2(0.0, 7.5), Vector2(-5.0, 2.0), Vector2(-6.0, -5.0),
-			]), at), dark)
+			draw_colored_polygon(_moved(_shield(), at), dark)
+		"provoked":
+			for x: float in [-3.0, 3.0]:
+				draw_line(at + Vector2(x, -7.0), at + Vector2(x, 2.0), dark, LINE + 1.0)
+				draw_circle(at + Vector2(x, 5.5), 1.6, dark)
+		"guarded":
+			var outline := _moved(_shield(), at)
+			outline.append(outline[0])
+			draw_polyline(outline, dark, LINE)
+			draw_circle(at + Vector2(0.0, -1.0), 2.2, dark)
+
+
+static func _shield() -> PackedVector2Array:
+	return PackedVector2Array([
+		Vector2(0.0, -7.5), Vector2(6.0, -5.0), Vector2(5.0, 2.0),
+		Vector2(0.0, 7.5), Vector2(-5.0, 2.0), Vector2(-6.0, -5.0),
+	])
 
 
 ## Uma folha de broto, para um lado (-1) ou para o outro (1), saindo da haste.

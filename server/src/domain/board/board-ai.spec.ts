@@ -302,3 +302,96 @@ describe('o Domador e o Curandeiro (creature-roles/03)', () => {
     expect(idle.action.type).toBe('wait');
   });
 });
+
+describe('o Guardião na IA (creature-roles/04)', () => {
+  const PROVOKE = makeSkill({
+    id: 153,
+    category: 'support',
+    power: 0,
+    range: 3,
+    effects: [
+      makeEffect({ effectSlug: 'apply_status', statusSlug: 'provoked' }),
+    ],
+  });
+  const GUARD = makeSkill({
+    id: 155,
+    category: 'support',
+    power: 0,
+    accuracy: 0,
+    targetSlug: 'ally',
+    effects: [
+      makeEffect({ effectSlug: 'apply_status', statusSlug: 'guarded' }),
+    ],
+  });
+  const guardianCatalog = boardCatalog([PROVOKE, GUARD]);
+  const twoPlayers = (enemy: ReturnType<typeof wild>) =>
+    makeBoardState([fighter(10), fighter(10)], [enemy], {
+      slots: { player: 2, enemy: 1 },
+      cells: { player: [at(1, 4), at(2, 4)], enemy: [at(1, 3)] },
+      queue: [ENEMY],
+    });
+
+  it('Provocada, mira no provocador e usa só Técnica de dano', () => {
+    const skills = [
+      { skillId: 2, currentPp: 30 },
+      { skillId: 1, currentPp: 35 },
+    ];
+    const calm = chooseEnemyVez(
+      twoPlayers(wild(30, { skills })),
+      guardianCatalog,
+      always(0),
+      ENEMY,
+    );
+    expect(calm.action).toEqual({ type: 'skill', slot: 1 });
+
+    const provoked = wild(30, {
+      skills,
+      provokedTurns: 2,
+      provokedBy: { side: 'player', position: 1, teamIndex: 1 },
+    });
+    const vez = chooseEnemyVez(
+      twoPlayers(provoked),
+      guardianCatalog,
+      always(0),
+      ENEMY,
+    );
+    expect(vez.action).toEqual({ type: 'skill', slot: 2, target: at(2, 4) });
+  });
+
+  it('não provoca quem já está Provocado', () => {
+    const provoker = wild(30, {
+      skills: [{ skillId: PROVOKE.id, currentPp: 15 }],
+    });
+    const state = makeBoardState(
+      [
+        fighter(10, {
+          provokedTurns: 1,
+          provokedBy: { side: 'enemy', position: 0, teamIndex: 0 },
+        }),
+      ],
+      [provoker],
+      { cells: { player: [at(1, 4)], enemy: [at(1, 3)] }, queue: [ENEMY] },
+    );
+    const vez = chooseEnemyVez(state, guardianCatalog, always(0.5), ENEMY);
+    expect(vez.action.type).toBe('wait');
+  });
+
+  it('guarda o aliado ao lado mais ferido, e sem aliado mais ferido não usa', () => {
+    const guard = wild(30, { skills: [{ skillId: GUARD.id, currentPp: 10 }] });
+    const state = makeBoardState(
+      [fighter(10)],
+      [guard, wild(5, { currentHp: 100 }), wild(5, { currentHp: 50 })],
+      {
+        slots: { player: 1, enemy: 3 },
+        cells: { enemy: [at(1, 0), at(0, 1), at(1, 1)] },
+        queue: [ENEMY],
+      },
+    );
+    const vez = chooseEnemyVez(state, guardianCatalog, always(0.5), ENEMY);
+    expect(vez.action).toEqual({ type: 'skill', slot: 1, target: at(1, 1) });
+
+    state.enemy.team[0]!.currentHp = 40;
+    const idle = chooseEnemyVez(state, guardianCatalog, always(0.5), ENEMY);
+    expect(idle.action.type).toBe('wait');
+  });
+});

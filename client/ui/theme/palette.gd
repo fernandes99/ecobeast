@@ -261,6 +261,8 @@ const STATUS_COLORS: Dictionary[String, Color] = {
 	"protect": Color("#5AA9FF"),
 	"berry": Color("#F2873A"),
 	"calm": Color("#9FE3C8"),
+	"provoked": Color("#E0566F"),
+	"guarded": Color("#3FB8A8"),
 }
 ## Os efeitos que duram no corpo e no chão (board-battle/23).
 const AURA_SHINE := Color("#FFFFFF")

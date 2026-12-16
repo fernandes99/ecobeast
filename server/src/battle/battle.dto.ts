@@ -155,6 +155,20 @@ export class EnemyCreatureDto {
   })
   invigorated: boolean;
 
+  @ApiProperty({
+    description:
+      'Provocado: só usa Técnicas de dano e mira em quem provocou se alcança, por 2 vezes dele.',
+    example: false,
+  })
+  provoked: boolean;
+
+  @ApiProperty({
+    description:
+      'Guardado: um aliado ao lado toma no lugar dele os golpes de um alvo, até a próxima vez desse aliado.',
+    example: false,
+  })
+  guarded: boolean;
+
   @ApiProperty(STAGES)
   stages: Record<StageSlug, number>;
 

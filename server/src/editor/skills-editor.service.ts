@@ -92,7 +92,9 @@ export class SkillsEditorService {
       this.prisma.skillTarget.findMany(),
       this.prisma.areaShape.findMany(),
       this.prisma.groundEffect.findMany(select),
-      this.prisma.statusCondition.findMany(select),
+      this.prisma.statusCondition.findMany({
+        select: { id: true, slug: true },
+      }),
       this.prisma.stat.findMany(select),
       this.prisma.effectType.findMany(),
       this.prisma.species.findMany({ select: { id: true, name: true } }),
@@ -114,6 +116,7 @@ export class SkillsEditorService {
       areaSlugs: new Map(areas.map((row) => [row.id, row.slug])),
       groundEffectIds: ids(grounds),
       statusConditionIds: ids(statuses),
+      statusSlugs: new Map(statuses.map((row) => [row.id, row.slug])),
       statIds: ids(stats),
       effectTypes: new Map(
         effectTypes.map((row) => [row.id, { slug: row.slug, name: row.name }]),

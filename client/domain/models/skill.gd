@@ -46,6 +46,11 @@ func is_revive() -> bool:
 	return _has_effect("revive")
 
 
+## Dá dano: tem poder ou o Dano fixo (creature-roles/04).
+func deals_damage() -> bool:
+	return power > 0 or _has_effect("fixed_damage")
+
+
 func _has_effect(wanted: String) -> bool:
 	for effect: SkillEffect in effects:
 		if effect.effect_slug == wanted:

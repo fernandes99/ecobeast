@@ -7,6 +7,7 @@ import {
 import { badStatuses } from '../battle/effects.js';
 import { hasPp } from '../battle/emergency.js';
 import { combatantAt } from '../battle/field.js';
+import { hasStatus } from '../battle/status.js';
 import type {
   BattleCatalog,
   BattleSkill,
@@ -34,6 +35,13 @@ import {
   standingOnBoard,
 } from './board.js';
 import { isReady } from './cooldown.js';
+import {
+  appliesStatus,
+  GUARDED_STATUS,
+  isGuard,
+  PROVOKED_STATUS,
+  provokerOf,
+} from './guardian.js';
 import { markAt } from './marks.js';
 import type { BoardAction, BoardState, BoardVez } from './types.js';
 
@@ -66,19 +74,25 @@ export function chooseEnemyVez(
   const targets = standingOnBoard(state, 'player');
   if (targets.length === 0) return { position, action: { type: 'wait' } };
 
+  const me = combatantAt(state, spot);
+  const provoker = provokerOf(state, me);
   const nearest = Math.min(
     ...targets.map((target) => hexDistance(from, cellOf(state, target)!)),
   );
-  const target = pick(
-    targets.filter(
-      (candidate) => hexDistance(from, cellOf(state, candidate)!) === nearest,
-    ),
-    random,
-  );
-  const me = combatantAt(state, spot);
+  const target =
+    provoker ??
+    pick(
+      targets.filter(
+        (candidate) => hexDistance(from, cellOf(state, candidate)!) === nearest,
+      ),
+      random,
+    );
   const usable = me.skills.flatMap((learned, index) => {
     const skill = catalog.skills.get(learned.skillId);
-    return skill && learned.currentPp > 0 && isReady(learned, state.round)
+    return skill &&
+      learned.currentPp > 0 &&
+      isReady(learned, state.round) &&
+      (!provoker || dealsDamage(skill))
       ? [{ slot: index + 1, skill }]
       : [];
   });
@@ -197,6 +211,7 @@ function attackFrom(
   cell: HexCoord,
   skill: BattleSkill,
   preferred: Spot,
+  accepts: (foe: Spot) => boolean = () => true,
 ): Attack | null {
   if (isDash(skill)) return dashFrom(state, spot, cell, skill, preferred);
   const candidates = [
@@ -208,8 +223,9 @@ function attackFrom(
   for (const candidate of candidates) {
     const targetCell = cellOf(state, candidate)!;
     const area = areaOf(state, spot, cell, skill, targetCell);
-    if ('error' in area || area.foes.length === 0) continue;
-    return { target: targetCell, foe: area.foes[0]! };
+    const foe = 'error' in area ? undefined : area.foes.find(accepts);
+    if (!foe) continue;
+    return { target: targetCell, foe };
   }
   return null;
 }
@@ -255,9 +271,34 @@ function allyTarget(
   cell: HexCoord,
   skill: BattleSkill,
 ): HexCoord | null {
+  if (isGuard(skill)) return guardedAlly(state, spot, cell, skill);
   return isCleanse(skill)
     ? troubledAlly(state, spot, cell, skill)
     : hurtAlly(state, spot, cell, skill);
+}
+
+/** O aliado ao lado, sem guarda-costas, com a menor fração do HP, se menor que a de quem usa (RF-15). */
+function guardedAlly(
+  state: BoardState,
+  spot: Spot,
+  cell: HexCoord,
+  skill: BattleSkill,
+): HexCoord | null {
+  const fractionOf = (ally: Spot) => {
+    const creature = combatantAt(state, ally);
+    return creature.currentHp / creature.stats.hp;
+  };
+  const mine = fractionOf(spot);
+  const allies = standingOnBoard(state, spot.side)
+    .filter(
+      (ally) =>
+        ally.position !== spot.position &&
+        !hasStatus(combatantAt(state, ally), GUARDED_STATUS) &&
+        fractionOf(ally) < mine &&
+        !('error' in areaOf(state, spot, cell, skill, cellOf(state, ally)!)),
+    )
+    .sort((a, b) => fractionOf(a) - fractionOf(b));
+  return allies[0] ? cellOf(state, allies[0])! : null;
 }
 
 /** O caído de maior nível e, no empate, o de maior HP máximo. */
@@ -382,7 +423,18 @@ function chooseAction(
       options.push({ slot, weight });
       continue;
     }
-    const attack = attackFrom(state, spot, cell, skill, target);
+    const provokes =
+      !dealsDamage(skill) && appliesStatus(skill, PROVOKED_STATUS);
+    const attack = attackFrom(
+      state,
+      spot,
+      cell,
+      skill,
+      target,
+      provokes
+        ? (foe) => !hasStatus(combatantAt(state, foe), PROVOKED_STATUS)
+        : undefined,
+    );
     if (!attack) continue;
     const weight = skillWeight(
       me,

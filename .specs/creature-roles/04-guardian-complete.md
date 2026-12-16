@@ -1,6 +1,6 @@
 # 04. O Guardião completo
 
-- **Status:** aprovada (pelo dono em 2026-12-16)
+- **Status:** concluída em 2026-12-16 (falta o dono conferir no jogo)
 - **Depende de:** [README](README.md) (os papéis e a ordem das regras novas), a [fase 3](03-healer-complete.md) (o Limpar estados), o efeito Aplicar status e os estados passageiros da [field-effects/01](../field-effects/01-field-rules.md) e o Proteger de hoje
 
 ## Contexto
@@ -45,6 +45,17 @@ Escolhas de Claude (_a revisar_):
 | O Guardado é um estado bom: o Limpar estados não tira | Como o Revigorado |
 | O Provocado não muda as ações do Domador: item, troca, Semente de Vínculo e fuga continuam livres | São do Domador, não do corpo do Ecobeast, como no Atordoado |
 | Os números das Técnicas e os níveis dos learnsets | Um primeiro chute, editável no painel |
+
+Ajustes da implementação (_a revisar_):
+
+| Decisão | Motivo |
+| --- | --- |
+| O Guardado também acaba no começo da vez do **guardado** quando o guarda-costas não vale mais (saiu do tabuleiro ou caiu) | Senão o ícone ficaria até o próximo golpe, sem guarda-costas nenhum |
+| O ícone do Provocado é **"!!"**, e o do Guardado é **um escudo vazado com um ponto** | O "!" já é o do Amedrontado, e o escudo cheio já é o do Protegido |
+| A frase do `guarded_hit` sai da tela da luta, e não do `BattleNarrator` | É a tela que sabe o nome de cada posição, como no `berry_eaten` |
+| A IA não usa uma Técnica **sem dano** que provoca num inimigo que já está Provocado; no Grito de Guerra, basta um da área sem o estado | A "regra dos estados de hoje" do RF-15 não existia no tabuleiro |
+| O "sem alvo próprio no efeito" do RF-16 já vem da regra das colunas do Aplicar status, que não aceita alvo | O `skill-draft` só confere o alvo da Técnica, e ganhou o `statusSlugs` nas tabelas |
+| O robô dos e2e (`test/support/board-play.ts`) espera quando está Provocado e não usa o Escudo Vivo | Ele não sabe quais Técnicas dão dano, e o Escudo Vivo mira um aliado |
 
 ## Requisitos
 
@@ -109,7 +120,7 @@ Escolhas de Claude (_a revisar_):
 
   O `skill_used` continua com a casa que foi mirada.
 - **RF-14:** O evento novo `guarded_hit`, com `side` e `position` (do aliado guardado) e `guard_position` (do guarda-costas, do mesmo lado).
-- **RF-15:** A IA usa uma Técnica com o Guardado no aliado ao lado com a menor fração de HP, se ela for menor que a do guarda-costas e o aliado não estiver Guardado; senão, não a escolhe. Com o Provocar, ela segue a regra dos estados de hoje: não usa em quem já tem o estado.
+- **RF-15:** A IA usa uma Técnica com o Guardado no aliado ao lado com a menor fração de HP, se ela for menor que a do guarda-costas e o aliado não estiver Guardado; senão, não a escolhe. Uma Técnica sem dano que provoca não vai em quem já está Provocado.
 
 **O F1**
 
@@ -126,7 +137,7 @@ Escolhas de Claude (_a revisar_):
 - **RF-19:** O narrador:
   - `status_applied` do Provocado e do Guardado: a frase de hoje ("%s ficou provocado." e "%s ficou guardado.");
   - `status_ended`: "%s se acalmou." no Provocado e "%s não está mais guardado." no Guardado (a frase de hoje);
-  - `guarded_hit`: "%s entrou na frente de %s!" (o guarda-costas e o aliado).
+  - `guarded_hit`: "%s entrou na frente de %s!" (o guarda-costas e o aliado), dito pela tela da luta.
 
 ## Fora do escopo
 
@@ -140,7 +151,7 @@ Escolhas de Claude (_a revisar_):
 
 **Servidor**
 
-- A migração `<data>_guardian_complete`, com SQL à mão e `migrate deploy`, porque o `migrate dev` trava, depois de conferir os maiores ids no banco e o nome da última migração (a outra sessão também cria migrações): os estados 12 e 13, as Técnicas 153 a 155, os efeitos 682 a 684 e os learnsets, com o `setval` das sequências. O PP e o alcance respeitam os CHECKs de hoje (PP de 5 a 40, alcance de 1 a 6).
+- A migração `20270425000000_guardian_complete`, com SQL à mão e `migrate deploy`, porque o `migrate dev` trava, depois de conferir os maiores ids no banco e o nome da última migração (a outra sessão também cria migrações): os estados 12 e 13, as Técnicas 153 a 155, os efeitos 682 a 684 e os learnsets, com o `setval` das sequências. O PP e o alcance respeitam os CHECKs de hoje (PP de 5 a 40, alcance de 1 a 6).
 - `server/src/domain/battle/types.ts`: no `Combatant`, o `provokedTurns`, o `provokedBy` e o `guardedBy`, opcionais; o evento `guarded_hit`.
 - `server/src/domain/battle/status.ts`: o `applyStatus` com quem aplicou (RF-05 e RF-06); o `hasStatus`, o `setStatus`, o `clearVolatile` e o `countVolatiles` com os dois estados.
 - `server/src/domain/battle/effects.ts`: o `applyEffects` passa o autor ao `applyStatus`; o Provocado no `badStatuses`.
@@ -172,7 +183,7 @@ Depois, no F1, o Testar técnica de 2×2 com as três, com o oponente atacando.
 
 ## Critérios de aceite
 
-- [ ] Testes de unidade do motor (`server/src/domain/board/guardian.spec.ts`):
+- [x] Testes de unidade do motor (`server/src/domain/board/guardian.spec.ts`):
   - o Provocar põe o Provocado com o provocador, e ele acaba depois de 2 vezes do provocado;
   - o Grito de Guerra provoca todos os inimigos do Triângulo;
   - provocar de novo troca o provocador e recomeça as 2 vezes;
@@ -182,21 +193,25 @@ Depois, no F1, o Testar técnica de 2×2 com as três, com o oponente atacando.
   - o golpe de um alvo no Guardado vai para o guarda-costas vizinho, com o `guarded_hit`, o dano e os estados nele, e o aliado sem nada;
   - o golpe em área pega os dois; o aliado Protegido bloqueia sem desvio; com o guarda-costas longe, o Guardado acaba e o golpe fica no aliado;
   - o Guardado acaba no começo da vez do guarda-costas, e guardar outro aliado tira o primeiro.
-- [ ] Testes dos estados (`effects.spec.ts` ou `status.spec.ts`): o Limpar estados tira o Provocado e deixa o Guardado; a queda tira os dois.
-- [ ] Testes da IA (`board-ai.spec.ts`): Provocada, ela mira no provocador e usa só Técnica de dano; ela guarda o aliado vizinho mais ferido e não usa o Escudo Vivo sem aliado mais ferido que ela.
-- [ ] Testes do `skill-draft` para o RF-16.
-- [ ] Os testes de unidade e e2e do servidor passam, e o jogo sem janela abre sem erro, com o `CatalogValidator` aceitando as três Técnicas.
+- [x] Testes dos estados (`effects.spec.ts` ou `status.spec.ts`): o Limpar estados tira o Provocado e deixa o Guardado; a queda tira os dois.
+- [x] Testes da IA (`board-ai.spec.ts`): Provocada, ela mira no provocador e usa só Técnica de dano; ela guarda o aliado vizinho mais ferido e não usa o Escudo Vivo sem aliado mais ferido que ela.
+- [x] Testes do `skill-draft` para o RF-16.
+- [x] Os testes de unidade e e2e do servidor passam, e o jogo sem janela abre sem erro, com o `CatalogValidator` aceitando as três Técnicas.
 - [ ] No Testar técnica de 2×2, o Provocar e o Grito de Guerra fazem o oponente atacar o Toxbloom, e o Escudo Vivo faz o Prismback tomar o golpe no lugar do aliado, com os ícones e as frases do narrador.
 - [ ] O dono conferir no jogo.
 
+## Resultado da verificação
+
+Em 2026-12-16: a migração aplicada no banco; `npm run lint` e `npm run typecheck` limpos; 1732 testes de unidade passando (16 no `guardian.spec.ts`, mais os do `effects.spec.ts`, do `board-ai.spec.ts` e do `skill-draft.spec.ts`); o jogo sem janela abre sem erro nem aviso nos arquivos mexidos, com o `CatalogValidator` aceitando as três Técnicas, e uma cena temporária conferiu o `deals_damage()`, os ícones, o véu com a frase e as falas do narrador. Os e2e: 947 de 953 passam; as 6 falhas são as mesmas de antes desta fase, anotadas na [fase 3](03-healer-complete.md#resultado-da-verificação): o `seed.e2e` (os learnsets do Nilu) e a peça 238 das ilhas, o `database.e2e` (131 tabelas contra 128, da hub-tour/03), a transação de 5 s do fim da luta com a equipe cheia no banco remoto, e o 409 dos itens e a chave das ilhas nas Arenas, que oscilam. O Testar técnica de 2×2 fica para o dono conferir no jogo.
+
 ## Tarefas
 
-- [ ] Conferir os maiores ids e a última migração no banco, e escrever a migração.
-- [ ] Quem aplicou e os dois estados no `status.ts` e no `effects.ts`, com os testes.
-- [ ] O Provocado no motor (recusas e fim), com os testes.
-- [ ] O Guardado no motor (recusa, desvio e fim), com os testes.
-- [ ] A IA, com os testes.
-- [ ] O `skill-draft` e o `CatalogValidator`.
-- [ ] A tela: os ícones, o véu, a frase e o narrador.
-- [ ] A verificação.
+- [x] Conferir os maiores ids e a última migração no banco, e escrever a migração.
+- [x] Quem aplicou e os dois estados no `status.ts` e no `effects.ts`, com os testes.
+- [x] O Provocado no motor (recusas e fim), com os testes.
+- [x] O Guardado no motor (recusa, desvio e fim), com os testes.
+- [x] A IA, com os testes.
+- [x] O `skill-draft` e o `CatalogValidator`.
+- [x] A tela: os ícones, o véu, a frase e o narrador.
+- [x] A verificação.
 - [ ] O dono conferir no jogo.

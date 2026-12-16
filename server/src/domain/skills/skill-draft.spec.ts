@@ -27,7 +27,12 @@ function tables(overrides: Partial<SkillDraftTables> = {}): SkillDraftTables {
       [2, 'line'],
     ]),
     groundEffectIds: new Set([1]),
-    statusConditionIds: new Set([1]),
+    statusConditionIds: new Set([1, 12, 13]),
+    statusSlugs: new Map([
+      [1, 'burn'],
+      [12, 'provoked'],
+      [13, 'guarded'],
+    ]),
     statIds: new Set([1]),
     effectTypes: new Map([
       [1, { slug: 'apply_status', name: 'Aplicar status' }],
@@ -461,6 +466,64 @@ describe('skillDraftError', () => {
         ],
       });
       expect(skillDraftError(kept, onlyThis, false)).toBeNull();
+    });
+  });
+
+  describe('o Provocado e o Guardado (creature-roles/04)', () => {
+    const status = (id: number, overrides = {}) => ({
+      effect_type_id: 1,
+      chance: 100,
+      status_condition_id: id,
+      ...overrides,
+    });
+    const PROVOKED_ERROR =
+      'O estado Provocado só vai numa Técnica com o alvo Inimigo, sem alvo próprio no efeito.';
+    const GUARDED_ERROR =
+      'O estado Guardado só vai numa Técnica com o alvo Meu time, sem alvo próprio no efeito.';
+    const support = { power: 0, skill_category_id: 1 };
+
+    it('aceita o Provocado no alvo Inimigo, também num ataque com 30%', () => {
+      expect(
+        skillDraftError(
+          draft({ ...support, effects: [status(12)] }),
+          tables(),
+          false,
+        ),
+      ).toBeNull();
+      expect(
+        skillDraftError(
+          draft({ effects: [status(12, { chance: 30 })] }),
+          tables(),
+          false,
+        ),
+      ).toBeNull();
+    });
+
+    it('recusa o Provocado em outro alvo', () => {
+      expect(
+        skillDraftError(
+          draft({ ...support, skill_target_id: 2, effects: [status(12)] }),
+          tables(),
+          false,
+        ),
+      ).toBe(PROVOKED_ERROR);
+    });
+
+    it('aceita o Guardado só no alvo Meu time', () => {
+      expect(
+        skillDraftError(
+          draft({ ...support, skill_target_id: 4, effects: [status(13)] }),
+          tables(),
+          false,
+        ),
+      ).toBeNull();
+      expect(
+        skillDraftError(
+          draft({ ...support, effects: [status(13)] }),
+          tables(),
+          false,
+        ),
+      ).toBe(GUARDED_ERROR);
     });
   });
 });

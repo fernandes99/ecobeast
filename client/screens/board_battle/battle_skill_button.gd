@@ -6,6 +6,8 @@ extends Button
 signal chosen
 signal hold_started(button: BattleSkillButton)
 signal hold_ended
+## Tocado com uma recusa que a tela já sabe, como a do Provocado (creature-roles/04).
+signal refused(text: String)
 
 const HOLD_SECONDS := 0.4
 const NAME_FONT_SIZE := 22
@@ -15,6 +17,7 @@ const EMPTY_TEXT_ALPHA := 0.45
 const VEIL_ALPHA := 0.6
 
 var _slot: SkillSlot = null
+var _blocked_text := ""
 var _selected := false
 var _held := false
 var _hold_timer := Timer.new()
@@ -55,6 +58,12 @@ func set_skill(slot: SkillSlot) -> void:
 		_refresh()
 
 
+func set_blocked(text: String) -> void:
+	_blocked_text = text
+	if is_node_ready():
+		_refresh()
+
+
 func get_slot() -> SkillSlot:
 	return _slot
 
@@ -68,7 +77,7 @@ func set_selected(selected: bool) -> void:
 
 
 func is_usable() -> bool:
-	return _slot != null and _slot.current_pp > 0 and _slot.cooldown_left == 0
+	return _slot != null and _slot.current_pp > 0 and _slot.cooldown_left == 0 and _blocked_text.is_empty()
 
 
 func _refresh() -> void:
@@ -108,5 +117,9 @@ func _on_up() -> void:
 
 func _on_pressed() -> void:
 	# O "pressed" chega ao soltar: depois de segurar, ele só fecha o detalhe.
-	if not _held and is_usable():
+	if _held:
+		return
+	if is_usable():
 		chosen.emit()
+	elif not _blocked_text.is_empty():
+		refused.emit(_blocked_text)

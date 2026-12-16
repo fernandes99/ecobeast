@@ -52,6 +52,7 @@ const NO_ENERGY_TEXT := "Sem energia."
 const RETRY_TEXT := "Testar de novo"
 const DAZED_TEXT := "Atordoado: não dá para andar nesta vez."
 const TRAPPED_TEXT := "Preso: não dá para andar nesta vez."
+const PROVOKED_TEXT := "Provocado: só dá para atacar."
 const BOARD_LINES: Dictionary[String, String] = {
 	"moved": "%s andou.",
 	"waited": "%s esperou.",
@@ -290,6 +291,7 @@ func _ready() -> void:
 	for index: int in SKILL_SLOTS:
 		var button: BattleSkillButton = SkillButtonScene.instantiate()
 		button.chosen.connect(_choose_skill.bind(index + 1))
+		button.refused.connect(_show_message)
 		button.hold_started.connect(_open_skill_detail)
 		button.hold_ended.connect(_skill_detail.hide)
 		_skills_grid.add_child(button)
@@ -1420,6 +1422,9 @@ func _line_for(type: String, side: String, key: String, event: Dictionary) -> St
 			if DictFields.get_bool(event, "entered"):
 				return "%s voltou com %d de HP!" % [back, hp]
 			return "%s voltou com %d de HP e está na reserva." % [back, hp]
+		"guarded_hit":
+			var guard: String = _names.get("%s:%d" % [side, DictFields.get_int(event, "guard_position")], "")
+			return "%s entrou na frente de %s!" % [guard, who]
 		"berry_eaten":
 			var thrower: String = _names.get("player:%d" % DictFields.get_int(event, "position"), "")
 			var berry := GameData.get_item(DictFields.get_id(event, "item_id")).name
@@ -1474,7 +1479,7 @@ func _sync_token(key: String, side: String, creature: BattleCreature, cell: Vect
 	_held[key] = creature.held_item_id
 	_hp[key] = creature.hp
 	_board.set_hp(key, creature.hp, creature.max_hp)
-	_statuses.sync(key, creature.status, creature.confused, creature.dazed, creature.trapped, creature.soaked, creature.invigorated, creature.berry_item_id > 0, creature.calm_turns > 0)
+	_statuses.sync(key, creature.status, creature.confused, creature.dazed, creature.trapped, creature.soaked, creature.invigorated, creature.berry_item_id > 0, creature.calm_turns > 0, creature.provoked, creature.guarded)
 	_board.set_statuses(key, _statuses.of(key))
 	var stages: Dictionary = {}
 	for stat: String in creature.stages:
@@ -1674,6 +1679,8 @@ func _fill_skills(creature: BattleCreature) -> void:
 		var slot: SkillSlot = creature.skills[index] if index < creature.skills.size() else null
 		var button := _skills_grid.get_child(index) as BattleSkillButton
 		button.set_skill(slot)
+		var skill: Skill = GameData.get_skill(slot.skill_id) if slot != null else null
+		button.set_blocked(PROVOKED_TEXT if creature.provoked and skill != null and not skill.deals_damage() else "")
 		button.disabled = false
 		has_pp = has_pp or (slot != null and slot.current_pp > 0)
 	_skills_grid.visible = has_pp

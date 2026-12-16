@@ -372,6 +372,7 @@ func _check_skill_effects() -> void:
 	var dashers: Dictionary = {}
 	var revivers: Dictionary = {}
 	var cleansers: Dictionary = {}
+	var linked: Dictionary = {}
 	var effect_counts: Dictionary = {}
 	for i: int in rows.size():
 		var row := rows[i]
@@ -393,6 +394,10 @@ func _check_skill_effects() -> void:
 			revivers[row["skill_id"]] = true
 		if effect_slug == "cleanse":
 			cleansers[row["skill_id"]] = true
+		if effect_slug == "apply_status" and row["status_condition_id"] != null:
+			var status := _slug_of("status_conditions", row["status_condition_id"])
+			if status == "provoked" or status == "guarded":
+				linked[row["skill_id"]] = status
 		if effect_slug == "teleport":
 			teleporters[row["skill_id"]] = true
 		if effect_slug == "dash":
@@ -427,6 +432,12 @@ func _check_skill_effects() -> void:
 			_row_error("skills", _lines["skills"][i], "o efeito 'revive' vai sozinho, com o alvo 'ally' e sem marca no chão")
 		if cleansers.has(skills[i]["id"]) and target != "ally" and target != "self":
 			_row_error("skills", _lines["skills"][i], "o efeito 'cleanse' precisa do alvo 'ally' ou 'self'")
+		# O Provocado só no Inimigo e o Guardado só no Meu time (creature-roles/04).
+		var linked_status: String = linked.get(skills[i]["id"], "")
+		if linked_status == "provoked" and target != "enemy":
+			_row_error("skills", _lines["skills"][i], "o estado 'provoked' precisa do alvo 'enemy'")
+		if linked_status == "guarded" and target != "ally":
+			_row_error("skills", _lines["skills"][i], "o estado 'guarded' precisa do alvo 'ally'")
 
 
 func _check_evolutions() -> void:

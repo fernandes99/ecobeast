@@ -18,6 +18,7 @@ const CAPTURED_TO: Dictionary[String, String] = {
 const ENDED_LINES: Dictionary[String, String] = {
 	"soaked": "%s secou.",
 	"trapped": "%s se soltou.",
+	"provoked": "%s se acalmou.",
 }
 const SIMPLE_LINES: Dictionary[String, String] = {
 	"woke_up": "%s acordou.",

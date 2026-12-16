@@ -17,6 +17,7 @@ const MAX_SLEEP_TURNS = 3;
 const MIN_CONFUSION_TURNS = 2;
 const MAX_CONFUSION_TURNS = 5;
 const TRAPPED_TURNS = 2;
+const PROVOKED_TURNS = 2;
 const SOAKED_TURNS = 3;
 const INVIGORATED_TURNS = 5;
 const INVIGORATED_HEAL = 1 / 16;
@@ -129,17 +130,68 @@ export function applyStatus(
   context: TurnContext,
   spot: Spot,
   statusSlug: string,
+  author?: Spot,
 ): void {
   const { events, random } = context;
   const creature = combatantAt(context.state, spot);
   if (
     isImmune(context, creature, statusSlug) ||
-    !setStatus(creature, statusSlug, random)
+    !(statusSlug === 'provoked' || statusSlug === 'guarded'
+      ? setLinked(context, spot, statusSlug, author)
+      : setStatus(creature, statusSlug, random))
   ) {
     events.push({ type: 'effect_failed', ...spot });
     return;
   }
   events.push({ type: 'status_applied', ...spot, status: statusSlug });
+}
+
+/**
+ * O Provocado e o Guardado guardam quem aplicou e trocam por um novo (RF-06); um
+ * guarda-costas guarda um aliado por vez.
+ */
+function setLinked(
+  context: TurnContext,
+  spot: Spot,
+  statusSlug: 'provoked' | 'guarded',
+  author: Spot | undefined,
+): boolean {
+  const { state } = context;
+  if (!author) return false;
+  const teamIndex = state[author.side].activeIndices[author.position];
+  if (teamIndex === null || teamIndex === undefined) return false;
+  const creature = combatantAt(state, spot);
+  if (statusSlug === 'provoked') {
+    if (author.side === spot.side) return false;
+    creature.provokedTurns = PROVOKED_TURNS;
+    creature.provokedBy = {
+      side: author.side,
+      position: author.position,
+      teamIndex,
+    };
+    return true;
+  }
+  if (author.side !== spot.side || author.position === spot.position) {
+    return false;
+  }
+  state[spot.side].activeIndices.forEach((index, position) => {
+    if (position === spot.position || index === null) return;
+    const other = state[spot.side].team[index]!;
+    if (
+      other.guardedBy?.position === author.position &&
+      other.guardedBy.teamIndex === teamIndex
+    ) {
+      delete other.guardedBy;
+      context.events.push({
+        type: 'status_ended',
+        side: spot.side,
+        position,
+        status: 'guarded',
+      });
+    }
+  });
+  creature.guardedBy = { position: author.position, teamIndex };
+  return true;
 }
 
 export function isImmune(
@@ -168,6 +220,10 @@ export function hasStatus(creature: Combatant, statusSlug: string): boolean {
       return (creature.invigoratedTurns ?? 0) > 0;
     case 'dazed':
       return creature.isDazed;
+    case 'provoked':
+      return (creature.provokedTurns ?? 0) > 0;
+    case 'guarded':
+      return creature.guardedBy !== undefined;
     default:
       return creature.statusSlug !== null;
   }
@@ -220,6 +276,8 @@ export function clearVolatile(creature: Combatant): void {
   creature.invigoratedTurns = 0;
   creature.isDazed = false;
   creature.isProtected = false;
+  endProvoked(creature);
+  delete creature.guardedBy;
 }
 
 export function faintIfDown(context: TurnContext, spot: Spot): void {
@@ -312,4 +370,20 @@ export function countVolatiles(context: TurnContext, spot: Spot): void {
       context.events.push({ type: 'status_ended', ...spot, status });
     }
   }
+  if (creature.provokedTurns) {
+    creature.provokedTurns -= 1;
+    if (creature.provokedTurns === 0) {
+      endProvoked(creature);
+      context.events.push({
+        type: 'status_ended',
+        ...spot,
+        status: 'provoked',
+      });
+    }
+  }
+}
+
+export function endProvoked(creature: Combatant): void {
+  delete creature.provokedTurns;
+  delete creature.provokedBy;
 }

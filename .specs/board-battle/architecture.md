@@ -159,6 +159,7 @@ Os eventos de hoje continuam, com `side` e `position`. Os novos e os que mudam:
 | `teleported` | `side`, `position` (de quem foi levado), `from`, `to`: depois do `skill_used` do Teleporte, que manda em `cells` o alvo e o destino ([veilmoth-line/03](../veilmoth-line/03-teleport.md)) |
 | `revived` | `side`, `position` (de quem usou), `team_index`, `species_id`, `hp`, `max_hp` e `entered`: depois do `skill_used` do Reviver; com `entered`, o `creature_entered` vem logo depois ([creature-roles/03](../creature-roles/03-healer-complete.md)) |
 | `status_cleansed` | `side`, `position` (do alvo), `statuses` (os estados ruins tirados, na ordem do catálogo): o Limpar estados ([creature-roles/03](../creature-roles/03-healer-complete.md)) |
+| `guarded_hit` | `side`, `position` (do aliado Guardado), `guard_position` (do guarda-costas, do mesmo lado): o golpe de um alvo vai para o guarda-costas, depois do `skill_used` e antes do resto do golpe ([creature-roles/04](../creature-roles/04-guardian-complete.md)) |
 | `dashed` | `side`, `position` (de quem avançou), `from`, `to`, `path` (o caminho e a chegada): depois do `skill_used` de uma Técnica com o efeito Avançar e antes dos golpes no caminho ([starter-skills/07](../starter-skills/07-fire-dash.md)) |
 
 ## API

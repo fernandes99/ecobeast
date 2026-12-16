@@ -1,6 +1,6 @@
 import { activeAt, combatantAt, isStanding, rollChance } from './field.js';
 import { clampStage } from './stages.js';
-import { applyStatus } from './status.js';
+import { applyStatus, endProvoked } from './status.js';
 import { statusChanceFactor } from '../items/held-effects.js';
 import type {
   BattleSkill,
@@ -35,7 +35,7 @@ export function applyEffects(
       ? statusChanceFactor(creature)
       : 1;
     if (!rollChance((effect.chance / 100) * factor, context.random)) continue;
-    applyEffect(context, effect, affected!, dealt);
+    applyEffect(context, effect, affected!, dealt, author);
   }
 }
 
@@ -53,12 +53,13 @@ function applyEffect(
   effect: BattleSkillEffect,
   spot: Spot,
   dealt: number,
+  author: Spot,
 ): void {
   const creature = combatantAt(context.state, spot);
   const percent = effect.percent ?? 0;
   switch (effect.effectSlug) {
     case 'apply_status':
-      applyStatus(context, spot, effect.statusSlug!);
+      applyStatus(context, spot, effect.statusSlug!, author);
       break;
     case 'flinch':
       creature.isFeared = true;
@@ -97,10 +98,11 @@ export function badStatuses(creature: Combatant): string[] {
     ...(creature.trappedTurns > 0 ? ['trapped'] : []),
     ...(creature.isDazed ? ['dazed'] : []),
     ...(creature.soakedTurns > 0 ? ['soaked'] : []),
+    ...((creature.provokedTurns ?? 0) > 0 ? ['provoked'] : []),
   ];
 }
 
-/** Tira os estados ruins; o Revigorado, o Protegido e os atributos ficam (creature-roles/03). */
+/** Tira os estados ruins; o Revigorado, o Protegido, o Guardado e os atributos ficam (creature-roles/03 e 04). */
 function cleanse(context: TurnContext, spot: Spot): void {
   const creature = combatantAt(context.state, spot);
   const statuses = badStatuses(creature);
@@ -115,6 +117,7 @@ function cleanse(context: TurnContext, spot: Spot): void {
   creature.trappedTurns = 0;
   creature.isDazed = false;
   creature.soakedTurns = 0;
+  endProvoked(creature);
   context.events.push({ type: 'status_cleansed', ...spot, statuses });
 }
 

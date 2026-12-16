@@ -5,6 +5,8 @@ const ARRANHAO_SLOT = 1;
 const DASH_SKILL_ID = 150;
 /** Os Primeiros Socorros (creature-roles/03) pedem um caído, e não um alvo. */
 const REVIVE_SKILL_ID = 151;
+/** O Escudo Vivo (creature-roles/04) mira um aliado. */
+const GUARD_SKILL_ID = 155;
 /** Bem mais vezes do que uma luta precisa; só evita um teste sem fim. */
 const MAX_VEZES = 80;
 
@@ -41,16 +43,21 @@ export function attackVez(battle: PlayableBattle): object {
     Math.min(...foes.map((foe) => hexDistance(from, foe)));
   const index = battle.player.active_indices?.[position];
   const active = index == null ? undefined : battle.player.team?.[index];
-  const skills =
-    (
-      active as
-        { skills?: { skill_id: number; cooldown_left?: number }[] } | undefined
-    )?.skills ?? [];
+  const creature = active as
+    | {
+        skills?: { skill_id: number; cooldown_left?: number }[];
+        provoked?: boolean;
+      }
+    | undefined;
+  // Provocado, só a espera não depende de qual Técnica dá dano.
+  if (creature?.provoked) return { position, action: { type: 'wait' } };
+  const skills = creature?.skills ?? [];
   // A primeira pronta que mira o inimigo ao lado.
   const usable = skills.findIndex(
     ({ skill_id, cooldown_left }) =>
       skill_id !== DASH_SKILL_ID &&
       skill_id !== REVIVE_SKILL_ID &&
+      skill_id !== GUARD_SKILL_ID &&
       (cooldown_left ?? 0) === 0,
   );
   const scratch = (target: Cell) => ({

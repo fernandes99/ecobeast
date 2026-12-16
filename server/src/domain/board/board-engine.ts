@@ -76,6 +76,7 @@ import {
   NO_ENEMY_THERE,
 } from './areas.js';
 import { chooseEnemyVez } from './board-ai.js';
+import { linkedRefusal, startVezLinks, struckSpot } from './guardian.js';
 import {
   cellOf,
   entryCellsFor,
@@ -291,17 +292,36 @@ function actionRefusal(
       const learned = creature.skills[action.slot - 1]!;
       if (!isReady(learned, state.round)) return NOT_READY;
       const skill = catalog.skills.get(learned.skillId)!;
-      if (isRevive(skill)) return reviveRefusal(state, spot, action.team_index);
+      if (isRevive(skill)) {
+        return (
+          linkedRefusal(state, spot, from, skill, undefined) ??
+          reviveRefusal(state, spot, action.team_index)
+        );
+      }
       return (
         dashRefusal(creature, skill) ??
         areaRefusal(state, spot, from, skill, action.target) ??
-        destinationRefusal(state, spot, from, skill, action)
+        destinationRefusal(state, spot, from, skill, action) ??
+        linkedRefusal(
+          state,
+          spot,
+          from,
+          skill,
+          action.target ?? defaultAim(state, skill),
+        )
       );
     }
     case 'emergency':
       return hasPp(creature)
         ? 'Ainda há Técnicas com PP.'
-        : areaRefusal(state, spot, from, EMERGENCY_SKILL, action.target);
+        : (areaRefusal(state, spot, from, EMERGENCY_SKILL, action.target) ??
+            linkedRefusal(
+              state,
+              spot,
+              from,
+              EMERGENCY_SKILL,
+              action.target ?? defaultAim(state, EMERGENCY_SKILL),
+            ));
     case 'item':
       return itemRefusal(state, action, catalog);
     case 'switch':
@@ -495,6 +515,7 @@ function advance(context: BoardContext): void {
     const spot: Spot = { side: head.side, position: head.position };
     combatantAt(state, spot).isProtected = false;
     context.events.push({ type: 'vez_started', ...spot });
+    startVezLinks(context, spot);
     if (head.side === 'player') return;
     const calm = combatantAt(state, spot);
     if ((calm.calmTurns ?? 0) > 0) {
@@ -661,11 +682,15 @@ function useSkill(
   } else {
     for (const foe of area.foes) {
       if (!standingAt(state, foe) || !isStanding(author)) continue;
-      resolveSkill(context, spot, skill, foe);
-      if (foe.side !== spot.side && combatantAt(state, foe).currentHp === 0) {
+      const struck = struckSpot(context, spot, skill, foe);
+      resolveSkill(context, spot, skill, struck);
+      if (
+        struck.side !== spot.side &&
+        combatantAt(state, struck).currentHp === 0
+      ) {
         defeated = true;
       }
-      faintIfDown(context, foe);
+      faintIfDown(context, struck);
     }
   }
   if (skill.groundEffectId !== null && skill.groundTurns !== null) {

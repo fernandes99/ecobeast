@@ -36,6 +36,11 @@ export interface Combatant {
   /** Não anda na próxima vez do tabuleiro. */
   isDazed: boolean;
   isProtected: boolean;
+  /** Provocado: as vezes que faltam e quem provocou (creature-roles/04). */
+  provokedTurns?: number;
+  provokedBy?: Spot & { teamIndex: number };
+  /** Guardado: o guarda-costas, do mesmo lado (creature-roles/04). */
+  guardedBy?: { position: number; teamIndex: number };
   stages: Record<StageSlug, number>;
   skills: CombatantSkill[];
   foughtBy: number[];
@@ -397,6 +402,12 @@ export type BattleEvent =
       path: HexCoord[];
     }
   | { type: 'waited'; side: SideSlug; position: number }
+  | {
+      type: 'guarded_hit';
+      side: SideSlug;
+      position: number;
+      guard_position: number;
+    }
   | { type: 'endured'; side: SideSlug; position: number; item_id: number }
   | { type: 'held_firm'; side: SideSlug; position: number; item_id: number }
   | {

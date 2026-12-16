@@ -1,4 +1,4 @@
-import { canAct } from './status.js';
+import { canAct, faintIfDown } from './status.js';
 import {
   always,
   eventsOf,
@@ -8,6 +8,7 @@ import {
   makeEffect,
   makeSkill,
   cast,
+  contextOf,
   ENEMY,
   makeState,
   PLAYER,
@@ -523,6 +524,43 @@ describe('cleanse (creature-roles/03)', () => {
     expect(eventsOf(events, 'effect_failed')).toEqual([
       { type: 'effect_failed', side: 'player', position: 0 },
     ]);
+  });
+});
+
+describe('o Provocado e o Guardado no Limpar estados e na queda (creature-roles/04)', () => {
+  const CLEANSE = support(152, {
+    effects: [makeEffect({ effectSlug: 'cleanse' })],
+  });
+  const linked: Partial<Combatant> = {
+    provokedTurns: 2,
+    provokedBy: { side: 'enemy', position: 0, teamIndex: 0 },
+    guardedBy: { position: 1, teamIndex: 1 },
+  };
+
+  it('o Limpar estados tira o Provocado e deixa o Guardado', () => {
+    const { state, events } = cast(
+      makeState(knowing([CLEANSE], linked), idleEnemy()),
+      CLEANSE,
+      catalog,
+    );
+    const creature = state.player.team[0]!;
+    expect(creature.provokedTurns).toBeUndefined();
+    expect(creature.provokedBy).toBeUndefined();
+    expect(creature.guardedBy).toEqual({ position: 1, teamIndex: 1 });
+    expect(eventsOf(events, 'status_cleansed')[0]!.statuses).toEqual([
+      'provoked',
+    ]);
+  });
+
+  it('a queda tira os dois', () => {
+    const context = contextOf(
+      makeState(knowing([CLEANSE], { ...linked, currentHp: 0 }), idleEnemy()),
+      catalog,
+    );
+    faintIfDown(context, PLAYER);
+    const creature = context.state.player.team[0]!;
+    expect(creature.provokedBy).toBeUndefined();
+    expect(creature.guardedBy).toBeUndefined();
   });
 });
 

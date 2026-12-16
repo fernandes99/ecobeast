@@ -143,6 +143,8 @@ function toVisibleCreature(creature: Combatant): EnemyCreatureDto {
     trapped: (creature.trappedTurns ?? 0) > 0,
     soaked: (creature.soakedTurns ?? 0) > 0,
     invigorated: (creature.invigoratedTurns ?? 0) > 0,
+    provoked: (creature.provokedTurns ?? 0) > 0,
+    guarded: creature.guardedBy !== undefined,
     stages: creature.stages,
     berry_item_id: creature.berryItemId ?? null,
     held_item_id: creature.heldItemId ?? null,
