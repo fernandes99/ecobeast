@@ -3,6 +3,7 @@ import {
   arenaOpen,
   archipelagoStates,
   islandComplete,
+  islandProgress,
   isLocked,
   nextIslandAfter,
   tamersComplete,
@@ -206,5 +207,76 @@ describe('islandComplete', () => {
         claimedQuestIds: new Set([7]),
       }),
     ).toBe(true);
+  });
+});
+
+describe('islandProgress', () => {
+  const none = {
+    countingTamerIds: [],
+    wonTamerIds: new Set<number>(),
+    requiredTamerWins: null,
+    arenaIds: [],
+    wonArenaIds: new Set<number>(),
+  };
+
+  it('sem condição, não traz nada', () => {
+    expect(islandProgress(none)).toEqual({});
+  });
+
+  it('nos Domadores, conta só os que contam e pede o número da ilha', () => {
+    const tamers = {
+      ...none,
+      countingTamerIds: [3, 4, 5],
+      wonTamerIds: new Set([4, 99]),
+    };
+    expect(islandProgress(tamers)).toEqual({
+      tamers: { done: 1, required: 3 },
+    });
+    expect(islandProgress({ ...tamers, requiredTamerWins: 2 })).toEqual({
+      tamers: { done: 1, required: 2 },
+    });
+    expect(islandProgress({ ...tamers, requiredTamerWins: 5 })).toEqual({
+      tamers: { done: 1, required: 3 },
+    });
+  });
+
+  it('nas Arenas, pede todas', () => {
+    expect(
+      islandProgress({
+        ...none,
+        arenaIds: [1, 2],
+        wonArenaIds: new Set([2, 8]),
+      }),
+    ).toEqual({ arenas: { done: 1, required: 2 } });
+  });
+
+  it('nas missões, pede o número da ilha', () => {
+    expect(
+      islandProgress({
+        ...none,
+        questIds: [7, 8, 9, 10],
+        claimedQuestIds: new Set([8]),
+        requiredQuests: 2,
+      }),
+    ).toEqual({ quests: { done: 1, required: 2 } });
+  });
+
+  it('com as três, o feito para no pedido', () => {
+    expect(
+      islandProgress({
+        countingTamerIds: [3, 4, 5],
+        wonTamerIds: new Set([3, 4, 5]),
+        requiredTamerWins: 2,
+        arenaIds: [1],
+        wonArenaIds: new Set<number>(),
+        questIds: [7, 8],
+        claimedQuestIds: new Set([7]),
+        requiredQuests: null,
+      }),
+    ).toEqual({
+      tamers: { done: 2, required: 2 },
+      arenas: { done: 0, required: 1 },
+      quests: { done: 1, required: 2 },
+    });
   });
 });

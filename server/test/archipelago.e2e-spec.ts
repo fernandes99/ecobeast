@@ -20,9 +20,10 @@ interface Entry {
   order: number;
   state: 'open' | 'next' | 'hidden';
   name: string | null;
+  progress?: Record<string, { done: number; required: number }>;
 }
 
-function draft(name: string) {
+function draft(name: string, npcIds: number[] = []) {
   const tiles = [];
   for (let q = -1; q <= 1; q++) {
     for (let r = -1; r <= 1; r++) {
@@ -31,7 +32,22 @@ function draft(name: string) {
       }
     }
   }
-  return { name, start: { q: 0, r: 0 }, tiles, actions: [], areas: [] };
+  const spots = [
+    [1, 0],
+    [-1, 0],
+    [1, -1],
+    [-1, 1],
+  ];
+  const npcs = npcIds.map((npc_id, index) => ({
+    npc_id,
+    q: spots[index]![0],
+    r: spots[index]![1],
+    still: true,
+    tiles: [],
+    dialogue: 'Olá!',
+    action_type_id: null,
+  }));
+  return { name, start: { q: 0, r: 0 }, tiles, actions: [], areas: [], npcs };
 }
 
 describe('O Arquipélago (e2e)', () => {
@@ -42,6 +58,8 @@ describe('O Arquipélago (e2e)', () => {
   const editor = randomUUID();
   const islands: number[] = [];
   const users: string[] = [];
+  const npcs: number[] = [];
+  const rooms: number[] = [];
   let first: number;
   let second: number;
   let third: number;
@@ -53,9 +71,13 @@ describe('O Arquipélago (e2e)', () => {
       [method](`/v1/editor${path}`)
       .set('Authorization', `Bearer ${owner}`);
 
-  async function create(name: string, publish: boolean): Promise<number> {
+  async function create(
+    name: string,
+    publish: boolean,
+    npcIds: number[] = [],
+  ): Promise<number> {
     const response = await editorCall('post', '/islands')
-      .send(draft(name))
+      .send(draft(name, npcIds))
       .expect(201);
     const id = (response.body as { id: number }).id;
     islands.push(id);
@@ -75,6 +97,7 @@ describe('O Arquipélago (e2e)', () => {
       .send({ species_id: RUVO })
       .expect(200);
     return {
+      id,
       archipelago: async (): Promise<Entry[]> => {
         const { body } = await http()
           .get('/v1/me/archipelago')
@@ -134,6 +157,8 @@ describe('O Arquipélago (e2e)', () => {
 
   afterAll(async () => {
     await prisma.island.deleteMany({ where: { id: { in: islands } } });
+    await prisma.interior.deleteMany({ where: { id: { in: rooms } } });
+    await prisma.npc.deleteMany({ where: { id: { in: npcs } } });
     await prisma.player.deleteMany({ where: { id: { in: users } } });
     await prisma.$disconnect();
     await app.close();
@@ -231,6 +256,110 @@ describe('O Arquipélago (e2e)', () => {
     } finally {
       await closed.close();
     }
+  });
+
+  it('a ilha da vez traz o que falta, pelas contas da abertura (hub-tour/02)', async () => {
+    const npc = async (): Promise<number> => {
+      const { id } = await prisma.npc.create({
+        data: {
+          slug: `zz_test_arch_${randomUUID().slice(0, 8)}`,
+          name: 'Teste',
+          description: 'Teste.',
+          sprite: 'ruvo',
+        },
+      });
+      npcs.push(id);
+      return id;
+    };
+    const [rival1, rival2, rival3, giver, boss] = [
+      await npc(),
+      await npc(),
+      await npc(),
+      await npc(),
+      await npc(),
+    ];
+    const current = await create('Da vez de teste', true, [
+      rival1,
+      rival2,
+      rival3,
+      giver,
+    ]);
+    const after = await create('Depois de teste', true);
+    await prisma.island.update({
+      where: { id: current },
+      data: { archipelagoOrder: BASE_ORDER + 10 },
+    });
+    await prisma.island.update({
+      where: { id: after },
+      data: { archipelagoOrder: BASE_ORDER + 11 },
+    });
+    const tamer = async (npcId: number) =>
+      (
+        await prisma.tamer.create({
+          data: {
+            npcId,
+            islandId: current,
+            creatures: { create: [{ position: 1, speciesId: RUVO, level: 2 }] },
+          },
+        })
+      ).id;
+    const won = await tamer(rival1);
+    await tamer(rival2);
+    await tamer(rival3);
+    const bossTamer = await tamer(boss);
+    const room = await request(app.getHttpServer())
+      .post('/v1/editor/interiors')
+      .set('Authorization', `Bearer ${owner}`)
+      .send({ name: 'Arena e2e', width: 8, height: 6 })
+      .expect(201);
+    rooms.push((room.body as { id: number }).id);
+    await prisma.arena.create({
+      data: {
+        islandId: current,
+        position: 1,
+        name: 'Arena de teste',
+        interiorId: (room.body as { id: number }).id,
+        bossTamerId: bossTamer,
+      },
+    });
+    const quest = async (position: number) =>
+      (
+        await prisma.quest.create({
+          data: {
+            islandId: current,
+            npcId: giver,
+            position,
+            questTypeId: 2,
+            amount: 1,
+          },
+        })
+      ).id;
+    const claimed = await quest(1);
+    await quest(2);
+
+    const me = await player();
+    for (const id of [first, second, third, current]) {
+      await me.unlock(id).expect(204);
+    }
+    await prisma.playerTamerWin.create({
+      data: { playerId: me.id, tamerId: won },
+    });
+    await prisma.playerQuest.create({
+      data: { playerId: me.id, questId: claimed, claimedAt: new Date() },
+    });
+
+    const entries = await me.archipelago();
+    expect(entries.find(({ id }) => id === current)?.progress).toEqual({
+      tamers: { done: 1, required: 3 },
+      arenas: { done: 0, required: 1 },
+      quests: { done: 1, required: 2 },
+    });
+    expect(entries.filter(({ progress }) => progress)).toHaveLength(1);
+
+    await me.unlock(after).expect(204);
+    expect((await me.archipelago()).filter(({ progress }) => progress)).toEqual(
+      [],
+    );
   });
 
   it('aparece nos docs, com o cadeado', async () => {

@@ -28,6 +28,7 @@ import {
   ARCHIPELAGO_NO_PLAYER,
   ArchipelagoService,
 } from './archipelago.service.js';
+import { IslandCompletionService } from './island-completion.service.js';
 import { ISLAND_NOT_FOUND } from './islands.service.js';
 
 const islandId = new ParseIntPipe({
@@ -46,7 +47,10 @@ const islandId = new ParseIntPipe({
 @UseGuards(AuthGuard)
 @Controller('me/archipelago')
 export class ArchipelagoController {
-  constructor(private readonly archipelago: ArchipelagoService) {}
+  constructor(
+    private readonly archipelago: ArchipelagoService,
+    private readonly completion: IslandCompletionService,
+  ) {}
 
   @Get()
   @ApiOperation({
@@ -56,11 +60,19 @@ export class ArchipelagoController {
       'em ordem, com o estado de cada uma para o Domador: a 1ª está sempre ' +
       'aberta, as que ele abriu também, a próxima trancada vem com o nome e as ' +
       'outras vêm escondidas, sem id nem nome. Entrar numa ilha trancada dá 403 ' +
-      'em `POST /v1/me/exploration`.',
+      'em `POST /v1/me/exploration`. A ilha da vez (a aberta logo antes da ' +
+      'próxima) traz o `progress`, o que falta nela para abrir a próxima, pelas ' +
+      'mesmas contas da abertura; sem próxima, nenhuma traz.',
   })
   @ApiOkResponse({ type: ArchipelagoResponseDto })
   async list(@CurrentUser() userId: string): Promise<ArchipelagoResponseDto> {
-    return { islands: await this.archipelago.list(userId) };
+    const islands = await this.archipelago.list(userId);
+    const next = islands.findIndex(({ state }) => state === 'next');
+    const current = next > 0 ? islands[next - 1] : undefined;
+    if (current?.state === 'open' && current.id !== null) {
+      current.progress = await this.completion.progress(userId, current.id);
+    }
+    return { islands };
   }
 
   @Put(':id/unlock')

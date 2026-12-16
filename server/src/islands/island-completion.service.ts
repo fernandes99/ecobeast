@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import {
+  type IslandConditions,
+  type IslandProgress,
   islandComplete,
+  islandProgress,
   nextIslandAfter,
 } from '../domain/islands/archipelago.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -74,55 +77,67 @@ export class IslandCompletionService {
     islandId: number,
     just: JustDone,
   ): Promise<UnlockedIsland | null> {
-    const [
-      island,
-      counting,
-      arenas,
-      quests,
-      placed,
-      won,
-      wonArenas,
-      claimed,
-      islands,
-      open,
-    ] = await Promise.all([
-      this.prisma.island.findUnique({
-        where: { id: islandId },
-        select: { requiredTamerWins: true, requiredQuests: true },
-      }),
-      this.prisma.tamer.findMany({
-        where: { islandId, countsForUnlock: true },
-        select: { id: true, npcId: true },
-      }),
-      this.prisma.arena.findMany({
-        where: { islandId },
-        select: { id: true, bossTamerId: true },
-      }),
-      this.prisma.quest.findMany({
-        where: { islandId, countsForUnlock: true },
-        select: { id: true, npcId: true },
-      }),
-      this.placedNpcs(islandId),
-      this.prisma.playerTamerWin.findMany({
-        where: { playerId: userId },
-        select: { tamerId: true },
-      }),
-      this.prisma.playerArena.findMany({
-        where: { playerId: userId },
-        select: { arenaId: true },
-      }),
-      this.prisma.playerQuest.findMany({
-        where: { playerId: userId, claimedAt: { not: null } },
-        select: { questId: true },
-      }),
+    const [conditions, islands, open] = await Promise.all([
+      this.conditions(userId, islandId, just),
       this.archipelago.publishedIslands(),
       this.prisma.playerIsland.findMany({
         where: { playerId: userId },
         select: { islandId: true },
       }),
     ]);
+    if (!islandComplete(conditions)) return null;
+    const nextId = nextIslandAfter(islands, islandId);
+    if (nextId === null) return null;
+    if (open.some((row) => row.islandId === nextId)) return null;
+    const name = islands.find(({ id }) => id === nextId)?.name ?? '';
+    return { id: nextId, name };
+  }
+
+  /** O que falta na ilha para abrir a próxima (hub-tour/02). */
+  async progress(userId: string, islandId: number): Promise<IslandProgress> {
+    return islandProgress(await this.conditions(userId, islandId, {}));
+  }
+
+  /** As condições da ilha para o jogador: os Domadores e as missões postos no mapa publicado, menos os Mestres de Arena. */
+  private async conditions(
+    userId: string,
+    islandId: number,
+    just: JustDone,
+  ): Promise<IslandConditions> {
+    const [island, counting, arenas, quests, placed, won, wonArenas, claimed] =
+      await Promise.all([
+        this.prisma.island.findUnique({
+          where: { id: islandId },
+          select: { requiredTamerWins: true, requiredQuests: true },
+        }),
+        this.prisma.tamer.findMany({
+          where: { islandId, countsForUnlock: true },
+          select: { id: true, npcId: true },
+        }),
+        this.prisma.arena.findMany({
+          where: { islandId },
+          select: { id: true, bossTamerId: true },
+        }),
+        this.prisma.quest.findMany({
+          where: { islandId, countsForUnlock: true },
+          select: { id: true, npcId: true },
+        }),
+        this.placedNpcs(islandId),
+        this.prisma.playerTamerWin.findMany({
+          where: { playerId: userId },
+          select: { tamerId: true },
+        }),
+        this.prisma.playerArena.findMany({
+          where: { playerId: userId },
+          select: { arenaId: true },
+        }),
+        this.prisma.playerQuest.findMany({
+          where: { playerId: userId, claimedAt: { not: null } },
+          select: { questId: true },
+        }),
+      ]);
     const bosses = new Set(arenas.map(({ bossTamerId }) => bossTamerId));
-    const complete = islandComplete({
+    return {
       countingTamerIds: counting
         .filter(
           ({ id, npcId }) => !bosses.has(id) && this.isPlaced(placed, npcId),
@@ -146,12 +161,6 @@ export class IslandCompletionService {
         just.questId,
       ),
       requiredQuests: island?.requiredQuests ?? null,
-    });
-    if (!complete) return null;
-    const nextId = nextIslandAfter(islands, islandId);
-    if (nextId === null) return null;
-    if (open.some((row) => row.islandId === nextId)) return null;
-    const name = islands.find(({ id }) => id === nextId)?.name ?? '';
-    return { id: nextId, name };
+    };
   }
 }

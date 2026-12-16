@@ -51,6 +51,23 @@ export function nextIslandAfter(
   return after[0]?.id ?? null;
 }
 
+export interface ConditionProgress {
+  done: number;
+  required: number;
+}
+
+/** O feito e o pedido entre os que contam; o pedido nunca passa do total. */
+function countProgress(
+  countingIds: readonly number[],
+  doneIds: ReadonlySet<number>,
+  required: number | null,
+): ConditionProgress {
+  const total = countingIds.length;
+  const asked = Math.min(required ?? total, total);
+  const done = countingIds.filter((id) => doneIds.has(id)).length;
+  return { done: Math.min(done, asked), required: asked };
+}
+
 /** A ilha completa pelos Domadores; sem nenhum que conta, nunca completa. */
 export function tamersComplete(
   countingIds: readonly number[],
@@ -58,8 +75,12 @@ export function tamersComplete(
   required: number | null,
 ): boolean {
   if (countingIds.length === 0) return false;
-  const won = countingIds.filter((id) => wonIds.has(id)).length;
-  return won >= Math.min(required ?? countingIds.length, countingIds.length);
+  const { done, required: asked } = countProgress(
+    countingIds,
+    wonIds,
+    required,
+  );
+  return done >= asked;
 }
 
 export interface IslandArena {
@@ -120,4 +141,32 @@ export function islandComplete(conditions: IslandConditions): boolean {
   return (
     tamers && quests && arenaIds.every((id) => conditions.wonArenaIds.has(id))
   );
+}
+
+export type IslandProgress = Partial<
+  Record<'tamers' | 'arenas' | 'quests', ConditionProgress>
+>;
+
+/** O que falta na ilha, pelas mesmas contas do `islandComplete`; sem a condição, ela não vem. */
+export function islandProgress(conditions: IslandConditions): IslandProgress {
+  const progress: IslandProgress = {};
+  const tamers = countProgress(
+    conditions.countingTamerIds,
+    conditions.wonTamerIds,
+    conditions.requiredTamerWins,
+  );
+  if (tamers.required > 0) progress.tamers = tamers;
+  const arenas = countProgress(
+    conditions.arenaIds,
+    conditions.wonArenaIds,
+    null,
+  );
+  if (arenas.required > 0) progress.arenas = arenas;
+  const quests = countProgress(
+    conditions.questIds ?? [],
+    conditions.claimedQuestIds ?? new Set(),
+    conditions.requiredQuests ?? null,
+  );
+  if (quests.required > 0) progress.quests = quests;
+  return progress;
 }
