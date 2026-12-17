@@ -395,3 +395,44 @@ describe('o Guardião na IA (creature-roles/04)', () => {
     expect(idle.action.type).toBe('wait');
   });
 });
+
+describe('a Atração da IA (creature-roles/05)', () => {
+  const PULL = makeSkill({
+    id: 158,
+    category: 'support',
+    power: 0,
+    accuracy: 90,
+    range: 4,
+    effects: [makeEffect({ effectSlug: 'pull', value: 2, percent: 10 })],
+  });
+  const pullCatalog = boardCatalog([PULL]);
+  const puller = (skills: number[]) =>
+    wild(30, { skills: skills.map((skillId) => ({ skillId, currentPp: 10 })) });
+
+  it('puxa quando nenhuma Técnica de dano alcança o inimigo mais perto', () => {
+    const state = makeBoardState([fighter(10)], [puller([1, PULL.id])], {
+      cells: { enemy: [at(1, 0)] },
+      queue: [ENEMY],
+    });
+    const vez = chooseEnemyVez(state, pullCatalog, always(0.5), ENEMY);
+    expect(vez.action).toEqual({ type: 'skill', slot: 2, target: at(1, 4) });
+  });
+
+  it('com um golpe de dano que alcança, não puxa', () => {
+    const state = makeBoardState([fighter(10)], [puller([PULL.id, 1])], {
+      cells: { enemy: [at(1, 3)] },
+      queue: [ENEMY],
+    });
+    const vez = chooseEnemyVez(state, pullCatalog, always(0.5), ENEMY);
+    expect(vez.action).toMatchObject({ type: 'skill', slot: 2 });
+  });
+
+  it('não puxa um vizinho', () => {
+    const state = makeBoardState([fighter(10)], [puller([PULL.id])], {
+      cells: { enemy: [at(1, 3)] },
+      queue: [ENEMY],
+    });
+    const vez = chooseEnemyVez(state, pullCatalog, always(0.5), ENEMY);
+    expect(vez.action).toEqual({ type: 'wait' });
+  });
+});

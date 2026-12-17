@@ -162,5 +162,5 @@ Escolhas de Claude (_a revisar_):
 | 2 | [O papel no catálogo](02-role-in-catalog.md) | As tabelas `roles` e `sub_roles` e o subpapel de cada espécie, no catálogo e no F1 | concluída |
 | 3 | [O Curandeiro completo](03-healer-complete.md) | Os efeitos Reviver e Limpar estados, e as Técnicas Primeiros Socorros e Chá de Ervas da Pouchmend | concluída (falta o dono conferir no jogo) |
 | 4 | [O Guardião completo](04-guardian-complete.md) | Os estados Provocado e Guardado, e as Técnicas Provocar, Grito de Guerra e Escudo Vivo das linhas do Nectoad e do Glimshell | concluída (falta o dono conferir no jogo) |
-| 5 | [O Posicionador completo](05-positioner-complete.md) | Os efeitos Empurrar e Puxar, e as Técnicas Sopro Forte e Tufão da linha do Puffcoo e Atração do Gatemoth | spec escrita |
+| 5 | [O Posicionador completo](05-positioner-complete.md) | Os efeitos Empurrar e Puxar, e as Técnicas Sopro Forte e Tufão da linha do Puffcoo e Atração do Gatemoth | concluída (falta o dono conferir no jogo) |
 | 6 | O resto | Escudo, Adiantar a vez, Obstáculo, Contra-ataque, Avanço e a área "em volta de quem usa" (pedida pelo dono na fase 4, para um Grito de Guerra que pegue os inimigos de todos os lados) | proposta |

@@ -526,4 +526,76 @@ describe('skillDraftError', () => {
       ).toBe(GUARDED_ERROR);
     });
   });
+  describe('o Empurrar e o Puxar (creature-roles/05)', () => {
+    const withMoves = () =>
+      tables({
+        effectTypes: new Map([
+          [16, { slug: 'push', name: 'Empurrar' }],
+          [17, { slug: 'pull', name: 'Puxar' }],
+        ]),
+      });
+    const push = (value: number) => ({
+      effect_type_id: 16,
+      chance: 100,
+      value,
+      percent: 10,
+    });
+    const pull = { effect_type_id: 17, chance: 100, value: 2, percent: 10 };
+    const PUSH_ERROR =
+      'O efeito Empurrar só vai numa Técnica com o alvo Inimigo, a área Um alvo e um golpe só.';
+
+    it('aceita o Empurrar num golpe e o Puxar sem dano', () => {
+      expect(
+        skillDraftError(draft({ effects: [push(2)] }), withMoves(), false),
+      ).toBeNull();
+      expect(
+        skillDraftError(
+          draft({ power: 0, skill_category_id: 1, effects: [pull] }),
+          withMoves(),
+          false,
+        ),
+      ).toBeNull();
+    });
+
+    it('pede a distância de 1 a 3 e o dano da batida', () => {
+      expect(
+        skillDraftError(draft({ effects: [push(4)] }), withMoves(), false),
+      ).toBe(
+        'O efeito Empurrar precisa da distância, de 1 a 3, e do dano da batida.',
+      );
+      expect(
+        skillDraftError(
+          draft({ effects: [{ effect_type_id: 16, chance: 100, value: 1 }] }),
+          withMoves(),
+          false,
+        ),
+      ).toBe('O efeito 1 (Empurrar) precisa de o %.');
+    });
+
+    it('recusa outra área, outro alvo e mais de um golpe', () => {
+      for (const overrides of [
+        { area_shape_id: 2 },
+        { skill_target_id: 4, power: 0, skill_category_id: 1 },
+        { max_hits: 3 },
+      ]) {
+        expect(
+          skillDraftError(
+            draft({ ...overrides, effects: [push(1)] }),
+            withMoves(),
+            false,
+          ),
+        ).toBe(PUSH_ERROR);
+      }
+    });
+
+    it('recusa empurrar e puxar na mesma Técnica', () => {
+      expect(
+        skillDraftError(
+          draft({ effects: [push(1), pull] }),
+          withMoves(),
+          false,
+        ),
+      ).toBe('Uma Técnica não pode empurrar e puxar ao mesmo tempo.');
+    });
+  });
 });

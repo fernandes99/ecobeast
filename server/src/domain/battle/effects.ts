@@ -17,6 +17,8 @@ const AUTHOR_EFFECTS = new Set(['heal', 'drain', 'recoil', 'self_damage']);
 const ALLY_AUTHOR_EFFECTS = new Set(['drain', 'recoil', 'self_damage']);
 /** O Talismã da Sorte corta a chance destes (new-items/03). */
 const STATUS_EFFECTS = new Set(['apply_status', 'flinch']);
+/** O dano fixo já foi o golpe (actions.ts); o Empurrar e o Puxar são do tabuleiro (displacement.ts). */
+const SKIPPED_EFFECTS = new Set(['fixed_damage', 'push', 'pull']);
 
 export function applyEffects(
   context: TurnContext,
@@ -26,8 +28,7 @@ export function applyEffects(
   dealt: number,
 ): void {
   for (const effect of skill.effects) {
-    // O dano fixo já foi o golpe (actions.ts).
-    if (effect.effectSlug === 'fixed_damage') continue;
+    if (SKIPPED_EFFECTS.has(effect.effectSlug)) continue;
     const affected = isOnAuthor(effect, skill) ? author : foe;
     const creature = affected && activeAt(context.state, affected);
     if (!creature || !isStanding(creature)) continue;

@@ -4,6 +4,8 @@ extends RefCounted
 const TEMPERAMENT_COUNT := 25
 const HIDDEN_TRAIT_SLOT := 3
 const VOICES_REQUIRED: Array[String] = ["narration", "tamer", "medium"]
+## A distância máxima do Empurrar e do Puxar, como no skill-draft do servidor (creature-roles/05).
+const MAX_DISPLACEMENT := 3
 
 var _errors: Array[String] = []
 var _rows: Dictionary = {}
@@ -373,6 +375,7 @@ func _check_skill_effects() -> void:
 	var revivers: Dictionary = {}
 	var cleansers: Dictionary = {}
 	var linked: Dictionary = {}
+	var movers: Dictionary = {}
 	var effect_counts: Dictionary = {}
 	for i: int in rows.size():
 		var row := rows[i]
@@ -398,6 +401,12 @@ func _check_skill_effects() -> void:
 			var status := _slug_of("status_conditions", row["status_condition_id"])
 			if status == "provoked" or status == "guarded":
 				linked[row["skill_id"]] = status
+		if effect_slug == "push" or effect_slug == "pull":
+			var kinds: Array = movers.get(row["skill_id"], [])
+			kinds.append(effect_slug)
+			movers[row["skill_id"]] = kinds
+			if row["value"] != null and (row["value"] < 1 or row["value"] > MAX_DISPLACEMENT):
+				_row_error("skill_effects", lines[i], "efeito '%s' precisa de 'value' de 1 a %d" % [effect_slug, MAX_DISPLACEMENT])
 		if effect_slug == "teleport":
 			teleporters[row["skill_id"]] = true
 		if effect_slug == "dash":
@@ -438,6 +447,14 @@ func _check_skill_effects() -> void:
 			_row_error("skills", _lines["skills"][i], "o estado 'provoked' precisa do alvo 'enemy'")
 		if linked_status == "guarded" and target != "ally":
 			_row_error("skills", _lines["skills"][i], "o estado 'guarded' precisa do alvo 'ally'")
+		# O Empurrar e o Puxar: um só, num golpe de um alvo no Inimigo (creature-roles/05).
+		var kinds: Array = movers.get(skills[i]["id"], [])
+		if kinds.size() > 1:
+			_row_error("skills", _lines["skills"][i], "uma Técnica leva um efeito 'push' ou 'pull' só")
+		elif kinds.size() == 1 and (target != "enemy" \
+				or _slug_of("area_shapes", skills[i]["area_shape_id"]) != "single" \
+				or skills[i]["min_hits"] != 1 or skills[i]["max_hits"] != 1):
+			_row_error("skills", _lines["skills"][i], "o efeito '%s' precisa do alvo 'enemy', da área single e de um golpe só" % kinds[0])
 
 
 func _check_evolutions() -> void:

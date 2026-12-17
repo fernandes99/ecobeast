@@ -150,3 +150,46 @@ static func _foes_in(covered: Array[Vector2i], foes: Array[Vector2i]) -> int:
 		if foes.has(cell):
 			count += 1
 	return count
+
+
+## O hexágono onde o Empurrar ou o Puxar deixa quem está em `start`, pela conta do
+## servidor (displacement.ts, creature-roles/05): para na borda ou em quem estiver no caminho.
+static func displaced_cell(cells: Array[Vector2i], occupied: Array[Vector2i], origin: Vector2i, start: Vector2i, steps: int, pull: bool) -> Vector2i:
+	var current := start
+	for _step: int in steps:
+		var next: Variant = _next_displaced(cells, origin, current, pull)
+		if next == null or not cells.has(next) or occupied.has(next):
+			break
+		current = next
+	return current
+
+
+static func _next_displaced(cells: Array[Vector2i], origin: Vector2i, current: Vector2i, pull: bool) -> Variant:
+	var gap := distance(origin, current)
+	if gap == 0 or (pull and gap <= 1):
+		return null
+	var dq := current.x - origin.x
+	var dr := current.y - origin.y
+	var way := -1 if pull else 1
+	if dq == 0 or dr == 0 or dq + dr == 0:
+		@warning_ignore("integer_division")
+		return current + Vector2i(way * dq / gap, way * dr / gap)
+	var candidates: Array[Vector2i] = []
+	for direction: Vector2i in DIRECTIONS:
+		var neighbor := current + direction
+		if distance(origin, neighbor) == gap + way:
+			candidates.append(neighbor)
+	candidates.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var inside_a := cells.has(a)
+		if inside_a != cells.has(b):
+			return inside_a
+		if a.y != b.y:
+			return a.y < b.y
+		return _column(a) < _column(b))
+	if candidates.is_empty():
+		return null
+	return candidates[0]
+
+
+static func _column(cell: Vector2i) -> int:
+	return cell.x + floori(cell.y / 2.0)

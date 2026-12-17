@@ -13,7 +13,7 @@ export function resolveSkill(
   spot: Spot,
   skill: BattleSkill,
   foe: Spot | null,
-): void {
+): boolean {
   const { state, events, random } = context;
   const author = combatantAt(state, spot);
   const target = foe && combatantAt(state, foe);
@@ -22,11 +22,11 @@ export function resolveSkill(
 
   if (skill.effects.some((effect) => effect.effectSlug === PROTECT_EFFECT)) {
     author.isProtected = true;
-    return;
+    return true;
   }
   if (aimsAtTarget && target!.isProtected) {
     events.push({ type: 'blocked', ...foe! });
-    return;
+    return false;
   }
 
   if (aimsAtTarget) {
@@ -37,17 +37,19 @@ export function resolveSkill(
     );
     if (!rollChance(chance, random)) {
       events.push({ type: 'missed', ...spot });
-      return;
+      return false;
     }
   }
 
   const fixed = fixedDamage(skill);
   if (skill.power === 0 && fixed === null) {
     applyEffects(context, spot, foe, skill, 0);
-    return;
+    return true;
   }
   const dealt = strikeAll(context, spot, skill, foe!, fixed);
-  if (dealt !== null) applyEffects(context, spot, foe, skill, dealt);
+  if (dealt === null) return false;
+  applyEffects(context, spot, foe, skill, dealt);
+  return true;
 }
 
 /** O dano por golpe do efeito `fixed_damage`, ou nulo sem ele. */

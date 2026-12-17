@@ -59,10 +59,10 @@ const BOARD_LINES: Dictionary[String, String] = {
 	"ground_damage": "%s se feriu no chão.",
 }
 const HISTORY_ONLY: Array[String] = ["round_started", "moved", "waited", "stat_changed"]
-const HP_EVENTS: Array[String] = ["damage", "recoil", "healed", "confused_hit", "status_damage", "ground_damage", "status_heal", "ground_heal", "held_heal"]
+const HP_EVENTS: Array[String] = ["damage", "recoil", "healed", "confused_hit", "status_damage", "ground_damage", "status_heal", "ground_heal", "held_heal", "collided", "collision_damage"]
 ## Os eventos de HP que trazem o valor em `amount`, e não em `damage`.
-const AMOUNT_EVENTS: Array[String] = ["ground_damage", "healed", "status_heal", "ground_heal", "held_heal"]
-const LOSS_EVENTS: Array[String] = ["damage", "recoil", "confused_hit", "status_damage", "ground_damage"]
+const AMOUNT_EVENTS: Array[String] = ["ground_damage", "healed", "status_heal", "ground_heal", "held_heal", "collided", "collision_damage"]
+const LOSS_EVENTS: Array[String] = ["damage", "recoil", "confused_hit", "status_damage", "ground_damage", "collided", "collision_damage"]
 const REFERENCE_BOARD_WIDTH := 624.0
 ## O dono pediu o golpe no ritmo clássico, com tempo de ler e processar: a frase é
 ## escrita inteira e fica parada, e o log mostra as 3 últimas frases.
@@ -1121,6 +1121,8 @@ func _play_event(event: Dictionary) -> void:
 			await _board.teleport(key, BoardBattleView.cell_of(DictFields.get_dict(event, "to")))
 		"dashed":
 			await _dash(key, _path_of(event))
+		"displaced":
+			await _board.slide_along(key, _path_of(event))
 		"fainted":
 			_shake_screen(SCREEN_SHAKE_KO)
 			_slow_motion(KO_SLOW_SCALE, KO_SLOW_SECONDS)
@@ -1416,6 +1418,14 @@ func _line_for(type: String, side: String, key: String, event: Dictionary) -> St
 			return "Você perdeu %d moedas." % DictFields.get_int(event, "amount")
 		"teleported":
 			return ("%s se teleportou." if key == _attacker_key else "%s foi teleportado.") % who
+		"displaced":
+			return ("%s foi puxado." if DictFields.get_bool(event, "pull") else "%s foi empurrado.") % who
+		"collided":
+			var against := DictFields.get_dict(event, "against")
+			if against.is_empty():
+				return "%s bateu na borda!" % who
+			var other: String = _names.get("%s:%d" % [DictFields.get_string(against, "side"), DictFields.get_int(against, "position")], "")
+			return "%s bateu em %s!" % [who, other]
 		"revived":
 			var back := _revived_name(side, event)
 			var hp := DictFields.get_int(event, "hp")
@@ -1429,7 +1439,7 @@ func _line_for(type: String, side: String, key: String, event: Dictionary) -> St
 			var thrower: String = _names.get("player:%d" % DictFields.get_int(event, "position"), "")
 			var berry := GameData.get_item(DictFields.get_id(event, "item_id")).name
 			return "%s lançou %s em %s. A captura ficou mais fácil." % [thrower, berry, who]
-		"vez_started", "mark_ended", "creature_left", "dashed":
+		"vez_started", "mark_ended", "creature_left", "dashed", "collision_damage":
 			return ""
 	if side == "player" or side == "enemy":
 		_narrator.set_side_name(side, who)
@@ -1817,6 +1827,23 @@ func _choose_skill(slot: int) -> void:
 			_targets = BoardGeometry.targets(skill, _view.board_cells, foes, _here())
 	_mark_skill()
 	_board.light(_targets, UiPalette.BOARD_TARGET)
+	if slot > 0:
+		_light_landings(GameData.get_skill(_view.player_at(_actor).skills[slot - 1].skill_id))
+
+
+## Onde cada inimigo que dá para mirar vai parar com o Empurrar ou o Puxar (creature-roles/05).
+func _light_landings(skill: Skill) -> void:
+	var effect := skill.displacement()
+	if effect == null:
+		return
+	var occupied := _ally_cells()
+	occupied.append_array(_view.enemy_cells.values())
+	var landings: Array[Vector2i] = []
+	for target: Vector2i in _targets:
+		var landing := BoardGeometry.displaced_cell(_view.board_cells, occupied, _here(), target, effect.value, effect.effect_slug == "pull")
+		if landing != target:
+			landings.append(landing)
+	_board.add_light(landings, UiPalette.BOARD_AREA)
 
 
 func _aims_anyone() -> bool:

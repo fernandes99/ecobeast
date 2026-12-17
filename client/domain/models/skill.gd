@@ -51,6 +51,14 @@ func deals_damage() -> bool:
 	return power > 0 or _has_effect("fixed_damage")
 
 
+## O Empurrar ou o Puxar (creature-roles/05), ou null.
+func displacement() -> SkillEffect:
+	for effect: SkillEffect in effects:
+		if effect.effect_slug == "push" or effect.effect_slug == "pull":
+			return effect
+	return null
+
+
 func _has_effect(wanted: String) -> bool:
 	for effect: SkillEffect in effects:
 		if effect.effect_slug == wanted:

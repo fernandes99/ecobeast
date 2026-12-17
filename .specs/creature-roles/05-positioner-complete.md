@@ -1,6 +1,6 @@
 # 05. O Posicionador completo
 
-- **Status:** proposta, em 2026-12-16
+- **Status:** concluída em 2026-12-16 (falta o dono conferir no jogo)
 - **Depende de:** [README](README.md) (os papéis e a ordem das regras novas), a [fase 4](04-guardian-complete.md) (o desvio do Guardado), o Teleporte da [veilmoth-line/03](../veilmoth-line/03-teleport.md) e as marcas no chão da [field-effects](../field-effects/)
 
 ## Contexto
@@ -48,6 +48,15 @@ Escolhas de Claude (_a revisar_):
 | Na mira, o jogo mostra **o hexágono onde o alvo vai parar**, com o `add_light` que a tela já usa | Sem isso, o jogador não consegue mirar numa marca. O servidor continua decidindo; a tela só mostra a mesma conta |
 | A IA usa o Sopro Forte e o Tufão como as Técnicas de dano de hoje, e a Atração só quando nenhuma Técnica de dano pronta alcança o inimigo mais perto | A Atração traz o inimigo para o golpe da vez seguinte |
 | Os números das Técnicas e os níveis dos learnsets | Um primeiro chute, editável no painel |
+
+Ajustes da implementação (_a revisar_):
+
+| Decisão | Motivo |
+| --- | --- |
+| O golpe sem efeito (`no_effect`, o Elemento imune) também não move | O `resolveSkill` agora diz se acertou, e um golpe sem efeito não acertou |
+| A luz do RF-14 acende **ao escolher a Técnica**, para cada inimigo que dá para mirar, com a cor `UiPalette.BOARD_AREA` que o Teleporte e o Triângulo já usam, e não uma cor nova | O toque num inimigo já manda a Técnica, então não há um momento de mira em um só. Sem cor nova, não muda o estilo da tela |
+| Sem o `value` ou o `percent`, vale a frase de hoje do F1 ("O efeito 1 (Empurrar) precisa de o %."); a do RF-13 sai com a distância fora de 1 a 3. Dois Empurrar na mesma Técnica: "O efeito Empurrar vai uma vez só na Técnica." | As colunas obrigatórias já tinham a regra geral |
+| A conta do jogo mora no `BoardGeometry` (`client/domain/rules/`), ao lado da mira de hoje | É onde o jogo já repete a geometria do servidor |
 
 ## Requisitos
 
@@ -120,7 +129,7 @@ Escolhas de Claude (_a revisar_):
 
 **A tela da luta**
 
-- **RF-14:** Ao mirar com uma Técnica que empurra ou puxa, com um inimigo de pé no hexágono mirado, o jogo acende também o hexágono onde ele vai parar, pela conta do RF-07 e do RF-08, com o `add_light` e uma cor nova em `UiPalette`. Sem inimigo no hexágono mirado, nada a mais acende. É só uma ajuda: o servidor decide.
+- **RF-14:** Ao escolher uma Técnica que empurra ou puxa, o jogo acende também, para cada inimigo que dá para mirar, o hexágono onde ele vai parar, pela conta do RF-07 e do RF-08, com o `add_light` e a cor `UiPalette.BOARD_AREA`. Quem não se mexe (bate logo ou já é vizinho no Puxar) não acende nada a mais. É só uma ajuda: o servidor decide.
 - **RF-15:** A animação:
   - `displaced`: o Ecobeast desliza pelo `path`, mais depressa que o andar;
   - `collided` e `collision_damage`: o tranco (`hit`) e o número do dano, com a barra de HP atualizada.
@@ -156,7 +165,6 @@ Escolhas de Claude (_a revisar_):
 
 - `client/core/data/catalog_schema.gd` e `catalog_validator.gd`: o RF-13.
 - `client/domain/` (um arquivo novo para a conta do RF-07 e do RF-08, igual à do servidor) e `client/screens/board_battle/board_battle_screen.gd`: a luz do RF-14.
-- `client/ui/theme/palette.gd`: a cor da luz do RF-14.
 - `client/screens/board_battle/board_view.gd` e `board_battle_screen.gd`: o deslize e o tranco do RF-15.
 - `client/screens/board_battle/battle_narrator.gd` ou a tela: o RF-16.
 - `client/SYSTEMS.md`: o Empurrar e o Puxar em "Interface da luta".
@@ -172,7 +180,7 @@ Depois, no F1, o Testar técnica de 2×2 com as três, com o oponente parado per
 
 ## Critérios de aceite
 
-- [ ] Testes de unidade do motor (`server/src/domain/board/displacement.spec.ts`):
+- [x] Testes de unidade do motor (`server/src/domain/board/displacement.spec.ts`):
   - o Sopro Forte empurra 1 hexágono na reta; o Tufão empurra 2;
   - fora das retas, o empurrado vai para o vizinho que fica no tabuleiro e, no empate, para o de linha menor;
   - contra a borda, ele para, perde 10% do HP máximo e sai o `collided` com o `against` nulo;
@@ -184,19 +192,23 @@ Depois, no F1, o Testar técnica de 2×2 com as três, com o oponente parado per
   - contra o Guardado, o guarda-costas é o empurrado;
   - a queda pela batida derruba e conta para o Traço de quem usou;
   - empurrado para cima de uma marca, ele sofre o efeito dela no fim da vez de quem empurrou.
-- [ ] Testes da IA (`board-ai.spec.ts`): ela usa a Atração só sem Técnica de dano que alcance o inimigo mais perto, e não num vizinho.
-- [ ] Testes do `skill-draft` para o RF-13.
-- [ ] Os testes de unidade e e2e do servidor passam, e o jogo sem janela abre sem erro, com o `CatalogValidator` aceitando as três Técnicas.
+- [x] Testes da IA (`board-ai.spec.ts`): ela usa a Atração só sem Técnica de dano que alcance o inimigo mais perto, e não num vizinho.
+- [x] Testes do `skill-draft` para o RF-13.
+- [x] Os testes de unidade e e2e do servidor passam, e o jogo sem janela abre sem erro, com o `CatalogValidator` aceitando as três Técnicas.
 - [ ] No Testar técnica de 2×2, o Sopro Forte, o Tufão e a Atração movem o oponente, a luz da mira mostra onde ele para, e a batida machuca os dois, com as frases do narrador.
 - [ ] O dono conferir no jogo.
 
+## Resultado da verificação
+
+Em 2026-12-16: a migração `20270426000000_positioner_complete` aplicada no banco; `npm run lint` e `npm run typecheck` limpos; 1753 testes de unidade passando (14 no `displacement.spec.ts`, 3 novos no `board-ai.spec.ts` e 4 no `skill-draft.spec.ts`). O jogo sem janela abre sem erro nem aviso novo, com o `CatalogValidator` aceitando as três Técnicas, e uma cena temporária conferiu o `BoardGeometry.displaced_cell` nos mesmos casos do servidor (a reta, a borda, o vizinho de dentro, o empate, o puxão e a batida), o `Skill.displacement()` das três e a tela compilando. Os e2e: 947 de 953 passam; as falhas são as de antes desta fase (o `seed.e2e` dos learnsets do Nilu, a peça 238 das ilhas, as 131 tabelas do `database.e2e`, a transação de 5 s do fim da luta com a equipe cheia e as Arenas), mais um tempo esgotado no `archipelago.e2e`, que passa sozinho (10 de 10). O Testar técnica de 2×2 fica para o dono conferir no jogo.
+
 ## Tarefas
 
-- [ ] Conferir os maiores ids e a última migração no banco, e escrever a migração.
-- [ ] A conta do caminho e da batida (`displacement.ts`), com os testes.
-- [ ] O empurrão no motor (`useSkill`, o acerto do `resolveSkill`, os eventos), com os testes.
-- [ ] A IA, com os testes.
-- [ ] O `skill-draft`, o `CatalogValidator` e o schema do jogo.
-- [ ] A tela: a luz da mira, o deslize, o tranco e o narrador.
-- [ ] A verificação.
+- [x] Conferir os maiores ids e a última migração no banco, e escrever a migração.
+- [x] A conta do caminho e da batida (`displacement.ts`), com os testes.
+- [x] O empurrão no motor (`useSkill`, o acerto do `resolveSkill`, os eventos), com os testes.
+- [x] A IA, com os testes.
+- [x] O `skill-draft`, o `CatalogValidator` e o schema do jogo.
+- [x] A tela: a luz da mira, o deslize, o tranco e o narrador.
+- [x] A verificação.
 - [ ] O dono conferir no jogo.

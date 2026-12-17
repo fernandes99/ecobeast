@@ -35,6 +35,7 @@ import {
   standingOnBoard,
 } from './board.js';
 import { isReady } from './cooldown.js';
+import { displacementOf, PULL_EFFECT } from './displacement.js';
 import {
   appliesStatus,
   GUARDED_STATUS,
@@ -371,6 +372,35 @@ function hurtAlly(
   return hurt[0]?.target ?? null;
 }
 
+/** A Atração (creature-roles/05): um puxão sem dano. */
+function isBarePull(skill: BattleSkill): boolean {
+  return (
+    !dealsDamage(skill) && displacementOf(skill)?.effectSlug === PULL_EFFECT
+  );
+}
+
+function reachesWithDamage(
+  state: BoardState,
+  spot: Spot,
+  cell: HexCoord,
+  target: Spot,
+  usable: { slot: number; skill: BattleSkill }[],
+): boolean {
+  return usable.some(
+    ({ skill }) =>
+      dealsDamage(skill) &&
+      skill.targetSlug !== 'self' &&
+      attackFrom(state, spot, cell, skill, target) !== null,
+  );
+}
+
+function pullable(state: BoardState, cell: HexCoord, foe: Spot): boolean {
+  return (
+    hexDistance(cell, cellOf(state, foe)!) > 1 &&
+    !combatantAt(state, foe).held?.immovable
+  );
+}
+
 function chooseAction(
   state: BoardState,
   catalog: BattleCatalog,
@@ -425,6 +455,8 @@ function chooseAction(
     }
     const provokes =
       !dealsDamage(skill) && appliesStatus(skill, PROVOKED_STATUS);
+    const pulls = isBarePull(skill);
+    if (pulls && reachesWithDamage(state, spot, cell, target, usable)) continue;
     const attack = attackFrom(
       state,
       spot,
@@ -433,7 +465,9 @@ function chooseAction(
       target,
       provokes
         ? (foe) => !hasStatus(combatantAt(state, foe), PROVOKED_STATUS)
-        : undefined,
+        : pulls
+          ? (foe) => pullable(state, cell, foe)
+          : undefined,
     );
     if (!attack) continue;
     const weight = skillWeight(

@@ -394,6 +394,30 @@ export type BattleEvent =
       to: HexCoord;
     }
   | {
+      type: 'displaced';
+      side: SideSlug;
+      position: number;
+      from: HexCoord;
+      to: HexCoord;
+      path: HexCoord[];
+      pull: boolean;
+    }
+  | {
+      type: 'collided';
+      side: SideSlug;
+      position: number;
+      amount: number;
+      hp: number;
+      against: Spot | null;
+    }
+  | {
+      type: 'collision_damage';
+      side: SideSlug;
+      position: number;
+      amount: number;
+      hp: number;
+    }
+  | {
       type: 'dashed';
       side: SideSlug;
       position: number;

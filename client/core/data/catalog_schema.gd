@@ -33,6 +33,8 @@ const EFFECT_PARAMS := {
 	"dash": {"required": [], "optional": ["skill_target_id"]},
 	"revive": {"required": ["percent"], "optional": []},
 	"cleanse": {"required": [], "optional": []},
+	"push": {"required": ["value", "percent"], "optional": []},
+	"pull": {"required": ["value", "percent"], "optional": []},
 }
 
 ## As formas de área que o jogo sabe desenhar (board-battle/01). Uma forma nova

@@ -49,6 +49,8 @@ const BREATH_STRETCH := 0.035
 const STEP_SECONDS := 0.34
 ## Pedido do dono: o andar no tabuleiro mais rápido; o passo e as pernas aceleram juntos.
 const WALK_SPEED_UP := 1.8
+## O empurrão desliza mais depressa que o andar (creature-roles/05).
+const SLIDE_SECONDS := 0.12
 const HOP_HEIGHT := 12.0
 const STATUS_GAP := 3.0
 const CHIPS_GAP := 8.0
@@ -471,6 +473,19 @@ func walk(key: String, path: Array[Vector2i]) -> void:
 	token.speed = resting_speed
 	token.body.position = Vector2(0, FEET_Y)
 	_rest(token)
+
+
+## Empurrado ou puxado (creature-roles/05): desliza sem virar nem pular.
+func slide_along(key: String, path: Array[Vector2i]) -> void:
+	if not _tokens.has(key) or path.is_empty():
+		return
+	var token: Token = _tokens[key]
+	for cell: Vector2i in path:
+		var step := create_tween()
+		step.tween_property(token, ^"position", cell_center(cell), SLIDE_SECONDS).set_ease(Tween.EASE_OUT)
+		await step.finished
+		token.cell = cell
+		_redraw()
 
 
 func float_number(key: String, text: String, color: Color) -> void:

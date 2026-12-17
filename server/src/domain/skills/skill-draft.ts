@@ -15,6 +15,9 @@ export const TELEPORT_EFFECT = 'teleport';
 export const DASH_EFFECT = 'dash';
 export const REVIVE_EFFECT = 'revive';
 export const CLEANSE_EFFECT = 'cleanse';
+export const PUSH_EFFECT = 'push';
+export const PULL_EFFECT = 'pull';
+export const MAX_DISPLACEMENT = 3;
 export const SELF_TARGET = 'self';
 export const ENEMY_TARGET = 'enemy';
 export const LINE_AREA = 'line';
@@ -53,6 +56,8 @@ export const EFFECT_PARAMS: Record<
   dash: { required: [], optional: ['skill_target_id'] },
   revive: { required: ['percent'], optional: [] },
   cleanse: { required: [], optional: [] },
+  push: { required: ['value', 'percent'], optional: [] },
+  pull: { required: ['value', 'percent'], optional: [] },
 };
 
 /** O jogo exige weather_id, e o banco o obriga nulo. */
@@ -141,6 +146,7 @@ export function skillDraftError(
     dashError(draft, tables) ??
     reviveError(draft, tables) ??
     cleanseError(draft, tables) ??
+    displacementError(draft, tables) ??
     linkedStatusError(draft, tables) ??
     learnersError(draft.learners, tables)
   );
@@ -298,6 +304,39 @@ function cleanseError(
   return target === ALLY_TARGET || target === SELF_TARGET
     ? null
     : 'O efeito Limpar estados só vai numa Técnica com o alvo Meu time ou Si mesmo.';
+}
+
+const DISPLACEMENT_NAMES: Record<string, string> = {
+  [PUSH_EFFECT]: 'Empurrar',
+  [PULL_EFFECT]: 'Puxar',
+};
+
+/** O Empurrar e o Puxar: um por Técnica, de 1 a 3 hexágonos, num golpe de um alvo no Inimigo (creature-roles/05). */
+function displacementError(
+  draft: SkillDraft,
+  tables: SkillDraftTables,
+): string | null {
+  const slugOf = (effect: SkillEffectDraft) =>
+    tables.effectTypes.get(effect.effect_type_id)?.slug ?? '';
+  const moves = draft.effects.filter(
+    (effect) => slugOf(effect) in DISPLACEMENT_NAMES,
+  );
+  if (moves.length === 0) return null;
+  const slugs = new Set(moves.map(slugOf));
+  if (slugs.size > 1)
+    return 'Uma Técnica não pode empurrar e puxar ao mesmo tempo.';
+  const name = DISPLACEMENT_NAMES[[...slugs][0]!]!;
+  if (moves.length > 1) return `O efeito ${name} vai uma vez só na Técnica.`;
+  const distance = moves[0]!.value ?? 0;
+  if (distance < 1 || distance > MAX_DISPLACEMENT) {
+    return `O efeito ${name} precisa da distância, de 1 a ${MAX_DISPLACEMENT}, e do dano da batida.`;
+  }
+  return tables.targetSlugs.get(draft.skill_target_id) === ENEMY_TARGET &&
+    tables.areaSlugs.get(draft.area_shape_id) === SINGLE_AREA &&
+    draft.min_hits === 1 &&
+    draft.max_hits === 1
+    ? null
+    : `O efeito ${name} só vai numa Técnica com o alvo Inimigo, a área Um alvo e um golpe só.`;
 }
 
 const LINKED_STATUSES: Record<string, { target: string; error: string }> = {

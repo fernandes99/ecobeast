@@ -77,6 +77,7 @@ import {
 } from './areas.js';
 import { chooseEnemyVez } from './board-ai.js';
 import { linkedRefusal, startVezLinks, struckSpot } from './guardian.js';
+import { displace, displacementOf } from './displacement.js';
 import {
   cellOf,
   entryCellsFor,
@@ -677,13 +678,14 @@ function useSkill(
     });
   }
   let defeated = false;
+  const displacement = displacementOf(skill);
   if (skill.targetSlug === 'self') {
     resolveSkill(context, spot, skill, null);
   } else {
     for (const foe of area.foes) {
       if (!standingAt(state, foe) || !isStanding(author)) continue;
       const struck = struckSpot(context, spot, skill, foe);
-      resolveSkill(context, spot, skill, struck);
+      const landed = resolveSkill(context, spot, skill, struck);
       if (
         struck.side !== spot.side &&
         combatantAt(state, struck).currentHp === 0
@@ -691,6 +693,10 @@ function useSkill(
         defeated = true;
       }
       faintIfDown(context, struck);
+      if (landed && displacement) {
+        const fallen = displace(context, spot, struck, displacement);
+        if (fallen.some((down) => down.side !== spot.side)) defeated = true;
+      }
     }
   }
   if (skill.groundEffectId !== null && skill.groundTurns !== null) {
