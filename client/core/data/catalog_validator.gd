@@ -6,6 +6,8 @@ const HIDDEN_TRAIT_SLOT := 3
 const VOICES_REQUIRED: Array[String] = ["narration", "tamer", "medium"]
 ## A distância máxima do Empurrar e do Puxar, como no skill-draft do servidor (creature-roles/05).
 const MAX_DISPLACEMENT := 3
+## O raio máximo da área Em volta, como no skill-draft do servidor (creature-roles/06).
+const MAX_AROUND_RANGE := 2
 
 var _errors: Array[String] = []
 var _rows: Dictionary = {}
@@ -357,8 +359,9 @@ func _check_skills() -> void:
 		if _slug_of("skill_targets", rows[i]["skill_target_id"]) == "ally":
 			if rows[i]["power"] != 0:
 				_row_error("skills", lines[i], "técnica para o time precisa de power = 0")
-			if _slug_of("area_shapes", rows[i]["area_shape_id"]) != "single":
-				_row_error("skills", lines[i], "técnica para o time precisa da área single")
+			var team_area := _slug_of("area_shapes", rows[i]["area_shape_id"])
+			if team_area != "single" and team_area != "around":
+				_row_error("skills", lines[i], "técnica para o time precisa da área single ou around")
 		if _slug_of("skill_targets", rows[i]["skill_target_id"]) == "any":
 			if rows[i]["power"] != 0:
 				_row_error("skills", lines[i], "técnica para qualquer Ecobeast precisa de power = 0")
@@ -447,6 +450,12 @@ func _check_skill_effects() -> void:
 			_row_error("skills", _lines["skills"][i], "o estado 'provoked' precisa do alvo 'enemy'")
 		if linked_status == "guarded" and target != "ally":
 			_row_error("skills", _lines["skills"][i], "o estado 'guarded' precisa do alvo 'ally'")
+		# A área Em volta: no Inimigo ou no Meu time, de raio 1 a 2, sem o Reviver nem o Guardado (creature-roles/06).
+		if _slug_of("area_shapes", skills[i]["area_shape_id"]) == "around":
+			if (target != "enemy" and target != "ally") or skills[i]["range"] < 1 or skills[i]["range"] > MAX_AROUND_RANGE:
+				_row_error("skills", _lines["skills"][i], "a área 'around' precisa do alvo 'enemy' ou 'ally' e do alcance de 1 a %d" % MAX_AROUND_RANGE)
+			if revivers.has(skills[i]["id"]) or linked_status == "guarded":
+				_row_error("skills", _lines["skills"][i], "a área 'around' não vai com o efeito 'revive' nem com o estado 'guarded'")
 		# O Empurrar e o Puxar: um só, num golpe de um alvo no Inimigo (creature-roles/05).
 		var kinds: Array = movers.get(skills[i]["id"], [])
 		if kinds.size() > 1:

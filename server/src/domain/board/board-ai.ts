@@ -21,6 +21,7 @@ import {
 } from '../exploration/hex.js';
 import {
   ALLY_TARGET,
+  AROUND_AREA,
   areaOf,
   isCleanse,
   isDash,
@@ -273,9 +274,33 @@ function allyTarget(
   skill: BattleSkill,
 ): HexCoord | null {
   if (isGuard(skill)) return guardedAlly(state, spot, cell, skill);
+  if (skill.areaShape === AROUND_AREA) {
+    return aroundAllies(state, spot, cell, skill) ? cell : null;
+  }
   return isCleanse(skill)
     ? troubledAlly(state, spot, cell, skill)
     : hurtAlly(state, spot, cell, skill);
+}
+
+/** A área em volta no Meu time (creature-roles/06): a cura com alguém ferido, o Limpar com alguém com estado ruim, o resto com um aliado além dela. */
+function aroundAllies(
+  state: BoardState,
+  spot: Spot,
+  cell: HexCoord,
+  skill: BattleSkill,
+): boolean {
+  const area = areaOf(state, spot, cell, skill, cell);
+  if ('error' in area) return false;
+  const creatures = area.foes.map((ally) => combatantAt(state, ally));
+  if (skill.effects.some((effect) => effect.effectSlug === 'heal')) {
+    return creatures.some(
+      (creature) => creature.currentHp <= creature.stats.hp * HEAL_BELOW,
+    );
+  }
+  if (isCleanse(skill)) {
+    return creatures.some((creature) => badStatuses(creature).length > 0);
+  }
+  return area.foes.length > 1;
 }
 
 /** O aliado ao lado, sem guarda-costas, com a menor fração do HP, se menor que a de quem usa (RF-15). */

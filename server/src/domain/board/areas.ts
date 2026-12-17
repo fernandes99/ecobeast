@@ -20,6 +20,8 @@ export const DASH_EFFECT = 'dash';
 export const CELL_NOT_FREE = 'Esse hexágono não está livre.';
 export const REVIVE_EFFECT = 'revive';
 export const CLEANSE_EFFECT = 'cleanse';
+export const AROUND_AREA = 'around';
+export const NO_ENEMY_AROUND = 'Não há inimigo em volta.';
 
 /** O Teleporte (veilmoth-line/03) leva quem está no alvo para um destino livre. */
 export function isTeleport(skill: BattleSkill): boolean {
@@ -55,6 +57,8 @@ export function areaOf(
   target: HexCoord | undefined,
 ): SkillArea | { error: string } {
   if (skill.targetSlug === 'self') return { cells: [], foes: [] };
+  if (skill.areaShape === AROUND_AREA)
+    return aroundArea(state, spot, from, skill);
   if (!target || !hasCell(state, target)) return { error: OUT_OF_RANGE };
   if (skill.targetSlug === ANY_TARGET)
     return anyArea(state, spot, from, target);
@@ -71,6 +75,41 @@ export function areaOf(
     return triangleArea(state, spot, from, skill, target);
   }
   return singleArea(state, spot, skill, target);
+}
+
+/**
+ * Em volta de quem usa, sem mira (creature-roles/06): até o alcance, no Inimigo só os
+ * inimigos e no Meu time quem usa e os aliados; o autor conta em `from`.
+ */
+function aroundArea(
+  state: BoardState,
+  spot: Spot,
+  from: HexCoord,
+  skill: BattleSkill,
+): SkillArea | { error: string } {
+  const forTeam = skill.targetSlug === ALLY_TARGET;
+  const cells = state.board.cells.filter((cell) => {
+    const distance = hexDistance(from, cell);
+    return distance <= skill.range && (forTeam || distance >= 1);
+  });
+  const foes = cells.flatMap((cell): Spot[] => {
+    if (!forTeam) {
+      const foe = foeAt(state, spot, cell);
+      return foe ? [foe] : [];
+    }
+    if (sameCell(cell, from)) return [spot];
+    const occupant = spotAt(state, cell);
+    return occupant &&
+      occupant.side === spot.side &&
+      occupant.position !== spot.position &&
+      standingAt(state, occupant)
+      ? [occupant]
+      : [];
+  });
+  if (!forTeam && foes.length === 0 && skill.groundEffectId === null) {
+    return { error: NO_ENEMY_AROUND };
+  }
+  return { cells, foes };
 }
 
 /** O autor conta em `from`, para onde andou nesta vez, e não onde estava. */

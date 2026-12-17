@@ -193,3 +193,13 @@ static func _next_displaced(cells: Array[Vector2i], origin: Vector2i, current: V
 
 static func _column(cell: Vector2i) -> int:
 	return cell.x + floori(cell.y / 2.0)
+
+
+## Os hexágonos em volta de quem usa, de 1 até o alcance, sem o de quem usa (creature-roles/06).
+static func around(skill: Skill, cells: Array[Vector2i], from: Vector2i) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for cell: Vector2i in cells:
+		var gap := distance(from, cell)
+		if gap >= 1 and gap <= skill.area_range:
+			result.append(cell)
+	return result

@@ -1,6 +1,6 @@
 # 06. A área em volta
 
-- **Status:** proposta, em 2026-12-16
+- **Status:** concluída, em 2026-12-17 (falta o dono conferir no jogo)
 - **Depende de:** [README](README.md) (os papéis), a [fase 4](04-guardian-complete.md) (o Provocado e o Grito de Guerra), a [fase 3](03-healer-complete.md) (a Pouchmend) e as áreas da [board-battle](../board-battle/)
 
 ## Contexto
@@ -42,6 +42,14 @@ Escolhas de Claude (_a revisar_):
 | Ela não vai com o **Reviver** nem com o **Guardado** | O Reviver escolhe um caído, e o guarda-costas guarda um aliado por vez |
 | O nome da Técnica nova é **Chá para Todos** (159), de Instinto, de Suporte, que cura 25% do HP; o PP, o cooldown e o nível no learnset | Um primeiro chute, editável no painel |
 | O nome da área é **"Em volta"** (`around`) | Como o dono a chamou |
+
+Ajustes da implementação (_a revisar_):
+
+| Decisão | Motivo |
+| --- | --- |
+| A regra antiga do F1 que pedia a área Um alvo numa Técnica para o time agora aceita também a Em volta, com a frase "Uma Técnica para o time atinge um aliado ou os de em volta: a área é Um alvo ou Em volta." (e "precisa da área single ou around" no `CatalogValidator`) | Sem isso, a Ovação e o Chá para Todos seriam recusados |
+| O toque num hexágono aceso manda a Técnica com aquela mira, e o servidor a ignora | A tela já manda assim nas outras Técnicas, e a mira não muda nada na área em volta |
+| Na IA, um Limpar estados em volta (que ainda não existe) é usado quando alguém da área tem um estado ruim | Para a regra servir a qualquer Técnica de suporte em volta, e não só à cura e ao buff |
 
 ## Requisitos
 
@@ -132,7 +140,7 @@ Depois, no F1, o Testar técnica de 2×2 com o Grito de Guerra, a Ovação e o C
 
 ## Critérios de aceite
 
-- [ ] Testes de unidade do motor (`server/src/domain/board/around.spec.ts`):
+- [x] Testes de unidade do motor (`server/src/domain/board/around.spec.ts`):
   - no Inimigo, alcance 1 pega os inimigos vizinhos e não os de 2; alcance 2 pega os dois; aliados não são pegos;
   - no Meu time, pega quem usa e os aliados da área, e não os inimigos;
   - a mira mandada é ignorada, e sem mira a Técnica sai;
@@ -140,18 +148,22 @@ Depois, no F1, o Testar técnica de 2×2 com o Grito de Guerra, a Ovação e o C
   - com marca, a marca vai em todos os hexágonos da área;
   - a área é feita de onde quem usa chegou depois de andar;
   - o Grito de Guerra em volta provoca os inimigos dos dois lados; a Ovação sobe o Ataque e o Ataque Especial de quem usa e dos aliados da área; o Chá para Todos cura 25% de cada um.
-- [ ] Testes da IA (`board-ai.spec.ts`): ela usa a Técnica em volta no Inimigo só com inimigo na área, a cura em volta só com alguém ferido na área, e o buff em volta só com um aliado na área.
-- [ ] Testes do `skill-draft` para o RF-10.
-- [ ] Os testes de unidade e e2e do servidor passam, e o jogo sem janela abre sem erro, com o `CatalogValidator` aceitando as três Técnicas.
+- [x] Testes da IA (`board-ai.spec.ts`): ela usa a Técnica em volta no Inimigo só com inimigo na área, a cura em volta só com alguém ferido na área, e o buff em volta só com um aliado na área.
+- [x] Testes do `skill-draft` para o RF-10.
+- [x] Os testes de unidade e e2e do servidor passam, e o jogo sem janela abre sem erro, com o `CatalogValidator` aceitando as três Técnicas.
 - [ ] No Testar técnica de 2×2, as três acendem a área ao serem escolhidas e saem com um toque nela.
 - [ ] O dono conferir no jogo.
 
+## Resultado da verificação
+
+Em 2026-12-17: a migração `20270427000000_around_area` aplicada no banco; `npm run lint` e `npm run typecheck` limpos; 1767 testes de unidade passando (8 no `around.spec.ts`, 3 novos no `board-ai.spec.ts` e 3 no `skill-draft.spec.ts`). O jogo sem janela abre sem erro nem aviso novo, com o `CatalogValidator` aceitando as três Técnicas, e uma cena temporária conferiu a área do `BoardGeometry.around` delas (11 hexágonos com alcance 2 e 6 com alcance 1, do meio do tabuleiro) e a tela compilando. Os e2e: 947 de 953 passam; as falhas são as 5 de antes desta fase (o `seed.e2e` dos learnsets do Nilu, a peça 238 das ilhas, as 131 tabelas do `database.e2e`, a transação de 5 s do fim da luta com a equipe cheia e as Arenas), mais uma contagem do `bundle.e2e` feita enquanto outro teste mexia no catálogo, que passa sozinho (140 de 140). O Testar técnica de 2×2 fica para o dono conferir no jogo.
+
 ## Tarefas
 
-- [ ] Conferir os maiores ids e a última migração no banco, e escrever a migração.
-- [ ] A área em volta no `areas.ts` e no motor, com os testes.
-- [ ] A IA, com os testes.
-- [ ] O `skill-draft`, o `CatalogValidator` e o schema do jogo.
-- [ ] A tela: a área acesa e o toque que manda.
-- [ ] A verificação.
+- [x] Conferir os maiores ids e a última migração no banco, e escrever a migração.
+- [x] A área em volta no `areas.ts` e no motor, com os testes.
+- [x] A IA, com os testes.
+- [x] O `skill-draft`, o `CatalogValidator` e o schema do jogo.
+- [x] A tela: a área acesa e o toque que manda.
+- [x] A verificação.
 - [ ] O dono conferir no jogo.

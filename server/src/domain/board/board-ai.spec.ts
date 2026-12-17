@@ -436,3 +436,79 @@ describe('a Atração da IA (creature-roles/05)', () => {
     expect(vez.action).toEqual({ type: 'wait' });
   });
 });
+
+describe('a área em volta na IA (creature-roles/06)', () => {
+  const SPIN = makeSkill({ id: 90, areaShape: 'around', range: 1 });
+  const TEA = makeSkill({
+    id: 159,
+    category: 'support',
+    power: 0,
+    accuracy: 0,
+    targetSlug: 'ally',
+    areaShape: 'around',
+    range: 1,
+    effects: [makeEffect({ effectSlug: 'heal', percent: 25 })],
+  });
+  const CHEER = makeSkill({
+    id: 127,
+    category: 'support',
+    power: 0,
+    accuracy: 0,
+    targetSlug: 'ally',
+    areaShape: 'around',
+    range: 2,
+    effects: [
+      makeEffect({
+        effectSlug: 'modify_stat',
+        targetSlug: 'ally',
+        statSlug: 'atk',
+        stages: 2,
+      }),
+    ],
+  });
+  const aroundCatalog = boardCatalog([SPIN, TEA, CHEER]);
+  const knows = (skillId: number, overrides = {}) =>
+    wild(30, { skills: [{ skillId, currentPp: 10 }], ...overrides });
+  const pair = (first: ReturnType<typeof wild>, second = wild(5)) =>
+    makeBoardState([fighter(10)], [first, second], {
+      slots: { player: 1, enemy: 2 },
+      cells: { enemy: [at(1, 0), at(2, 0)] },
+      queue: [ENEMY],
+    });
+
+  it('usa a Técnica em volta no Inimigo com um inimigo na área', () => {
+    const state = makeBoardState([fighter(10)], [knows(SPIN.id)], {
+      cells: { enemy: [at(1, 3)] },
+      queue: [ENEMY],
+    });
+    const vez = chooseEnemyVez(state, aroundCatalog, always(0.5), ENEMY);
+    expect(vez.action).toMatchObject({ type: 'skill', slot: 1 });
+  });
+
+  it('usa a cura em volta só com alguém ferido na área', () => {
+    const hurt = pair(knows(TEA.id), wild(5, { currentHp: 50 }));
+    expect(
+      chooseEnemyVez(hurt, aroundCatalog, always(0.5), ENEMY).action,
+    ).toMatchObject({ type: 'skill', slot: 1 });
+
+    const healthy = pair(knows(TEA.id));
+    expect(
+      chooseEnemyVez(healthy, aroundCatalog, always(0.5), ENEMY).action,
+    ).toEqual({ type: 'wait' });
+  });
+
+  it('usa o buff em volta só com um aliado na área', () => {
+    const together = pair(knows(CHEER.id));
+    expect(
+      chooseEnemyVez(together, aroundCatalog, always(0.5), ENEMY).action,
+    ).toMatchObject({ type: 'skill', slot: 1 });
+
+    const alone = makeBoardState([fighter(10)], [knows(CHEER.id)], {
+      cells: { enemy: [at(1, 0)] },
+      queue: [ENEMY],
+    });
+    expect(
+      chooseEnemyVez(alone, aroundCatalog, always(0.5), ENEMY).action,
+    ).toEqual({ type: 'wait' });
+  });
+});

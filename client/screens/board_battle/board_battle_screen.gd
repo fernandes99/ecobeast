@@ -1809,6 +1809,9 @@ func _choose_skill(slot: int) -> void:
 		if skill.is_revive():
 			_choose_revived(slot, skill)
 			return
+		if skill.area_shape == "around":
+			_choose_around(slot, skill)
+			return
 		if target_slug == SELF_TARGET:
 			_send({"type": "skill", "slot": slot})
 			return
@@ -1844,6 +1847,17 @@ func _light_landings(skill: Skill) -> void:
 		if landing != target:
 			landings.append(landing)
 	_board.add_light(landings, UiPalette.BOARD_AREA)
+
+
+## A área em volta não tem mira: acende a área, e um toque nela manda a Técnica (creature-roles/06).
+func _choose_around(slot: int, skill: Skill) -> void:
+	_skill_slot = slot
+	var area := BoardGeometry.around(skill, _view.board_cells, _here())
+	_targets = area.duplicate()
+	_targets.append(_here())
+	_mark_skill()
+	_board.light([_here()], UiPalette.BOARD_TARGET)
+	_board.add_light(area, UiPalette.BOARD_AREA)
 
 
 func _aims_anyone() -> bool:

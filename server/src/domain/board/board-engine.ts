@@ -67,6 +67,7 @@ import { type HexCoord, hexDistance, hexKey } from '../exploration/hex.js';
 import {
   ALLY_TARGET,
   ANY_TARGET,
+  AROUND_AREA,
   areaOf,
   CELL_NOT_FREE,
   isDash,
@@ -308,7 +309,7 @@ function actionRefusal(
           spot,
           from,
           skill,
-          action.target ?? defaultAim(state, skill),
+          action.target ?? defaultAim(state, skill, from),
         )
       );
     }
@@ -321,7 +322,7 @@ function actionRefusal(
               spot,
               from,
               EMERGENCY_SKILL,
-              action.target ?? defaultAim(state, EMERGENCY_SKILL),
+              action.target ?? defaultAim(state, EMERGENCY_SKILL, from),
             ));
     case 'item':
       return itemRefusal(state, action, catalog);
@@ -354,7 +355,7 @@ function areaRefusal(
   target: HexCoord | undefined,
 ): string | null {
   if (skill.targetSlug === 'self') return null;
-  const aim = target ?? defaultAim(state, skill);
+  const aim = target ?? defaultAim(state, skill, from);
   if (!aim) return CHOOSE_TARGET;
   const area = areaOf(state, spot, from, skill, aim);
   return 'error' in area ? area.error : null;
@@ -383,10 +384,13 @@ function dashRefusal(creature: Combatant, skill: BattleSkill): string | null {
   return isTrapped(creature) ? TRAPPED_NO_DASH : null;
 }
 
+/** A área em volta (creature-roles/06) não depende da mira: vale a casa de quem usa. */
 function defaultAim(
   state: BoardState,
   skill: BattleSkill,
+  from: HexCoord,
 ): HexCoord | undefined {
+  if (skill.areaShape === AROUND_AREA) return from;
   return skill.targetSlug === ALLY_TARGET ||
     skill.targetSlug === ANY_TARGET ||
     isDash(skill)
@@ -636,8 +640,8 @@ function useSkill(
     reviveSkill(context, spot, learned, skill, action);
     return;
   }
-  const aim = action.target ?? defaultAim(state, skill);
   const here = cellOf(state, spot)!;
+  const aim = action.target ?? defaultAim(state, skill, here);
   const area = areaOf(state, spot, here, skill, aim);
   const destination =
     action.type === 'skill' && isTeleport(skill) ? action.destination : null;

@@ -16,7 +16,7 @@ function tables(overrides: Partial<SkillDraftTables> = {}): SkillDraftTables {
     elementIds: new Set([1, 2]),
     skillCategoryIds: new Set([1, 2, 3]),
     skillTargetIds: new Set([1, 2, 4]),
-    areaShapeIds: new Set([1, 2]),
+    areaShapeIds: new Set([1, 2, 4]),
     targetSlugs: new Map([
       [1, 'enemy'],
       [2, 'self'],
@@ -25,6 +25,7 @@ function tables(overrides: Partial<SkillDraftTables> = {}): SkillDraftTables {
     areaSlugs: new Map([
       [1, 'single'],
       [2, 'line'],
+      [4, 'around'],
     ]),
     groundEffectIds: new Set([1]),
     statusConditionIds: new Set([1, 12, 13]),
@@ -66,6 +67,7 @@ function draft(overrides: Partial<SkillDraft> = {}): SkillDraft {
     skill_category_id: 1,
     skill_target_id: 1,
     area_shape_id: 1,
+    range: 1,
     power: 40,
     min_hits: 1,
     max_hits: 1,
@@ -110,7 +112,9 @@ describe('skillDraftError', () => {
     ).toBe('Uma Técnica para o time não causa dano: o poder fica 0.');
     expect(
       skillDraftError(draft({ ...team, area_shape_id: 2 }), tables(), false),
-    ).toBe('Uma Técnica para o time atinge um Ecobeast só: a área é Um alvo.');
+    ).toBe(
+      'Uma Técnica para o time atinge um aliado ou os de em volta: a área é Um alvo ou Em volta.',
+    );
   });
 
   describe('o Teleporte (veilmoth-line/03)', () => {
@@ -596,6 +600,55 @@ describe('skillDraftError', () => {
           false,
         ),
       ).toBe('Uma Técnica não pode empurrar e puxar ao mesmo tempo.');
+    });
+  });
+  describe('a área Em volta (creature-roles/06)', () => {
+    const AROUND_ERROR =
+      'A área Em volta só vai numa Técnica com o alvo Inimigo ou Meu time e o alcance de 1 a 2.';
+    const around = (overrides: Partial<SkillDraft> = {}) =>
+      draft({ area_shape_id: 4, range: 2, ...overrides });
+    const team = { skill_target_id: 4, power: 0, skill_category_id: 1 };
+    const heal = { effect_type_id: 3, chance: 100, percent: 25 };
+
+    it('aceita no Inimigo e no Meu time, de alcance 1 a 2', () => {
+      expect(skillDraftError(around(), tables(), false)).toBeNull();
+      expect(
+        skillDraftError(
+          around({ ...team, range: 1, effects: [heal] }),
+          tables(),
+          false,
+        ),
+      ).toBeNull();
+    });
+
+    it('recusa outro alvo e o alcance 3', () => {
+      expect(
+        skillDraftError(
+          around({ skill_target_id: 2, power: 0, skill_category_id: 1 }),
+          tables(),
+          false,
+        ),
+      ).toBe(AROUND_ERROR);
+      expect(skillDraftError(around({ range: 3 }), tables(), false)).toBe(
+        AROUND_ERROR,
+      );
+    });
+
+    it('recusa o Guardado', () => {
+      expect(
+        skillDraftError(
+          around({
+            ...team,
+            effects: [
+              { effect_type_id: 1, chance: 100, status_condition_id: 13 },
+            ],
+          }),
+          tables(),
+          false,
+        ),
+      ).toBe(
+        'A área Em volta não vai com o Reviver nem com o estado Guardado.',
+      );
     });
   });
 });

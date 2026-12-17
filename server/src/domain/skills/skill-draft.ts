@@ -22,6 +22,8 @@ export const SELF_TARGET = 'self';
 export const ENEMY_TARGET = 'enemy';
 export const LINE_AREA = 'line';
 export const SINGLE_AREA = 'single';
+export const AROUND_AREA = 'around';
+export const MAX_AROUND_RANGE = 2;
 
 export const EFFECT_COLUMNS = [
   'skill_target_id',
@@ -99,6 +101,7 @@ export interface SkillDraft {
   skill_category_id: number;
   skill_target_id: number;
   area_shape_id: number;
+  range: number;
   power: number;
   min_hits: number;
   max_hits: number;
@@ -147,6 +150,7 @@ export function skillDraftError(
     reviveError(draft, tables) ??
     cleanseError(draft, tables) ??
     displacementError(draft, tables) ??
+    aroundError(draft, tables) ??
     linkedStatusError(draft, tables) ??
     learnersError(draft.learners, tables)
   );
@@ -174,8 +178,9 @@ function fieldsError(
     if (draft.power !== 0) {
       return 'Uma Técnica para o time não causa dano: o poder fica 0.';
     }
-    if (tables.areaSlugs.get(draft.area_shape_id) !== SINGLE_AREA) {
-      return 'Uma Técnica para o time atinge um Ecobeast só: a área é Um alvo.';
+    const area = tables.areaSlugs.get(draft.area_shape_id);
+    if (area !== SINGLE_AREA && area !== AROUND_AREA) {
+      return 'Uma Técnica para o time atinge um aliado ou os de em volta: a área é Um alvo ou Em volta.';
     }
   }
   if (tables.targetSlugs.get(draft.skill_target_id) === ANY_TARGET) {
@@ -337,6 +342,29 @@ function displacementError(
     draft.max_hits === 1
     ? null
     : `O efeito ${name} só vai numa Técnica com o alvo Inimigo, a área Um alvo e um golpe só.`;
+}
+
+/** A área Em volta: no Inimigo ou no Meu time, de raio 1 a 2, sem o Reviver nem o Guardado (creature-roles/06). */
+function aroundError(
+  draft: SkillDraft,
+  tables: SkillDraftTables,
+): string | null {
+  if (tables.areaSlugs.get(draft.area_shape_id) !== AROUND_AREA) return null;
+  const target = tables.targetSlugs.get(draft.skill_target_id);
+  if (
+    (target !== ENEMY_TARGET && target !== ALLY_TARGET) ||
+    draft.range < 1 ||
+    draft.range > MAX_AROUND_RANGE
+  ) {
+    return `A área Em volta só vai numa Técnica com o alvo Inimigo ou Meu time e o alcance de 1 a ${MAX_AROUND_RANGE}.`;
+  }
+  const guards = draft.effects.some(
+    (effect) =>
+      tables.statusSlugs.get(effect.status_condition_id ?? -1) === 'guarded',
+  );
+  return hasEffect(draft, tables, REVIVE_EFFECT) || guards
+    ? 'A área Em volta não vai com o Reviver nem com o estado Guardado.'
+    : null;
 }
 
 const LINKED_STATUSES: Record<string, { target: string; error: string }> = {

@@ -106,7 +106,7 @@ export interface BattleSkill {
   groundTurns: number | null;
 }
 
-export type AreaShape = 'single' | 'line' | 'triangle';
+export type AreaShape = 'single' | 'line' | 'triangle' | 'around';
 
 export interface BattleGroundEffectStat {
   statSlug: StageSlug;
