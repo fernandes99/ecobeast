@@ -148,6 +148,7 @@ Escolhas de Claude (_a revisar_):
 | "Lutador" no lugar de "bruiser" | O vocabulário do jogo é em pt-BR |
 | A distribuição alvo de 30/20/15/15/15/5 | Deixa os Atacantes como o papel mais comum sem tomar o catálogo |
 | A ordem das regras novas: Reviver e Limpar estados, Provocar e Proteger aliado, Empurrar e puxar, e o resto depois | Os dois primeiros completam o Suporte e o Guardião, os papéis mais vazios; empurrar casa com as marcas que já existem |
+| Em 2026-12-16, "o resto" vira as fases 6 a 10, a começar pela área em volta, e o Contra-ataque e o Avanço esperam uma linha nova de Lutador | As regras não dependem umas das outras, e juntas seriam difíceis de conferir no jogo. Os dois subpapéis do Lutador não têm linha |
 
 ## Fora do escopo
 
@@ -163,4 +164,8 @@ Escolhas de Claude (_a revisar_):
 | 3 | [O Curandeiro completo](03-healer-complete.md) | Os efeitos Reviver e Limpar estados, e as Técnicas Primeiros Socorros e Chá de Ervas da Pouchmend | concluída (falta o dono conferir no jogo) |
 | 4 | [O Guardião completo](04-guardian-complete.md) | Os estados Provocado e Guardado, e as Técnicas Provocar, Grito de Guerra e Escudo Vivo das linhas do Nectoad e do Glimshell | concluída (falta o dono conferir no jogo) |
 | 5 | [O Posicionador completo](05-positioner-complete.md) | Os efeitos Empurrar e Puxar, e as Técnicas Sopro Forte e Tufão da linha do Puffcoo e Atração do Gatemoth | concluída (falta o dono conferir no jogo) |
-| 6 | O resto | Escudo, Adiantar a vez, Obstáculo, Contra-ataque, Avanço e a área "em volta de quem usa" (pedida pelo dono na fase 4, para um Grito de Guerra que pegue os inimigos de todos os lados) | proposta |
+| 6 | [A área em volta](06-around-area.md) | A área "Em volta de quem usa", que segue o alvo da Técnica (pedida pelo dono na fase 4); o Grito de Guerra e a Ovação em volta, e a Técnica Chá para Todos da Pouchmend | spec escrita |
+| 7 | O Escudo | Um escudo que absorve dano, para o Suporte Protetor (a Summitra e o Prismback) | proposta |
+| 8 | Adiantar a vez | Adiantar a vez de um aliado na fila, para o Suporte Inspirador (a Galafly) | proposta |
+| 9 | O Obstáculo | Obstáculos que bloqueiam hexágonos, para o Controlador Arquiteto | proposta |
+| 10 | O Contra-ataque e o Avanço | Os subpapéis Contra-atacador e Iniciador do Lutador, com uma linha nova de Lutador. O Avançar (`dash`) já anda em linha reta até o alvo, então o Avanço pede pouco ou nada no motor | proposta |
