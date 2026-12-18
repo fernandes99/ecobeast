@@ -1,6 +1,6 @@
 # 07. O Escudo
 
-- **Status:** proposta, em 2026-12-17
+- **Status:** concluída, em 2026-12-18 (falta o dono conferir no jogo)
 - **Depende de:** [README](README.md) (os papéis), a [fase 6](06-around-area.md) (a área em volta) e o motor da [board-battle](../board-battle/)
 
 ## Contexto
@@ -52,6 +52,16 @@ Escolhas de Claude (_a revisar_):
 | **Sem ícone novo.** A barra de vida ganha uma faixa clara depois do HP, no cartão e em cima do Ecobeast no tabuleiro. O Guardado já usa um escudo como ícone, e dois escudos confundiriam | A faixa mostra o tamanho do escudo, e um ícone não mostraria. A **prévia da faixa vai para o dono antes de ser aplicada** |
 | O número que sobe no golpe mostra o dano todo (o do escudo e o do HP), e a barra tira primeiro da faixa | O jogador vê a força do golpe e, pela barra, quanto o escudo segurou |
 | Os números, os nomes, os níveis e as descrições das três Técnicas | Um primeiro chute, editável no painel |
+
+Do dono, em 2026-12-18, depois da prévia: o escudo é uma **linha em cima da barra de vida**, e não uma faixa depois do HP. Com o HP cheio não há espaço depois dele, e a faixa por cima do fim do HP faria a vida parecer menor.
+
+Ajustes da implementação (_a revisar_):
+
+| Decisão | Motivo |
+| --- | --- |
+| Os campos `absorbed` e `shield` só vêm no evento de HP quando o escudo segurou parte do dano | Sem escudo, os eventos ficam iguais aos de antes, e o jogo lê o `shield` só quando ele vem |
+| O F1 não confere a categoria: a regra é o alvo Si mesmo ou Meu time, com a frase "O efeito Escudo só vai numa Técnica com o alvo Si mesmo ou Meu time." | O F1 não conhece as categorias pelo nome, e uma Técnica nesses alvos já não causa dano |
+| No tabuleiro, a linha tem 2 linhas de pixel com a borda da barra, e os ícones de estado subiram a altura dela, com ou sem escudo. No cartão, é uma linha fina de 4 px sem trilho, em cima do `HpBar` | Os ícones não pulam quando o escudo aparece, e o cartão não muda de altura |
 
 ## Requisitos
 
@@ -106,7 +116,7 @@ Escolhas de Claude (_a revisar_):
 
 **A tela da luta**
 
-- **RF-11:** O `HpBar` dos cartões e o `BoardHpBar` do tabuleiro mostram o escudo como uma faixa clara depois do HP, do tamanho do escudo em relação ao HP máximo. No dano, a faixa encolhe antes do HP. A cor nova vai em `UiPalette` e no tema juntos. **Antes de aplicar, a prévia da faixa vai para o dono no chat.**
+- **RF-11:** O cartão e o `BoardHpBar` do tabuleiro mostram o escudo numa linha clara em cima da barra de vida, do tamanho do escudo em relação ao HP máximo (a escolha do dono depois da prévia). No dano, a linha encolhe. A cor nova é a `UiPalette.SHIELD` (#B8E6FF).
 - **RF-12:** O narrador diz:
   - "%s ganhou um escudo." no `shielded`;
   - "%s já está com o escudo cheio." no `shield_full`;
@@ -157,28 +167,32 @@ Depois, no F1, o Testar técnica de 2×2 com as três Técnicas.
 
 ## Critérios de aceite
 
-- [ ] Testes de unidade do escudo (`server/src/domain/battle/shield.spec.ts` e no tabuleiro):
+- [x] Testes de unidade do escudo (`server/src/domain/battle/shield.spec.ts` e no tabuleiro):
   - a Técnica dá `floor(HP máximo × percent / 100)`, soma ao que já tem e para no teto de 50%; no teto, sai o `shield_full`;
   - o golpe tira primeiro do escudo; o que quebra o escudo tira o resto do HP; o `absorbed` e o `shield` vêm no evento, e o `shield_broken` quando chega a 0;
   - o veneno, a queimadura, o recuo, o golpe da confusão, a marca no chão e a batida também tiram do escudo;
   - o dreno conta o dano todo; o item que aguenta com 1 de HP vale só no HP; o Protegido bloqueia antes;
   - o escudo some na troca e ao cair;
   - a Égide dá o escudo a ela e aos aliados em volta.
-- [ ] Testes da IA (`board-ai.spec.ts`): ela põe o escudo no aliado com espaço e de menor `(HP + escudo) / HP máximo`, e não usa a Técnica com todos no teto.
-- [ ] Testes do `skill-draft` para o RF-10.
-- [ ] O `battle.mapper.spec.ts` confere o `shield`.
-- [ ] Os testes de unidade e e2e do servidor passam, e o jogo sem janela abre sem erro, com o `CatalogValidator` aceitando as três Técnicas.
-- [ ] A prévia da faixa aprovada pelo dono.
-- [ ] No Testar técnica de 2×2, as três Técnicas dão o escudo, a faixa aparece e encolhe no dano, e o narrador fala o escudo ganho e o quebrado.
+- [x] Testes da IA (`board-ai.spec.ts`): ela põe o escudo no aliado com espaço e de menor `(HP + escudo) / HP máximo`, e não usa a Técnica com todos no teto.
+- [x] Testes do `skill-draft` para o RF-10.
+- [x] O `battle.mapper.spec.ts` confere o `shield`.
+- [x] Os testes de unidade e e2e do servidor passam, e o jogo sem janela abre sem erro, com o `CatalogValidator` aceitando as três Técnicas.
+- [x] A prévia aprovada pelo dono (a linha em cima da barra).
+- [ ] No Testar técnica de 2×2, as três Técnicas dão o escudo, a linha aparece e encolhe no dano, e o narrador fala o escudo ganho e o quebrado.
 - [ ] O dono conferir no jogo.
+
+## Resultado da verificação
+
+Em 2026-12-18: a migração `20270428000000_shield` aplicada no banco; `npm run lint` e `npm run typecheck` limpos; 1785 testes de unidade passando (10 no `shield.spec.ts`, 2 da batida e da marca no `displacement.spec.ts`, 1 da Égide no `around.spec.ts`, 2 no `board-ai.spec.ts`, 2 no `skill-draft.spec.ts` e 1 no `battle.mapper.spec.ts`). O jogo sem janela abre sem erro nem aviso novo, com o `CatalogValidator` aceitando as três Técnicas, e uma cena temporária conferiu as três no catálogo, o `shield` do `BattleCreature`, o `BoardHpBar.set_shield` e a tela compilando. Os e2e: 948 de 953 passam; as falhas são 4 de antes desta fase (o `seed.e2e` dos learnsets do Nilu, a peça 238 das ilhas, as 131 tabelas do `database.e2e` e as Arenas), mais um tempo esgotado no `archipelago.e2e`, que passa sozinho (10 de 10). O Testar técnica de 2×2 fica para o dono conferir no jogo.
 
 ## Tarefas
 
-- [ ] Conferir os maiores ids e a última migração no banco, e escrever a migração.
-- [ ] O `shield.ts` e o escudo nos seis lugares onde o HP cai, com os testes.
-- [ ] O mapper, a IA e o `skill-draft`, com os testes.
-- [ ] O `CatalogValidator` e o schema do jogo.
-- [ ] A prévia da faixa para o dono.
-- [ ] A tela: a faixa nas barras e o narrador.
-- [ ] A verificação.
+- [x] Conferir os maiores ids e a última migração no banco, e escrever a migração.
+- [x] O `shield.ts` e o escudo nos seis lugares onde o HP cai, com os testes.
+- [x] O mapper, a IA e o `skill-draft`, com os testes.
+- [x] O `CatalogValidator` e o schema do jogo.
+- [x] A prévia da faixa para o dono.
+- [x] A tela: a faixa nas barras e o narrador.
+- [x] A verificação.
 - [ ] O dono conferir no jogo.

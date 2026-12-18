@@ -1,5 +1,6 @@
 import { activeAt, combatantAt, isStanding, rollChance } from './field.js';
 import { clampStage } from './stages.js';
+import { breakShield, grantShield, loseHp, shieldFields } from './shield.js';
 import { applyStatus, endProvoked } from './status.js';
 import { statusChanceFactor } from '../items/held-effects.js';
 import type {
@@ -87,6 +88,9 @@ function applyEffect(
     case 'cleanse':
       cleanse(context, spot);
       break;
+    case 'shield':
+      grantShield(context, spot, percent);
+      break;
   }
 }
 
@@ -164,12 +168,13 @@ function restoreHp(context: TurnContext, spot: Spot, amount: number): boolean {
 
 function hurtAuthor(context: TurnContext, spot: Spot, amount: number): void {
   const creature = combatantAt(context.state, spot);
-  const damage = Math.min(amount, creature.currentHp);
-  creature.currentHp -= damage;
+  const { amount: damage, absorbed } = loseHp(creature, amount);
   context.events.push({
     type: 'recoil',
     ...spot,
     damage,
     hp: creature.currentHp,
+    ...shieldFields(creature, absorbed),
   });
+  breakShield(context.events, spot, creature, absorbed);
 }

@@ -41,6 +41,8 @@ export interface Combatant {
   provokedBy?: Spot & { teamIndex: number };
   /** Guardado: o guarda-costas, do mesmo lado (creature-roles/04). */
   guardedBy?: { position: number; teamIndex: number };
+  /** O escudo que segura todo dano antes do HP (creature-roles/07). */
+  shieldHp?: number;
   stages: Record<StageSlug, number>;
   skills: CombatantSkill[];
   foughtBy: number[];
@@ -262,6 +264,8 @@ export type BattleEvent =
       position: number;
       damage: number;
       hp: number;
+      absorbed?: number;
+      shield?: number;
     }
   | { type: 'missed'; side: SideSlug; position: number }
   | { type: 'blocked'; side: SideSlug; position: number }
@@ -276,6 +280,8 @@ export type BattleEvent =
       hp: number;
       multiplier: number;
       is_critical: boolean;
+      absorbed?: number;
+      shield?: number;
     }
   | {
       type: 'recoil';
@@ -283,7 +289,18 @@ export type BattleEvent =
       position: number;
       damage: number;
       hp: number;
+      absorbed?: number;
+      shield?: number;
     }
+  | {
+      type: 'shielded';
+      side: SideSlug;
+      position: number;
+      amount: number;
+      shield: number;
+    }
+  | { type: 'shield_full'; side: SideSlug; position: number }
+  | { type: 'shield_broken'; side: SideSlug; position: number }
   | {
       type: 'healed';
       side: SideSlug;
@@ -315,6 +332,8 @@ export type BattleEvent =
       status: string;
       damage: number;
       hp: number;
+      absorbed?: number;
+      shield?: number;
     }
   | { type: 'status_ended'; side: SideSlug; position: number; status: string }
   | {
@@ -409,6 +428,8 @@ export type BattleEvent =
       amount: number;
       hp: number;
       against: Spot | null;
+      absorbed?: number;
+      shield?: number;
     }
   | {
       type: 'collision_damage';
@@ -416,6 +437,8 @@ export type BattleEvent =
       position: number;
       amount: number;
       hp: number;
+      absorbed?: number;
+      shield?: number;
     }
   | {
       type: 'dashed';
@@ -448,6 +471,8 @@ export type BattleEvent =
       amount: number;
       hp: number;
       ground_effect_id: number;
+      absorbed?: number;
+      shield?: number;
     }
   | {
       type: 'ground_heal';

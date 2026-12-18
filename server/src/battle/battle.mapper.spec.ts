@@ -206,6 +206,7 @@ describe('toBattleDto', () => {
       invigorated: false,
       provoked: false,
       guarded: false,
+      shield: 0,
       stages: { ...noStages(), def: -1 },
       berry_item_id: null,
       held_item_id: null,
@@ -236,6 +237,7 @@ describe('toBattleDto', () => {
             invigorated: false,
             provoked: false,
             guarded: false,
+            shield: 0,
             stages: { ...noStages(), atk: 1 },
             berry_item_id: null,
             held_item_id: null,
@@ -253,6 +255,15 @@ describe('toBattleDto', () => {
         fainted: 0,
       },
     });
+  });
+
+  it('manda o escudo de cada lado (creature-roles/07)', () => {
+    const shielded = state();
+    shielded.player.team[0]!.shieldHp = 12;
+    shielded.enemy.team[0]!.shieldHp = 4;
+    const dto = toBattleDto(shielded);
+    expect(dto.player.team[0]!.shield).toBe(12);
+    expect(dto.enemy.active!.shield).toBe(4);
   });
 
   it('mostra o que resta na Mochila, sem os itens zerados', () => {

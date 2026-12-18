@@ -10,12 +10,16 @@ const SHINE := 0.45
 const SHADE := 0.3
 const TRAIL_HOLD_SHARE := 0.4
 const TRAIL_HOLD_MAX := 0.2
+## A linha do escudo em cima da barra (creature-roles/07): 2 linhas de pixel com a borda.
+const SHIELD_ROWS := 2
+const SHIELD_HEIGHT := (SHIELD_ROWS + 1) * PIXEL
 
 var _current := 0
 var _maximum := 0
 var _shown := 0.0
 var _trail := 0.0
 var _tween: Tween
+var _shield := 0.0
 
 
 func _ready() -> void:
@@ -50,6 +54,11 @@ func set_hp(current: int, maximum: int, animate: bool = false) -> void:
 	queue_redraw()
 
 
+func set_shield(shield: int, maximum: int) -> void:
+	_shield = float(shield) / maximum if maximum > 0 else 0.0
+	queue_redraw()
+
+
 func _ratio() -> float:
 	return float(_current) / _maximum if _maximum > 0 else 0.0
 
@@ -81,6 +90,7 @@ func _color(ratio: float) -> Color:
 
 func _draw() -> void:
 	var edge := UiPalette.HUD_NAVY_DEEP
+	_draw_shield(edge)
 	draw_rect(Rect2(PIXEL, 0.0, COLUMNS * PIXEL, SIZE.y), edge)
 	draw_rect(Rect2(0.0, PIXEL, SIZE.x, ROWS * PIXEL), edge)
 	var inside := Rect2(PIXEL, PIXEL, COLUMNS * PIXEL, ROWS * PIXEL)
@@ -96,3 +106,13 @@ func _draw() -> void:
 	draw_rect(Rect2(inside.position, Vector2(width, inside.size.y)), color)
 	draw_rect(Rect2(inside.position, Vector2(width, PIXEL)), color.lightened(SHINE))
 	draw_rect(Rect2(inside.position + Vector2(0.0, (ROWS - 1) * PIXEL), Vector2(width, PIXEL)), color.darkened(SHADE))
+
+
+func _draw_shield(edge: Color) -> void:
+	var columns := _columns(_shield)
+	if columns == 0:
+		return
+	var top := -SHIELD_HEIGHT
+	draw_rect(Rect2(0.0, top, (columns + 2) * PIXEL, SHIELD_HEIGHT + PIXEL), edge)
+	draw_rect(Rect2(PIXEL, top + PIXEL, columns * PIXEL, SHIELD_ROWS * PIXEL), UiPalette.SHIELD)
+	draw_rect(Rect2(PIXEL, top + PIXEL, columns * PIXEL, PIXEL), UiPalette.SHIELD.lightened(SHINE))

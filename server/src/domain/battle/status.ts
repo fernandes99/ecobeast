@@ -1,6 +1,7 @@
 import { calculateDamage, rollDamageFactor } from './damage.js';
 import { awardXp, heldItem } from './experience.js';
 import { combatantAt, rollChance } from './field.js';
+import { breakShield, loseHp, shieldFields } from './shield.js';
 import type {
   BattleSkill,
   CannotActReason,
@@ -111,14 +112,15 @@ function hitsItself(context: TurnContext, spot: Spot): boolean {
       isCritical: false,
       randomFactor: rollDamageFactor(random),
     });
-    const lost = Math.min(damage, creature.currentHp);
-    creature.currentHp -= lost;
+    const { amount: lost, absorbed } = loseHp(creature, damage);
     events.push({
       type: 'confused_hit',
       ...spot,
       damage: lost,
       hp: creature.currentHp,
+      ...shieldFields(creature, absorbed),
     });
+    breakShield(events, spot, creature, absorbed);
   }
   if (creature.confusionTurns === 0 && creature.currentHp > 0) {
     events.push({ type: 'status_ended', ...spot, status: 'confusion' });
@@ -278,6 +280,7 @@ export function clearVolatile(creature: Combatant): void {
   creature.isProtected = false;
   endProvoked(creature);
   delete creature.guardedBy;
+  delete creature.shieldHp;
 }
 
 export function faintIfDown(context: TurnContext, spot: Spot): void {
@@ -297,18 +300,19 @@ export function applyStatusDamage(context: TurnContext, spot: Spot): void {
   const status = creature.statusSlug;
   const loss = status === null ? undefined : END_OF_TURN_LOSS[status];
   if (status !== null && loss !== undefined) {
-    const damage = Math.min(
+    const { amount: damage, absorbed } = loseHp(
+      creature,
       Math.max(1, Math.floor(creature.stats.hp * loss)),
-      creature.currentHp,
     );
-    creature.currentHp -= damage;
     context.events.push({
       type: 'status_damage',
       ...spot,
       status,
       damage,
       hp: creature.currentHp,
+      ...shieldFields(creature, absorbed),
     });
+    breakShield(context.events, spot, creature, absorbed);
     faintIfDown(context, spot);
   }
 }

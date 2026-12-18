@@ -45,7 +45,7 @@ Faz o time durar e render mais. Atributos: como os do Guardião, com o HP e a De
 | | Revive um aliado derrubado | ✅ Reviver ([fase 3](03-healer-complete.md)) |
 | | Tira os estados ruins de um aliado | ✅ Limpar estados ([fase 3](03-healer-complete.md)) |
 | **Protetor** | Sobe a Defesa e a Def. Especial dos aliados | ✅ |
-| | Dá um escudo que absorve dano | 🆕 Escudo |
+| | Dá um escudo que absorve dano | ✅ Escudo ([fase 7](07-shield.md)) |
 | **Inspirador** | Sobe o Ataque, o Ataque Especial, a Velocidade ou a precisão dos aliados | ✅ |
 | | Adianta a vez de um aliado na fila | 🆕 Adiantar a vez |
 
@@ -165,7 +165,7 @@ Escolhas de Claude (_a revisar_):
 | 4 | [O Guardião completo](04-guardian-complete.md) | Os estados Provocado e Guardado, e as Técnicas Provocar, Grito de Guerra e Escudo Vivo das linhas do Nectoad e do Glimshell | concluída (falta o dono conferir no jogo) |
 | 5 | [O Posicionador completo](05-positioner-complete.md) | Os efeitos Empurrar e Puxar, e as Técnicas Sopro Forte e Tufão da linha do Puffcoo e Atração do Gatemoth | concluída (falta o dono conferir no jogo) |
 | 6 | [A área em volta](06-around-area.md) | A área "Em volta de quem usa", que segue o alvo da Técnica (pedida pelo dono na fase 4); o Grito de Guerra e a Ovação em volta, e a Técnica Chá para Todos da Pouchmend | concluída (falta o dono conferir no jogo) |
-| 7 | [O Escudo](07-shield.md) | Um escudo que absorve todo dano até quebrar, numa fração do HP de quem recebe e somando até 50%; o Escudo de Rocha e a Égide da Summitra e o Véu de Luz do Prismback | spec escrita |
+| 7 | [O Escudo](07-shield.md) | Um escudo que absorve todo dano até quebrar, numa fração do HP de quem recebe e somando até 50%; o Escudo de Rocha e a Égide da Summitra e o Véu de Luz do Prismback | concluída (falta o dono conferir no jogo) |
 | 8 | Adiantar a vez | Adiantar a vez de um aliado na fila, para o Suporte Inspirador (a Galafly) | proposta |
 | 9 | O Obstáculo | Obstáculos que bloqueiam hexágonos, para o Controlador Arquiteto | proposta |
 | 10 | O Contra-ataque e o Avanço | Os subpapéis Contra-atacador e Iniciador do Lutador, com uma linha nova de Lutador. O Avançar (`dash`) já anda em linha reta até o alvo, então o Avanço pede pouco ou nada no motor | proposta |

@@ -169,6 +169,13 @@ export class EnemyCreatureDto {
   })
   guarded: boolean;
 
+  @ApiProperty({
+    description:
+      'O escudo, que segura todo dano antes do HP até quebrar (creature-roles/07). 0 sem escudo.',
+    example: 0,
+  })
+  shield: number;
+
   @ApiProperty(STAGES)
   stages: Record<StageSlug, number>;
 

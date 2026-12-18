@@ -7,6 +7,7 @@ import {
   hasStatus,
   isImmune,
 } from '../battle/status.js';
+import { breakShield, loseHp, shieldFields } from '../battle/shield.js';
 import type { Spot } from '../battle/types.js';
 import type { HexCoord } from '../exploration/hex.js';
 import { cellOf, sameCell, standingOnBoard } from './board.js';
@@ -91,18 +92,19 @@ function applyMark(
   if (!effect) return;
   const creature = combatantAt(state, spot);
   if (effect.damagePercent !== null) {
-    const amount = Math.min(
+    const { amount, absorbed } = loseHp(
+      creature,
       Math.max(1, Math.floor((creature.stats.hp * effect.damagePercent) / 100)),
-      creature.currentHp,
     );
-    creature.currentHp -= amount;
     events.push({
       type: 'ground_damage',
       ...spot,
       amount,
       hp: creature.currentHp,
       ground_effect_id: mark.groundEffectId,
+      ...shieldFields(creature, absorbed),
     });
+    breakShield(events, spot, creature, absorbed);
     faintIfDown(context, spot);
   }
   if (effect.healPercent !== null && creature.currentHp > 0) {

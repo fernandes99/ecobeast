@@ -32,6 +32,7 @@ var _species_id := -1
 var _hp_label := Label.new()
 var _pill: PanelContainer = null
 var _xp_line: XpLine = null
+var _shield_line := ProgressBar.new()
 var _swap_button: Button = null
 
 
@@ -83,6 +84,8 @@ func _ready() -> void:
 	bars.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bars.add_theme_constant_override(&"separation", 3)
 	hp_row.add_child(bars)
+	_build_shield_line()
+	bars.add_child(_shield_line)
 	_hp_bar = HpBarScene.instantiate()
 	_hp_bar.bar_height = BAR_HEIGHT
 	bars.add_child(_hp_bar)
@@ -150,6 +153,24 @@ func set_creature(species_id: int, display_name: String, level: int, hp: int, ma
 func clear() -> void:
 	_species_id = -1
 	modulate.a = 0.0
+
+
+## A linha do escudo em cima da barra de vida (creature-roles/07), sem trilho: some sem escudo.
+func set_shield(shield: int, max_hp: int) -> void:
+	_shield_line.value = float(shield) / max_hp if max_hp > 0 else 0.0
+
+
+func _build_shield_line() -> void:
+	_shield_line.custom_minimum_size.y = XP_HEIGHT
+	_shield_line.max_value = 1.0
+	_shield_line.step = 0.0
+	_shield_line.show_percentage = false
+	_shield_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = UiPalette.SHIELD
+	fill.set_corner_radius_all(XP_HEIGHT)
+	_shield_line.add_theme_stylebox_override(&"background", StyleBoxEmpty.new())
+	_shield_line.add_theme_stylebox_override(&"fill", fill)
 
 
 func set_hp(hp: int, max_hp: int, animate: bool = false) -> void:

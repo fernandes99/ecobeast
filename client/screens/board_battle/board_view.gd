@@ -439,6 +439,11 @@ func set_hp(key: String, hp: int, max_hp: int) -> void:
 		_tokens[key].bar.set_hp(hp, max_hp, true)
 
 
+func set_shield(key: String, shield: int, max_hp: int) -> void:
+	if _tokens.has(key):
+		_tokens[key].bar.set_shield(shield, max_hp)
+
+
 func snap(key: String, cell: Vector2i) -> void:
 	if not _tokens.has(key):
 		return
@@ -684,7 +689,7 @@ func set_statuses(key: String, slugs: Array[String]) -> void:
 		token.hud.add_child(token.statuses)
 	token.statuses.position = Vector2(
 		token.bar.position.x + token.bar.size.x / 2.0,
-		token.bar.position.y - StatusIcons.RADIUS - StatusIcons.OUTLINE - STATUS_GAP,
+		token.bar.position.y - BoardHpBar.SHIELD_HEIGHT - StatusIcons.RADIUS - StatusIcons.OUTLINE - STATUS_GAP,
 	)
 	token.statuses.slugs = slugs.duplicate()
 	token.aura.effects = slugs.duplicate()

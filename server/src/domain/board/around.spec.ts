@@ -202,3 +202,32 @@ describe('a área em volta (creature-roles/06)', () => {
     expect(eventsOf(events, 'damage')).toHaveLength(1);
   });
 });
+
+describe('a Égide em volta (creature-roles/07)', () => {
+  const AEGIS = makeSkill({
+    id: 161,
+    category: 'support',
+    power: 0,
+    accuracy: 0,
+    targetSlug: 'ally',
+    areaShape: 'around',
+    range: 1,
+    effects: [makeEffect({ effectSlug: 'shield', percent: 15 })],
+  });
+
+  it('dá o escudo a quem usa e aos aliados em volta', () => {
+    const me = fighter(30, { skills: [{ skillId: AEGIS.id, currentPp: 5 }] });
+    const state = makeBoardState(
+      [me, fighter(10), fighter(10)],
+      [wild(5, ASLEEP)],
+      {
+        slots: { player: 3, enemy: 1 },
+        cells: { player: [at(1, 4), at(2, 4), at(0, 0)], enemy: [at(1, 3)] },
+      },
+    );
+    const { events } = playVez(state, use(1), boardCatalog([AEGIS]));
+    expect(eventsOf(events, 'shielded').map((event) => event.position)).toEqual(
+      [0, 1],
+    );
+  });
+});

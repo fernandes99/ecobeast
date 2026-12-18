@@ -3,6 +3,7 @@ import { calculateDamage, rollDamageFactor, typeMultiplier } from './damage.js';
 import { applyEffects } from './effects.js';
 import { endureHit } from '../items/held-effects.js';
 import { combatantAt, rollChance } from './field.js';
+import { absorb, breakShield, shieldFields } from './shield.js';
 import type { BattleSkill, Random, Spot, TurnContext } from './types.js';
 
 const PROTECT_EFFECT = 'protect';
@@ -126,21 +127,26 @@ function strike(
       randomFactor: rollDamageFactor(random),
     });
   const godStrike = state.godMode && spot.side === 'player';
+  const absorbed = absorb(defender, godStrike ? Infinity : damage);
   const { dealt, endured } = endureHit(
     defender,
-    godStrike ? defender.currentHp : Math.min(damage, defender.currentHp),
+    godStrike
+      ? defender.currentHp
+      : Math.min(damage - absorbed, defender.currentHp),
   );
   defender.currentHp -= dealt;
   events.push({
     type: 'damage',
     ...foe,
-    damage: dealt,
+    damage: absorbed + dealt,
     hp: defender.currentHp,
     multiplier: fixed === null ? multiplier : 1,
     is_critical: isCritical,
+    ...shieldFields(defender, absorbed),
   });
+  breakShield(events, foe, defender, absorbed);
   if (endured) {
     events.push({ type: 'endured', ...foe, item_id: defender.heldItemId! });
   }
-  return dealt;
+  return absorbed + dealt;
 }

@@ -299,3 +299,37 @@ describe('o Empurrar e o Puxar (creature-roles/05)', () => {
     );
   });
 });
+
+describe('o Escudo contra a batida e a marca (creature-roles/07)', () => {
+  it('a batida dos dois tira primeiro do escudo', () => {
+    const { events } = playVez(
+      field([at(1, 3), at(2, 2)], [{ shieldHp: 50 }, { shieldHp: 5 }]),
+      use(1, at(1, 3)),
+      catalog,
+    );
+    expect(eventsOf(events, 'collided')[0]).toMatchObject({
+      amount: 20,
+      absorbed: 20,
+    });
+    expect(eventsOf(events, 'collision_damage')[0]).toMatchObject({
+      amount: 20,
+      hp: 185,
+      absorbed: 5,
+      shield: 0,
+    });
+    expect(eventsOf(events, 'shield_broken')).toEqual([
+      { type: 'shield_broken', side: 'enemy', position: 1 },
+    ]);
+  });
+
+  it('a marca no chão também tira do escudo', () => {
+    const state = field([at(2, 2)], [{ shieldHp: 100 }]);
+    state.marks = [
+      { cell: at(2, 1), groundEffectId: FIRE_GROUND, remaining: 6 },
+    ];
+    const { events } = playVez(state, use(1, at(2, 2)), catalog);
+    expect(eventsOf(events, 'ground_damage')).toContainEqual(
+      expect.objectContaining({ side: 'enemy', amount: 12, absorbed: 12 }),
+    );
+  });
+});

@@ -1,6 +1,12 @@
 import { combatantAt, rollChance } from '../battle/field.js';
 import { faintIfDown } from '../battle/status.js';
-import type { BattleSkill, BattleSkillEffect, Spot } from '../battle/types.js';
+import { breakShield, loseHp, shieldFields } from '../battle/shield.js';
+import type {
+  BattleSkill,
+  BattleSkillEffect,
+  Combatant,
+  Spot,
+} from '../battle/types.js';
 import {
   type HexCoord,
   hexDistance,
@@ -124,27 +130,31 @@ export function displace(
 
   const percent = effect.percent ?? 0;
   const against = blocker === 'edge' ? null : blocker;
-  const amount = bumpDamage(context, struck, percent);
+  const bump = bumpDamage(target, percent);
   events.push({
     type: 'collided',
     ...struck,
-    amount,
+    amount: bump.amount,
     hp: target.currentHp,
     against,
+    ...shieldFields(target, bump.absorbed),
   });
+  breakShield(events, struck, target, bump.absorbed);
   const hurt = [struck];
   if (against) {
     const other = combatantAt(state, against);
     if (other.isProtected) {
       events.push({ type: 'blocked', ...against });
     } else {
-      const loss = bumpDamage(context, against, percent);
+      const loss = bumpDamage(other, percent);
       events.push({
         type: 'collision_damage',
         ...against,
-        amount: loss,
+        amount: loss.amount,
         hp: other.currentHp,
+        ...shieldFields(other, loss.absorbed),
       });
+      breakShield(events, against, other, loss.absorbed);
       hurt.push(against);
     }
   }
@@ -155,16 +165,9 @@ export function displace(
   return fallen;
 }
 
-function bumpDamage(
-  context: BoardContext,
-  spot: Spot,
-  percent: number,
-): number {
-  const creature = combatantAt(context.state, spot);
-  const amount = Math.min(
+function bumpDamage(creature: Combatant, percent: number) {
+  return loseHp(
+    creature,
     Math.max(1, Math.floor((creature.stats.hp * percent) / 100)),
-    creature.currentHp,
   );
-  creature.currentHp -= amount;
-  return amount;
 }

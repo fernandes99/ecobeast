@@ -14,6 +14,8 @@ var soaked: bool = false
 var invigorated: bool = false
 var provoked: bool = false
 var guarded: bool = false
+## O escudo que segura todo dano antes do HP (creature-roles/07); 0 sem escudo.
+var shield: int = 0
 ## A Fruta que o selvagem comeu nesta luta (berries/02); 0 sem fruta.
 var berry_item_id: int = 0
 ## O item equipado (held-items/02); 0 sem item.
@@ -41,6 +43,7 @@ func copy() -> BattleCreature:
 	creature.invigorated = invigorated
 	creature.provoked = provoked
 	creature.guarded = guarded
+	creature.shield = shield
 	creature.berry_item_id = berry_item_id
 	creature.held_item_id = held_item_id
 	creature.calm_turns = calm_turns
@@ -65,6 +68,7 @@ static func from_dict(d: Dictionary) -> BattleCreature:
 	creature.invigorated = DictFields.get_bool(d, "invigorated")
 	creature.provoked = DictFields.get_bool(d, "provoked")
 	creature.guarded = DictFields.get_bool(d, "guarded")
+	creature.shield = DictFields.get_int(d, "shield")
 	creature.berry_item_id = DictFields.get_int(d, "berry_item_id")
 	creature.held_item_id = DictFields.get_int(d, "held_item_id")
 	creature.calm_turns = DictFields.get_int(d, "calm_turns")

@@ -512,3 +512,47 @@ describe('a área em volta na IA (creature-roles/06)', () => {
     ).toEqual({ type: 'wait' });
   });
 });
+
+describe('o Escudo na IA (creature-roles/07)', () => {
+  const ROCK = makeSkill({
+    id: 160,
+    category: 'support',
+    power: 0,
+    accuracy: 0,
+    targetSlug: 'ally',
+    range: 2,
+    effects: [makeEffect({ effectSlug: 'shield', percent: 25 })],
+  });
+  const shieldCatalog = boardCatalog([ROCK]);
+  const knows = (overrides = {}) =>
+    wild(30, { skills: [{ skillId: ROCK.id, currentPp: 10 }], ...overrides });
+  const pair = (
+    first: ReturnType<typeof wild>,
+    second: ReturnType<typeof wild>,
+  ) =>
+    makeBoardState([fighter(10)], [first, second], {
+      slots: { player: 1, enemy: 2 },
+      cells: { enemy: [at(1, 0), at(2, 0)] },
+      queue: [ENEMY],
+    });
+
+  it('põe o escudo no aliado com espaço e de menor HP com escudo', () => {
+    const state = pair(knows(), wild(5, { currentHp: 10 }));
+    const vez = chooseEnemyVez(state, shieldCatalog, always(0.5), ENEMY);
+    expect(vez.action).toMatchObject({
+      type: 'skill',
+      slot: 1,
+      target: at(2, 0),
+    });
+  });
+
+  it('não usa o escudo com todos no teto', () => {
+    const full = (creature: ReturnType<typeof wild>) => {
+      creature.shieldHp = Math.floor(creature.stats.hp / 2);
+      return creature;
+    };
+    const state = pair(full(knows()), full(wild(5)));
+    const vez = chooseEnemyVez(state, shieldCatalog, always(0.5), ENEMY);
+    expect(vez.action).toEqual({ type: 'wait' });
+  });
+});

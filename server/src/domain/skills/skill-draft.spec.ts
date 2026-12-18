@@ -651,4 +651,51 @@ describe('skillDraftError', () => {
       );
     });
   });
+  describe('o Escudo (creature-roles/07)', () => {
+    const withShield = () =>
+      tables({
+        effectTypes: new Map([[18, { slug: 'shield', name: 'Escudo' }]]),
+      });
+    const shield = { effect_type_id: 18, chance: 100, percent: 25 };
+    const team = { skill_target_id: 4, power: 0, skill_category_id: 1 };
+
+    it('aceita o Escudo no alvo Meu time e Si mesmo', () => {
+      expect(
+        skillDraftError(
+          draft({ ...team, effects: [shield] }),
+          withShield(),
+          false,
+        ),
+      ).toBeNull();
+      expect(
+        skillDraftError(
+          draft({ ...team, skill_target_id: 2, effects: [shield] }),
+          withShield(),
+          false,
+        ),
+      ).toBeNull();
+    });
+
+    it('recusa o Escudo no Inimigo, duas vezes ou sem o %', () => {
+      expect(
+        skillDraftError(draft({ effects: [shield] }), withShield(), false),
+      ).toBe(
+        'O efeito Escudo só vai numa Técnica com o alvo Si mesmo ou Meu time.',
+      );
+      expect(
+        skillDraftError(
+          draft({ ...team, effects: [shield, shield] }),
+          withShield(),
+          false,
+        ),
+      ).toBe('O efeito Escudo vai uma vez só na Técnica.');
+      expect(
+        skillDraftError(
+          draft({ ...team, effects: [{ effect_type_id: 18, chance: 100 }] }),
+          withShield(),
+          false,
+        ),
+      ).toMatch(/precisa de o %/);
+    });
+  });
 });

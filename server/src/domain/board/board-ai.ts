@@ -11,6 +11,7 @@ import { hasStatus } from '../battle/status.js';
 import type {
   BattleCatalog,
   BattleSkill,
+  Combatant,
   Random,
   Spot,
 } from '../battle/types.js';
@@ -36,6 +37,7 @@ import {
   standingOnBoard,
 } from './board.js';
 import { isReady } from './cooldown.js';
+import { SHIELD_EFFECT, shieldCap, shieldOf } from '../battle/shield.js';
 import { displacementOf, PULL_EFFECT } from './displacement.js';
 import {
   appliesStatus,
@@ -274,6 +276,9 @@ function allyTarget(
   skill: BattleSkill,
 ): HexCoord | null {
   if (isGuard(skill)) return guardedAlly(state, spot, cell, skill);
+  if (isShield(skill) && skill.areaShape !== AROUND_AREA) {
+    return shieldedAlly(state, spot, cell, skill);
+  }
   if (skill.areaShape === AROUND_AREA) {
     return aroundAllies(state, spot, cell, skill) ? cell : null;
   }
@@ -292,6 +297,7 @@ function aroundAllies(
   const area = areaOf(state, spot, cell, skill, cell);
   if ('error' in area) return false;
   const creatures = area.foes.map((ally) => combatantAt(state, ally));
+  if (isShield(skill)) return creatures.some(hasShieldRoom);
   if (skill.effects.some((effect) => effect.effectSlug === 'heal')) {
     return creatures.some(
       (creature) => creature.currentHp <= creature.stats.hp * HEAL_BELOW,
@@ -369,6 +375,41 @@ function troubledAlly(
         a.fraction - b.fraction,
     );
   return troubled[0]?.target ?? null;
+}
+
+function isShield(skill: BattleSkill): boolean {
+  return skill.effects.some((effect) => effect.effectSlug === SHIELD_EFFECT);
+}
+
+function hasShieldRoom(creature: Combatant): boolean {
+  return shieldOf(creature) < shieldCap(creature);
+}
+
+/** O Escudo (creature-roles/07): o aliado ao alcance com espaço até o teto e a menor fração de HP e escudo; no empate, o próprio autor. */
+function shieldedAlly(
+  state: BoardState,
+  spot: Spot,
+  cell: HexCoord,
+  skill: BattleSkill,
+): HexCoord | null {
+  const options = standingOnBoard(state, spot.side)
+    .map((ally) => {
+      const self = ally.position === spot.position;
+      const creature = combatantAt(state, ally);
+      return {
+        self,
+        creature,
+        target: self ? cell : cellOf(state, ally)!,
+        fraction: (creature.currentHp + shieldOf(creature)) / creature.stats.hp,
+      };
+    })
+    .filter(
+      ({ creature, target }) =>
+        hasShieldRoom(creature) &&
+        !('error' in areaOf(state, spot, cell, skill, target)),
+    )
+    .sort((a, b) => a.fraction - b.fraction || Number(b.self) - Number(a.self));
+  return options[0]?.target ?? null;
 }
 
 /** O aliado ao alcance mais ferido, pela fração do HP; no empate, o próprio autor. */

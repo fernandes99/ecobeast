@@ -228,6 +228,8 @@ const BOARD_ACTIVE_ENEMY_GLOW := Color("#FF8A5C")
 const BOARD_REACH := Color("#C8F5D447")
 const BOARD_TARGET := Color("#F2B33D80")
 const BOARD_AREA := Color("#FFFFFF99")
+## O escudo, na linha em cima das barras de vida (creature-roles/07).
+const SHIELD := Color("#B8E6FF")
 const BOARD_ACTIVE := Color("#FFD54A")
 const BOARD_PLAYER := BATTLE_LEVEL_PLAYER
 ## As cores das frases do log da luta, claras para ler sobre o painel azul.

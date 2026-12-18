@@ -168,6 +168,7 @@ var _level: Dictionary[String, int] = {}
 ## O item equipado de cada vaga (held-items/02); 0 sem item.
 var _held: Dictionary[String, int] = {}
 var _hp: Dictionary[String, int] = {}
+var _shield: Dictionary[String, int] = {}
 var _enemy_focus: String = ""
 var _player_focus: String = ""
 var _marks: Dictionary[Vector2i, int] = {}
@@ -1142,6 +1143,12 @@ func _play_event(event: Dictionary) -> void:
 			_update_team_hp(DictFields.get_int(event, "team_index"), DictFields.get_int(event, "hp"))
 			if not DictFields.get_string(event, "cured_status").is_empty():
 				_cure_team(DictFields.get_int(event, "team_index"))
+		"shielded":
+			if not _effect_played and _board.has_token(key):
+				await _play_skill_effect(key)
+			_set_shield(key, DictFields.get_int(event, "shield"))
+		"shield_broken":
+			_set_shield(key, 0)
 		"stat_changed", "status_applied":
 			if not _effect_played and _board.has_token(key):
 				await _play_skill_effect(key)
@@ -1161,6 +1168,8 @@ func _play_event(event: Dictionary) -> void:
 		var before: int = _hp.get(key, 0)
 		var max_hp: int = _max_hp.get(key, 0)
 		_hp[key] = DictFields.get_int(event, "hp")
+		if event.has("shield"):
+			_set_shield(key, DictFields.get_int(event, "shield"))
 		var amount := DictFields.get_int(event, "amount") if type in AMOUNT_EVENTS else DictFields.get_int(event, "damage")
 		if type in LOSS_EVENTS:
 			var kind := _hit_kind(type, event)
@@ -1432,6 +1441,12 @@ func _line_for(type: String, side: String, key: String, event: Dictionary) -> St
 			if DictFields.get_bool(event, "entered"):
 				return "%s voltou com %d de HP!" % [back, hp]
 			return "%s voltou com %d de HP e está na reserva." % [back, hp]
+		"shielded":
+			return "%s ganhou um escudo." % who
+		"shield_full":
+			return "%s já está com o escudo cheio." % who
+		"shield_broken":
+			return "O escudo de %s quebrou!" % who
 		"guarded_hit":
 			var guard: String = _names.get("%s:%d" % [side, DictFields.get_int(event, "guard_position")], "")
 			return "%s entrou na frente de %s!" % [guard, who]
@@ -1489,6 +1504,7 @@ func _sync_token(key: String, side: String, creature: BattleCreature, cell: Vect
 	_held[key] = creature.held_item_id
 	_hp[key] = creature.hp
 	_board.set_hp(key, creature.hp, creature.max_hp)
+	_set_shield(key, creature.shield)
 	_statuses.sync(key, creature.status, creature.confused, creature.dazed, creature.trapped, creature.soaked, creature.invigorated, creature.berry_item_id > 0, creature.calm_turns > 0, creature.provoked, creature.guarded)
 	_board.set_statuses(key, _statuses.of(key))
 	var stages: Dictionary = {}
@@ -1503,6 +1519,12 @@ func _focus(side: String, key: String) -> void:
 		_enemy_focus = key
 	elif side == "player":
 		_player_focus = key
+	_refresh_cards()
+
+
+func _set_shield(key: String, shield: int) -> void:
+	_shield[key] = shield
+	_board.set_shield(key, shield, _max_hp.get(key, 0))
 	_refresh_cards()
 
 
@@ -1528,6 +1550,7 @@ func _show_card(card: BoardCreatureCard, key: String) -> void:
 		card.clear()
 		return
 	card.set_creature(_species[key], _names[key], _level.get(key, 1), _hp.get(key, 0), _max_hp.get(key, 0), _held.get(key, 0))
+	card.set_shield(_shield.get(key, 0), _max_hp.get(key, 0))
 	if card == _player_card:
 		card.set_xp(_xp_of(key))
 

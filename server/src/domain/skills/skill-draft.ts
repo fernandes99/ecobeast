@@ -60,6 +60,7 @@ export const EFFECT_PARAMS: Record<
   cleanse: { required: [], optional: [] },
   push: { required: ['value', 'percent'], optional: [] },
   pull: { required: ['value', 'percent'], optional: [] },
+  shield: { required: ['percent'], optional: [] },
 };
 
 /** O jogo exige weather_id, e o banco o obriga nulo. */
@@ -149,6 +150,7 @@ export function skillDraftError(
     dashError(draft, tables) ??
     reviveError(draft, tables) ??
     cleanseError(draft, tables) ??
+    shieldError(draft, tables) ??
     displacementError(draft, tables) ??
     aroundError(draft, tables) ??
     linkedStatusError(draft, tables) ??
@@ -309,6 +311,23 @@ function cleanseError(
   return target === ALLY_TARGET || target === SELF_TARGET
     ? null
     : 'O efeito Limpar estados só vai numa Técnica com o alvo Meu time ou Si mesmo.';
+}
+
+/** O Escudo: uma vez, no alvo Si mesmo ou Meu time (creature-roles/07). */
+function shieldError(
+  draft: SkillDraft,
+  tables: SkillDraftTables,
+): string | null {
+  const shields = draft.effects.filter(
+    (effect) =>
+      tables.effectTypes.get(effect.effect_type_id)?.slug === 'shield',
+  );
+  if (shields.length === 0) return null;
+  if (shields.length > 1) return 'O efeito Escudo vai uma vez só na Técnica.';
+  const target = tables.targetSlugs.get(draft.skill_target_id);
+  return target === ALLY_TARGET || target === SELF_TARGET
+    ? null
+    : 'O efeito Escudo só vai numa Técnica com o alvo Si mesmo ou Meu time.';
 }
 
 const DISPLACEMENT_NAMES: Record<string, string> = {

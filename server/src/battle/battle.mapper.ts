@@ -145,6 +145,7 @@ function toVisibleCreature(creature: Combatant): EnemyCreatureDto {
     invigorated: (creature.invigoratedTurns ?? 0) > 0,
     provoked: (creature.provokedTurns ?? 0) > 0,
     guarded: creature.guardedBy !== undefined,
+    shield: creature.shieldHp ?? 0,
     stages: creature.stages,
     berry_item_id: creature.berryItemId ?? null,
     held_item_id: creature.heldItemId ?? null,

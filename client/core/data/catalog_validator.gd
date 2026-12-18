@@ -377,6 +377,7 @@ func _check_skill_effects() -> void:
 	var dashers: Dictionary = {}
 	var revivers: Dictionary = {}
 	var cleansers: Dictionary = {}
+	var shields: Dictionary = {}
 	var linked: Dictionary = {}
 	var movers: Dictionary = {}
 	var effect_counts: Dictionary = {}
@@ -400,6 +401,8 @@ func _check_skill_effects() -> void:
 			revivers[row["skill_id"]] = true
 		if effect_slug == "cleanse":
 			cleansers[row["skill_id"]] = true
+		if effect_slug == "shield":
+			shields[row["skill_id"]] = int(shields.get(row["skill_id"], 0)) + 1
 		if effect_slug == "apply_status" and row["status_condition_id"] != null:
 			var status := _slug_of("status_conditions", row["status_condition_id"])
 			if status == "provoked" or status == "guarded":
@@ -444,6 +447,12 @@ func _check_skill_effects() -> void:
 			_row_error("skills", _lines["skills"][i], "o efeito 'revive' vai sozinho, com o alvo 'ally' e sem marca no chão")
 		if cleansers.has(skills[i]["id"]) and target != "ally" and target != "self":
 			_row_error("skills", _lines["skills"][i], "o efeito 'cleanse' precisa do alvo 'ally' ou 'self'")
+		# O Escudo: uma vez, no alvo Meu time ou Si mesmo (creature-roles/07).
+		if shields.has(skills[i]["id"]):
+			if int(shields[skills[i]["id"]]) > 1:
+				_row_error("skills", _lines["skills"][i], "o efeito 'shield' vai uma vez só na técnica")
+			if target != "ally" and target != "self":
+				_row_error("skills", _lines["skills"][i], "o efeito 'shield' precisa do alvo 'ally' ou 'self'")
 		# O Provocado só no Inimigo e o Guardado só no Meu time (creature-roles/04).
 		var linked_status: String = linked.get(skills[i]["id"], "")
 		if linked_status == "provoked" and target != "enemy":
