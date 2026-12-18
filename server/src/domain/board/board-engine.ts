@@ -79,6 +79,7 @@ import {
 import { chooseEnemyVez } from './board-ai.js';
 import { linkedRefusal, startVezLinks, struckSpot } from './guardian.js';
 import { displace, displacementOf } from './displacement.js';
+import { extraVezRefusal, grantExtraVez, isExtraVez } from './extra-vez.js';
 import {
   cellOf,
   entryCellsFor,
@@ -304,6 +305,13 @@ function actionRefusal(
         dashRefusal(creature, skill) ??
         areaRefusal(state, spot, from, skill, action.target) ??
         destinationRefusal(state, spot, from, skill, action) ??
+        extraVezRefusal(
+          state,
+          spot,
+          from,
+          skill,
+          action.target ?? defaultAim(state, skill, from),
+        ) ??
         linkedRefusal(
           state,
           spot,
@@ -697,6 +705,7 @@ function useSkill(
         defeated = true;
       }
       faintIfDown(context, struck);
+      if (landed && isExtraVez(skill)) grantExtraVez(context, struck);
       if (landed && displacement) {
         const fallen = displace(context, spot, struck, displacement);
         if (fallen.some((down) => down.side !== spot.side)) defeated = true;

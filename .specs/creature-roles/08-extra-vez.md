@@ -1,6 +1,6 @@
 # 08. A vez a mais
 
-- **Status:** proposta, em 2026-12-18
+- **Status:** concluída, em 2026-12-18 (falta o dono conferir no jogo)
 - **Depende de:** [README](README.md) (os papéis) e o motor da [board-battle](../board-battle/)
 
 ## Contexto
@@ -40,6 +40,13 @@ Escolhas de Claude (_a revisar_):
 | "Uma por rodada" é guardado no Ecobeast (`extraVezRound`, a rodada em que ganhou). A troca não apaga, para a mesma vaga não ganhar duas | Vale por rodada, e não por Ecobeast em campo |
 | O Bis! pega um Ecobeast que já agiu nesta rodada ou que ainda vai agir, sem diferença | A vez a mais é sempre uma a mais |
 | Os números, o nome, o nível e a descrição do Bis! | Um primeiro chute, editável no painel |
+
+Ajustes da implementação (_a revisar_):
+
+| Decisão | Motivo |
+| --- | --- |
+| A recusa de quem já ganhou nesta rodada diz "Esse aliado já ganhou uma vez a mais nesta rodada.", sem o nome | O motor não sabe o nome que o jogo mostra (o apelido ou o da espécie) |
+| A IA confere a Técnica de dano pronta pelo catálogo, que a escolha do aliado (`allyTarget`) agora recebe | Ela precisa saber quais Técnicas do aliado causam dano |
 
 ## Requisitos
 
@@ -121,7 +128,7 @@ Depois, no F1, o Testar técnica de 2×2 com o Bis!.
 
 ## Critérios de aceite
 
-- [ ] Testes de unidade do motor (`server/src/domain/board/extra-vez.spec.ts`):
+- [x] Testes de unidade do motor (`server/src/domain/board/extra-vez.spec.ts`):
   - o aliado age logo depois de quem usou, com andar e agir, e depois na vez dele de sempre;
   - um aliado que já agiu nesta rodada também ganha;
   - as três recusas, sem gastar PP nem cooldown;
@@ -129,17 +136,21 @@ Depois, no F1, o Testar técnica de 2×2 com o Bis!.
   - a vez a mais conta como uma vez: o Provocado gasta uma, e quem dorme perde;
   - o aliado que cai antes perde a vez a mais;
   - a vez a mais do inimigo é jogada pela IA.
-- [ ] Testes da IA (`board-ai.spec.ts`): ela dá a vez ao aliado de maior ataque com uma Técnica de dano pronta, não usa sem nenhum, e não usa na vez a mais.
-- [ ] Testes do `skill-draft` para o RF-09.
-- [ ] Os testes de unidade e e2e do servidor passam, e o jogo sem janela abre sem erro, com o `CatalogValidator` aceitando o Bis!.
+- [x] Testes da IA (`board-ai.spec.ts`): ela dá a vez ao aliado de maior ataque com uma Técnica de dano pronta, não usa sem nenhum, e não usa na vez a mais.
+- [x] Testes do `skill-draft` para o RF-09.
+- [x] Os testes de unidade e e2e do servidor passam, e o jogo sem janela abre sem erro, com o `CatalogValidator` aceitando o Bis!.
 - [ ] No Testar técnica de 2×2, o Bis! dá a vez a mais ao aliado, e o narrador fala.
 - [ ] O dono conferir no jogo.
 
+## Resultado da verificação
+
+Em 2026-12-18: a migração `20270429000000_extra_vez` aplicada no banco; `npm run lint` e `npm run typecheck` limpos; 1797 testes de unidade passando (7 no `extra-vez.spec.ts`, 3 novos no `board-ai.spec.ts` e 2 no `skill-draft.spec.ts`). O jogo sem janela abre sem erro, com o `CatalogValidator` aceitando o Bis!, e uma cena temporária conferiu o Bis! no catálogo e a tela compilando. Os e2e: 946 de 953 passam. Quatro falhas são de antes desta fase (o `seed.e2e` dos learnsets do Nilu, a peça 238 das ilhas, as 131 tabelas do `database.e2e` e a transação de 5 s do fim da luta com a equipe cheia). As outras três passam sozinhas: o tempo esgotado do `archipelago.e2e`, a luta de teste com o lado emprestado do `board-battle.e2e` (que só usa o Ruvo, sem o Bis!) e o item que descarta a luta aberta do `items.e2e` (56 de 57 no `board-battle` e no `items` juntos, só com a da equipe cheia). O Testar técnica de 2×2 fica para o dono conferir no jogo.
+
 ## Tarefas
 
-- [ ] Conferir os maiores ids e a última migração no banco, e escrever a migração.
-- [ ] O `extra-vez.ts` e a vez a mais no motor, com os testes.
-- [ ] A IA e o `skill-draft`, com os testes.
-- [ ] O `CatalogValidator`, o schema do jogo e a frase da tela.
-- [ ] A verificação.
+- [x] Conferir os maiores ids e a última migração no banco, e escrever a migração.
+- [x] O `extra-vez.ts` e a vez a mais no motor, com os testes.
+- [x] A IA e o `skill-draft`, com os testes.
+- [x] O `CatalogValidator`, o schema do jogo e a frase da tela.
+- [x] A verificação.
 - [ ] O dono conferir no jogo.

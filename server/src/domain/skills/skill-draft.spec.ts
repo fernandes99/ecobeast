@@ -698,4 +698,44 @@ describe('skillDraftError', () => {
       ).toMatch(/precisa de o %/);
     });
   });
+  describe('a Vez a mais (creature-roles/08)', () => {
+    const withExtra = () =>
+      tables({
+        effectTypes: new Map([[19, { slug: 'extra_vez', name: 'Vez a mais' }]]),
+      });
+    const extra = { effect_type_id: 19, chance: 100 };
+    const team = { skill_target_id: 4, power: 0, skill_category_id: 1 };
+    const ERROR =
+      'O efeito Vez a mais vai uma vez só, numa Técnica com o alvo Meu time e a área Um alvo.';
+
+    it('aceita no alvo Meu time e na área Um alvo', () => {
+      expect(
+        skillDraftError(
+          draft({ ...team, effects: [extra] }),
+          withExtra(),
+          false,
+        ),
+      ).toBeNull();
+    });
+
+    it('recusa no Inimigo, em volta e duas vezes', () => {
+      expect(
+        skillDraftError(draft({ effects: [extra] }), withExtra(), false),
+      ).toBe(ERROR);
+      expect(
+        skillDraftError(
+          draft({ ...team, area_shape_id: 4, effects: [extra] }),
+          withExtra(),
+          false,
+        ),
+      ).toBe(ERROR);
+      expect(
+        skillDraftError(
+          draft({ ...team, effects: [extra, extra] }),
+          withExtra(),
+          false,
+        ),
+      ).toBe(ERROR);
+    });
+  });
 });

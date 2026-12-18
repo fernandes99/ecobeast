@@ -36,6 +36,7 @@ const EFFECT_PARAMS := {
 	"push": {"required": ["value", "percent"], "optional": []},
 	"pull": {"required": ["value", "percent"], "optional": []},
 	"shield": {"required": ["percent"], "optional": []},
+	"extra_vez": {"required": [], "optional": []},
 }
 
 ## As formas de área que o jogo sabe desenhar (board-battle/01). Uma forma nova

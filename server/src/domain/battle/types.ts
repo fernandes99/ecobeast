@@ -43,6 +43,8 @@ export interface Combatant {
   guardedBy?: { position: number; teamIndex: number };
   /** O escudo que segura todo dano antes do HP (creature-roles/07). */
   shieldHp?: number;
+  /** A rodada em que ganhou uma vez a mais (creature-roles/08). */
+  extraVezRound?: number;
   stages: Record<StageSlug, number>;
   skills: CombatantSkill[];
   foughtBy: number[];
@@ -301,6 +303,7 @@ export type BattleEvent =
     }
   | { type: 'shield_full'; side: SideSlug; position: number }
   | { type: 'shield_broken'; side: SideSlug; position: number }
+  | { type: 'extra_vez'; side: SideSlug; position: number }
   | {
       type: 'healed';
       side: SideSlug;

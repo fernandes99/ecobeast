@@ -1,4 +1,5 @@
 import { always, makeEffect, makeSkill } from '../battle/testing.js';
+import type { Combatant } from '../battle/types.js';
 import { hexDistance } from '../exploration/hex.js';
 import { chooseEnemyVez } from './board-ai.js';
 import {
@@ -6,7 +7,9 @@ import {
   boardCatalog,
   fighter,
   FIRE_GROUND,
+  GROWL,
   makeBoardState,
+  SCRATCH,
   wild,
 } from './testing.js';
 
@@ -553,6 +556,63 @@ describe('o Escudo na IA (creature-roles/07)', () => {
     };
     const state = pair(full(knows()), full(wild(5)));
     const vez = chooseEnemyVez(state, shieldCatalog, always(0.5), ENEMY);
+    expect(vez.action).toEqual({ type: 'wait' });
+  });
+});
+
+describe('a Vez a mais na IA (creature-roles/08)', () => {
+  const BIS = makeSkill({
+    id: 163,
+    category: 'support',
+    power: 0,
+    accuracy: 0,
+    targetSlug: 'ally',
+    range: 2,
+    cooldown: 5,
+    effects: [makeEffect({ effectSlug: 'extra_vez' })],
+  });
+  const bisCatalog = boardCatalog([BIS]);
+  const galafly = () =>
+    wild(30, { skills: [{ skillId: BIS.id, currentPp: 5 }] });
+  const strong = (
+    atk: number,
+    skills = [{ skillId: SCRATCH.id, currentPp: 35 }],
+  ) =>
+    wild(5, {
+      stats: { hp: 200, atk, def: 9, sp_atk: 11, sp_def: 9, spd: 5 },
+      skills,
+    });
+  const trio = (first: Combatant, second: Combatant) =>
+    makeBoardState([fighter(10)], [galafly(), first, second], {
+      slots: { player: 1, enemy: 3 },
+      cells: { enemy: [at(1, 0), at(0, 0), at(2, 0)] },
+      queue: [ENEMY],
+    });
+
+  it('dá a vez ao aliado de maior ataque com uma Técnica de dano pronta', () => {
+    const state = trio(
+      strong(50, [{ skillId: GROWL.id, currentPp: 30 }]),
+      strong(30),
+    );
+    const vez = chooseEnemyVez(state, bisCatalog, always(0.5), ENEMY);
+    expect(vez.action).toMatchObject({
+      type: 'skill',
+      slot: 1,
+      target: at(2, 0),
+    });
+  });
+
+  it('não usa sem aliado com Técnica de dano pronta', () => {
+    const growl = [{ skillId: GROWL.id, currentPp: 30 }];
+    const state = trio(strong(50, growl), strong(30, growl));
+    const vez = chooseEnemyVez(state, bisCatalog, always(0.5), ENEMY);
+    expect(vez.action).toEqual({ type: 'wait' });
+  });
+
+  it('não usa na vez a mais', () => {
+    const state = trio(strong(50), strong(30));
+    state.queue[0]!.extra = true;
+    const vez = chooseEnemyVez(state, bisCatalog, always(0.5), ENEMY);
     expect(vez.action).toEqual({ type: 'wait' });
   });
 });

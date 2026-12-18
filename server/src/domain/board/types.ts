@@ -31,6 +31,8 @@ export interface GroundMark {
 
 export interface QueueEntry extends Spot {
   teamIndex: number;
+  /** A vez a mais do Bis! (creature-roles/08). */
+  extra?: boolean;
 }
 
 export interface BoardState extends BattleState {

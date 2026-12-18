@@ -1443,6 +1443,8 @@ func _line_for(type: String, side: String, key: String, event: Dictionary) -> St
 			return "%s voltou com %d de HP e está na reserva." % [back, hp]
 		"shielded":
 			return "%s ganhou um escudo." % who
+		"extra_vez":
+			return "%s ganhou uma vez a mais!" % who
 		"shield_full":
 			return "%s já está com o escudo cheio." % who
 		"shield_broken":

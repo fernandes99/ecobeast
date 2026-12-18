@@ -39,6 +39,7 @@ import {
 import { isReady } from './cooldown.js';
 import { SHIELD_EFFECT, shieldCap, shieldOf } from '../battle/shield.js';
 import { displacementOf, PULL_EFFECT } from './displacement.js';
+import { inExtraVez, isExtraVez } from './extra-vez.js';
 import {
   appliesStatus,
   GUARDED_STATUS,
@@ -96,7 +97,8 @@ export function chooseEnemyVez(
     return skill &&
       learned.currentPp > 0 &&
       isReady(learned, state.round) &&
-      (!provoker || dealsDamage(skill))
+      (!provoker || dealsDamage(skill)) &&
+      !(isExtraVez(skill) && inExtraVez(state))
       ? [{ slot: index + 1, skill }]
       : [];
   });
@@ -113,7 +115,7 @@ export function chooseEnemyVez(
     usable.some(
       ({ skill }) =>
         skill.targetSlug === ALLY_TARGET &&
-        allyTarget(state, spot, from, skill),
+        allyTarget(state, spot, from, skill, catalog),
     );
   const stuck = me.isDazed || (me.trappedTurns ?? 0) > 0;
   const garden =
@@ -274,8 +276,12 @@ function allyTarget(
   spot: Spot,
   cell: HexCoord,
   skill: BattleSkill,
+  catalog: BattleCatalog,
 ): HexCoord | null {
   if (isGuard(skill)) return guardedAlly(state, spot, cell, skill);
+  if (isExtraVez(skill)) {
+    return extraVezAlly(state, spot, cell, skill, catalog);
+  }
   if (isShield(skill) && skill.areaShape !== AROUND_AREA) {
     return shieldedAlly(state, spot, cell, skill);
   }
@@ -375,6 +381,42 @@ function troubledAlly(
         a.fraction - b.fraction,
     );
   return troubled[0]?.target ?? null;
+}
+
+/** A Vez a mais (creature-roles/08): o aliado de maior ataque com uma Técnica de dano pronta. */
+function extraVezAlly(
+  state: BoardState,
+  spot: Spot,
+  cell: HexCoord,
+  skill: BattleSkill,
+  catalog: BattleCatalog,
+): HexCoord | null {
+  const options = standingOnBoard(state, spot.side)
+    .filter((ally) => ally.position !== spot.position)
+    .map((ally) => ({
+      creature: combatantAt(state, ally),
+      target: cellOf(state, ally)!,
+    }))
+    .filter(
+      ({ creature, target }) =>
+        creature.extraVezRound !== state.round &&
+        creature.skills.some((learned) => {
+          const known = catalog.skills.get(learned.skillId);
+          return (
+            known !== undefined &&
+            dealsDamage(known) &&
+            learned.currentPp > 0 &&
+            isReady(learned, state.round)
+          );
+        }) &&
+        !('error' in areaOf(state, spot, cell, skill, target)),
+    )
+    .sort(
+      (a, b) =>
+        Math.max(b.creature.stats.atk, b.creature.stats.sp_atk) -
+        Math.max(a.creature.stats.atk, a.creature.stats.sp_atk),
+    );
+  return options[0]?.target ?? null;
 }
 
 function isShield(skill: BattleSkill): boolean {
@@ -502,7 +544,7 @@ function chooseAction(
       continue;
     }
     if (skill.targetSlug === ALLY_TARGET) {
-      const ally = allyTarget(state, spot, cell, skill);
+      const ally = allyTarget(state, spot, cell, skill, catalog);
       if (ally) {
         const weight = skillWeight(me, me, skill, catalog);
         options.push({ slot, weight, target: ally });

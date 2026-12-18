@@ -378,6 +378,7 @@ func _check_skill_effects() -> void:
 	var revivers: Dictionary = {}
 	var cleansers: Dictionary = {}
 	var shields: Dictionary = {}
+	var extra_vezes: Dictionary = {}
 	var linked: Dictionary = {}
 	var movers: Dictionary = {}
 	var effect_counts: Dictionary = {}
@@ -403,6 +404,8 @@ func _check_skill_effects() -> void:
 			cleansers[row["skill_id"]] = true
 		if effect_slug == "shield":
 			shields[row["skill_id"]] = int(shields.get(row["skill_id"], 0)) + 1
+		if effect_slug == "extra_vez":
+			extra_vezes[row["skill_id"]] = int(extra_vezes.get(row["skill_id"], 0)) + 1
 		if effect_slug == "apply_status" and row["status_condition_id"] != null:
 			var status := _slug_of("status_conditions", row["status_condition_id"])
 			if status == "provoked" or status == "guarded":
@@ -453,6 +456,11 @@ func _check_skill_effects() -> void:
 				_row_error("skills", _lines["skills"][i], "o efeito 'shield' vai uma vez só na técnica")
 			if target != "ally" and target != "self":
 				_row_error("skills", _lines["skills"][i], "o efeito 'shield' precisa do alvo 'ally' ou 'self'")
+		# A Vez a mais: uma vez, no alvo Meu time e na área Um alvo (creature-roles/08).
+		if extra_vezes.has(skills[i]["id"]):
+			if int(extra_vezes[skills[i]["id"]]) > 1 or target != "ally" \
+					or _slug_of("area_shapes", skills[i]["area_shape_id"]) != "single":
+				_row_error("skills", _lines["skills"][i], "o efeito 'extra_vez' vai uma vez só, com o alvo 'ally' e a área 'single'")
 		# O Provocado só no Inimigo e o Guardado só no Meu time (creature-roles/04).
 		var linked_status: String = linked.get(skills[i]["id"], "")
 		if linked_status == "provoked" and target != "enemy":

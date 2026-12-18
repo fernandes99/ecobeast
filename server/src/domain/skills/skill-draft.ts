@@ -61,6 +61,7 @@ export const EFFECT_PARAMS: Record<
   push: { required: ['value', 'percent'], optional: [] },
   pull: { required: ['value', 'percent'], optional: [] },
   shield: { required: ['percent'], optional: [] },
+  extra_vez: { required: [], optional: [] },
 };
 
 /** O jogo exige weather_id, e o banco o obriga nulo. */
@@ -151,6 +152,7 @@ export function skillDraftError(
     reviveError(draft, tables) ??
     cleanseError(draft, tables) ??
     shieldError(draft, tables) ??
+    extraVezError(draft, tables) ??
     displacementError(draft, tables) ??
     aroundError(draft, tables) ??
     linkedStatusError(draft, tables) ??
@@ -328,6 +330,23 @@ function shieldError(
   return target === ALLY_TARGET || target === SELF_TARGET
     ? null
     : 'O efeito Escudo só vai numa Técnica com o alvo Si mesmo ou Meu time.';
+}
+
+/** A Vez a mais: uma vez, no alvo Meu time e na área Um alvo (creature-roles/08). */
+function extraVezError(
+  draft: SkillDraft,
+  tables: SkillDraftTables,
+): string | null {
+  const count = draft.effects.filter(
+    (effect) =>
+      tables.effectTypes.get(effect.effect_type_id)?.slug === 'extra_vez',
+  ).length;
+  if (count === 0) return null;
+  return count === 1 &&
+    tables.targetSlugs.get(draft.skill_target_id) === ALLY_TARGET &&
+    tables.areaSlugs.get(draft.area_shape_id) === SINGLE_AREA
+    ? null
+    : 'O efeito Vez a mais vai uma vez só, numa Técnica com o alvo Meu time e a área Um alvo.';
 }
 
 const DISPLACEMENT_NAMES: Record<string, string> = {
