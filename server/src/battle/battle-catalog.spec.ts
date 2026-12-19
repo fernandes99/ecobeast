@@ -204,6 +204,7 @@ describe('toBattleCatalog', () => {
           healPercent: null,
           statusCondition: null,
           stats: [],
+          blocks: false,
         },
         {
           id: 2,
@@ -211,6 +212,7 @@ describe('toBattleCatalog', () => {
           healPercent: 6,
           statusCondition: { slug: 'freeze' },
           stats: [{ stages: -1, stat: { slug: 'accuracy' } }],
+          blocks: true,
         },
       ],
     });
@@ -219,12 +221,14 @@ describe('toBattleCatalog', () => {
       healPercent: null,
       statusSlug: null,
       stats: [],
+      blocks: false,
     });
     expect(groundEffects.get(2)).toEqual({
       damagePercent: null,
       healPercent: 6,
       statusSlug: 'freeze',
       stats: [{ statSlug: 'accuracy', stages: -1 }],
+      blocks: true,
     });
   });
 

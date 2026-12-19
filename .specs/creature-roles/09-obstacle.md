@@ -1,6 +1,6 @@
 # 09. O Obstáculo
 
-- **Status:** proposta, em 2026-12-19
+- **Status:** concluída, em 2026-12-19 (falta o dono conferir no jogo)
 - **Depende de:** [README](README.md) (os papéis), as marcas no chão da [board-battle](../board-battle/) e o Empurrar e o Puxar da [fase 5](05-positioner-complete.md)
 
 ## Contexto
@@ -44,6 +44,15 @@ Escolhas de Claude (_a revisar_):
 | A Colmeia Viva fica no nível 44 do Bloomarch, e não no 42 | A Chuva de Mel já é do 42 |
 | Uma marca que bloqueia não tem dano, cura, estado nem atributos (um `CHECK` no banco e o `CatalogValidator`) | Ninguém termina a vez nela |
 | Os números, os nomes, as cores e as descrições | Um primeiro chute, editável no painel |
+
+Ajustes da implementação (_a revisar_):
+
+| Decisão | Motivo |
+| --- | --- |
+| O desenho é o **bloco em pé** (a opção A da prévia `art-source/pvfx/previa-obstaculo.html`): um hexágono levantado, com alvéolos no topo do Favo de Cera e rachaduras na Rocha, feito em código no `GroundEffects` | Escolha do dono na prévia, em 2026-12-19 |
+| O Avançar com um obstáculo no caminho é recusado: "Há um obstáculo no caminho." | O Avançar já recusa um caminho fora do tabuleiro, e o obstáculo segue a mesma regra |
+| A marca guarda o `blocks` ao nascer (`GroundMark.blocks`) | O andar e a linha perguntam ao `isFree` e ao `isBlocked`, que não recebem o catálogo |
+| No jogo, o obstáculo sai da lista de hexágonos do tabuleiro para o andar, a mira, o Avançar, o empurrão e o Teleporte (`_open_cells`) | Uma troca só, que o `BoardGeometry` já entende como borda |
 
 ## Requisitos
 
@@ -130,26 +139,30 @@ godot --headless -d --path client --quit-after 240
 
 Depois, no F1, o Testar técnica de 2×2 com as três Técnicas.
 
+## Resultado da verificação
+
+Em 2026-12-19: a migração `20270430000000_obstacle` aplicada no banco, e o `prisma migrate diff` sem diferença para o `schema.prisma`; `npm run lint` e `npm run typecheck` limpos; 1807 testes de unidade passando (7 no `obstacle.spec.ts` e 3 novos no `board-ai.spec.ts`). O jogo sem janela abre sem erro, com o `CatalogValidator` aceitando as marcas novas, e uma cena temporária com janela desenhou o Favo de Cera e a Rocha no tabuleiro. Os e2e: 945 de 953 na suíte inteira. Das 8 falhas, 3 já existiam antes da fase (o seed das `species_skills`, as ilhas e a contagem de tabelas do banco); a do `bundle` era desta fase, porque o `ground_effects.json` do seed não tinha a coluna `blocks`, e foi corrigida; as 4 de `island-quests` e `island-tamers` passam rodando sozinhas (218 de 219 junto com o `bundle` e o `seed`, só a falha antiga do seed). O Testar técnica de 2×2 fica para o dono conferir no jogo.
+
 ## Critérios de aceite
 
-- [ ] Testes de unidade do motor (`server/src/domain/board/obstacle.spec.ts`):
+- [x] Testes de unidade do motor (`server/src/domain/board/obstacle.spec.ts`):
   - ninguém anda, entra, avança ou se teleporta para o obstáculo, e o andar não passa por ele;
   - a Linha reta para antes do obstáculo, e quem está atrás não é atingido;
   - o empurrado para antes do obstáculo e toma o dano da batida;
   - a recusa no hexágono ocupado, sem gastar PP nem cooldown, e a Colmeia Viva pulando os ocupados;
   - uma marca não apaga o obstáculo, e o obstáculo apaga a marca;
   - o obstáculo some depois das vezes dele.
-- [ ] Testes da IA (`board-ai.spec.ts`): ela põe o obstáculo ao lado do inimigo a 2 ou 3, no caminho até os aliados, e não usa com o inimigo longe ou ao lado.
-- [ ] Os testes de unidade e e2e do servidor passam, e o jogo sem janela abre sem erro, com o `CatalogValidator` aceitando as marcas novas.
-- [ ] A prévia do bloco aprovada pelo dono.
+- [x] Testes da IA (`board-ai.spec.ts`): ela põe o obstáculo ao lado do inimigo a 2 ou 3, no caminho até os aliados, e não usa com o inimigo longe ou ao lado.
+- [x] Os testes de unidade e e2e do servidor passam, e o jogo sem janela abre sem erro, com o `CatalogValidator` aceitando as marcas novas.
+- [x] A prévia do bloco aprovada pelo dono.
 - [ ] No Testar técnica de 2×2, as três Técnicas põem o obstáculo, e o jogo não deixa andar nem mirar através dele.
 - [ ] O dono conferir no jogo.
 
 ## Tarefas
 
-- [ ] Migração, `schema.prisma` e o `blocks` no catálogo.
-- [ ] O obstáculo no motor (RF-04 a RF-09), com testes.
-- [ ] A IA (RF-10), com testes.
-- [ ] O validador (RF-11) e os hexágonos ocupados no jogo (RF-13).
-- [ ] A prévia do bloco e, depois do ok, o desenho (RF-12).
-- [ ] Verificar e atualizar as docs (esta spec, o README, o roadmap, o history, a arquitetura da luta e o `client/SYSTEMS.md`).
+- [x] Migração, `schema.prisma` e o `blocks` no catálogo.
+- [x] O obstáculo no motor (RF-04 a RF-09), com testes.
+- [x] A IA (RF-10), com testes.
+- [x] O validador (RF-11) e os hexágonos ocupados no jogo (RF-13).
+- [x] A prévia do bloco e, depois do ok, o desenho (RF-12).
+- [x] Verificar e atualizar as docs (esta spec, o README, o roadmap, o history, a arquitetura da luta e o `client/SYSTEMS.md`).

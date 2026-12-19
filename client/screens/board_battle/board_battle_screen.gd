@@ -1557,16 +1557,29 @@ func _show_card(card: BoardCreatureCard, key: String) -> void:
 		card.set_xp(_xp_of(key))
 
 
+## Os hexágonos sem obstáculo (creature-roles/09): ninguém pisa nem atravessa os outros.
+func _open_cells() -> Array[Vector2i]:
+	var open: Array[Vector2i] = []
+	for cell: Vector2i in _view.board_cells:
+		if not (_marks.has(cell) and GameData.get_ground_effect(_marks[cell]).blocks):
+			open.append(cell)
+	return open
+
+
 func _refresh_marks() -> void:
 	var colors: Dictionary[Vector2i, Color] = {}
 	var kinds: Dictionary[Vector2i, String] = {}
+	var blocks: Dictionary[Vector2i, Color] = {}
 	for cell: Vector2i in _marks:
 		var ground_effect := GameData.get_ground_effect(_marks[cell])
+		kinds[cell] = ground_effect.slug
+		if ground_effect.blocks:
+			blocks[cell] = ground_effect.color
+			continue
 		var color := ground_effect.color
 		color.a = 0.55
 		colors[cell] = color
-		kinds[cell] = ground_effect.slug
-	_board.set_marks(colors, kinds)
+	_board.set_marks(colors, kinds, blocks)
 	_refresh_debug()
 
 
@@ -1698,7 +1711,7 @@ func _begin_vez() -> void:
 	blocked.erase(_origin)
 	var dazed := _view.player_at(_actor).dazed
 	var trapped := _view.player_at(_actor).trapped
-	_reach = BoardGeometry.reachable(_view.board_cells, blocked, _origin)
+	_reach = BoardGeometry.reachable(_open_cells(), blocked, _origin)
 	if dazed or trapped:
 		_reach.clear()
 	_fill_skills(_view.player_at(_actor))
@@ -1799,7 +1812,7 @@ func _step_to(cell: Vector2i) -> void:
 	if _moved:
 		var blocked := _view.occupied_cells()
 		blocked.erase(_origin)
-		path.assign(BoardGeometry.reachable(_view.board_cells, blocked, _here(), _view.board_cells.size()).get(cell, []))
+		path.assign(BoardGeometry.reachable(_open_cells(), blocked, _here(), _open_cells().size()).get(cell, []))
 	if path.is_empty():
 		_board.snap(_actor_key(), _origin)
 		path.assign(_reach.get(cell, []))
@@ -1850,9 +1863,9 @@ func _choose_skill(slot: int) -> void:
 			# O autor sai de onde está: o hexágono de onde andou fica livre.
 			var occupied := _view.occupied_cells()
 			occupied.erase(_origin)
-			_targets = BoardGeometry.dash_targets(skill, _view.board_cells, occupied, _here())
+			_targets = BoardGeometry.dash_targets(skill, _open_cells(), occupied, _here())
 		else:
-			_targets = BoardGeometry.targets(skill, _view.board_cells, foes, _here())
+			_targets = BoardGeometry.targets(skill, _open_cells(), foes, _here())
 	_mark_skill()
 	_board.light(_targets, UiPalette.BOARD_TARGET)
 	if slot > 0:
@@ -1868,7 +1881,7 @@ func _light_landings(skill: Skill) -> void:
 	occupied.append_array(_view.enemy_cells.values())
 	var landings: Array[Vector2i] = []
 	for target: Vector2i in _targets:
-		var landing := BoardGeometry.displaced_cell(_view.board_cells, occupied, _here(), target, effect.value, effect.effect_slug == "pull")
+		var landing := BoardGeometry.displaced_cell(_open_cells(), occupied, _here(), target, effect.value, effect.effect_slug == "pull")
 		if landing != target:
 			landings.append(landing)
 	_board.add_light(landings, UiPalette.BOARD_AREA)
@@ -1916,7 +1929,7 @@ func _free_cells() -> Array[Vector2i]:
 	for cell: Vector2i in _view.enemy_cells.values():
 		taken[cell] = true
 	var free: Array[Vector2i] = []
-	for cell: Vector2i in _view.board_cells:
+	for cell: Vector2i in _open_cells():
 		if not taken.has(cell):
 			free.append(cell)
 	return free
@@ -1932,7 +1945,7 @@ func _show_triangle(vertex: Vector2i) -> void:
 	var skill := GameData.get_skill(_view.player_at(_actor).skills[_skill_slot - 1].skill_id)
 	var foes: Array[Vector2i] = []
 	foes.append_array(_view.enemy_cells.values())
-	_preview = BoardGeometry.area(skill, _view.board_cells, foes, _here(), vertex)
+	_preview = BoardGeometry.area(skill, _open_cells(), foes, _here(), vertex)
 	_board.light(_targets, UiPalette.BOARD_TARGET)
 	_board.add_light(_preview, UiPalette.BOARD_AREA)
 

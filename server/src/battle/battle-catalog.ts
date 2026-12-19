@@ -67,6 +67,7 @@ export interface CatalogRows {
     healPercent: number | null;
     statusCondition: { slug: string } | null;
     stats: { stages: number; stat: { slug: string } }[];
+    blocks: boolean;
   }[];
 }
 
@@ -114,6 +115,7 @@ export async function loadBattleCatalog(
           healPercent: true,
           statusCondition: SLUG,
           stats: { select: { stages: true, stat: SLUG } },
+          blocks: true,
         },
       }),
     ]);
@@ -164,7 +166,14 @@ export function toBattleCatalog(rows: CatalogRows): BattleCatalog {
     ),
     groundEffects: new Map(
       rows.groundEffects.map(
-        ({ id, damagePercent, healPercent, statusCondition, stats }) => [
+        ({
+          id,
+          damagePercent,
+          healPercent,
+          statusCondition,
+          stats,
+          blocks,
+        }) => [
           id,
           {
             damagePercent,
@@ -174,6 +183,7 @@ export function toBattleCatalog(rows: CatalogRows): BattleCatalog {
               statSlug: stat.slug as StageSlug,
               stages,
             })),
+            blocks,
           },
         ],
       ),

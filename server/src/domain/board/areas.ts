@@ -5,7 +5,7 @@ import {
   type HexCoord,
   hexDistance,
 } from '../exploration/hex.js';
-import { hasCell, sameCell, spotAt, standingAt } from './board.js';
+import { hasCell, isBlocked, sameCell, spotAt, standingAt } from './board.js';
 import type { BoardState } from './types.js';
 
 export const OUT_OF_RANGE = 'Esse hexágono está fora do alcance.';
@@ -18,6 +18,7 @@ export const NOBODY_THERE = 'Não há Ecobeast nesse hexágono.';
 export const TELEPORT_EFFECT = 'teleport';
 export const DASH_EFFECT = 'dash';
 export const CELL_NOT_FREE = 'Esse hexágono não está livre.';
+export const OBSTACLE_IN_PATH = 'Há um obstáculo no caminho.';
 export const REVIVE_EFFECT = 'revive';
 export const CLEANSE_EFFECT = 'cleanse';
 export const AROUND_AREA = 'around';
@@ -192,6 +193,7 @@ function dashArea(
       r: from.r + direction.r * step,
     };
     if (!hasCell(state, cell)) return { error: OUT_OF_RANGE };
+    if (isBlocked(state, cell)) return { error: OBSTACLE_IN_PATH };
     cells.push(cell);
   }
   const occupant = spotAt(state, target);
@@ -239,7 +241,7 @@ function lineArea(
       q: from.q + direction.q * step,
       r: from.r + direction.r * step,
     };
-    if (!hasCell(state, cell)) break;
+    if (!hasCell(state, cell) || isBlocked(state, cell)) break;
     cells.push(cell);
     const foe = foeAt(state, spot, cell);
     if (!foe) continue;

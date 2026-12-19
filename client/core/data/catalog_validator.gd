@@ -533,6 +533,17 @@ func _check_ground_effect_stats() -> void:
 	for i: int in rows.size():
 		if rows[i]["stages"] == 0:
 			_row_error("ground_effect_stats", lines[i], "stages não pode ser 0")
+	# O Obstáculo (creature-roles/09): ninguém termina a vez numa marca que bloqueia.
+	var with_stats: Dictionary = {}
+	for row: Dictionary in rows:
+		with_stats[row["ground_effect_id"]] = true
+	var effects: Array[Dictionary] = _rows["ground_effects"]
+	for i: int in effects.size():
+		var effect := effects[i]
+		if effect.get("blocks", false) == true and (effect["damage_percent"] != null \
+				or effect["heal_percent"] != null or effect["status_condition_id"] != null \
+				or with_stats.has(effect["id"])):
+			_row_error("ground_effects", _lines["ground_effects"][i], "a marca que bloqueia não tem dano, cura, estado nem atributos")
 
 
 ## Um NPC é o desenho de um Ecobeast ou uma pessoa, com corpo e pele (liora-intro/02).

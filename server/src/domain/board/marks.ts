@@ -10,7 +10,8 @@ import {
 import { breakShield, loseHp, shieldFields } from '../battle/shield.js';
 import type { Spot } from '../battle/types.js';
 import type { HexCoord } from '../exploration/hex.js';
-import { cellOf, sameCell, standingOnBoard } from './board.js';
+import { cellOf, isBlocked, sameCell, standingOnBoard } from './board.js';
+import { blocksGround, obstacleCells } from './obstacle.js';
 import type { BoardContext, BoardState, GroundMark } from './types.js';
 
 export const TOXIC_POOL = 8;
@@ -44,13 +45,19 @@ export function placeMarks(
   byRound = false,
 ): void {
   const { state, events } = context;
-  for (const cell of cells) {
+  const blocks = blocksGround(context.catalog, groundEffectId);
+  const placed = blocks
+    ? obstacleCells(state, cells)
+    : cells.filter((cell) => !isBlocked(state, cell));
+  for (const cell of placed) {
     state.marks = state.marks.filter((mark) => !sameCell(mark.cell, cell));
-    state.marks.push(
-      byRound
-        ? { cell, groundEffectId, remaining: turns, byRound }
-        : { cell, groundEffectId, remaining: turns },
-    );
+    state.marks.push({
+      cell,
+      groundEffectId,
+      remaining: turns,
+      ...(byRound ? { byRound } : {}),
+      ...(blocks ? { blocks } : {}),
+    });
     events.push({
       type: 'mark_placed',
       cell,

@@ -669,6 +669,9 @@ model GroundEffect {
   statusConditionId Int?   @map("status_condition_id")
   /// CHECK ^#[0-9A-Fa-f]{6}$ (migration board_skill_areas)
   colorHex          String @map("color_hex")
+  /// O Obstáculo (creature-roles/09): ninguém pisa, e a linha para nele.
+  /// CHECK sem damage_percent, heal_percent nem status_condition_id (migration obstacle)
+  blocks            Boolean @default(false)
 
   statusCondition StatusCondition?   @relation(fields: [statusConditionId], references: [id], onDelete: Restrict)
   skills          Skill[]

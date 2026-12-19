@@ -105,6 +105,8 @@ Uma Técnica em si mesmo (`skill_target` `self`) ignora a forma e não pede alvo
 
 **Marca:** fica em cada hexágono da área. Na linha, até onde ela parou, inclusive. Uma marca nova num hexágono substitui a antiga. Evento `mark_placed`.
 
+**Obstáculo** ([creature-roles/09](../creature-roles/09-obstacle.md)): uma marca com `ground_effects.blocks` não nasce num hexágono com Ecobeast (numa Técnica de um alvo, a mira é recusada) e não é substituída por uma marca que não bloqueia. Ninguém anda, entra, avança ou se teleporta para ela; a Linha reta e o Avançar param antes dela, e o empurrado bate nela como na borda. Dura e some como as outras marcas.
+
 **Recusas novas** (pt-BR): "Esse hexágono está fora do alcance.", "Não há inimigo nesse hexágono.", "A linha só anda em linha reta.", "Não dá para chegar lá.", "Não é a vez desse Ecobeast.", "Fugir não combina com andar.", "Esse hexágono não está livre para entrar.".
 
 ## Marcas no chão

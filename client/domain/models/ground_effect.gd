@@ -7,6 +7,7 @@ var name: String
 var damage_percent: int = 0
 var status_condition_id: int = -1
 var color: Color
+var blocks: bool = false
 
 
 static func from_row(row: Dictionary) -> GroundEffect:
@@ -19,4 +20,5 @@ static func from_row(row: Dictionary) -> GroundEffect:
 	if row["status_condition_id"] != null:
 		effect.status_condition_id = row["status_condition_id"]
 	effect.color = Color(row["color_hex"])
+	effect.blocks = row.get("blocks", false) == true
 	return effect

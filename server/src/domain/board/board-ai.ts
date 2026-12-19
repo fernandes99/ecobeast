@@ -40,6 +40,7 @@ import { isReady } from './cooldown.js';
 import { SHIELD_EFFECT, shieldCap, shieldOf } from '../battle/shield.js';
 import { displacementOf, PULL_EFFECT } from './displacement.js';
 import { inExtraVez, isExtraVez } from './extra-vez.js';
+import { isObstacle, obstacleAim } from './obstacle.js';
 import {
   appliesStatus,
   GUARDED_STATUS,
@@ -559,6 +560,19 @@ function chooseAction(
         catalog,
       );
       options.push({ slot, weight });
+      continue;
+    }
+    if (isObstacle(skill, catalog)) {
+      const aim = obstacleAim(state, spot, cell, skill);
+      if (aim) {
+        const weight = skillWeight(
+          me,
+          combatantAt(state, target),
+          skill,
+          catalog,
+        );
+        options.push({ slot, weight, target: aim });
+      }
       continue;
     }
     const provokes =

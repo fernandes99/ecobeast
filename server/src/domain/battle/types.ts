@@ -122,6 +122,8 @@ export interface BattleGroundEffect {
   healPercent: number | null;
   statusSlug: string | null;
   stats: BattleGroundEffectStat[];
+  /** O Obstáculo (creature-roles/09). */
+  blocks?: boolean;
 }
 
 export interface BattleItem extends UsableItem {

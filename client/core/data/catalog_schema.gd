@@ -208,6 +208,7 @@ const TABLES := {
 			"heal_percent": {"type": "int", "nullable": true, "min": 1, "max": 100},
 			"status_condition_id": {"type": "int", "nullable": true, "fk": "status_conditions"},
 			"color_hex": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+			"blocks": {"type": "bool"},
 		},
 	},
 	"ground_effect_stats": {

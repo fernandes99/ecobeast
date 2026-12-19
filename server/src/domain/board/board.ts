@@ -217,8 +217,16 @@ export function standingOnBoard(state: BoardState, side: SideSlug): Spot[] {
   );
 }
 
+export function isBlocked(state: BoardState, cell: HexCoord): boolean {
+  return state.marks.some((mark) => mark.blocks && sameCell(mark.cell, cell));
+}
+
 export function isFree(state: BoardState, cell: HexCoord): boolean {
-  return hasCell(state, cell) && spotAt(state, cell) === null;
+  return (
+    hasCell(state, cell) &&
+    spotAt(state, cell) === null &&
+    !isBlocked(state, cell)
+  );
 }
 
 export function reachable(

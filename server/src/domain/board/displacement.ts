@@ -12,7 +12,7 @@ import {
   hexDistance,
   hexNeighbors,
 } from '../exploration/hex.js';
-import { cellOf, hasCell, spotAt } from './board.js';
+import { cellOf, hasCell, isBlocked, spotAt } from './board.js';
 import type { BoardContext, BoardState } from './types.js';
 
 export const PUSH_EFFECT = 'push';
@@ -82,7 +82,8 @@ export function displacementPath(
   for (let step = 0; step < distance; step++) {
     const next = nextCell(state, origin, current, pull);
     if (next === null) break;
-    if (!hasCell(state, next)) return { path, blocker: 'edge' };
+    if (!hasCell(state, next) || isBlocked(state, next))
+      return { path, blocker: 'edge' };
     const occupant = spotAt(state, next);
     if (occupant !== null) return { path, blocker: occupant };
     path.push(next);

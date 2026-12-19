@@ -80,10 +80,12 @@ import { chooseEnemyVez } from './board-ai.js';
 import { linkedRefusal, startVezLinks, struckSpot } from './guardian.js';
 import { displace, displacementOf } from './displacement.js';
 import { extraVezRefusal, grantExtraVez, isExtraVez } from './extra-vez.js';
+import { obstacleRefusal } from './obstacle.js';
 import {
   cellOf,
   entryCellsFor,
   hasCell,
+  isBlocked,
   isFree,
   makeBoard,
   MOVE_RANGE,
@@ -312,6 +314,14 @@ function actionRefusal(
           skill,
           action.target ?? defaultAim(state, skill, from),
         ) ??
+        obstacleRefusal(
+          state,
+          spot,
+          from,
+          skill,
+          action.target ?? defaultAim(state, skill, from),
+          catalog,
+        ) ??
         linkedRefusal(
           state,
           spot,
@@ -428,7 +438,8 @@ function freeAfterMove(
   from: HexCoord,
   cell: HexCoord,
 ): boolean {
-  if (!hasCell(state, cell) || sameCell(cell, from)) return false;
+  if (!hasCell(state, cell) || sameCell(cell, from) || isBlocked(state, cell))
+    return false;
   const occupant = spotAt(state, cell);
   return (
     occupant === null ||

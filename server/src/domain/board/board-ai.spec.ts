@@ -1,7 +1,8 @@
 import { always, makeEffect, makeSkill } from '../battle/testing.js';
 import type { Combatant } from '../battle/types.js';
-import { hexDistance } from '../exploration/hex.js';
+import { hexDistance, type HexCoord } from '../exploration/hex.js';
 import { chooseEnemyVez } from './board-ai.js';
+import { makeBoard } from './board.js';
 import {
   at,
   boardCatalog,
@@ -613,6 +614,69 @@ describe('a Vez a mais na IA (creature-roles/08)', () => {
     const state = trio(strong(50), strong(30));
     state.queue[0]!.extra = true;
     const vez = chooseEnemyVez(state, bisCatalog, always(0.5), ENEMY);
+    expect(vez.action).toEqual({ type: 'wait' });
+  });
+});
+
+describe('o Obstáculo na IA (creature-roles/09)', () => {
+  const WALL = makeSkill({
+    id: 164,
+    category: 'support',
+    power: 0,
+    accuracy: 0,
+    range: 2,
+    groundEffectId: 13,
+    groundTurns: 6,
+  });
+  const wallCatalog = boardCatalog([WALL]);
+  wallCatalog.groundEffects.set(13, {
+    damagePercent: null,
+    healPercent: null,
+    statusSlug: null,
+    stats: [],
+    blocks: true,
+  });
+  const builder = () =>
+    wild(30, { skills: [{ skillId: WALL.id, currentPp: 10 }] });
+  const facing = (enemyCell: HexCoord) =>
+    makeBoardState([fighter(10)], [builder()], {
+      cells: { enemy: [enemyCell] },
+      queue: [ENEMY],
+    });
+
+  it('põe o obstáculo ao lado do inimigo a 2 ou 3, no lado de quem usa', () => {
+    const vez = chooseEnemyVez(
+      facing(at(1, 0)),
+      wallCatalog,
+      always(0.5),
+      ENEMY,
+    );
+    const from = vez.move ?? at(1, 0);
+    expect(hexDistance(from, at(1, 4))).toBe(3);
+    expect(vez.action).toMatchObject({ type: 'skill', slot: 1 });
+    const aim = (vez.action as { target: HexCoord }).target;
+    expect(hexDistance(aim, at(1, 4))).toBe(1);
+    expect(hexDistance(aim, from)).toBe(2);
+  });
+
+  it('não usa com o inimigo longe', () => {
+    const far = makeBoardState(
+      [fighter(10)],
+      [builder()],
+      { cells: { player: [at(1, 10)], enemy: [at(1, 0)] }, queue: [ENEMY] },
+      { board: makeBoard({ columns: 3, rows: 12 }) },
+    );
+    const vez = chooseEnemyVez(far, wallCatalog, always(0.5), ENEMY);
+    expect(vez.action).toEqual({ type: 'wait' });
+  });
+
+  it('não usa com o inimigo ao lado', () => {
+    const vez = chooseEnemyVez(
+      facing(at(1, 3)),
+      wallCatalog,
+      always(0.5),
+      ENEMY,
+    );
     expect(vez.action).toEqual({ type: 'wait' });
   });
 });

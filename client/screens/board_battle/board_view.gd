@@ -337,9 +337,10 @@ func board_size() -> Vector2:
 	return _board_size
 
 
-func set_marks(marks: Dictionary[Vector2i, Color], kinds: Dictionary[Vector2i, String] = {}) -> void:
+func set_marks(marks: Dictionary[Vector2i, Color], kinds: Dictionary[Vector2i, String] = {}, blocks: Dictionary[Vector2i, Color] = {}) -> void:
 	_marks = marks
 	_ground_effects.kinds = kinds
+	_ground_effects.blocks = blocks
 	_redraw()
 
 
