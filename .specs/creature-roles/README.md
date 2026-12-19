@@ -167,5 +167,5 @@ Escolhas de Claude (_a revisar_):
 | 6 | [A área em volta](06-around-area.md) | A área "Em volta de quem usa", que segue o alvo da Técnica (pedida pelo dono na fase 4); o Grito de Guerra e a Ovação em volta, e a Técnica Chá para Todos da Pouchmend | concluída (falta o dono conferir no jogo) |
 | 7 | [O Escudo](07-shield.md) | Um escudo que absorve todo dano até quebrar, numa fração do HP de quem recebe e somando até 50%; o Escudo de Rocha e a Égide da Summitra e o Véu de Luz do Prismback | concluída (falta o dono conferir no jogo) |
 | 8 | [A vez a mais](08-extra-vez.md) | Um aliado ganha uma vez inteira a mais, logo depois de quem usou, com travas contra a corrente; a Técnica Bis! da Galafly | concluída (falta o dono conferir no jogo) |
-| 9 | O Obstáculo | Obstáculos que bloqueiam hexágonos, para o Controlador Arquiteto | proposta |
+| 9 | [O Obstáculo](09-obstacle.md) | Uma marca no chão que bloqueia o andar e os golpes em linha; a Parede de Favo e a Colmeia Viva da linha do Bumbit e o Pilar de Pedra do Ingot | spec escrita |
 | 10 | O Contra-ataque e o Avanço | Os subpapéis Contra-atacador e Iniciador do Lutador, com uma linha nova de Lutador. O Avançar (`dash`) já anda em linha reta até o alvo, então o Avanço pede pouco ou nada no motor | proposta |
