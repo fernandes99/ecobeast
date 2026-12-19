@@ -32,8 +32,8 @@ Absorve o dano pelo time. Atributos: (HP + Defesa) / 2 ou (HP + Def. Especial) /
 | Subpapel | O que faz | Motor |
 | --- | --- | --- |
 | **Muralha** (física, especial ou mista) | Aguenta muito, sobe as próprias defesas, se protege e se cura | ✅ |
-| **Provocador** | Obriga os inimigos perto a mirar nele por algumas vezes | 🆕 Provocar |
-| **Guarda-costas** | Protege um aliado vizinho e toma o golpe no lugar dele | 🆕 Proteger aliado / desviar o golpe |
+| **Provocador** | Obriga os inimigos perto a mirar nele por algumas vezes | ✅ Provocar ([fase 4](04-guardian-complete.md)) |
+| **Guarda-costas** | Protege um aliado vizinho e toma o golpe no lugar dele | ✅ Proteger aliado / desviar o golpe ([fase 4](04-guardian-complete.md)) |
 
 ### 2. Suporte
 
@@ -60,7 +60,7 @@ Atrapalha o inimigo em vez de causar dano. Atributos: equilibrados, com a Veloci
 | **Arquiteto** | Espalha marcas no chão que machucam, prendem ou atrasam | ✅ |
 | | Cria obstáculos que bloqueiam hexágonos | 🆕 Obstáculo |
 | **Posicionador** | Teleporta (o Teleporte do Gatemoth) | ✅ |
-| | Empurra ou puxa o inimigo, de preferência para dentro das marcas | 🆕 Empurrar e puxar |
+| | Empurra ou puxa o inimigo, de preferência para dentro das marcas | ✅ Empurrar e puxar ([fase 5](05-positioner-complete.md)) |
 
 ### 4. Atacante
 
